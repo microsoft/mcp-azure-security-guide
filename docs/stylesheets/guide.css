@@ -292,6 +292,11 @@ body {
   font-size: var(--g-text-xs);
 }
 
+/* Material dims the star and fork counts to 75%, which takes muted text under 4.5:1. */
+.md-source__facts {
+  opacity: 1;
+}
+
 .md-source:hover {
   color: var(--guide-fg);
   opacity: 1;
