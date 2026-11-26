@@ -12,8 +12,8 @@ const SHARED = {
   padX: 12, minH: 48, lid: 8, zonePad: 12, lane: 10,
   tabPadX: 7, tabPadY: 3, tabGap: 10, tabClear: 10, pillPadX: 8, pillPadY: 3,
   stepGap: 6, stopGap: 6,
-  stub: 14, radius: 10, inset: 14, pitch: 28, spine: 0.75, spineMin: 200,
-  bend: 60, tight: 30, cross: 60, overlap: 8, near: 10, zoneCross: 40, away: 80,
+  stub: 14, radius: 10, inset: 14, pitch: 28, crowdingGap: 10, rightOfTab: { at: 0.75, minWidth: 200 },
+  detour: { bend: 60, tightBend: 30, crossing: 60, zoneBorder: 40, wrongSide: 80, overlapPerPx: 8 },
 };
 
 const LAYOUTS = {

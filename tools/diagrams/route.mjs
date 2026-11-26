@@ -4,9 +4,9 @@ const opposite = (d) => (d + 2) % 4;
 const centre = (r) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
 
 export function routeEdges(geom, edges, L) {
-  const free = routeAll(geom, edges, L, null);
-  if (free.some((path) => !path)) return free;
-  return routeAll(geom, edges, L, assignPorts(geom, edges, free, L));
+  const alone = edges.map((e) => search(geom, sidePorts(geom, e.from, e.to, L, true), sidePorts(geom, e.to, e.from, L, false), [], L));
+  if (alone.some((path) => !path)) return alone;
+  return routeTogether(geom, edges, L, assignPorts(geom, edges, alone, L));
 }
 
 export function segments(points) {
@@ -26,7 +26,7 @@ export function segments(points) {
   return out;
 }
 
-function routeAll(geom, edges, L, ports) {
+function routeTogether(geom, edges, L, ports) {
   const span = (e) => {
     const [ax, ay] = centre(geom.nodes.get(e.from).rect);
     const [bx, by] = centre(geom.nodes.get(e.to).rect);
@@ -36,13 +36,9 @@ function routeAll(geom, edges, L, ports) {
   const done = [];
   const paths = [];
   for (const i of order) {
-    const e = edges[i];
-    const starts = ports ? [ports[i].from] : sidePorts(geom, e.from, e.to, L, true);
-    const ends = ports ? [ports[i].to] : sidePorts(geom, e.to, e.from, L, false);
-    const mate = (j) =>
-      Boolean(ports) && ['from', 'to'].some((end) => ports[i][end].bundle !== null && ports[i][end].bundle === ports[j][end].bundle);
-    const others = ports ? done.map((d) => ({ segs: d.segs, mate: mate(d.i) })) : [];
-    paths[i] = search(geom, starts, ends, others, L);
+    const mate = (j) => ['from', 'to'].some((end) => ports[i][end].bundle !== null && ports[i][end].bundle === ports[j][end].bundle);
+    const others = done.map((d) => ({ segs: d.segs, mate: mate(d.i) }));
+    paths[i] = search(geom, [ports[i].from], [ports[i].to], others, L);
     if (paths[i]) done.push({ i, segs: segments(paths[i].points) });
   }
   return paths;
@@ -59,11 +55,11 @@ function sidePorts(geom, id, otherId, L, leaving) {
   const other = geom.nodes.get(otherId).rect;
   const [cx, cy] = centre(rect);
   const [ox, oy] = centre(other);
-  const apart = L.flow === 'x' ? rect.x1 <= other.x0 || other.x1 <= rect.x0 : rect.y1 <= other.y0 || other.y1 <= rect.y0;
+  const apartAlongFlow = L.flow === 'x' ? rect.x1 <= other.x0 || other.x1 <= rect.x0 : rect.y1 <= other.y0 || other.y1 <= rect.y0;
   return [0, 1, 2, 3].flatMap((side) => {
     const toward = DX[side] * (ox - cx) + DY[side] * (oy - cy);
-    const across = leaving && apart && toward > 0 && (side % 2 === 0) !== (L.flow === 'x');
-    const cost = (toward < 0 ? L.away : 0) + (across ? L.away : 0);
+    const leavesAcrossFlow = leaving && apartAlongFlow && toward > 0 && (side % 2 === 0) !== (L.flow === 'x');
+    const cost = (toward < 0 ? L.detour.wrongSide : 0) + (leavesAcrossFlow ? L.detour.wrongSide : 0);
     const straight = straightPref(geom, id, rect, side, otherId, other, opposite(side), L);
     if (straight !== null) return [makePort(rect, side, Math.round(straight), L, cost, null)];
     const alongY = side % 2 === 0;
@@ -100,6 +96,11 @@ function search(geom, starts, ends, others, L) {
     heap.push([cost, seq++, key]);
   };
   const vertex = (x, y) => ys.indexOf(y) * nx + xs.indexOf(x);
+  const bendCrampsArrowhead = (up, q) => {
+    if (up < 0 || (up & 3) === opposite(q.side)) return false;
+    const v = up >> 2;
+    return Math.abs(xs[v % nx] - q.x) + Math.abs(ys[Math.floor(v / nx)] - q.y) < L.arrow + 8;
+  };
   starts.forEach((p, si) => {
     const v = vertex(p.sx, p.sy);
     if (!blocked[v]) relax(p.cost + L.stub, v * 4 + p.side, -1 - si);
@@ -120,13 +121,8 @@ function search(geom, starts, ends, others, L) {
     const yi = (v - xi) / nx;
     for (const ei of goals.get(v) ?? []) {
       const q = ends[ei];
-      const inward = opposite(q.side);
-      let turn = d === inward ? 0 : L.bend + L.tight;
-      const up = parent.get(key);
-      if (!turn && up >= 0 && (up & 3) !== inward) {
-        const pv = up >> 2;
-        if (Math.abs(xs[pv % nx] - q.x) + Math.abs(ys[Math.floor(pv / nx)] - q.y) < L.arrow + 8) turn = 2 * L.tight;
-      }
+      let turn = d === opposite(q.side) ? 0 : L.detour.bend + L.detour.tightBend;
+      if (!turn && bendCrampsArrowhead(parent.get(key), q)) turn = 2 * L.detour.tightBend;
       relax(cost + L.stub + q.cost + turn, TERMINAL + ei, key);
     }
     for (let nd = 0; nd < 4; nd++) {
@@ -143,8 +139,8 @@ function search(geom, starts, ends, others, L) {
         cache.set(ck, step);
       }
       if (step === Infinity) continue;
-      let turn = nd === d ? 0 : L.bend;
-      if (turn && parent.get(key) < 0) turn += L.tight;
+      let turn = nd === d ? 0 : L.detour.bend;
+      if (turn && parent.get(key) < 0) turn += L.detour.tightBend;
       relax(cost + step + turn, nv * 4 + nd, key);
     }
   }
@@ -187,10 +183,10 @@ function segmentCost(ax, ay, bx, by, obstacles, others, zones, L) {
         const shared = Math.min(hi, s.hi) - Math.max(lo, s.lo);
         if (shared <= 0) continue;
         const apart = Math.abs(s.at - at);
-        if (apart < 1) cost += other.mate ? -0.3 * shared : L.overlap * shared;
-        else if (apart < L.near && !other.mate) cost += (L.overlap / 2) * shared;
+        if (apart < 1) cost += other.mate ? -0.3 * shared : L.detour.overlapPerPx * shared;
+        else if (apart < L.crowdingGap && !other.mate) cost += (L.detour.overlapPerPx / 2) * shared;
       } else if (s.at > lo && s.at < hi && at > s.lo && at < s.hi) {
-        cost += L.cross;
+        cost += L.detour.crossing;
       }
     }
   }
@@ -198,8 +194,8 @@ function segmentCost(ax, ay, bx, by, obstacles, others, zones, L) {
     const r = z.rect;
     if (vertical ? r.x0 < at && at < r.x1 : r.y0 < at && at < r.y1) {
       const [e0, e1] = vertical ? [r.y0, r.y1] : [r.x0, r.x1];
-      if (lo < e0 && e0 < hi) cost += L.zoneCross;
-      if (lo < e1 && e1 < hi) cost += L.zoneCross;
+      if (lo < e0 && e0 < hi) cost += L.detour.zoneBorder;
+      if (lo < e1 && e1 < hi) cost += L.detour.zoneBorder;
     }
   }
   return cost;
@@ -240,18 +236,19 @@ function assignPorts(geom, edges, paths, L) {
       end.strong = straight !== null;
       end.pref = straight ?? end.at[alongY ? 1 : 0];
       end.toward = centre(other)[alongY ? 1 : 0];
-      end.plain = !end.e.label && !end.e.twoWay;
+      end.canSharePort = !end.e.label && !end.e.twoWay;
     }
     const aim = (u) => (u.strong ? u.pref : u.members.reduce((s, m) => s + m.toward, 0) / u.members.length);
     group.sort((a, b) => a.pref - b.pref || a.toward - b.toward || a.i - b.i);
     const units = [];
     for (const end of group) {
-      const unit = end.plain && units.find((u) => u.plain && u.kind === end.e.kind && u.end === end.end && Math.abs(u.pref - end.pref) <= 1);
+      const unit =
+        end.canSharePort && units.find((u) => u.canSharePort && u.kind === end.e.kind && u.end === end.end && Math.abs(u.pref - end.pref) <= 1);
       if (unit) {
         unit.members.push(end);
         if (end.strong) Object.assign(unit, { strong: true, pref: end.pref });
       } else {
-        units.push({ members: [end], plain: end.plain, kind: end.e.kind, end: end.end, strong: end.strong, pref: end.pref });
+        units.push({ members: [end], canSharePort: end.canSharePort, kind: end.e.kind, end: end.end, strong: end.strong, pref: end.pref });
       }
     }
     units.sort((a, b) => aim(a) - aim(b) || a.pref - b.pref || a.members[0].i - b.members[0].i);
@@ -283,8 +280,9 @@ function straightPref(geom, aId, a, side, bId, b, otherSide, L) {
   if (!free.length) return null;
   const narrower = (alongY ? a.y1 - a.y0 : a.x1 - a.x0) <= (alongY ? b.y1 - b.y0 : b.x1 - b.x0) ? a : b;
   let want = centre(narrower)[alongY ? 1 : 0];
-  const entersZone = geom.zones.some((z) => z.rect.y0 > g0 && z.rect.y0 < g1 && z.rect.x0 <= lo && z.rect.x1 >= hi);
-  if (!alongY && entersZone && hi - lo + 2 * L.inset >= L.spineMin) want = lo - L.inset + L.spine * (hi - lo + 2 * L.inset);
+  const sharedWidth = hi - lo + 2 * L.inset;
+  const crossesZoneTop = !alongY && geom.zones.some((z) => z.rect.y0 > g0 && z.rect.y0 < g1 && z.rect.x0 <= lo && z.rect.x1 >= hi);
+  if (crossesZoneTop && sharedWidth >= L.rightOfTab.minWidth) want = lo - L.inset + L.rightOfTab.at * sharedWidth;
   if (free.some(([s, t]) => want >= s && want <= t)) return want;
   const nearest = free.reduce((p, q) => (Math.abs((q[0] + q[1]) / 2 - want) < Math.abs((p[0] + p[1]) / 2 - want) ? q : p));
   return (nearest[0] + nearest[1]) / 2;
@@ -294,18 +292,18 @@ function spread(units, lo, hi, pitch) {
   const n = units.length;
   const strong = units.filter((u) => u.strong);
   const room = (count) => (count > 1 ? Math.min(pitch, (hi - lo) / (count - 1)) : 0);
-  const anchors = settle(strong.map((u) => ({ pref: u.pref, strong: false })), lo, hi, room(strong.length));
-  const pinned = units.map((u) => (u.strong ? { pref: anchors[strong.indexOf(u)], strong: true } : u));
+  const anchors = settle(strong.map((u) => ({ pref: u.pref, fixed: false })), lo, hi, room(strong.length));
+  const pinned = units.map((u) => ({ pref: u.strong ? anchors[strong.indexOf(u)] : u.pref, fixed: u.strong }));
   for (let step = room(n); ; step *= 0.85) {
     const pos = settle(pinned, lo, hi, step);
-    if (step < 10 || pinned.every((u, k) => !u.strong || Math.abs(pos[k] - u.pref) < 0.5)) return pos;
+    if (step < 10 || pinned.every((u, k) => !u.fixed || Math.abs(pos[k] - u.pref) < 0.5)) return pos;
   }
 }
 
 function settle(units, lo, hi, step) {
   const n = units.length;
   const pos = units.map((u) => Math.min(hi, Math.max(lo, u.pref)));
-  const fixed = units.map((u) => u.strong);
+  const fixed = units.map((u) => u.fixed);
   for (let round = 0; round < 200; round++) {
     let moved = false;
     for (let k = 1; k < n; k++) {
