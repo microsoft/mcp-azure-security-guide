@@ -562,3 +562,35 @@
 - page: /adoption/migration-guidance/
   sentence: Ready to secure your implementation?
   reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/migration-guidance/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: ▼
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: 'Benefits:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: 'Considerations:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: └────────┬─────────┘
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: │ │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: → When to Use MCP for decision framework
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /adoption/migration-guidance/
+  sentence: → OWASP MCP Top 10
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

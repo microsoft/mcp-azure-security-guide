@@ -97,3 +97,26 @@
 - page: /mcp/mcp05-command-injection/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for security testing practices"
   reason: "cut: Replaced by structured Next steps component (<!-- guide:next-steps -->) per architecture.md Section 5."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp05-command-injection/
+  sentence: 'MCP05: Command Injection & Execution'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp05-command-injection/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp05-command-injection/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp05-command-injection/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp05-command-injection/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp05-command-injection/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp05-command-injection/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

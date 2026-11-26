@@ -1673,3 +1673,41 @@
 - page: /adoption/enterprise-patterns/
   sentence: 'Specific security risks: See linked MCP threats throughout this page'
   reason: 'rewritten: updated next-steps links in docs/adoption/enterprise-patterns.md'
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/enterprise-patterns/
+  sentence: 'Architecture:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/enterprise-patterns/
+  sentence: ▼
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/enterprise-patterns/
+  sentence: │ Centralized MCP Gateway │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/enterprise-patterns/
+  sentence: Azure Service
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: Purpose
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: 'Benefits:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: 'Considerations:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: MCP Server
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: 'Best Practices:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/enterprise-patterns/
+  sentence: → OWASP MCP Top 10
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

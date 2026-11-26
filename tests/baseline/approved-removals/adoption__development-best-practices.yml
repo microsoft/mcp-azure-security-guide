@@ -1034,3 +1034,26 @@
 - page: /adoption/development-best-practices/
   sentence: → OWASP MCP Top 10 for security best practices
   reason: 'rewritten: heading and reference links updated to sentence case and voice.md in docs/adoption/development-best-practices.md#reference-documentation'
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/development-best-practices/
+  sentence: 'Best Practices:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/development-best-practices/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/development-best-practices/
+  sentence: Related Security Topics
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/development-best-practices/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/development-best-practices/
+  sentence: Wrapping existing APIs?
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/development-best-practices/
+  sentence: → When to Use MCP for decision framework
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /adoption/development-best-practices/
+  sentence: → Migration Guidance for adapter patterns
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

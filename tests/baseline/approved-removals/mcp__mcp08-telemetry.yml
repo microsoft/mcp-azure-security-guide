@@ -121,3 +121,23 @@
 - page: /mcp/mcp08-telemetry/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for comprehensive monitoring strategies"
   reason: "rewritten: replaced by <!-- guide:next-steps --> and ## Review checklist per risk page template"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp08-telemetry/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp08-telemetry/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp08-telemetry/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp08-telemetry/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp08-telemetry/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp08-telemetry/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

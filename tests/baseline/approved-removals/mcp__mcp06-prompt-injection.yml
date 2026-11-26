@@ -124,3 +124,23 @@
 - page: /mcp/mcp06-prompt-injection/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for prompt injection and intent-flow testing"
   reason: "rewritten: Next steps now renders from <!-- guide:next-steps --> per the risk page template in architecture.md Section 5"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp06-prompt-injection/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp06-prompt-injection/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp06-prompt-injection/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp06-prompt-injection/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp06-prompt-injection/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp06-prompt-injection/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

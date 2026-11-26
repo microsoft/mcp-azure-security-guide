@@ -224,3 +224,16 @@
   sentence: "Jitesh Thakur - Co-author"
   reason: "rewritten: reformatted to 'Jitesh Thakur, co-author' on docs/index.md without hyphen-as-dash per unslop rule 13"
 
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /
+  sentence: 'MCP04: Software Supply Chain Attacks & Dependency Tampering'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /
+  sentence: 'MCP05: Command Injection & Execution'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /
+  sentence: 'MCP07: Insufficient Authentication & Authorization'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /
+  sentence: 'MCP10: Context Injection & Over-Sharing'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'

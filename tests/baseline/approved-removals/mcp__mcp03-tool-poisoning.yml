@@ -106,3 +106,26 @@
 - page: /mcp/mcp03-tool-poisoning/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for maintaining an internal tool registry"
   reason: "rewritten: Next steps now rendered by <!-- guide:next-steps --> per architecture.md Section 5"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: 'Azure Implementation: NEW GUIDANCE'
+  reason: 'rewritten: the coverage level is now a badge in the page banner that keeps this heading''s old id'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: 'Network Security Layer Considerations:'
+  reason: 'rewritten: now the ''Network security'' heading under The Azure solution'
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

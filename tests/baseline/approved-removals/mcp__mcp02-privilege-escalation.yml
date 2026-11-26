@@ -79,3 +79,23 @@
 - page: /mcp/mcp02-privilege-escalation/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for separating read/write operations"
   reason: "rewritten: replaced by guide:next-steps template marker and Network security subsection"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'Azure Implementation: PARTIAL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

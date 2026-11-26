@@ -125,3 +125,26 @@
 - page: /mcp/mcp04-supply-chain/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for version management best practices"
   reason: "rewritten: Replaced by <!-- guide:next-steps --> hook marker per risk page template."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'MCP04: Software Supply Chain Attacks & Dependency Tampering'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp04-supply-chain/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Azure Implementation: NEW GUIDANCE'
+  reason: 'rewritten: the coverage level is now a badge in the page banner that keeps this heading''s old id'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

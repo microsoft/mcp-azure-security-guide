@@ -446,3 +446,17 @@
 - page: /adoption/when-to-use-mcp/
   sentence: "→ OWASP MCP Top 10 for comprehensive security guidance"
   reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/when-to-use-mcp/
+  sentence: 'Benefits:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/when-to-use-mcp/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/when-to-use-mcp/
+  sentence: │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/when-to-use-mcp/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'

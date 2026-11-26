@@ -100,3 +100,23 @@
 - page: /mcp/mcp09-shadow-servers/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for governance and approval processes"
   reason: "rewritten: replaced by <!-- guide:next-steps --> standard risk-page footer"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp09-shadow-servers/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp09-shadow-servers/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp09-shadow-servers/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp09-shadow-servers/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp09-shadow-servers/
+  sentence: 'Azure Implementation: NEW GUIDANCE'
+  reason: 'rewritten: the coverage level is now a badge in the page banner that keeps this heading''s old id'
+- page: /mcp/mcp09-shadow-servers/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

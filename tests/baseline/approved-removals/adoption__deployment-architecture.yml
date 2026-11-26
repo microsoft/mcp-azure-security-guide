@@ -530,3 +530,44 @@
 - page: /adoption/deployment-architecture/
   sentence: → OWASP MCP Top 10 for security guidance
   reason: 'rewritten: replaced question-and-arrow list with plain imperative links under Next steps per voice.md'
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/deployment-architecture/
+  sentence: ▼
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/deployment-architecture/
+  sentence: │ Centralized MCP Gateway │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/deployment-architecture/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/deployment-architecture/
+  sentence: │ │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/deployment-architecture/
+  sentence: 'Architecture:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: └────────┬─────────┘
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/deployment-architecture/
+  sentence: Azure Service
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: Purpose
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: MCP Server
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: Related Security Topics
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: Wrapping existing APIs?
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/deployment-architecture/
+  sentence: → Migration Guidance for adapter patterns
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

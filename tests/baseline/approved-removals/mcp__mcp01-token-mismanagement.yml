@@ -205,3 +205,29 @@
 - page: /mcp/mcp01-token-mismanagement/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for managing secrets at scale"
   reason: "rewritten: Next steps now uses the standard <!-- guide:next-steps --> component per architecture.md Section 5."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: Response inspection as a safety net
+  reason: 'rewritten: the page keeps response inspection as an explicit safety-net control in The Azure solution'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: 'Network Security Layer Considerations:'
+  reason: 'rewritten: now the ''Network security'' heading under The Azure solution'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

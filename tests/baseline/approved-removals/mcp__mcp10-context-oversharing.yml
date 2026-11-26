@@ -92,3 +92,32 @@
 - page: /mcp/mcp10-context-oversharing/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for data classification practices"
   reason: "rewritten: data classification guidance added directly in The Azure solution and Next steps is rendered by guide:next-steps"
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp10-context-oversharing/
+  sentence: 'MCP10: Context Injection & Over-Sharing'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: 'Azure Implementation: PARTIAL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: Response inspection as a safety net
+  reason: 'rewritten: the page keeps response inspection as an explicit safety-net control in The Azure solution'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: 'Related risks: MCP01: Token Mismanagement | MCP02: Privilege Escalation'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp10-context-oversharing/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

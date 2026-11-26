@@ -94,3 +94,29 @@
 - page: /mcp/mcp07-authz/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for identity architecture patterns"
   reason: "rewritten: replaced by <!-- guide:next-steps --> hook marker per risk page template."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp07-authz/
+  sentence: 'MCP07: Insufficient Authentication & Authorization'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp07-authz/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: 'Related risks: MCP01: Token Mismanagement | MCP02: Privilege Escalation'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp07-authz/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
