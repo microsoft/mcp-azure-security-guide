@@ -25,7 +25,9 @@ SITE_BASE_PATH = urlsplit(SITE_URL).path
 
 # The first selector that matches is the main content: Material's article, then fallbacks for other themes.
 CONTENT_SELECTORS = ("article.md-content__inner", "article", "main")
-SKIPPED_TAGS = frozenset({"script", "style", "noscript", "template", "svg", "nav", "header", "footer"})
+# The content root already excludes the site header, navigation, and footer. Banners, journey steppers,
+# and related-page navs inside it are page content, so header, nav, and footer are not skipped.
+SKIPPED_TAGS = frozenset({"script", "style", "noscript", "template", "svg"})
 PERMALINK_CLASS = "headerlink"
 INLINE_TAGS = frozenset(
     "a abbr b bdi bdo cite code data del dfn em i img ins kbd mark q s samp small span strong sub sup time u var wbr"
