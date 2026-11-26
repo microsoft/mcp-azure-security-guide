@@ -9,34 +9,34 @@ journey: build
 
 <!-- guide:journey -->
 
-**Who this is for.** This page is for developers building automated test suites for MCP servers. By the end of it, you can structure tests across three layers, verify Model Context Protocol (MCP) specification 2026-07-28 compliance, and debug failures in real agent workflows.
+**Who this is for.** Read this page if you build automated test suites for MCP servers. Use it to structure tests across 3 layers, verify Model Context Protocol (MCP) specification 2026-07-28 compliance, and debug failures in real agent workflows.
 
-Testing MCP servers differs from testing traditional REST APIs. Beyond verifying that endpoints return expected payloads, you must verify that language models can discover your tools, extract the right parameters, and recover from errors. A tool that works in isolation can still fail if its description is ambiguous or its schema is unclear.
+Testing an MCP server requires more than checking endpoint payloads. You must also verify that language models discover your tools, extract valid parameters, and recover from tool errors. A tool that works in isolation can still fail if its description is ambiguous or its schema is unclear.
 
 ## Three layers of testing {#three-layers-of-testing}
 
-Structure your MCP test suite in three layers, where each layer builds on the one below it.
+Structure your MCP test suite in 3 layers. Each layer builds on the one below it.
 
 | Layer | Focus | Speed | What it catches |
 | --- | --- | --- | --- |
 | 1. Unit tests | Tool logic and business rules | Fast, deterministic | Validation bugs, rule errors, unhandled exceptions |
-| 2. Protocol tests | MCP specification compliance | Moderate | Invalid schemas, header mismatches, auth gaps |
-| 3. Agent tests | End-to-end language-model behavior | Slowest, highest signal | Wrong tool selection, bad parameter extraction, broken workflows |
+| 2. Protocol tests | MCP specification compliance | Moderate | Invalid schemas, header mismatches, authentication gaps |
+| 3. Agent tests | End-to-end language-model behavior | Slowest | Wrong tool selection, bad parameter extraction, broken workflows |
 
-Skip unit tests and you spend time debugging agent failures caused by basic logic errors. Skip agent tests and you ship tools that pass protocol checks but fail in real user conversations.
+Skip unit tests and you spend time debugging agent failures from basic logic errors. Skip agent tests and you ship tools that pass protocol checks but fail in real user conversations.
 
-## Unit tests: tool logic {#unit-tests-tool-logic}
+## Unit tests for tool logic {#unit-tests-tool-logic}
 
 Test each tool implementation as a pure function with mocked external dependencies such as databases and downstream APIs.
 
-Cover four areas in unit tests:
+Cover 4 areas in unit tests:
 
 - **Input validation.** Enforce required fields, reject invalid values, and handle edge cases.
 - **Business logic.** Verify refund limits, permission checks, and data transformations.
 - **Output structure.** Confirm results match your schema and include every required field.
 - **Error conditions.** Confirm network errors, missing resources, and rate limits return sanitized tool errors.
 
-Unit tests are fast and deterministic. Run them on every commit to catch logic bugs before starting the MCP server.
+Unit tests are fast and deterministic. Run them on every commit to catch logic bugs before you start the MCP server.
 
 ??? example "Unit test examples"
 
@@ -79,24 +79,24 @@ Unit tests are fast and deterministic. Run them on every commit to catch logic b
             assert "retry" in result["content"][0]["text"].lower()
     ```
 
-## Protocol tests: MCP compliance {#protocol-tests-mcp-compliance}
+## Protocol tests for MCP compliance {#protocol-tests-mcp-compliance}
 
-Test that your MCP server conforms to MCP specification 2026-07-28, including stateless request handling, JSON-RPC formatting, and authentication enforcement.
+Verify that your MCP server conforms to MCP specification 2026-07-28 across stateless request handling, JSON-RPC formatting, and authentication enforcement.
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. Every request also includes `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. See [What's new](../../whats-new.md).
+    MCP specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. Requests also include `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. See [What's new](../../whats-new.md) for the full changelog.
 
-Cover six areas in protocol tests:
+Cover 6 areas in protocol tests:
 
-- **Server discovery and versioning.** Confirm `server/discover` returns supported versions and capabilities, and unsupported versions fail with HTTP 400 and error `-32022` (`UnsupportedProtocolVersion`).
-- **Required request metadata.** Confirm a request missing `_meta["io.modelcontextprotocol/protocolVersion"]` or `_meta["io.modelcontextprotocol/clientCapabilities"]` fails with HTTP 400 and error `-32602`.
-- **Tool discovery.** Confirm `tools/list` returns valid tool definitions with JSON Schema 2020-12 `inputSchema` objects.
-- **Tool invocation.** Confirm `tools/call` accepts requests with required `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and returns valid response structures with `resultType`.
-- **Error and header validation.** Confirm header-body mismatches return HTTP 400 and error `-32020` (`HeaderMismatch`), and HTTP `GET` and `DELETE` requests return `405 Method Not Allowed`.
-- **Authentication.** Confirm requests without a valid token or with the wrong audience (`aud`) claim fail with HTTP 401, and a token without the required scope fails with HTTP 403.
+- **Server discovery and versioning.** Confirm that `server/discover` returns supported versions and capabilities, and that unsupported versions fail with HTTP 400 and error `-32022` (`UnsupportedProtocolVersion`).
+- **Required request metadata.** Confirm that a request missing `_meta["io.modelcontextprotocol/protocolVersion"]` or `_meta["io.modelcontextprotocol/clientCapabilities"]` fails with HTTP 400 and error `-32602`.
+- **Tool discovery.** Confirm that `tools/list` returns valid tool definitions with JSON Schema 2020-12 `inputSchema` objects.
+- **Tool invocation.** Confirm that `tools/call` accepts requests with required `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and returns valid response structures with `resultType`.
+- **Error and header validation.** Confirm that header-body mismatches return HTTP 400 and error `-32020` (`HeaderMismatch`), and that HTTP `GET` and `DELETE` requests return `405 Method Not Allowed`.
+- **Authentication.** Confirm that requests without a valid token or with the wrong audience (`aud`) claim fail with HTTP 401, and that a token without the required scope fails with HTTP 403.
 
-The examples below use hypothetical test-harness helpers (`MCPClient`, `ProtocolError`, `create_test_agent`, and `mock_rate_limiting`). Substitute your official MCP SDK client and HTTP test client when writing real tests.
+The following examples use placeholder test helpers (`MCPClient`, `ProtocolError`, `create_test_agent`, and `mock_rate_limiting`). Substitute your official MCP SDK client and HTTP test client when you write real tests.
 
 ??? example "Protocol test examples"
 
@@ -179,16 +179,16 @@ The examples below use hypothetical test-harness helpers (`MCPClient`, `Protocol
             )
     ```
 
-Useful tools for protocol testing include MCP Inspector for interactive inspection, MCP SDK test utilities for protocol conformance, and standard JSON Schema 2020-12 validators.
+Use MCP Inspector for interactive checks, MCP SDK test utilities for protocol conformance, and a standard JSON Schema 2020-12 validator for schema checks.
 
-## Agent tests: real-world usage {#agent-tests-real-world-usage}
+## Agent tests for real-world usage {#agent-tests-real-world-usage}
 
-Test with real language-model agents to confirm that your tools work in practice. Agent tests verify four behaviors:
+Test with real language-model agents to confirm that your tools work in practice. Agent tests verify 4 behaviors:
 
 - **Tool selection.** Given a user request, the agent chooses the right tool.
 - **Parameter extraction.** The agent extracts valid arguments from user input.
 - **Multi-step workflows.** The agent chains tool calls to complete multi-step tasks.
-- **Error recovery.** When a tool returns `isError: true`, the agent retries appropriately or informs the user.
+- **Error recovery.** When a tool returns `isError: true`, the agent retries the call or reports the error to the user.
 
 ??? example "Agent test examples"
 
@@ -238,25 +238,25 @@ Test with real language-model agents to confirm that your tools work in practice
         ]
     ```
 
-Include five scenario types in your agent test suite: happy path requests, ambiguous input, multi-step tasks, validation error recovery, and high-priority edge cases.
+Cover 5 scenario types in your agent test suite: happy-path requests, ambiguous input, multi-step tasks, validation-error recovery, and high-priority edge cases.
 
 ## Testing strategy {#testing-strategy}
 
 Build test coverage layer by layer:
 
-1. **Run unit tests on every commit** to verify business rules, input validation, and error handling quickly.
-2. **Run protocol tests on every commit** to verify `server/discover`, tool schemas, header validation, and authentication rejection.
-3. **Run agent tests on pull requests or nightly builds** to catch description ambiguity, parameter extraction errors, and workflow regressions.
+1. **Run unit tests on every commit.** Verify business rules, input validation, and error handling.
+2. **Run protocol tests on every commit.** Verify `server/discover`, tool schemas, header validation, and authentication rejection.
+3. **Run agent tests on pull requests or nightly builds.** Catch description ambiguity, parameter extraction errors, and workflow regressions.
 
 When an agent test fails, check unit and protocol tests first. If lower layers pass, inspect tool descriptions, schema clarity, and total tool count.
 
 ## Testing checklist
 
-Verify these items before promoting an MCP server to production:
+Verify these items before you promote an MCP server to production:
 
-- [ ] Unit tests cover input validation, business guardrails, and sanitized error paths on every commit.
-- [ ] Protocol tests verify `server/discover`, `_meta` requirements, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, HTTP 401 on missing or wrong-audience tokens, and HTTP 403 on insufficient scope (MCP-01, MCP-02, MCP-06).
-- [ ] Agent tests validate tool selection, parameter extraction, and error recovery on representative prompts.
+- [ ] Run unit tests on every commit to cover input validation, business guardrails, and sanitized error paths.
+- [ ] Run protocol tests to verify `server/discover`, `_meta` requirements, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, HTTP 401 on missing or wrong-audience tokens, and HTTP 403 on insufficient scope (MCP-01, MCP-02, MCP-06).
+- [ ] Run agent tests on representative prompts to validate tool selection, parameter extraction, and error recovery.
 
 ## Related risks and next steps
 
