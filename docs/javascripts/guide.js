@@ -340,31 +340,45 @@
   // blocks only on devices with hover and none to its table wrappers, so each page view marks both. Sizes change
   // as fonts load and screens rotate; the resize check waits a frame so it lands after Material's own.
   var SCROLLERS = ".md-typeset pre > code, .md-typeset__scrollwrap";
+
+  // Reads every width before it writes any tab stop, so marking a long page costs one layout, not one per block.
+  function markScrollers(elements) {
+    var wide = elements.map(function (element) {
+      return element.scrollWidth > element.clientWidth;
+    });
+    elements.forEach(function (element, index) {
+      if (wide[index]) element.tabIndex = 0;
+      else element.removeAttribute("tabindex");
+    });
+  }
+
   var resizes = window.ResizeObserver
     ? new ResizeObserver(function (entries) {
         requestAnimationFrame(function () {
-          entries.forEach(function (entry) {
-            markScroller(entry.target);
-          });
+          markScrollers(
+            entries.map(function (entry) {
+              return entry.target;
+            })
+          );
         });
       })
     : null;
 
-  function markScroller(element) {
-    if (element.scrollWidth > element.clientWidth) element.tabIndex = 0;
-    else element.removeAttribute("tabindex");
-  }
-
-  function markScrollers() {
-    document.querySelectorAll(SCROLLERS).forEach(function (element) {
-      markScroller(element);
-      if (resizes) resizes.observe(element);
-    });
+  // A ResizeObserver reports each element once when observing starts, so that first report does the marking.
+  function watchScrollers() {
+    var elements = Array.prototype.slice.call(document.querySelectorAll(SCROLLERS));
+    if (resizes) {
+      elements.forEach(function (element) {
+        resizes.observe(element);
+      });
+    } else {
+      markScrollers(elements);
+    }
   }
 
   function onPage() {
     render();
-    markScrollers();
+    watchScrollers();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {
       button.hidden = !navigator.clipboard;
     });
