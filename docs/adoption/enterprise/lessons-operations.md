@@ -71,30 +71,24 @@ Keep experimental or internal-only tools hidden from default discovery so agents
   "timestamp": "2026-11-26T10:30:00Z",
   "correlation_id": "abc-123-def-456",
   "agent_id": "sales-copilot-01",
-  "user": {
-    "oid": "00000000-0000-0000-0000-000000000001",
-    "upn": "alice@contoso.com",
-    "roles": ["sales.read"]
+  "user_id": "00000000-0000-0000-0000-000000000001",
+  "user_upn": "alice@contoso.com",
+  "user_roles": ["sales.read"],
+  "mcp_method": "tools/call",
+  "mcp_name": "get_customer_details",
+  "tool_version": "1.2.0",
+  "redacted_params": {
+    "customer_id": "12345"
   },
-  "tool": {
-    "name": "get_customer_details",
-    "version": "1.2.0",
-    "redacted_params": {
-      "customer_id": "12345"
-    },
-    "result_status": "success",
-    "response_size_bytes": 2048,
-    "duration_ms": 145
-  },
-  "context": {
-    "state_handle": "handle-789",
-    "previous_tools": ["search_customers", "get_customer_details"],
-    "prompt_hash": "sha256-placeholder"
-  },
-  "security": {
-    "filtered": false,
-    "approval_required": false
-  }
+  "http_status": 200,
+  "jsonrpc_error_code": null,
+  "response_size_bytes": 2048,
+  "duration_ms": 145,
+  "state_handle": "handle-789",
+  "previous_tools": ["search_customers", "get_customer_details"],
+  "prompt_hash": "sha256-placeholder",
+  "filtered": false,
+  "approval_required": false
 }
 ```
 
@@ -160,7 +154,7 @@ Configure [[svc:sentinel]] alerts for high per-user invocation rates (more than 
 
 - **Threat modeling:** Map trust boundaries between agents, MCP servers, and backends before deployment.
 - **Adversarial testing:** Test hidden instruction overrides, unauthorized admin tool requests, secret exfiltration attempts, multi-tool chaining, and SQL or command injection payloads in tool arguments.
-- **Continuous integration and delivery scanning:** Run static code analysis, container image vulnerability scanning, secret scanning, dependency scanning, and infrastructure-as-code scanning on every build.
+- **Continuous integration and delivery scanning:** Run static code analysis, secret scanning, and dependency scanning (see [[risk:MCP04]]) on every build. Scan Azure Container Registry images with [[cap:defender-containers-vulnerability-assessment]] and scan templates with [[cap:defender-devops-iac-scanning]].
 - **Continuous red teaming:** Re-run adversarial suites on every new tool release and conduct quarterly MCP red-team exercises.
 
 Verify eight threat classes before production launch: prompt injection, command injection, tool poisoning, privilege escalation, authorization bypass, token leakage in logs or errors, external data exfiltration, and rate-limit evasion.
@@ -171,7 +165,7 @@ Verify eight threat classes before production launch: prompt injection, command 
 
 **Why it matters:** Unannounced schema changes break connected agents and remove any clean rollback path when a release introduces a security regression.
 
-**Azure approach:** Tag images with semantic versions (`crm-mcp:1.2.0`), pin production deployments by image digest (`@sha256:...`), run parallel versions during rollouts on [[svc:container-apps]], and publish version histories and deprecation notices in [[svc:api-center]]. Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
+**Azure approach:** Tag images with semantic versions (`crm-mcp:1.2.0`), pin production deployments by image digest (`@sha256:...`), shift traffic gradually between active revisions with [[cap:container-apps-traffic-splitting]], and publish version histories and deprecation notices in [[svc:api-center]]. Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
 
 ## Enforce strict network boundaries
 

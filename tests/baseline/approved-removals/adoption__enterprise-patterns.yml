@@ -1734,3 +1734,24 @@
 - page: /adoption/enterprise-patterns/
   sentence: '| summarize Invocations = count() by tool_name'
   reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"tool": {'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"name": "get_customer_details",'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"version": "1.2.0",'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"result_status": "success",'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"duration_ms": 145'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"context": {'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"security": {'
+  reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
