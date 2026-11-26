@@ -123,6 +123,10 @@ TOKENS: dict[str, Callable[[Context, str], str]] = {
 }
 
 
+CARD_SERVICES = 3
+"""Service chips a home page risk card shows before it summarizes the rest; the risk matrix lists them all."""
+
+
 def risk_grid(ctx: Context, _: str | None) -> str:
     cards = [
         {
@@ -131,7 +135,8 @@ def risk_grid(ctx: Context, _: str | None) -> str:
             "href": ctx.page.link(risk["page"]),
             "coverage": risk["coverage"],
             "badge": coverage_badge(ctx, risk),
-            "services": [service_chip(ctx, service_id, linked=False) for service_id in risk["services"]],
+            "services": [service_chip(ctx, service_id, linked=False) for service_id in risk["services"][:CARD_SERVICES]],
+            "more": max(0, len(risk["services"]) - CARD_SERVICES),
             "lab": any(lab for _, lab in ctx.guide.camps_for(risk["id"])),
         }
         for risk in ctx.guide.risks.values()

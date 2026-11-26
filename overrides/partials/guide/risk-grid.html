@@ -10,6 +10,9 @@
 {% for chip in card.services %}
 <li>{% include "chip.html" %}</li>
 {% endfor %}
+{% if card.more %}
+<li><span class="g-chip g-chip--more">+{{ card.more }} more</span></li>
+{% endif %}
 </ul>
 {% endif %}
 {% if card.lab %}
