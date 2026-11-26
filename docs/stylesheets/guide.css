@@ -1079,7 +1079,8 @@ body {
   color: var(--guide-fg);
 }
 
-.md-typeset .tabbed-labels::before {
+/* Material's sliding indicator rule is scoped under .js, so this selector matches its weight. */
+.md-typeset .tabbed-set > .tabbed-labels::before {
   height: 2px;
   background: var(--guide-accent);
 }
@@ -1093,7 +1094,26 @@ body {
 .md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6),
 .md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7),
 .md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8) {
+  --g-tab-mark: var(--guide-accent);
   color: var(--guide-fg);
+}
+
+/* On a phone every label stays in view: the labels wrap instead of scrolling behind arrow buttons, and the
+   selected one carries its own bar in place of the sliding indicator. */
+@container g-content (max-width: 30rem) {
+  .md-typeset .tabbed-labels {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .md-typeset .tabbed-set > .tabbed-labels::before,
+  .md-typeset .tabbed-control {
+    display: none;
+  }
+
+  .md-typeset .tabbed-labels > label {
+    box-shadow: inset 0 -2px 0 var(--g-tab-mark, transparent);
+  }
 }
 
 .md-typeset .tabbed-content {
