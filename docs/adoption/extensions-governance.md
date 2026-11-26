@@ -9,22 +9,22 @@ journey: govern
 
 <!-- guide:journey -->
 
-**Who this is for.** Platform architects, security reviewers, and governance leads who run MCP servers on Azure. After reading this page, you can:
+**Who this is for.** This page is for platform architects, security reviewers, and governance leads who run MCP servers on Azure. After reading this page, you can:
 
-1. Define a production policy for MCP extension lifecycle stages and documented exceptions.
-2. Inventory approved MCP servers and their declared extensions in Azure API Center.
-3. Track specification deprecation windows and schedule migrations before removal eligibility dates.
+- Define a production policy for MCP extension lifecycle stages and documented exceptions.
+- Inventory approved MCP servers and their declared extensions in Azure API Center.
+- Track specification deprecation windows and schedule migrations before removal eligibility dates.
 
 ## How MCP extensions work
 
-Model Context Protocol (MCP) specification 2026-07-28 introduced the `extensions` capability field through Specification Enhancement Proposal (SEP) SEP-2133, merged on 2026-01-26. Clients and servers negotiate extensions explicitly on each interaction rather than enabling optional behavior by default.
+Model Context Protocol (MCP) specification 2026-07-28 introduced the `extensions` capability field through SEP-2133 (a Specification Enhancement Proposal), merged on 2026-01-26. Clients and servers negotiate extensions explicitly on each interaction rather than enabling optional behavior by default.
 
 An MCP extension uses a vendor-prefixed identifier in the format `{vendor-prefix}/{extension-name}`:
 
 - Official extensions maintained by the MCP project use `io.modelcontextprotocol` as the prefix, such as `io.modelcontextprotocol/tasks` and `io.modelcontextprotocol/enterprise-managed-authorization`.
 - Third-party extensions use a reversed domain name controlled by the vendor.
 
-Clients declare supported extensions inside `_meta.clientCapabilities.extensions` on every request. Servers advertise the extensions they support in [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) responses. Extensions are disabled by default at every stage and require explicit developer opt-in on both sides. See the [MCP Extensions overview](https://modelcontextprotocol.io/extensions/overview) for the live list of official extensions.
+Clients declare supported extensions in `_meta["io.modelcontextprotocol/clientCapabilities"].extensions` on every request. Servers advertise the extensions they support in [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) responses. Extensions are disabled by default at every stage and require explicit developer opt-in on both sides. See the [MCP Extensions overview](https://modelcontextprotocol.io/extensions/overview) for the live list of official extensions.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -42,20 +42,20 @@ Clients declare supported extensions inside `_meta.clientCapabilities.extensions
 
 Two official extensions need extra care on Azure:
 
-- **Enterprise-Managed Authorization.** The MCP project declared `io.modelcontextprotocol/enterprise-managed-authorization` Stable on 2026-06-18 and published its dated 2026-07-28 revision on 2026-10-23. That stage reflects MCP maturity, not Microsoft Entra ID support. See [Enterprise patterns](enterprise-patterns.md) for current Entra ID alternatives. Status: [[cap:entra-ema-id-jag]]
+- **Enterprise-Managed Authorization.** The MCP project declared `io.modelcontextprotocol/enterprise-managed-authorization` Stable on 2026-06-18 and published its dated 2026-07-28 revision on 2026-10-23. That stage reflects MCP maturity, not Microsoft Entra ID support. Microsoft Entra ID support is [[cap:entra-ema-id-jag]]. See [Enterprise-Managed Authorization](enterprise/identity-and-governance.md#enterprise-managed-authorization) for alternatives on Azure.
 - **MCP Tasks.** `io.modelcontextprotocol/tasks` is Beta in the MCP project, so a strict policy that allows only Stable extensions excludes it. Status on Microsoft Foundry: [[cap:foundry-mcp-tasks]]
 
 ## Production extension policy
 
 Enforce a default-deny posture for MCP extensions across all production environments:
 
-1. **Allow only reviewed Stable extensions.** Require a security review before enabling any Stable extension in a production MCP server or MCP host. Verify sandbox and content security controls for client-facing extensions such as MCP Apps, which runs in a sandboxed iframe configured with `_meta.ui.csp`.
-2. **Require documented exceptions for Beta extensions.** When a workload needs a Beta extension such as `io.modelcontextprotocol/tasks`, record an exception with an owner, a review date, and compensating controls. For Tasks, enforce the two specification requirements from SEP-2663: generate unguessable task IDs with sufficient entropy, and run authentication and authorization checks on every `tasks/get`, `tasks/update`, and `tasks/cancel` request. Add guide-recommended time-to-live limits and polling rate limits even though the extension specification leaves them optional. See [Development best practices](development-best-practices.md) for implementation details.
-3. **Block Experimental and unreviewed vendor extensions.** Reject Experimental extensions in production builds. Require any third-party `{vendor-prefix}/{extension-name}` extension to publish its source specification, security model, and deprecation commitment before review.
+- **Allow only reviewed Stable extensions.** Require a security review before enabling any Stable extension in a production MCP server or MCP host. Verify sandbox and content security controls for client-facing extensions such as MCP Apps, which runs in a sandboxed iframe configured with `_meta.ui.csp`.
+- **Require documented exceptions for Beta extensions.** When a workload needs a Beta extension such as `io.modelcontextprotocol/tasks`, record an exception with an owner, a review date, and compensating controls. For Tasks, enforce the two specification requirements from SEP-2663: generate unguessable task IDs with sufficient entropy, and run authentication and authorization checks on every `tasks/get`, `tasks/update`, and `tasks/cancel` request. Add guide-recommended time-to-live limits and polling rate limits even though the extension specification leaves them optional. See [Tasks extension security](build/tasks-security.md) for implementation details.
+- **Block Experimental and unreviewed vendor extensions.** Reject Experimental extensions in production builds. Require any third-party `{vendor-prefix}/{extension-name}` extension to publish its source specification, security model, and deprecation commitment before review.
 
 ## Inventory extensions in Azure API Center
 
-Use Azure API Center as your private registry of approved remote and local MCP servers. Follow the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) to record each server's runtime URL or package metadata, environment, owner, and the list of `extensions` returned by its `server/discover` endpoint.
+Use Azure API Center as your private registry of approved remote and local MCP servers. Register each server as the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) shows. Record its owner and the `extensions` its `server/discover` response advertises alongside the entry.
 
 Pair the inventory with catalog discovery and runtime enforcement:
 
@@ -67,7 +67,7 @@ Pair the inventory with catalog discovery and runtime enforcement:
 
 !!! warning "Platform limits on registry and extension enforcement"
 
-    Azure API Center provides an enterprise inventory, not a runtime extension firewall. Neither API Center nor Foundry exposes a tenant-wide "allow all" MCP switch to turn off. The "Restrict MCP access to registry servers" policy belongs to [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-mcp-server-access), and Visual Studio Code uses the `chat.mcp.access` setting.
+    Azure API Center provides an enterprise inventory, not a runtime extension firewall. Neither API Center nor Foundry exposes a tenant-wide "allow all" MCP switch to turn off. The "Restrict MCP access to registry servers" policy belongs to [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/restrict-based-on-registry) (public preview in GitHub), and Visual Studio Code uses the `chat.mcp.access` setting.
 
     Do not treat presence in the public [MCP Registry](https://modelcontextprotocol.io/registry/about) as security approval. The public registry is in preview and follows a [minimal moderation policy](https://modelcontextprotocol.io/registry/moderation-policy) that removes only illegal content, malware, spam, and broken servers. Vulnerable servers remain listed.
 
@@ -78,9 +78,9 @@ Specification 2026-07-28 introduced a formal [feature lifecycle and deprecation 
 | Feature or transport | Status in 2026-07-28 | Earliest removal eligibility | Required action |
 |---|---|---|---|
 | HTTP plus Server-Sent Events | Deprecated since 2025-03-26, reclassified by SEP-2596 | Eligible now (3 months after SEP-2596 reached Final on 2026-05-18) | Migrate to Streamable HTTP immediately |
-| Dynamic Client Registration (DCR) | Deprecated in 2026-07-28 | First revision released on or after 2027-07-28 (first planned target is 2027-09-28) | Plan migration to Client ID Metadata Documents (CIMD) or pre-registration |
-| Roots, Sampling, and Logging | Deprecated in 2026-07-28 (SEP-2577) | First revision released on or after 2027-07-28 (first planned target is 2027-09-28) | Replace server-initiated calls with Multi Round-Trip Requests (MRTR) and per-request `_meta` log levels |
-| `initialize`, `Mcp-Session-Id`, Server-Sent Events resumability, `ping`, `logging/setLevel` | Removed in 2026-07-28 (SEP-2567, SEP-2575) | Already removed | Upgrade servers that require `initialize` (older 2025-11-25 revision) and implement `server/discover` |
+| Dynamic Client Registration (DCR) | Deprecated in 2026-07-28 | First revision released on or after 2027-07-28 (the first release targeted on or after that date is 2027-09-28) | Plan migration to Client ID Metadata Documents (CIMD) or pre-registration |
+| Roots, Sampling, and Logging | Deprecated in 2026-07-28 (SEP-2577) | First revision released on or after 2027-07-28 (the first release targeted on or after that date is 2027-09-28) | Roots: pass directories or files through tool parameters, resource URIs, or server configuration. Sampling: call LLM provider APIs directly. Logging: log to `stderr` for `stdio` servers and use OpenTelemetry |
+| `initialize`, `Mcp-Session-Id`, Server-Sent Events resumability, `ping`, `logging/setLevel` | Removed in 2026-07-28 (`initialize` and `Mcp-Session-Id` by SEP-2567 and SEP-2575) | Already removed | Upgrade servers that require `initialize` (2025-11-25 or older revision) and implement `server/discover` |
 
 !!! warning "Security exception to the 12-month window"
 
@@ -89,6 +89,8 @@ Specification 2026-07-28 introduced a formal [feature lifecycle and deprecation 
 Follow [Migration guidance](migration-guidance.md) to implement `server/discover`, pin supported protocol versions, and test `UnsupportedProtocolVersionError` (`-32022`) handling across your fleet.
 
 ## Governance checklist
+
+Verify these controls before approving MCP extensions for production:
 
 - [ ] Publish a written policy that permits only reviewed Stable MCP extensions in production and blocks Experimental extensions.
 - [ ] Require a time-bound exception with an owner and compensating controls for any Beta extension, including `io.modelcontextprotocol/tasks`.
@@ -103,5 +105,5 @@ Follow [Migration guidance](migration-guidance.md) to implement `server/discover
 - [[risk:MCP04]] for supply-chain controls over third-party servers and extensions.
 - [[risk:MCP09]] for preventing shadow MCP servers and unapproved endpoints.
 - [[risk:MCP02]] for restricting tool and extension privileges.
-- [[risk:MCP07]] for authentication, CIMD, and Enterprise-Managed Authorization controls.
+- [[risk:MCP07]] for authentication and CIMD controls.
 
