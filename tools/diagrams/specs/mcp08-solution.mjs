@@ -1,14 +1,15 @@
 export default {
   title: 'Correlated MCP telemetry, immutable storage, and SIEM detection on Azure',
-  description: 'An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage WORM and feeds alerts and Kusto queries to Microsoft Sentinel and Microsoft Defender XDR.',
+  description: 'An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, Azure API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Defender for Cloud alerts reach Microsoft Defender XDR.',
   grid: `
     client   apim     mcp
     entra    .        flow
-    worm     monitor  siem
+    monitor  monitor  monitor
+    worm     .        siem
   `,
   narrow: `
-    client   .
     entra    .
+    client   .
     apim     .
     mcp      .
     flow     .
@@ -19,11 +20,11 @@ export default {
   nodes: [
     { id: 'client', label: 'MCP client', sublabel: 'W3C traceparent', role: 'actor' },
     { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Sign-in and audit logs', role: 'control' },
-    { id: 'apim', label: 'API Management', sublabel: 'Gateway telemetry', role: 'control' },
+    { id: 'apim', label: 'Azure API Management', sublabel: 'Gateway telemetry', role: 'control' },
     { id: 'mcp', label: 'MCP server', sublabel: 'OpenTelemetry traces' },
     { id: 'flow', label: 'Network flow logs', sublabel: 'Traffic Analytics', role: 'control' },
-    { id: 'monitor', label: 'Log Analytics', sublabel: 'Application Insights', role: 'control' },
-    { id: 'worm', label: 'Azure Storage WORM', sublabel: 'Immutable log archive', role: 'data' },
+    { id: 'monitor', label: 'Log Analytics and Application Insights', sublabel: 'Central workspace', role: 'control' },
+    { id: 'worm', label: 'Immutable Azure Storage', sublabel: 'Immutable log archive', role: 'data' },
     { id: 'siem', label: 'Sentinel and Defender XDR', sublabel: 'Alerts and response', role: 'control' },
   ],
   zones: [
