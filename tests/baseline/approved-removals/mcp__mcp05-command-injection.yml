@@ -35,6 +35,9 @@
   sentence: "Because AI agents construct these commands based on natural language requests, attackers can craft prompts that result in dangerous command strings."
   reason: "rewritten: Restated in Understanding the risk to include both natural-language prompts and external documents."
 - page: /mcp/mcp05-command-injection/
+  sentence: "Command injection cannot be reliably prevented by inspection alone."
+  reason: "rewritten: converted to active voice 'Input inspection alone cannot reliably prevent command injection.' in The Azure solution"
+- page: /mcp/mcp05-command-injection/
   sentence: "Azure mitigates this risk through secure execution boundaries, isolation, and layered detection, with input inspection used only as a supporting signal."
   reason: "rewritten: Updated in The Azure solution to include runtime isolation and gateway validation alongside the control table."
 - page: /mcp/mcp05-command-injection/
