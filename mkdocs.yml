@@ -129,6 +129,7 @@ hooks:
 extra_css:
   - stylesheets/tokens.css
   - stylesheets/guide.css
+  - stylesheets/print.css
 
 extra:
   guide_site:
