@@ -1,0 +1,3 @@
+# Adoption
+
+<!-- guide:stub -->

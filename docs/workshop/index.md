@@ -4,7 +4,7 @@
 
 Ready to put the OWASP MCP Top 10 security guidance into practice? The **MCP Security Workshop** provides hands-on labs and exercises that walk through implementing secure MCP servers on Azure.
 
-![MCP Security Workshop](https://azure-samples.github.io/sherpa/images/sherpa-mcp-workshop.png)
+![MCP Security Workshop](sherpa-mcp-workshop.webp)
 
 The workshop is open source and designed for both individual learning and team training sessions.
 
@@ -38,7 +38,7 @@ To complete the workshop exercises, you'll need:
 
 ## Getting Started
 
-1. **Read the Guide**: Review the [OWASP MCP Top 10](index.md#owasp-mcp-top-10) sections relevant to the labs you want to complete
+1. **Read the Guide**: Review the [OWASP MCP Top 10](../index.md#owasp-mcp-top-10) sections relevant to the labs you want to complete
 2. **Access the Workshop**: Visit [azure-samples.github.io/sherpa](https://azure-samples.github.io/sherpa/)
 3. **Follow the Labs**: Complete the hands-on exercises at your own pace
 4. **Apply to Production**: Use the patterns and code from the workshop as templates for your own MCP deployments
@@ -55,5 +55,5 @@ The workshop is continuously evolving based on community feedback and emerging p
 **Next Steps:**
 
 - **Start the Workshop**: [azure-samples.github.io/sherpa](https://azure-samples.github.io/sherpa/)
-- **Review Security Patterns**: [Enterprise Patterns & Lessons Learned](adoption/enterprise-patterns.md)
-- **Back to Home**: [OWASP MCP Top 10 Guide](index.md)
+- **Review Security Patterns**: [Enterprise Patterns & Lessons Learned](../adoption/enterprise-patterns.md)
+- **Back to Home**: [OWASP MCP Top 10 Guide](../index.md)

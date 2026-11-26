@@ -54,25 +54,39 @@ exclude_docs: |
   /diagrams/manifest.json
 
 nav:
+  # The home page keeps a label: inside a section, MkDocs no longer treats it as the
+  # homepage, which repeats the site name in its <title>.
   - Home: index.md
-  - MCP Adoption Strategy:
-      - When to Use MCP: adoption/when-to-use-mcp.md
-      - Migration Guidance: adoption/migration-guidance.md
-      - Development Best Practices: adoption/development-best-practices.md
-      - Deployment Patterns: adoption/deployment-architecture.md
-      - Enterprise Patterns & Lessons Learned: adoption/enterprise-patterns.md
+  - Start here:
+      - start/index.md
+      - start/baseline.md
+      - whats-new.md
+      - glossary.md
+  - Adoption:
+      - adoption/index.md
+      - adoption/when-to-use-mcp.md
+      - adoption/migration-guidance.md
+      - adoption/development-best-practices.md
+      - adoption/deployment-architecture.md
+      - adoption/enterprise-patterns.md
+      - adoption/extensions-governance.md
   - OWASP MCP Top 10:
-      - 1 - Token Mismanagement and Secret Exposure: mcp/mcp01-token-mismanagement.md
-      - 2 - Privilege Escalation via Scope Creep: mcp/mcp02-privilege-escalation.md
-      - 3 - Tool Poisoning: mcp/mcp03-tool-poisoning.md
-      - 4 - Software Supply Chain Attacks & Dependency Tampering: mcp/mcp04-supply-chain.md
-      - 5 - Command Injection & Execution: mcp/mcp05-command-injection.md
-      - 6 - Intent Flow Subversion: mcp/mcp06-prompt-injection.md
-      - 7 - Insufficient Authentication & Authorization: mcp/mcp07-authz.md
-      - 8 - Lack of Audit & Telemetry: mcp/mcp08-telemetry.md
-      - 9 - Shadow MCP Servers: mcp/mcp09-shadow-servers.md
-      - 10 - Context Injection & Over-Sharing: mcp/mcp10-context-oversharing.md
-  - MCP Security Workshop: workshop.md
+      - mcp/index.md
+      - mcp/mcp01-token-mismanagement.md
+      - mcp/mcp02-privilege-escalation.md
+      - mcp/mcp03-tool-poisoning.md
+      - mcp/mcp04-supply-chain.md
+      - mcp/mcp05-command-injection.md
+      - mcp/mcp06-prompt-injection.md
+      - mcp/mcp07-authz.md
+      - mcp/mcp08-telemetry.md
+      - mcp/mcp09-shadow-servers.md
+      - mcp/mcp10-context-oversharing.md
+      - mcp/crosswalk.md
+      - mcp/incidents.md
+      - tools/security-review-skill.md
+  - Workshop:
+      - workshop/index.md
 
 plugins:
   - search

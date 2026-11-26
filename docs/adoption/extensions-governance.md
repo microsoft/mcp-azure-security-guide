@@ -1,0 +1,3 @@
+# Extensions governance
+
+<!-- guide:stub -->
