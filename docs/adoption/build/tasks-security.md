@@ -13,7 +13,7 @@ journey: build
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 moves Tasks out of the core specification into the `io.modelcontextprotocol/tasks` MCP extension under SEP-2663, a Specification Enhancement Proposal (SEP). The extension replaces blocking `tasks/result` calls with `tasks/get` polling, adds `tasks/update`, keeps `tasks/cancel`, and removes `tasks/list`. Task responses use `resultType: "task"`. See [What's new](../../whats-new.md) and the [MCP Tasks extension overview](https://modelcontextprotocol.io/extensions/tasks/overview).
+    Model Context Protocol (MCP) specification 2026-07-28 moves Tasks out of the core specification into the `io.modelcontextprotocol/tasks` MCP extension under SEP-2663. The extension replaces blocking `tasks/result` calls with `tasks/get` polling, adds `tasks/update`, keeps `tasks/cancel`, and removes `tasks/list`. Task responses use `resultType: "task"`. See [What's new](../../whats-new.md) and the [MCP Tasks extension overview](https://modelcontextprotocol.io/extensions/tasks/overview).
 
 ## Extension stage and opt-in rules
 
