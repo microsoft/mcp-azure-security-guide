@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field
+from itertools import count
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +57,8 @@ class PageContext:
     """Title of the page's nav section, the default banner eyebrow."""
     link: Callable[..., str]
     """link(docs_path, fragment="") returns the URL of a page or file relative to this page."""
+    counter: Iterator[int] = field(default_factory=lambda: count(1))
+    """Numbers element ids that must be unique within the page, such as capability note popovers."""
 
 
 @dataclass(frozen=True)
