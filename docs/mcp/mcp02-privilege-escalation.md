@@ -11,7 +11,7 @@ risk: MCP02
 - Enforce per-server tool allowlists and blocklists with [[svc:ai-gateway]] instead of relying on server-wide [[svc:apim]] policies.
 - Restrict [[svc:azure-mcp-server]] to the minimum namespaces or tools and enable read-only mode whenever write access is unnecessary.
 - Reject mismatches between `Mcp-Method` or `Mcp-Name` headers and the JSON-RPC request body with HTTP 400 and error `-32020` at the MCP server.
-- Set maximum expiration periods on elevated role assignments and run recurring [[cap:entra-access-reviews]].
+- Make elevated role assignments eligible and time-bound with [[cap:entra-pim-azure-resources]], and run recurring [[cap:entra-access-reviews]].
 
 ## Real-world scenario
 
@@ -61,7 +61,7 @@ Expose explicit, capability-based delegated permission scopes in Microsoft Entra
 
 Assign each autonomous agent its own identity with [[svc:entra-agent-id]] instead of sharing a traditional service principal across agents. Agent identities are single-tenant service principals with an `agent` subtype. Group related agents under an agent identity blueprint so a single Conditional Access policy covers every identity created from that blueprint. Conditional Access for agents requires Microsoft 365 E7, or Microsoft Agent 365 plus Microsoft Entra ID P1 or Microsoft 365 E3. Agent-identity Conditional Access policies do not cover delegated on-behalf-of user requests, which follow the signed-in user's policies.
 
-Enforce time-bound elevated role assignments so high-privilege access expires automatically instead of persisting as standing privilege. Use [[cap:entra-pim-azure-resources]] to configure eligible assignments for built-in and custom Azure resource roles at resource scope that operators activate just in time. Users with eligible or time-bound assignments, approvers, and reviewers need Microsoft Entra ID P2 or Microsoft Entra ID Governance licenses. Bind access tokens to the calling workload identity and isolate each MCP server in its own sandboxed compute environment, such as a dedicated container or session pool, so a compromised server cannot reach neighboring workloads.
+Enforce time-bound elevated role assignments so high-privilege access expires automatically instead of persisting as standing privilege. Use [[cap:entra-pim-azure-resources]] to make built-in and custom Azure resource role assignments eligible at resource scope. Operators then activate them just in time. Give each agent its own Entra Agent ID identity, as described above, so a stolen token acts only as that agent. Run each MCP server in its own container, and apply the rules in Network security so a compromised server cannot reach other workloads.
 
 ### Gateway tool controls and API Management limits
 
@@ -91,10 +91,10 @@ Encode MCP role assignments, scope mappings, and tool allowlists as policy-as-co
 
 Place MCP servers and downstream data stores inside a [[svc:virtual-network]] and expose backends through a [[svc:private-link]] so callers cannot bypass gateway token checks or tool allowlists. Separate read-only MCP servers from write-capable MCP servers across distinct endpoints or subnets so network rules reinforce your scope boundaries.
 
-Restrict inbound traffic to the MCP server subnet according to your gateway service and tier:
+Configure the network security group on the MCP server subnet according to your gateway service and tier:
 
-- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection with network security groups, Premium v2 supports injection into a delegated subnet, and Standard v2 and Premium v2 support outbound-only virtual network integration. Developer, Basic, Standard, and Premium tiers have static public IP addresses, while Consumption and the v2 tiers have no deterministic IP address.
-- **Azure AI Gateway.** Azure AI Gateway is a separate service from API Management and documents no outbound IP address or service tag to allow-list in a network security group. To route gateway-to-backend traffic through your network security groups and routes, use [[cap:ai-gateway-vnet-integration]] with a dedicated `/27` or larger subnet delegated to `Microsoft.App/environments` in the same subscription and region.
+- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection, and Premium v2 supports injection into a delegated subnet. Standard v2 and Premium v2 also support outbound-only virtual network integration. When you use virtual network injection or integration, allow inbound traffic only from the API Management subnet or integration subnet. Without virtual network connectivity, allow the static public IP address of the classic Developer, Basic, Standard, or Premium tier. Consumption and the v2 tiers have no deterministic IP address, so you can allow only the Azure region's IP ranges.
+- **Azure AI Gateway.** Azure AI Gateway is a separate service from API Management and documents no outbound IP address or service tag to allow-list. Enable [[cap:ai-gateway-vnet-integration]] and allow inbound traffic only from the delegated integration subnet.
 
 ## Implement
 
@@ -102,7 +102,7 @@ Apply these controls together. Enforce server-wide token and scope checks at the
 
 === "API Management policy"
 
-    Attach this policy in the `<inbound>` section of your MCP server API in Azure API Management to validate the token audience, client application, and required `scp` claim for the server. Replace the placeholders with your tenant, client, and audience values, and test the `scp` claim check against a real token from your tenant.
+    Attach this policy in the `<inbound>` section of your MCP server API in Azure API Management to validate the token audience, client application, and required `scp` claim for delegated user calls. For autonomous agents that present app-only tokens, check the `roles` claim instead of `scp`, or expose a separate API for app-only callers. Replace the placeholders with your tenant, client, and audience values, and test the claim check against a real token from your tenant.
 
     ```xml
     <inbound>
@@ -144,14 +144,18 @@ Apply these controls together. Enforce server-wide token and scope checks at the
 
 === "Python"
 
-    Validate `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and any `Mcp-Param-*` headers against the parsed JSON-RPC body before checking per-tool scopes. Pass `headers` as a case-insensitive mapping (the helper normalizes header names to lowercase). Reject a missing `_meta` protocol version with HTTP 400 and `-32602`, reject any header-body mismatch with HTTP 400 and `-32020`, and return HTTP 403 with a `WWW-Authenticate` step-up challenge when a caller lacks the required scope.
+    Validate `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and any `Mcp-Param-*` headers against the parsed JSON-RPC body before checking per-tool scopes. Pass `headers` as a case-insensitive mapping (the helper normalizes header names to lowercase) and pass the tool's `inputSchema` so the helper resolves each `x-mcp-header` annotation, formats booleans as lowercase `"true"` or `"false"`, and decodes Base64 sentinel values (`=?base64?...?=`). Reject a missing `_meta` protocol version with HTTP 400 and `-32602`, reject any header-body mismatch or missing annotated header with HTTP 400 and `-32020`, and return HTTP 403 with a `WWW-Authenticate` step-up challenge when a caller lacks the required scope.
 
     ```python
+    import base64
+    import binascii
     from collections.abc import Mapping
     from typing import Any
 
     INVALID_PARAMS_CODE = -32602
     HEADER_MISMATCH_CODE = -32020
+    BASE64_PREFIX = "=?base64?"
+    BASE64_SUFFIX = "?="
     NAMED_METHODS = {
         "tools/call": "name",
         "resources/read": "uri",
@@ -166,10 +170,63 @@ Apply these controls together. Enforce server-wide token and scope checks at the
     }
 
 
+    def _decode_header_value(raw: str) -> str | None:
+        """Decode an MCP Base64 header sentinel, or return None if invalid."""
+        if raw.startswith(BASE64_PREFIX) and raw.endswith(BASE64_SUFFIX):
+            encoded = raw[len(BASE64_PREFIX):-len(BASE64_SUFFIX)]
+            try:
+                return base64.b64decode(encoded, validate=True).decode("utf-8")
+            except (binascii.Error, UnicodeDecodeError):
+                return None
+        return raw
+
+
+    def _iter_x_mcp_headers(
+        schema: Mapping[str, Any],
+        prefix: tuple[str, ...] = (),
+    ) -> list[tuple[tuple[str, ...], str]]:
+        """Collect (argument_path, header_name) pairs from statically reachable properties."""
+        pairs: list[tuple[tuple[str, ...], str]] = []
+        properties = schema.get("properties")
+        if not isinstance(properties, Mapping):
+            return pairs
+        for prop_name, prop_schema in properties.items():
+            if not isinstance(prop_schema, Mapping):
+                continue
+            path = (*prefix, str(prop_name))
+            header_name = prop_schema.get("x-mcp-header")
+            if isinstance(header_name, str) and header_name:
+                pairs.append((path, f"mcp-param-{header_name.lower()}"))
+            pairs.extend(_iter_x_mcp_headers(prop_schema, path))
+        return pairs
+
+
+    def _read_path(mapping: Mapping[str, Any], path: tuple[str, ...]) -> tuple[bool, Any]:
+        """Return (found, value) for a nested argument path."""
+        current: Any = mapping
+        for segment in path:
+            if not isinstance(current, Mapping) or segment not in current:
+                return False, None
+            current = current[segment]
+        return True, current
+
+
+    def _format_param_value(value: Any) -> str | None:
+        """Format scalar JSON values per 2026-07-28 Streamable HTTP encoding rules."""
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, int):
+            return str(value)
+        if isinstance(value, str):
+            return value
+        return None
+
+
     def authorize_mcp_request(
         headers: Mapping[str, str],
         body: Mapping[str, Any],
         token_scopes: set[str],
+        input_schema: Mapping[str, Any] | None = None,
     ) -> tuple[int, dict[str, str], dict[str, Any] | None]:
         """Verify 2026-07-28 header-body consistency and per-tool scopes."""
         lower_headers = {k.lower(): v for k, v in headers.items()}
@@ -196,18 +253,29 @@ Apply these controls together. Enforce server-wide token and scope checks at the
         name_field = NAMED_METHODS.get(str(method))
         if name_field:
             expected_name = params.get(name_field)
-            if lower_headers.get("mcp-name") != expected_name:
+            raw_name = lower_headers.get("mcp-name")
+            decoded_name = _decode_header_value(raw_name) if raw_name is not None else None
+            if decoded_name is None or decoded_name != expected_name:
                 return 400, {}, {
                     "code": HEADER_MISMATCH_CODE,
                     "message": "HeaderMismatch: Mcp-Name does not match request body.",
                 }
 
-        arguments = params.get("arguments") or {}
-        lower_args = {str(k).lower(): v for k, v in arguments.items()}
-        for header_name, header_value in lower_headers.items():
-            if header_name.startswith("mcp-param-"):
-                param_key = header_name[len("mcp-param-"):]
-                if param_key not in lower_args or str(lower_args[param_key]) != header_value:
+        if method == "tools/call" and input_schema is not None:
+            arguments = params.get("arguments") or {}
+            for path, header_key in _iter_x_mcp_headers(input_schema):
+                found, arg_value = _read_path(arguments, path)
+                raw_header = lower_headers.get(header_key)
+                if not found or arg_value is None:
+                    if raw_header is not None:
+                        return 400, {}, {
+                            "code": HEADER_MISMATCH_CODE,
+                            "message": "HeaderMismatch: unexpected Mcp-Param header.",
+                        }
+                    continue
+                expected = _format_param_value(arg_value)
+                decoded = _decode_header_value(raw_header) if raw_header is not None else None
+                if expected is None or decoded is None or decoded != expected:
                     return 400, {}, {
                         "code": HEADER_MISMATCH_CODE,
                         "message": "HeaderMismatch: Mcp-Param header does not match request body.",
