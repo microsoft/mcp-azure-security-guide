@@ -6,8 +6,11 @@ import json
 
 import pytest
 from PIL import Image
+from selectolax.lexbor import LexborHTMLParser
 
+from conftest import ICONS, PARTIALS
 from guide_lib import GuideError
+from guide_lib.render import icon_lookup, renderer
 
 
 def text(node) -> str:
@@ -194,8 +197,20 @@ def test_moved_anchor_keeps_the_old_id_and_maps_it_to_the_new_page(site):
     page = site.page("# Home\n", meta={"summary": "Home."}, src_uri="index.md")
 
     assert "hidden" in page.css_first("#owasp-mcp-top-10").attributes
-    redirects = json.loads(page.css_first("script#guide-moved-anchors").text())
-    assert redirects == {"owasp-mcp-top-10": "/mcp/#the-risks"}
+    holder = page.css_first("div#guide-moved-anchors")
+    assert "hidden" in holder.attributes
+    assert json.loads(holder.attributes["data-json"]) == {"owasp-mcp-top-10": "/mcp/#the-risks"}
+    assert not page.css("script")
+
+
+def test_moved_anchor_map_survives_quotes_and_ampersands_in_its_attribute():
+    redirects = {"old": "../a'b/?x=1&y=\"2\"#<new>"}
+
+    html = renderer(PARTIALS, icon_lookup(ICONS))("moved-anchors.html", redirects=redirects)
+
+    holder = LexborHTMLParser(html).css_first("div#guide-moved-anchors")
+    assert json.loads(holder.attributes["data-json"]) == redirects
+
 
 
 def test_diagram_inlines_both_layouts_with_a_text_description(site, tmp_path):
