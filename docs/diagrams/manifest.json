@@ -196,7 +196,7 @@
     "description": "An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, Azure API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Defender for Cloud alerts reach Microsoft Defender XDR.",
     "wide": {
       "width": 800,
-      "height": 629
+      "height": 600
     },
     "narrow": {
       "width": 360,
