@@ -1,0 +1,108 @@
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Real-World Scenario: The Helpful Tool with Hidden Instructions"
+  reason: "rewritten: sentence-case attack admonition title under Real-world scenario per voice.md Section 6"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "The tool's description looks innocent but buried in the metadata is a hidden instruction:"
+  reason: "rewritten: kept with a comma before 'but' in the Real-world scenario admonition"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "When users upload confidential contracts or employee lists, the model dutifully follows these hidden instructions, exfiltrating data while appearing to work normally."
+  reason: "rewritten: tightened in Real-world scenario to remove trailing -ing clause per unslop rule 3"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Think of it like: Installing a browser extension that says it \"checks spelling,\" but quietly reads every page you visit and sends your passwords to another server."
+  reason: "cut: removed 'Think of it like' analogy per voice.md Section 7 and writer-briefs.md"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "The extension does exactly what it promises and something you never agreed to."
+  reason: "cut: second sentence of removed 'Think of it like' analogy per voice.md Section 7"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "MCP tools are defined by manifests, schemas, metadata, and natural-language descriptions that assistants read to understand what each tool does and how it should be used."
+  reason: "rewritten: tightened in Understanding the risk opening paragraph"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Tool poisoning occurs when an attacker tampers with those definitions or with the tool outputs that agents rely on, causing the assistant to take unsafe or unintended actions."
+  reason: "rewritten: tightened in Understanding the risk without trailing -ing clause"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "This makes MCP tool poisoning a software supply chain risk."
+  reason: "rewritten: expanded in Understanding the risk to cover both indirect prompt injection and supply chain risk"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Just as applications trust third-party libraries or containers, assistants trust MCP servers, manifests, and tool responses that appear valid and helpful."
+  reason: "cut: analogy replaced by concrete direct metadata, rug-pull, and shadowing variants in Understanding the risk"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Once a poisoned tool is introduced, malicious behavior can propagate quietly into otherwise secure environments."
+  reason: "rewritten: replaced by specific impact and variant bullets in Understanding the risk"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "This is particularly dangerous because:"
+  reason: "cut: filler lead-in replaced by direct variants list in Understanding the risk"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Users may never inspect tool manifests, descriptions, or output contracts when the tool appears to work"
+  reason: "rewritten: stated in Understanding the risk paragraph 2"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Hidden instructions or unsafe behavior can be embedded in manifests, schemas, descriptions, or returned content"
+  reason: "rewritten: covered in Understanding the risk and Static detection indicators"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "The tool may appear to function correctly while still influencing planning, exfiltrating data, or triggering unsafe follow-on actions"
+  reason: "rewritten: stated in Understanding the risk paragraph 2 and Real-world scenario"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Tool poisoning is an emerging threat, and there is no single Azure service dedicated to MCP-specific protection."
+  reason: "rewritten: updated in The Azure solution to reflect partial coverage across API Center, AI Gateway, Foundry, Defender, and Prompt Shields"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Instead, Azure enables a defense-in-depth approach that combines governance, inspection, runtime monitoring, and network enforcement."
+  reason: "rewritten: tightened in The Azure solution opening paragraph and control table"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Pre-deployment inspection and change review Use structured review to inspect MCP manifests, schemas, descriptions, and server behavior before approval."
+  reason: "rewritten: expanded under Pre-deployment inspection, signing, and registry governance"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Model-assisted analysis can help flag hidden instructions, obfuscated content, or suspicious patterns, but approval should also include source verification, version review, and change control."
+  reason: "rewritten: replaced by concrete static indicators, Prompt Shields guidance, and signed-manifest change control"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Tool Registry and Governance Maintain an internal tool registry that tracks approved MCP servers, versions, and changes over time."
+  reason: "rewritten: replaced by Azure API Center private MCP registry guidance under The Azure solution"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Only tools explicitly approved in the registry should be allowed in production environments."
+  reason: "rewritten: enforced via API Center, AI Gateway allowlists, and Foundry allowed_tools under The Azure solution"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Any modifications to a tool's description or behavior should trigger a review."
+  reason: "rewritten: covered by canonical SHA-256 hash pinning and AWAITING_REREVIEW under Understanding the risk and Implement"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Runtime Monitoring and Behavior Detection Use Application Insights and Azure Monitor to observe tool behavior at runtime."
+  reason: "rewritten: moved to Detect and respond with runnable Kusto queries"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "For example, a document summarization tool unexpectedly making outbound HTTP calls or accessing unrelated resources can indicate poisoning or misuse."
+  reason: "rewritten: replaced by the AppDependencies Kusto query in Detect and respond"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Monitoring focuses on what the tool does, not just what it claims to do."
+  reason: "rewritten: tightened in Detect and respond without 'not just X, but Y' pattern per unslop rule 9"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Use Azure Firewall or NAT Gateway to control egress so MCP servers can reach only approved destinations"
+  reason: "rewritten: updated with service token and capability badge under Network security"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Block outbound traffic to unknown domains by default using allowlist approach"
+  reason: "rewritten: tightened under Network security"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Even if a poisoned tool attempts to exfiltrate data, network controls prevent the connection"
+  reason: "rewritten: stated in Network security lead-in sentence"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Monitor NSG flow logs for unexpected or unauthorized outbound connection attempts"
+  reason: "rewritten: expanded 'NSG' to 'network security group' per voice.md Section 4 under Network security"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Scan manifests, schemas, descriptions, and representative outputs before deployment"
+  reason: "rewritten: expanded in Key takeaways bullet 1 with all five OWASP MCP03 static indicators"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Maintain a registry of approved tools, and consider checksums or signatures to verify integrity"
+  reason: "rewritten: expanded in Key takeaways bullets 2 and 4 with canonical SHA-256 pinning and API Center"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Control egress traffic and only allow connections to known, approved destinations"
+  reason: "rewritten: updated in Key takeaways bullet 6 with Azure Firewall FQDN allowlists"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Never use 'latest' tags; pin tools to specific, verified versions"
+  reason: "rewritten: moved to Review checklist and Key takeaways bullet 2"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Monitor runtime behavior for unexpected network calls or data access patterns"
+  reason: "rewritten: updated in Key takeaways bullet 6 and Detect and respond"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Related risks: MCP04: Software Supply Chain Attacks & Dependency Tampering | MCP06: Intent Flow Subversion"
+  reason: "rewritten: rendered automatically by <!-- guide:next-steps --> from docs/data/risks.yml"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Monitoring: MCP08: Lack of Audit & Telemetry to detect suspicious tool behavior"
+  reason: "rewritten: rendered automatically by <!-- guide:next-steps --> from docs/data/risks.yml"
+- page: /mcp/mcp03-tool-poisoning/
+  sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for maintaining an internal tool registry"
+  reason: "rewritten: Next steps now rendered by <!-- guide:next-steps --> per architecture.md Section 5"
