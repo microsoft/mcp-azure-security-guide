@@ -8,7 +8,7 @@ risk: MCP10
 
 - Bind every application state handle to the verified caller identity using a key pattern such as `{tenantId}:{userId}:{handleId}`, and expire handles with a short time to live (TTL).
 - Set `cacheScope: "private"` on user-scoped or tenant-scoped results of the six cacheable MCP methods, and never cache MCP POST responses in a shared gateway cache without tenant and user identity in the key.
-- Scope every state lookup and storage query to the verified tenant and user, using tenant-scoped Azure Managed Redis keys, Azure Cosmos DB hierarchical partition keys, and per-tenant virtual networks and private endpoints.
+- Scope every state lookup and storage query to the verified tenant and user with tenant-scoped Azure Managed Redis keys and Azure Cosmos DB hierarchical partition keys. Add per-tenant virtual networks and private endpoints where policy requires hard network boundaries.
 - Keep contexts ephemeral by default, purge expired context and retrieval embeddings, and detect instruction-like content before it persists in shared memory.
 - Treat personally identifiable information (PII) detection and response scanning as a final check, not as an isolation control.
 
@@ -66,7 +66,7 @@ Keep working contexts ephemeral per task and delete them when the task ends unle
 
 ### Storage-level tenant separation and classification
 
-In Azure Cosmos DB, use hierarchical partition keys such as `/tenantId`, `/userId`, and `/handleId` so each tenant's reads stay in one partition, and have your server add the verified tenant and user to every query. A query that omits them reads across tenants. Apply the same per-tenant, per-user, and per-workflow namespace separation to vector stores and retrieval indexes. Attach classification tags (`Public`, `Internal`, `Confidential`, `Restricted`) to stored context items so downstream tools can enforce export and sharing rules.
+In Azure Cosmos DB, use hierarchical partition keys such as `/tenantId`, `/userId`, and `/handleId`, and have your server add the verified tenant and user to every query. Cosmos DB then routes each query only to the partitions that hold that tenant's data. A query that omits them reads across tenants. Apply the same per-tenant, per-user, and per-workflow namespace separation to vector stores and retrieval indexes. Attach classification tags (`Public`, `Internal`, `Confidential`, `Restricted`) to stored context items so downstream tools can enforce export and sharing rules.
 
 ### Gateway identity propagation and caching limits
 
