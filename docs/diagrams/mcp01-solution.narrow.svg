@@ -16,7 +16,7 @@
 <path class="dg-edge dg-edge-flow" data-from="mcp" data-to="db" d="M131 313L286 313A10 10 0 0 1 296 323L296 427" marker-end="url(#dg-mcp01-solution-n-arrow-flow)"/>
 <g class="dg-node dg-role-actor" data-node="client">
 <rect class="dg-box" data-node="client" x="20" y="8" width="111" height="117" rx="18"/>
-<text class="dg-label" x="75.5" y="71.8" font-size="15" font-weight="600" text-anchor="middle">MCP Client</text>
+<text class="dg-label" x="75.5" y="71.8" font-size="15" font-weight="600" text-anchor="middle">MCP client</text>
 </g>
 <g class="dg-node dg-role-control" data-node="entra">
 <rect class="dg-box" data-node="entra" x="240" y="8" width="111" height="117" rx="10"/>
@@ -29,14 +29,14 @@
 <g class="dg-node dg-role-component" data-node="mcp">
 <rect class="dg-box" data-node="mcp" x="20" y="236" width="111" height="98" rx="10"/>
 <text class="dg-label" x="75.5" y="260.8" font-size="15" font-weight="600" text-anchor="middle">MCP</text>
-<text class="dg-label" x="75.5" y="279.8" font-size="15" font-weight="600" text-anchor="middle">Server</text>
+<text class="dg-label" x="75.5" y="279.8" font-size="15" font-weight="600" text-anchor="middle">server</text>
 <text class="dg-sub" x="75.5" y="300.8" font-size="15" font-weight="400" text-anchor="middle">Managed</text>
 <text class="dg-sub" x="75.5" y="319.8" font-size="15" font-weight="400" text-anchor="middle">identity</text>
 </g>
 <g class="dg-node dg-role-control" data-node="pe">
 <rect class="dg-box" data-node="pe" x="20" y="427" width="111" height="106" rx="10"/>
 <text class="dg-label" x="75.5" y="455.8" font-size="15" font-weight="600" text-anchor="middle">Private</text>
-<text class="dg-label" x="75.5" y="474.8" font-size="15" font-weight="600" text-anchor="middle">Endpoint</text>
+<text class="dg-label" x="75.5" y="474.8" font-size="15" font-weight="600" text-anchor="middle">endpoint</text>
 <text class="dg-sub" x="75.5" y="495.8" font-size="15" font-weight="400" text-anchor="middle">No public</text>
 <text class="dg-sub" x="75.5" y="514.8" font-size="15" font-weight="400" text-anchor="middle">access</text>
 </g>
@@ -52,7 +52,7 @@
 <rect class="dg-box" data-node="db" x="240" y="427" width="111" height="106" rx="10"/>
 <path class="dg-lid" d="M241 432Q295.5 440 350 432"/>
 <text class="dg-label" x="295.5" y="459.8" font-size="15" font-weight="600" text-anchor="middle">Backend</text>
-<text class="dg-label" x="295.5" y="478.8" font-size="15" font-weight="600" text-anchor="middle">Service</text>
+<text class="dg-label" x="295.5" y="478.8" font-size="15" font-weight="600" text-anchor="middle">service</text>
 <text class="dg-sub" x="295.5" y="499.8" font-size="15" font-weight="400" text-anchor="middle">Database</text>
 <text class="dg-sub" x="295.5" y="518.8" font-size="15" font-weight="400" text-anchor="middle">or API</text>
 </g>

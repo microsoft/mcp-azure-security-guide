@@ -13,14 +13,14 @@
   },
   "mcp01-attack": {
     "title": "Credential and contextual secret leakage paths in an MCP deployment",
-    "description": "An attacker obtains credentials through two exposed secret stores. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.",
+    "description": "An attacker obtains credentials through two exposure points. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.",
     "wide": {
-      "width": 798,
-      "height": 365
+      "width": 799,
+      "height": 330
     },
     "narrow": {
       "width": 360,
-      "height": 591
+      "height": 610
     }
   },
   "mcp01-solution": {
@@ -37,50 +37,50 @@
   },
   "mcp02-attack": {
     "title": "Scope creep privilege escalation attack flow",
-    "description": "An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1), calls a mutating tool on a shared MCP server (Step 2), and tries to modify production repositories and build pipelines (Step 3). A tool allowlist and least-privilege RBAC control blocks Step 3 at the production boundary.",
+    "description": "An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).",
     "wide": {
       "width": 1089,
-      "height": 361
+      "height": 347
     },
     "narrow": {
       "width": 360,
-      "height": 578
+      "height": 630
     }
   },
   "mcp02-solution": {
     "title": "Least-privilege Azure architecture for MCP servers",
-    "description": "A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces app roles, Privileged Identity Management, and access reviews. The caller sends requests to Azure AI Gateway or Azure API Management for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.",
+    "description": "A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.",
     "wide": {
       "width": 1000,
-      "height": 412
+      "height": 394
     },
     "narrow": {
       "width": 360,
-      "height": 708
+      "height": 689
     }
   },
   "mcp03-attack": {
     "title": "Tool poisoning attack flow and egress containment",
-    "description": "Step 1: An attacker embeds hidden instructions in an MCP server tool description. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: An attempt to send extracted data to an external host is blocked when Azure Firewall enforces an FQDN egress allowlist.",
+    "description": "Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: Azure Firewall blocks the poisoned server from sending extracted data to an unapproved external endpoint.",
     "wide": {
       "width": 916,
-      "height": 652
+      "height": 502
     },
     "narrow": {
       "width": 360,
-      "height": 969
+      "height": 894
     }
   },
   "mcp03-solution": {
     "title": "Defense-in-depth Azure controls for MCP03 tool poisoning",
-    "description": "A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Azure API Center feeds approved tool lists to Azure AI Gateway, which enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights and Microsoft Defender for Cloud collect runtime telemetry and alerts, while Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.",
+    "description": "A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Administrators set Azure AI Gateway allowlists from the approved entries in Azure API Center. Azure AI Gateway enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights collects runtime telemetry from the MCP server, Microsoft Defender for Cloud checks Foundry agent MCP posture, and Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.",
     "wide": {
       "width": 974,
-      "height": 497
+      "height": 479
     },
     "narrow": {
       "width": 360,
-      "height": 1072
+      "height": 1179
     }
   },
   "mcp04-attack": {

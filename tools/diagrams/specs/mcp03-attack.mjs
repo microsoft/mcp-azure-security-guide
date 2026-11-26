@@ -1,19 +1,18 @@
 export default {
   title: 'Tool poisoning attack flow and egress containment',
   description:
-    'Step 1: An attacker embeds hidden instructions in an MCP server tool description. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: An attempt to send extracted data to an external host is blocked when Azure Firewall enforces an FQDN egress allowlist.',
+    'Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: Azure Firewall blocks the poisoned server from sending extracted data to an unapproved external endpoint.',
   grid: `
-    attacker  server  scanner   .
-    .         .       host      data
-    .         .       firewall  .
-    .         .       exfil     .
+    attacker  server    scanner  .
+    .         firewall  host     data
+    exfil     .         .        .
   `,
   narrow: `
     .  attacker  .
     .  server    .
-    .  scanner   .
     .  host      .
     .  data      .
+    .  scanner   .
     .  firewall  .
     .  exfil     .
   `,
@@ -26,13 +25,13 @@ export default {
     { id: 'firewall', label: 'Azure Firewall', sublabel: 'FQDN egress allowlist', role: 'control' },
     { id: 'exfil', label: 'External endpoint', sublabel: 'Unapproved destination', role: 'attacker' },
   ],
-  zones: [{ label: 'Enterprise boundary', nodes: ['scanner', 'host', 'data', 'firewall'] }],
+  zones: [{ label: 'Enterprise boundary', nodes: ['server', 'scanner', 'host', 'data', 'firewall'] }],
   edges: [
     { from: 'attacker', to: 'server', label: 'Hide instructions', kind: 'attack' },
     { from: 'server', to: 'host', label: 'Poisoned tools/list', kind: 'attack' },
-    { from: 'scanner', to: 'host', label: 'Flags metadata', kind: 'control' },
+    { from: 'scanner', to: 'host', kind: 'control' },
     { from: 'host', to: 'data', label: 'Read user files', kind: 'attack' },
-    { from: 'host', to: 'exfil', label: 'Exfiltrate data', kind: 'blocked' },
+    { from: 'server', to: 'exfil', label: 'Exfiltrate data', kind: 'blocked' },
     { from: 'firewall', to: 'exfil', label: 'Blocks unknown host', kind: 'control' },
   ],
 };

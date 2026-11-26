@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 708" width="360" height="708" role="img" aria-labelledby="dg-mcp02-solution-n-title dg-mcp02-solution-n-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 689" width="360" height="689" role="img" aria-labelledby="dg-mcp02-solution-n-title dg-mcp02-solution-n-desc">
 <title id="dg-mcp02-solution-n-title">Least-privilege Azure architecture for MCP servers</title>
-<desc id="dg-mcp02-solution-n-desc">A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces app roles, Privileged Identity Management, and access reviews. The caller sends requests to Azure AI Gateway or Azure API Management for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.</desc>
+<desc id="dg-mcp02-solution-n-desc">A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp02-solution-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp02-solution-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp02-solution-n-arrow-telemetry" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M20 380H312A12 12 0 0 1 324 392V608A12 12 0 0 1 312 620H20A12 12 0 0 1 8 608V392A12 12 0 0 1 20 380Z" pathLength="1095" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="14" y="386" width="192" height="24" rx="5"/>
-<text class="dg-tab-text" x="21" y="403.3" font-size="15" font-weight="600">Private virtual network</text>
+<path class="dg-zone" d="M20 361H312A12 12 0 0 1 324 373V589A12 12 0 0 1 312 601H20A12 12 0 0 1 8 589V373A12 12 0 0 1 20 361Z" pathLength="1095" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="14" y="367" width="192" height="24" rx="5"/>
+<text class="dg-tab-text" x="21" y="384.3" font-size="15" font-weight="600">Private virtual network</text>
 </g>
 <path class="dg-edge dg-edge-control" data-from="entra" data-to="agent" d="M166 68L166 128" pathLength="55" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-solution-n-arrow-control)"/>
 <path class="dg-edge dg-edge-flow" data-from="agent" data-to="gateway" d="M166 188L166 248" marker-end="url(#dg-mcp02-solution-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-control" data-from="gateway" data-to="mcp" d="M239 327L239 420" pathLength="91" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-solution-n-arrow-control)"/>
-<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="backend" d="M166 480L166 540" marker-end="url(#dg-mcp02-solution-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="gateway" data-to="logs" d="M312 288L330 288A10 10 0 0 1 340 298L340 660A10 10 0 0 1 330 670L312 670" pathLength="429" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp02-solution-n-arrow-telemetry)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="logs" d="M312 450L330 450A10 10 0 0 1 340 460L340 660A10 10 0 0 1 330 670L312 670" pathLength="269.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp02-solution-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-control" data-from="gateway" data-to="mcp" d="M239 308L239 401" pathLength="91" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="backend" d="M166 461L166 521" marker-end="url(#dg-mcp02-solution-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="gateway" data-to="logs" d="M312 278L330 278A10 10 0 0 1 340 288L340 641A10 10 0 0 1 330 651L312 651" pathLength="418" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp02-solution-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="logs" d="M312 431L330 431A10 10 0 0 1 340 441L340 641A10 10 0 0 1 330 651L312 651" pathLength="269.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp02-solution-n-arrow-telemetry)"/>
 <g class="dg-node dg-role-control" data-node="entra">
 <rect class="dg-box" data-node="entra" x="20" y="8" width="292" height="60" rx="10"/>
 <text class="dg-label" x="166" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft Entra ID</text>
-<text class="dg-sub" x="166" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Roles, PIM, reviews</text>
+<text class="dg-sub" x="166" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Scopes and reviews</text>
 </g>
 <g class="dg-node dg-role-actor" data-node="agent">
 <rect class="dg-box" data-node="agent" x="20" y="128" width="292" height="60" rx="18"/>
@@ -25,26 +25,25 @@
 <text class="dg-sub" x="166" y="173.8" font-size="15" font-weight="400" text-anchor="middle">Entra Agent ID</text>
 </g>
 <g class="dg-node dg-role-control" data-node="gateway">
-<rect class="dg-box" data-node="gateway" x="20" y="248" width="292" height="79" rx="10"/>
+<rect class="dg-box" data-node="gateway" x="20" y="248" width="292" height="60" rx="10"/>
 <text class="dg-label" x="166" y="272.8" font-size="15" font-weight="600" text-anchor="middle">Azure AI Gateway</text>
-<text class="dg-sub" x="166" y="293.8" font-size="15" font-weight="400" text-anchor="middle">or API Management</text>
-<text class="dg-sub" x="166" y="312.8" font-size="15" font-weight="400" text-anchor="middle">Token and tool gate</text>
+<text class="dg-sub" x="166" y="293.8" font-size="15" font-weight="400" text-anchor="middle">Token check and tool allowlist</text>
 </g>
 <g class="dg-node dg-role-component" data-node="mcp">
-<rect class="dg-box" data-node="mcp" x="20" y="420" width="292" height="60" rx="10"/>
-<text class="dg-label" x="166" y="444.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="166" y="465.8" font-size="15" font-weight="400" text-anchor="middle">Check -32020 and RBAC</text>
+<rect class="dg-box" data-node="mcp" x="20" y="401" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="425.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="166" y="446.8" font-size="15" font-weight="400" text-anchor="middle">Check -32020 and RBAC</text>
 </g>
 <g class="dg-node dg-role-data" data-node="backend">
-<rect class="dg-box" data-node="backend" x="20" y="540" width="292" height="68" rx="10"/>
-<path class="dg-lid" d="M21 545Q166 553 311 545"/>
-<text class="dg-label" x="166" y="572.8" font-size="15" font-weight="600" text-anchor="middle">Backend APIs</text>
-<text class="dg-sub" x="166" y="593.8" font-size="15" font-weight="400" text-anchor="middle">Scoped read or write</text>
+<rect class="dg-box" data-node="backend" x="20" y="521" width="292" height="68" rx="10"/>
+<path class="dg-lid" d="M21 526Q166 534 311 526"/>
+<text class="dg-label" x="166" y="553.8" font-size="15" font-weight="600" text-anchor="middle">Backend APIs</text>
+<text class="dg-sub" x="166" y="574.8" font-size="15" font-weight="400" text-anchor="middle">Scoped read or write</text>
 </g>
 <g class="dg-node dg-role-control" data-node="logs">
-<rect class="dg-box" data-node="logs" x="20" y="640" width="292" height="60" rx="10"/>
-<text class="dg-label" x="166" y="664.8" font-size="15" font-weight="600" text-anchor="middle">Azure Monitor</text>
-<text class="dg-sub" x="166" y="685.8" font-size="15" font-weight="400" text-anchor="middle">Audit and drift alerts</text>
+<rect class="dg-box" data-node="logs" x="20" y="621" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="645.8" font-size="15" font-weight="600" text-anchor="middle">Azure Monitor</text>
+<text class="dg-sub" x="166" y="666.8" font-size="15" font-weight="400" text-anchor="middle">Audit and drift alerts</text>
 </g>
 <g class="dg-pill" data-from="entra" data-to="agent">
 <rect class="dg-pill-control" x="98" y="80" width="136" height="25" rx="11"/>
@@ -55,11 +54,11 @@
 <text class="dg-pill-text" x="166" y="217.8" font-size="15" font-weight="400" text-anchor="middle">MCP call with JWT</text>
 </g>
 <g class="dg-pill" data-from="gateway" data-to="mcp">
-<rect class="dg-pill-control" x="168" y="351" width="143" height="25" rx="11"/>
-<text class="dg-pill-text" x="239.5" y="368.8" font-size="15" font-weight="400" text-anchor="middle">Allowed tool only</text>
+<rect class="dg-pill-control" x="168" y="332" width="143" height="25" rx="11"/>
+<text class="dg-pill-text" x="239.5" y="349.8" font-size="15" font-weight="400" text-anchor="middle">Allowed tool only</text>
 </g>
 <g class="dg-pill" data-from="mcp" data-to="backend">
-<rect class="dg-pill-flow" x="115" y="492" width="102" height="25" rx="11"/>
-<text class="dg-pill-text" x="166" y="509.8" font-size="15" font-weight="400" text-anchor="middle">Scoped call</text>
+<rect class="dg-pill-flow" x="115" y="473" width="102" height="25" rx="11"/>
+<text class="dg-pill-text" x="166" y="490.8" font-size="15" font-weight="400" text-anchor="middle">Scoped call</text>
 </g>
 </svg>
