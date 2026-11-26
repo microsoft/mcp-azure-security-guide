@@ -1,5 +1,5 @@
 ---
-summary: "<!-- guide:stub -->"
+summary: "Visual reference of every custom component, token, admonition, and Markdown block rendered by the guide hook for contributors."
 eyebrow: "Reference · Components"
 icon: "palette-swatch-outline"
 search:
@@ -17,9 +17,7 @@ search:
 | Generally available | [[status:apim-mcp-content-safety]] |
 | Preview | [[status:app-gateway-containers-mcp]] |
 | Not yet verified | [[status:apim-mcp-2026-07-28]] |
-| Not available | <span class="g-badge g-badge--unavailable">Not available</span> |
-
-<!-- The Not available badge is written out until a capability in docs/data/azure_services.yml has that status; then use its [[status:...]] token. -->
+| Not available | [[status:purview-mcp-dlp]] |
 
 ## Chips
 
@@ -33,7 +31,7 @@ search:
 - [[cap:apim-mcp-2026-07-28]]
 - [[cap:apim-mcp-content-safety]]
 
-Enforce the token passthrough ban by accepting only tokens issued for your MCP server and acquiring separate downstream tokens through [[cap:entra-obo]].
+Accept only tokens issued for your MCP server. Acquire separate downstream tokens through [[cap:entra-obo]] to enforce the token passthrough ban.
 
 ## Risk cards
 
@@ -53,9 +51,9 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 |---|---|---|---|
 | Passwordless Azure-to-Azure identity | [[svc:managed-identities]] | [[status:managed-identities-uami]] | Identity |
 | Centralized secret storage, RBAC, and rotation | [[svc:key-vault]] | [[status:key-vault-rbac]] | Secrets |
-| Downstream delegated token exchange (On-Behalf-Of) | [[svc:entra-id]] | [[status:entra-obo]] | Identity |
+| Delegated downstream token exchange with On-Behalf-Of | [[svc:entra-id]] | [[status:entra-obo]] | Identity |
 | Inbound token audience validation | [[svc:apim]] | [[status:apim-validate-entra-token]] | Gateway |
-| Document prompt-injection inspection (safety net) | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | AI safety |
+| Document prompt injection inspection | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | AI safety |
 | RFC 8693 token exchange grant | [[svc:entra-id]] | [[status:entra-rfc8693-token-exchange]] | Identity |
 
 <!-- guide:camp-map -->
@@ -68,7 +66,7 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! note
 
-    This crosswalk is maintained by the authors of this guide and is not an official OWASP publication.
+    The authors of this guide maintain this crosswalk. It is not an official OWASP publication.
 
 !!! abstract
 
@@ -76,7 +74,7 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! info
 
-    JSON Schema 2020-12 became the default dialect for MCP tool schemas in MCP specification 2025-11-25 under Specification Enhancement Proposal SEP-1613.
+    JSON Schema 2020-12 became the default dialect for MCP tool schemas in MCP specification 2025-11-25 under Specification Enhancement Proposal (SEP) SEP-1613.
 
 !!! tip
 
@@ -84,7 +82,7 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! success
 
-    Use MCP when an AI model should discover, understand, and call your API at runtime without custom connector code for each AI client.
+    Use MCP when an AI model needs to discover and call your API at runtime without custom connector code for each client.
 
 !!! question
 
@@ -104,7 +102,7 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! bug
 
-    Returning HTML, Markdown, or long prose forces the model to parse text and increases extraction errors.
+    HTML, Markdown, and long prose force the model to parse unstructured text and increase extraction errors.
 
 !!! example
 
@@ -112,11 +110,11 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! quote
 
-    Azure does not provide built-in semantic understanding of who data belongs to. Preventing cross-tenant leakage is primarily an architecture responsibility.
+    Azure does not infer which tenant owns a record from its contents. Your application architecture must enforce tenant isolation.
 
 !!! attack "Scenario: The accidental GitHub leak"
 
-    Nelson is a developer building an MCP server that connects to his company's customer database. To test his setup, he hardcodes the database password directly in his code:
+    Nelson is a developer building an MCP server that connects to his company's customer database. To test his setup, he hardcodes the database password in source code:
 
     `connection_string = 'Server=prod;Password=SuperSecret123'`
 
@@ -124,7 +122,7 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under Specification Enhancement Proposal (SEP) entries SEP-2567 and SEP-2575. Servers that need state across requests now mint an opaque state handle instead of maintaining a protocol session. Read the [What's new](../whats-new.md) summary for the full list of 2026-07-28 changes.
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under SEP-2567 and SEP-2575. Servers that need state across requests now mint an opaque state handle instead of keeping a protocol session. Read the [What's new](../whats-new.md) summary for the full list of 2026-07-28 changes.
 
 ## Collapsible blocks
 
@@ -132,12 +130,12 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
     Start with a single read-only workflow. Validate tool descriptions, telemetry, and access controls before you expose write actions or a broader tool catalog.
 
-???+ warning "Platform limits to factor in"
+???+ warning "Platform limits"
 
-    Account for these limits when choosing a gateway or protocol:
+    Account for these limits when you choose a gateway or protocol:
 
     - In [[svc:foundry]], A2A agent targets are text-only with no streaming, and `AgentOnBehalfOfUser` authentication is in preview.
-    - In [[svc:apim]], MCP policies apply to all tools on a server rather than per tool, and workspaces are not supported. When you need per-server tool allowlists and blocklists, use [[cap:ai-gateway-tool-controls]].
+    - In [[svc:apim]], MCP policies apply to all tools on a server rather than per tool, and API Management workspaces are not supported. When you need per-server tool allowlists and blocklists, use [[cap:ai-gateway-tool-controls]].
 
 ??? attack "Scenario: The accidental GitHub leak"
 
@@ -174,13 +172,13 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 
 ## Task list
 
-- [ ] Confirm no passwords, API keys, tokens, or connection strings exist in source control, configuration files, or build-time environment variables (`MCP-01`).
-- [ ] Verify the MCP server uses a dedicated application identity, validates its own `aud` claim on every request, and never forwards the caller's inbound `Authorization` header to upstream APIs (`MCP-01`).
-- [x] Verify delegated downstream calls use Microsoft Entra ID On-Behalf-Of to acquire a separate token rather than token passthrough (`MCP-01`).
+- [ ] Confirm that no passwords, API keys, tokens, or connection strings exist in source control, configuration files, or build-time environment variables (`MCP-01`).
+- [ ] Verify that the MCP server uses a dedicated application identity, validates its own `aud` claim on every request, and never forwards the caller's inbound `Authorization` header to upstream APIs (`MCP-01`).
+- [x] Verify that delegated downstream calls use Microsoft Entra ID On-Behalf-Of to acquire a separate token rather than token passthrough (`MCP-01`).
 
 ## Code
 
-Send Key Vault `AuditEvent` diagnostics and MCP server application logs to [[svc:log-analytics]] so you can spot credential abuse and accidental token logging.
+Send Azure Key Vault `AuditEvent` diagnostics and MCP server application logs to [[svc:log-analytics]] so you can detect credential abuse and accidental token logging.
 
 ```kusto
 AzureDiagnostics
@@ -196,12 +194,14 @@ AzureDiagnostics
 
 ## Rendered on other pages
 
-- [Home](../index.md): hero
-- [MCP01: Token Mismanagement and Secret Exposure](../mcp/mcp01-token-mismanagement.md): risk banner, seen in production, hands-on, next steps
-- [MCP04: Software Supply Chain Attacks and Dependency Tampering](../mcp/mcp04-supply-chain.md): hands-on, mention only
-- [When to use MCP](../adoption/when-to-use-mcp.md): journey, current step
-- [OWASP MCP Top 10](../mcp/index.md): risk matrix
-- [OWASP framework crosswalk](../mcp/crosswalk.md): crosswalk
-- [MCP security incidents](../mcp/incidents.md): incident cards
-- [Azure services](../mcp/azure-services.md): service catalog
-- [Start here](../start/index.md): reader paths
+Other pages on the site render the remaining hook components:
+
+- [Home](../index.md) renders the hero.
+- [MCP01: Token Mismanagement and Secret Exposure](../mcp/mcp01-token-mismanagement.md) renders the risk banner, seen-in-production strip, hands-on block, and next-steps strip.
+- [MCP04: Software Supply Chain Attacks and Dependency Tampering](../mcp/mcp04-supply-chain.md) renders the mention-only hands-on block.
+- [When to use MCP](../adoption/when-to-use-mcp.md) renders the adoption journey with the current step highlighted.
+- [OWASP MCP Top 10](../mcp/index.md) renders the risk matrix.
+- [OWASP framework crosswalk](../mcp/crosswalk.md) renders the crosswalk table.
+- [MCP security incidents](../mcp/incidents.md) renders the incident cards.
+- [Azure services](../mcp/azure-services.md) renders the service catalog.
+- [Start here](../start/index.md) renders the reader paths.

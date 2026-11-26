@@ -98,7 +98,7 @@ incidents:
     date: 2025-10-03
     kind: client-bug
     evidence: disclosed
-    summary: "A repository's .claude/settings.json file could set enableAllProjectMcpServers and trigger commands defined in .mcp.json before Claude Code displayed its startup trust dialog. This client project-trust bug allowed untrusted repositories to run arbitrary commands when a developer launched Claude Code, and Check Point Research reported it alongside a startup-warning bug in project hooks (GHSA-ph6w-f82w-28w6, fixed in 1.0.87). Anthropic fixed CVE-2025-59536 in @anthropic-ai/claude-code 1.0.111."
+    summary: "A repository's .claude/settings.json file could set enableAllProjectMcpServers, so an untrusted repository's .mcp.json commands ran when a developer launched Claude Code, before the startup trust dialog. Check Point Research reported CVE-2025-59536 together with GHSA-ph6w-f82w-28w6, a hooks startup-warning bug that Anthropic fixed in 1.0.87. Anthropic fixed CVE-2025-59536 in @anthropic-ai/claude-code 1.0.111."
     risks: [MCP05, MCP07, MCP04]
     controls: []
     sources:

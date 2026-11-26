@@ -14,13 +14,13 @@ services:
     short: Entra ID
     url: https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra
     category: identity
-    aliases: [Azure AD, AAD, Azure Entra ID]
+    aliases: [Azure AD, AAD]
   - id: entra-agent-id
     name: Microsoft Entra Agent ID
     short: Entra Agent ID
     url: https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities
     category: identity
-    aliases: [Agent ID, Azure Agent ID]
+    aliases: [Agent ID]
   - id: managed-identities
     name: managed identities for Azure resources
     short: managed identities
@@ -43,16 +43,16 @@ services:
     short: API Management
     url: https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview
     category: gateway
-    aliases: [APIM, Azure APIM]
+    aliases: [APIM]
   - id: ai-gateway
     name: Azure AI Gateway
     short: AI Gateway
-    url: https://azure.microsoft.com/en-us/updates?id=580080
+    url: https://learn.microsoft.com/en-us/azure/ai-gateway/overview
     category: gateway
   - id: app-gateway-containers
     name: Application Gateway for Containers
     short: Application Gateway for Containers
-    url: https://azure.microsoft.com/en-us/updates?id=576388
+    url: https://learn.microsoft.com/en-us/azure/application-gateway/for-containers/mcp-gateway
     category: gateway
   - id: functions
     name: Azure Functions
@@ -70,13 +70,13 @@ services:
     short: App Service
     url: https://learn.microsoft.com/en-us/azure/app-service/configure-mcp-built-in
     category: compute
-    aliases: [App Services, Web Apps]
+    aliases: [Web Apps]
   - id: azure-mcp-server
     name: Azure MCP Server
     short: Azure MCP Server
     url: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security
     category: compute
-    aliases: [Azure MCP, azmcp]
+    aliases: [azmcp]
   - id: windows-mcp
     name: Windows on-device MCP containment
     short: Windows MCP containment
@@ -153,7 +153,7 @@ services:
     short: Log Analytics
     url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview
     category: monitoring
-    aliases: [ALA, Azure Log Analytics]
+    aliases: [ALA]
   - id: managed-redis
     name: Azure Managed Redis
     short: Managed Redis
@@ -241,7 +241,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://github.com/Azure/aigateway/blob/main/labs/04-federate-mcp-tools/README.md
-    note: "Supports 2026-07-28 stateless requests and rejects missing MCP-Protocol-Version, Mcp-Method, Mcp-Name, or params._meta with HTTP 400 and error -32602."
+    note: "Supports 2026-07-28 stateless requests and rejects requests missing MCP-Protocol-Version, Mcp-Method, params._meta, or a required Mcp-Name header with HTTP 400 and error -32602. Mcp-Name is required on tools/call, resources/read, and prompts/get, and on tasks/* with the Tasks extension."
   - id: ai-gateway-tool-controls
     service: ai-gateway
     name: "Per-server tool allowlists and blocklists"
@@ -281,7 +281,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-center/metadata
-    note: "Applies to APIs, environments, and deployments, including MCP server entries registered as API type MCP; avoid sensitive text in property names."
+    note: "Applies to APIs, environments, and deployments, including MCP server entries registered as API type MCP. Keep sensitive text out of property names."
   - id: functions-mcp-tool-trigger
     service: functions
     name: "MCP tool trigger"
@@ -343,7 +343,14 @@ capabilities:
     status: unavailable
     checked: 2026-11-26
     source: https://github.com/microsoft/azure-container-apps/issues/1736
-    note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata (open issue #1736). Workarounds to serve metadata in app code or front with API Management appear only in issue comments, not on Microsoft Learn."
+    note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata, tracked in open issue #1736. No Microsoft Learn page documents a workaround."
+  - id: container-apps-traffic-splitting
+    service: container-apps
+    name: "Multiple-revision traffic splitting"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting
+    note: "Requires multiple revision mode with combined traffic weights totaling 100%. Deployment labels remain in preview."
   - id: container-apps-mcp-2026-07-28
     service: container-apps
     name: "Stateless MCP 2026-07-28 support"
@@ -385,6 +392,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview
+    note: "Requires Microsoft Entra ID Governance or Microsoft Entra Suite, with some capabilities available in Entra ID P2."
   - id: entra-pim-azure-resources
     service: entra-id
     name: "Privileged Identity Management for Azure resources"
@@ -462,13 +470,13 @@ capabilities:
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
   - id: managed-identities-uami
     service: managed-identities
-    name: "User-assigned managed identities"
+    name: "User-assigned"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/templates/microsoft.managedidentity/userassignedidentities
   - id: agent-365-commercial
     service: agent-365
-    name: "Agent 365 observability and governance"
+    name: "Observability and governance"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/microsoft-agent-365/overview
@@ -499,6 +507,27 @@ capabilities:
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai
     note: "Applies specifically to Foundry AI agents flagged as exposed to indirect prompt injection."
+  - id: defender-foundry-enhanced-guardrails
+    service: defender-for-cloud
+    name: "Foundry AI agent enhanced guardrails recommendation"
+    status: preview
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai
+    note: "Applies to Foundry AI agents flagged as exposed to indirect prompt injection. A Microsoft Agent 365 license is likely required as of 2026-07-01, though Microsoft Learn does not confirm which recommendations require it."
+  - id: defender-containers-vulnerability-assessment
+    service: defender-for-cloud
+    name: "Agentless container vulnerability assessment"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/agentless-vulnerability-assessment-azure
+    note: "Requires Defender for Containers or Defender CSPM with Registry access enabled. Images that are not running and have not been pushed or pulled in 30 days do not receive daily rescans."
+  - id: defender-devops-iac-scanning
+    service: defender-for-cloud
+    name: "DevOps security infrastructure-as-code scanning"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/iac-vulnerabilities
+    note: "Pipeline scanning with the Microsoft Security DevOps extension is generally available under Foundational CSPM or Defender CSPM. Agentless code scanning is in preview, and pull request annotations require paid Defender CSPM."
   - id: defender-ai-agent-posture
     service: defender-for-cloud
     name: "AI agent discovery and posture"
@@ -518,7 +547,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection
-    note: "Off by default in Foundry and must be enabled explicitly to inspect untrusted documents or tool outputs."
+    note: "Off by default in Foundry. In Foundry agents, it covers only tools with moderation support, not the MCP tool."
   - id: prompt-shields-spotlighting
     service: prompt-shields
     name: "Spotlighting for Chat Completions models"
@@ -709,49 +738,54 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources
-    note: "Caches packages pulled from upstream registries for inventory, but does not scan them for malware."
+    note: "Caches packages pulled from upstream registries and blocks externally sourced package versions by default."
   - id: azure-firewall-fqdn
     service: azure-firewall
     name: "FQDN egress filtering rules"
     status: ga
     checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules
+    source: https://learn.microsoft.com/en-us/azure/firewall/features-by-sku
+    note: "Application-rule FQDN filtering covers HTTP, HTTPS, and Azure SQL across Basic, Standard, and Premium SKUs. Network-rule FQDN filtering requires Standard or Premium."
   - id: log-analytics-workspace
     service: log-analytics
     name: "Workspace storage and Kusto queries"
     status: ga
     checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-workspace-overview
   - id: app-insights-opentelemetry
     service: app-insights
     name: "OpenTelemetry observability"
     status: ga
     checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+    note: "For a new .NET, Node.js, or Python app, Microsoft Learn recommends the Microsoft OpenTelemetry Distro (microsoft-opentelemetry for Python). Do not initialize both distros in the same app."
   - id: azure-monitor-alerts
     service: azure-monitor
     name: "Alerts"
     status: ga
     checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types
   - id: sentinel-siem
     service: sentinel
     name: "Security information and event management"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/sentinel/overview
+    note: "Azure portal support for Microsoft Sentinel retires on 2027-03-31, after which Sentinel is available only in the Microsoft Defender portal."
   - id: storage-immutable-blobs
     service: storage
     name: "Immutable blob storage"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview
+    note: "Time-based retention policies start unlocked and must be locked for compliance. Version-level immutability requires blob versioning on the storage account."
   - id: cosmos-db-rbac
     service: cosmos-db
     name: "Entra ID data-plane role-based access control"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control
+    note: "Uses native Cosmos DB for NoSQL role definitions rather than Azure RBAC roles, cannot be managed in the Azure portal, and requires setting disableLocalAuth to disable key-based access."
   - id: cosmos-db-hierarchical-partition-keys
     service: cosmos-db
     name: "Hierarchical partition keys"
@@ -764,18 +798,21 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/redis/overview
+    note: "Uses Microsoft Entra ID authentication by default. Redis 8.2 and IP-filtering firewall rules remain in preview."
   - id: virtual-network-isolation
     service: virtual-network
     name: "Subnet isolation and peering"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview
+    note: "Azure routes traffic between subnets by default, so enforce isolation with network security groups or network virtual appliances."
   - id: virtual-network-flow-logs
     service: virtual-network
     name: "Flow logs"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+    note: "Network security group flow logs retire on 2027-09-30 and no longer allow new log creation, so use virtual network flow logs instead."
   - id: private-link-endpoint
     service: private-link
     name: "Private network connectivity"

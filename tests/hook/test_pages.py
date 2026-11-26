@@ -345,3 +345,10 @@ def test_service_headings_start_with_a_capital_letter(site):
     heading = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md").css_first("h3.g-service__title")
 
     assert text(heading).removesuffix("¶") == "Managed identities for Azure resources"
+
+def test_service_catalog_lists_only_nav_pages_as_covering_a_service(site):
+    extra = {"adoption/deploy.md": "# Deploy\n\nUse [[cap:apim-mcp]].\n", "reference/demo.md": "# Demo\n\n[[cap:apim-mcp]]\n"}
+
+    page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages=extra, off_nav=("reference/demo.md",))
+
+    assert [text(link) for link in page.css(".g-service__pages > a:not(.g-chip)")] == ["Deploy"]

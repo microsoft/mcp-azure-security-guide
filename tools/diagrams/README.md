@@ -1,6 +1,8 @@
 # Diagram engine
 
-`tools/diagrams` draws the guide's diagrams from specs written as data. Each spec in `specs/` becomes two SVG files in `docs/diagrams/`: `<name>.svg` for wide screens and `<name>.narrow.svg` for phones. Each spec also gets an entry in `docs/diagrams/manifest.json`. The engine is Node 22 ESM with no dependencies.
+`tools/diagrams` generates the guide's diagrams from data specs in `specs/`. Each spec produces two SVG files in `docs/diagrams/`: `<name>.svg` for wide screens and `<name>.narrow.svg` for phones, plus an entry in `docs/diagrams/manifest.json`. The engine runs on Node 22 ESM with zero dependencies.
+
+For strokes, corner radii, palette token mappings, and visual conventions, read the [diagram style guide](../../CONTRIBUTING.md#diagrams-and-the-diagram-style-guide).
 
 ## Build, check, and test
 
@@ -10,11 +12,11 @@ node tools/diagrams/build.mjs --check     # exit 1 if the committed files are ou
 node --test "tools/diagrams/*.test.mjs"   # run the tests
 ```
 
-Commit the generated files together with the spec. The same specs always produce the same bytes, so `--check` fails only when a spec or the engine changed. It also fails when an SVG file has no spec. The build writes only `.svg` files and `manifest.json`.
+Commit the generated SVGs and `manifest.json` together with the spec. Because output is deterministic, `--check` fails only when a spec or the engine changed, or when an SVG file has no matching spec. The build writes only `.svg` files and `manifest.json`.
 
 ## Write a spec
 
-A spec is a module whose default export is plain data. The file name is the diagram name, in lowercase letters, digits, and hyphens. This is `specs/mcp07-solution.mjs`:
+A spec is an ES module whose default export is plain data. Name the file with lowercase letters, digits, and hyphens. This example shows `specs/mcp07-solution.mjs`:
 
 ```js
 export default {
@@ -35,8 +37,8 @@ export default {
     { id: 'client', label: 'Client / Agent', role: 'actor' },
     { id: 'entra', label: 'Entra ID', sublabel: 'Identity Provider', role: 'control' },
     { id: 'apim', label: 'API Management (MCP Gateway)', role: 'control' },
-    { id: 'hr', label: 'MCP Server – HR' },
-    { id: 'finance', label: 'MCP Server – Finance' },
+    { id: 'hr', label: 'MCP Server - HR' },
+    { id: 'finance', label: 'MCP Server - Finance' },
   ],
   zones: [{ label: 'Private Network', nodes: ['hr', 'finance'] }],
   edges: [
@@ -51,90 +53,67 @@ export default {
 
 | Field | Meaning |
 |---|---|
-| `title` | Short name of the diagram. It becomes the SVG `<title>` and the manifest title. |
-| `description` | Text description of the diagram. It becomes the SVG `<desc>`. It may be empty. |
-| `grid` | Where each node sits in the wide layout. See [Place nodes on the grid](#place-nodes-on-the-grid). |
-| `narrow` | Optional grid for the narrow layout. Without it, the engine transposes `grid`. |
-| `nodes[].id` | Name used in grids, zones, and edges. It starts with a letter. |
-| `nodes[].label` | Title of the node, in bold. |
-| `nodes[].sublabel` | Optional secondary text, a string or an array of strings. Each array entry starts a new line. |
-| `nodes[].items` | Optional array of strings, drawn as a bulleted list. A node with items aligns its text left. |
-| `nodes[].role` | How the node draws. The default is `component`. See [Roles](#roles). |
-| `zones[].label` | Text on the zone's tab. |
-| `zones[].nodes` | Ids of the nodes inside the zone. |
-| `edges[].from`, `edges[].to` | Ids of the nodes the edge connects. The arrowhead points at `to`. |
-| `edges[].label` | Optional text, drawn on a pill on the line. |
-| `edges[].kind` | How the edge draws. The default is `flow`. See [Edge kinds](#edge-kinds). |
-| `edges[].twoWay` | `true` draws an arrowhead at both ends. A blocked edge cannot be two-way. |
-| `edges[].step` | Optional step number of an attack or blocked edge, a whole number from 1. See [Step numbers](#step-numbers). |
+| `title` | Short diagram title. Becomes the SVG `<title>` and the manifest title. |
+| `description` | Full-sentence text description. Becomes the SVG `<desc>`. Published diagrams must not leave this empty. |
+| `grid` | Node layout for wide screens. See [Place nodes on the grid](#place-nodes-on-the-grid). |
+| `narrow` | Optional grid for narrow screens. Without it, the engine transposes `grid`. |
+| `nodes[].id` | Identifier used in grids, zones, and edges. Must start with a letter. |
+| `nodes[].label` | Bold title of the node. |
+| `nodes[].sublabel` | Optional secondary text as a string or array of strings. Each array item starts a new line. |
+| `nodes[].items` | Optional array of strings drawn as a bulleted list with left-aligned text. |
+| `nodes[].role` | Visual role of the node (`actor`, `attacker`, `component`, `control`, `data`, or `boundary-note`). Defaults to `component`. |
+| `zones[].label` | Text on the zone tab. |
+| `zones[].nodes` | Node IDs enclosed by the zone. |
+| `edges[].from`, `edges[].to` | Connected node IDs. The arrowhead points to `to`. |
+| `edges[].label` | Optional text drawn in a pill on the line. |
+| `edges[].kind` | Edge kind (`flow`, `attack`, `blocked`, `control`, or `telemetry`). Defaults to `flow`. |
+| `edges[].twoWay` | Set to `true` to draw arrowheads at both ends. A `blocked` edge cannot be two-way. |
+| `edges[].step` | Optional step number (whole number starting at 1) for `attack` and `blocked` edges. |
 
-The build rejects unknown fields, unknown ids, and duplicate ids, and names the problem.
-
-### Roles
-
-| Role | Use it for | Drawing |
-|---|---|---|
-| `actor` | People, clients, and agents | Neutral box with large rounded corners |
-| `attacker` | The attacker in an attack flow | Box with large rounded corners in the risk colour |
-| `component` | Services and servers | Neutral box |
-| `control` | Security controls, such as a gateway, an identity provider, or a firewall | Box in the accent colour |
-| `data` | Stores, such as databases and vaults | Neutral box with a curved lid line |
-| `boundary-note` | A short note about a boundary | Filled chip with no border |
-
-### Edge kinds
-
-| Kind | Use it for | Drawing |
-|---|---|---|
-| `flow` | Requests and data | Solid neutral line |
-| `attack` | Steps an attacker takes | Solid line in the risk colour, with a step number |
-| `blocked` | An attack step that a control stops, drawn from the attacker or attack step to the node where the control stops it | Dash-dot line in the risk colour, with a step number. It ends in a bar across the line, just short of the target, instead of an arrowhead. |
-| `control` | A control acting, such as authorizing, validating, or blocking | Dashed line in the accent colour |
-| `telemetry` | Logs and signals sent to monitoring | Dotted muted line |
-
-Colour is never the only cue. Attack and blocked edges carry step numbers, a blocked edge ends in a stop bar, and control, telemetry, and blocked edges each have their own line pattern.
+The build rejects unknown fields, unknown IDs, and duplicate IDs with an error naming the problem.
 
 ### Step numbers
 
-Attack and blocked edges are the steps of an attack, and each one shows its step number in a filled circle in the risk colour. On an edge with a label, the circle sits at the start of the label pill. On an edge with no label, the circle sits on the line, as near the source as it fits. A text description can then refer to the number, as in "Step 2".
+`attack` and `blocked` edges mark attack steps with a numbered circle in the risk color. On a labeled edge, the circle sits at the start of the label pill. On an unlabeled edge, it sits on the line near the source node.
 
-An edge's step number is its `step` field. Without one, the edge takes its position among the attack and blocked edges in the spec, counting from 1. Other edges do not count, and a `step` on any other kind of edge fails the build.
+An edge uses its `step` field when set. Otherwise it takes its 1-based position among all `attack` and `blocked` edges in the spec. Setting `step` on any other edge kind fails the build.
 
 ## Place nodes on the grid
 
-The grid is a picture of the layout, in the style of CSS `grid-template-areas`:
+The grid works like CSS `grid-template-areas`:
 
-- Each line is a row, and cells are separated by spaces.
-- A `.` is an empty cell.
-- To make a node span cells, repeat its id over a rectangle, such as `telem telem telem telem`.
-- Every node appears in the grid once.
+- Each line is a row with space-separated cells.
+- A `.` marks an empty cell.
+- Repeat a node ID across a rectangle (such as `telem telem telem telem`) to span cells.
+- Place every node in the grid once.
 
-All node columns in a layout share one width, and every node in a row has the row's height. Edges run through the gaps between cells and through empty cells. They never leave the grid. A column or row with no nodes becomes a narrow corridor for edges, so add one when an edge has to go around a node.
+All node columns share one width, and all nodes in a row share one height. Edges travel through cell gaps and empty cells without leaving the grid. An empty row or column becomes a narrow routing corridor, so add one when an edge needs space to go around a node.
 
-A zone wraps the cells of its nodes. A zone must not cover a node that it does not list. Two zones must be apart, or one must sit completely inside the other.
+A zone wraps the cells of its listed nodes and must not cover an unlisted node. Two zones must either stay separate or nest completely inside one another.
 
-The engine routes every edge itself:
+The engine routes every edge automatically:
 
-- Edges run straight between facing sides when nothing is in the way.
-- Unlabelled edges of one kind that leave the same side share a trunk that splits.
-- Edges leave in the reading direction: left to right in the wide layout, top to bottom in the narrow layout.
-- A straight vertical edge between nodes at least 200 units wide runs at three quarters of their shared width when it enters a zone through the zone's top edge. That leaves the top-left corner to the zone's tab.
-- A zone's tab sits in its top-left corner. When an edge crosses that corner, the tab moves along the top edge or wraps to one more line. If neither fits, edges route around the tab.
+- Edges run straight between facing sides when the path is clear.
+- Unlabeled edges of the same kind leaving the same side share a trunk before splitting.
+- Edges exit in the reading direction: left to right in wide layouts, top to bottom in narrow layouts.
+- A straight vertical edge between nodes at least 200 units wide enters a zone top edge at three quarters of their shared width, keeping the top-left corner clear for the zone tab.
+- A zone tab sits in the top-left corner. If an edge crosses that corner, the tab shifts along the top edge or wraps to another line. If neither fits, edges route around the tab.
 
 ### Narrow layout
 
-Phones get the narrow layout, which is 360 units wide with 15 px text. That text draws at least 14 px tall when the file renders 350 px wide. Without a `narrow` grid, the engine transposes `grid`, so a row of five steps becomes a column of five. The narrow layout fits two node columns well. Write a `narrow` grid when the transposed grid has more columns than that, or when edges need corridors. Both grids must place every node.
+Phones use the narrow layout (`360` units wide with `15px` text, keeping rendered text at least `14px` tall at a `390px` viewport). Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well; write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 
-A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at most 2. Lines are balanced, and a lone `/`, `&`, or dash stays with the word before it. If a word is wider than its box, or text needs more lines than its limit, the build fails. The message names the node, the text, and the room it had. Shorten the text, or give the node more grid columns.
+A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at most 2. The engine balances lines and keeps a lone `/`, `&`, or hyphen with the preceding word. If a single word exceeds its box width or text exceeds its line limit, the build fails and reports the node, text, and available width. Shorten the text or span more grid columns.
 
-An edge label sits on its longest straight segment, clear of arrowheads and bends. When there is no room, the engine widens the gaps around it and lays out again. If a label still has no room after 16 passes, the build fails and names the label.
+Edge labels sit on the longest straight segment, clear of arrowheads and bends. When space is tight, the engine widens surrounding gaps and recalculates. If a label still does not fit after 16 passes, the build fails and names the label.
 
-Wide layouts aim at a width of 800 units with 15 px labels and 14 px body text. In the guide's content column, about 680 px wide at a 1280 px viewport, an 800-unit file draws at 0.85 scale. A wide grid of five node columns with labelled edges grows to about 980 units and draws at 0.7 scale. Keep wide grids to four node columns when edges carry labels, or use two rows.
+Wide layouts target `800` units (`15px` labels, `14px` body text), which draws at 0.85 scale in the guide's `680px` content column at a `1280px` viewport. A five-column wide grid with labeled edges grows to about `980` units (0.7 scale). Keep wide grids with labeled edges to four columns or split them across two rows.
 
 ## How the hook uses the output
 
-`docs/diagrams/manifest.json` lists every diagram as `{name: {title, description, wide: {width, height}, narrow: {width, height}}}`. The `<!-- guide:diagram NAME -->` marker inlines both files into one figure. Each file's root carries the class `dg-wide` or `dg-narrow`, so CSS can show one at a time:
+`docs/diagrams/manifest.json` maps each diagram name to `{title, description, wide: {width, height}, narrow: {width, height}}`. The `<!-- guide:diagram NAME -->` marker inlines both SVGs into one `<figure>`. Each SVG root carries `dg-wide` or `dg-narrow` so CSS displays one at a time:
 
 ```css
 .dg-figure svg { display: block; max-width: 100%; height: auto; }
@@ -145,37 +124,20 @@ Wide layouts aim at a width of 800 units with 15 px labels and 14 px body text. 
 }
 ```
 
-Each file has `role="img"`, a `<title>`, and a `<desc>`. The hidden file leaves the accessibility tree because of `display: none`.
+Each SVG carries `role="img"`, `<title>`, and `<desc>`. Hiding the inactive SVG with `display: none` removes it from the accessibility tree.
 
-The `<style>` block inside an inline SVG applies to the whole page. All class names start with `dg-`, and every file carries the same rules, so many diagrams can share a page. Ids include the diagram name and the layout, such as `dg-mcp07-solution-w-title` and `dg-mcp07-solution-n-title`. Marker ids follow the same rule, so each layout has its own arrowhead and stop-bar markers, such as `dg-attack-flow-w-stop`.
+Inline `<style>` blocks apply page-wide, so all classes use the `dg-` prefix and share identical rules. Element and marker IDs include the diagram name and layout (such as `dg-mcp07-solution-w-title` and `dg-attack-flow-w-stop`) so multiple diagrams coexist safely on one page.
 
-Every colour is a CSS variable with a fallback, such as `var(--dg-fg, #1f2328)`. A `prefers-color-scheme: dark` block inside the file swaps the fallbacks, so the file also works as a plain image on GitHub. On the site, set the variables for the light and dark schemes from the guide's tokens. With token values close to the shadcn defaults, this mapping passes WCAG AA for text and 3:1 for lines and borders in both modes. Check it again against the final tokens.
-
-| Variable | Draws | Suggested value |
-|---|---|---|
-| `--dg-font` | All text | The page font stack |
-| `--dg-fg` | Labels and edge label text | `var(--guide-fg)` |
-| `--dg-muted` | Secondary text, tab text, telemetry edges | `var(--guide-muted)` |
-| `--dg-line` | Node borders and flow edges | `color-mix(in srgb, var(--guide-fg) 52%, var(--guide-bg))` |
-| `--dg-surface` | Node fill | `var(--guide-bg)` |
-| `--dg-chip` | Zone tabs, flow and telemetry label pills, boundary notes | `var(--guide-surface)` |
-| `--dg-zone` | Zone fill | `color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg))` |
-| `--dg-zone-line` | Zone border | `color-mix(in srgb, var(--guide-fg) 45%, var(--guide-bg))` |
-| `--dg-accent` | Control nodes and control edges | `var(--guide-accent)` |
-| `--dg-accent-surface` | Control node fill and control label pills | `color-mix(in srgb, var(--guide-accent) 11%, var(--guide-bg))` |
-| `--dg-risk` | Attacker nodes, attack and blocked edges, and stop bars | `var(--guide-risk)` |
-| `--dg-risk-surface` | Attacker node fill, and attack and blocked label pills | `var(--guide-risk-surface)` |
-| `--dg-risk-strong` | Step number circles | Light: `var(--guide-risk)`. Dark: a deeper red that keeps 4.5:1 with white, such as `#da3633`, because a dark-mode risk colour is too light for a white numeral. |
-| `--dg-on-risk` | Step numerals | `#ffffff` |
+Every color uses a `--dg-*` CSS variable with a light fallback and a `prefers-color-scheme: dark` fallback block for standalone viewing on GitHub. See [CONTRIBUTING.md](../../CONTRIBUTING.md#diagram-palette-token-mapping) for the full variable-to-token table.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `build.mjs` | Command line, `renderDiagram`, and `renderAll` |
-| `layout.mjs` | Spec parsing, step numbers, text measurement and wrapping, grid placement, tabs, label pills, and step number placement |
+| `build.mjs` | CLI entry point, `renderDiagram`, and `renderAll` |
+| `layout.mjs` | Spec parsing, step numbering, text measurement and wrapping, grid placement, tabs, label pills, and step badges |
 | `route.mjs` | Edge routing |
-| `svg.mjs` | SVG output and the colour variables |
+| `svg.mjs` | SVG rendering and color variables |
 | `specs/` | Published diagrams |
-| `fixtures/` | Test diagrams that are not published |
-| `diagrams.test.mjs` | Tests |
+| `fixtures/` | Unpublished test diagrams |
+| `diagrams.test.mjs` | Engine unit tests |

@@ -1,70 +1,55 @@
 # MCP OWASP Top 10 Security Guidance for Azure
 
-Practical security guidance for implementing Model Context Protocol (MCP) systems on Azure, aligned with the [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/).
+Practical security guidance for designing, building, and governing Model Context Protocol (MCP) systems on Microsoft Azure, aligned with the [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) and MCP specification 2026-07-28.
 
-## 📖 Documentation
+**[Read the live guide](https://microsoft.github.io/mcp-azure-security-guide/)**
 
-**[View the full guide →](https://microsoft.github.io/mcp-azure-security-guide/)**
+## Start here
 
-## 🚦 Start Here
+Begin with the section that matches your role:
 
-If you're new to this guide, begin with these pages:
-
-- **[When to Use MCP](https://microsoft.github.io/mcp-azure-security-guide/adoption/when-to-use-mcp/)**
-- **[Migration Guidance](https://microsoft.github.io/mcp-azure-security-guide/adoption/migration-guidance/)**
-- **[Deployment Patterns](https://microsoft.github.io/mcp-azure-security-guide/adoption/deployment-architecture/)**
-- **[OWASP MCP Top 10](https://microsoft.github.io/mcp-azure-security-guide/#owasp-mcp-top-10)**
+- **[Start here](https://microsoft.github.io/mcp-azure-security-guide/start/).** Role-based reading paths and the printable baseline checklist.
+- **[OWASP MCP Top 10](https://microsoft.github.io/mcp-azure-security-guide/mcp/).** All ten risks mapped to Azure services, OWASP crosswalks, and disclosed incidents.
+- **[Adoption journey](https://microsoft.github.io/mcp-azure-security-guide/adoption/).** Guidance from deciding when to use MCP through building, deploying, operating, and governing servers on Azure.
+- **[Workshop labs](https://microsoft.github.io/mcp-azure-security-guide/workshop/).** Hands-on Sherpa camps paired with the guide's risk pages.
 
 [![Try the MCP Implementation Security Review skill](.github/images/banner.gif)](skills/mcp-implementation-security-review/SKILL.md)
 
-> **New: Power your AI coding agent with the [MCP Implementation Security Review skill](skills/mcp-implementation-security-review/SKILL.md):**
+Install the [MCP Implementation Security Review skill](skills/mcp-implementation-security-review/SKILL.md) in your AI coding agent:
 
 ```bash
 npx skills add microsoft/mcp-azure-security-guide --skill mcp-implementation-security-review
 ```
 
-This repository contains comprehensive security guidance covering:
+## OWASP MCP Top 10 coverage
+
+Each risk page covers threat mechanics, a real-world scenario, Azure controls, verified implementation snippets, detection queries, and a review checklist:
 
 - **MCP01**: Token Mismanagement and Secret Exposure
-- **MCP02**: Privilege Escalation
+- **MCP02**: Privilege Escalation via Scope Creep
 - **MCP03**: Tool Poisoning
-- **MCP04**: Software Supply Chain Attacks & Dependency Tampering
-- **MCP05**: Command Injection & Execution
+- **MCP04**: Software Supply Chain Attacks and Dependency Tampering
+- **MCP05**: Command Injection and Execution
 - **MCP06**: Intent Flow Subversion
-- **MCP07**: Insufficient Authentication & Authorization
-- **MCP08**: Lack of Audit & Telemetry
+- **MCP07**: Insufficient Authentication and Authorization
+- **MCP08**: Lack of Audit and Telemetry
 - **MCP09**: Shadow MCP Servers
-- **MCP10**: Context Injection & Over-Sharing
+- **MCP10**: Context Injection and Over-Sharing
 
-Each guide provides:
-- Detailed threat descriptions
-- Real-world attack scenarios
-- Azure-specific mitigation strategies
-- Reference architectures and code examples
+## Local development
 
-## 🏗️ About MCP
-
-The Model Context Protocol (MCP) is a standardized way for AI assistants to connect to tools and data sources. This guide helps you secure these integrations when deploying on Azure.
-
-## 🚀 Local Development
-
-To build and preview the documentation locally:
+Install the pinned documentation dependencies in a Python 3.12 virtual environment and run MkDocs:
 
 ```bash
-# Install dependencies
-pip install mkdocs mkdocs-material mkdocs-glightbox
-
-# Serve locally
-mkdocs serve
-
-# Build static site
-mkdocs build
+pip install -r requirements-docs.txt
+python -m mkdocs serve
+python -m mkdocs build --strict
 ```
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome. Improvements that increase accuracy, consistency, cross-linking, or newcomer clarity are especially useful for this guide.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for repository layout, data schemas, tokens and markers, the diagram style guide, verification checks, and release workflows.
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

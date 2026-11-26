@@ -362,12 +362,7 @@
     });
   }
 
-  var firstPage = true;
-
   function onPage() {
-    // The first page view goes out with the config call in loadAnalytics.
-    if (!firstPage) track("config", property, { page_path: location.pathname });
-    firstPage = false;
     render();
     markScrollers();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {

@@ -234,9 +234,11 @@ class GuideSite:
         section: str | None = None,
         asset: Callable[[str], Path | None] = lambda src: None,
         extra_pages: dict[str, str] | None = None,
+        off_nav: tuple[str, ...] = (),
     ) -> LexborHTMLParser:
         guide = self.guide()
-        site = Site({path: scan_page({}, text) for path, text in {**PAGES, **(extra_pages or {}), src_uri: body}.items()})
+        texts = {**PAGES, **(extra_pages or {}), src_uri: body}
+        site = Site({path: scan_page({}, text) for path, text in texts.items()}, nav=frozenset(texts) - frozenset(off_nav))
         ctx = Context(
             guide=guide,
             site=site,

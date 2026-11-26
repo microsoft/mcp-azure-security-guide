@@ -7,7 +7,7 @@
 
 ### {{ (service.name[:1] | upper ~ service.name[1:]) | md_escape }} { #{{ service.id }} .g-service__title }
 
-<p class="g-service__meta"><a href="{{ service.url | e }}">Product documentation</a>{% if service.aliases %} · Also called {{ service.aliases | join(", ") | e }}{% endif %}</p>
+<p class="g-service__meta"><a href="{{ service.url | e }}">Microsoft documentation</a>{% if service.aliases %} · Also called {{ service.aliases | join(", ") | e }}{% endif %}</p>
 
 {% if service.risks or service.pages %}
 <p class="g-service__pages" data-search-exclude>Covered in: {% for chip in service.risks %}{% include "chip.html" %} {% endfor %}{% for page in service.pages %}<a href="{{ page.href | e }}">{{ page.title | e }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
