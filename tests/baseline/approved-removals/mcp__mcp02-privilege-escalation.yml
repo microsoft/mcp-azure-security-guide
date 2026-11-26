@@ -112,3 +112,15 @@
 - page: /mcp/mcp02-privilege-escalation/
   sentence: 'Back to: OWASP MCP Top 10'
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'Permissions tend to expand over time but rarely contract.'
+  reason: 'rewritten: tightened to active voice with concrete actor (teams) in Understanding the risk'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'As MCP servers evolve, new features often require additional scopes, roles, or privileges.'
+  reason: 'rewritten: consolidated into the active opening sentence of Understanding the risk'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'When features are removed or changed, those permissions are rarely revisited.'
+  reason: 'rewritten: consolidated into the active opening sentence of Understanding the risk'
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'A single compromised token, identity, or service account can unlock capabilities that were never intended to be exposed.'
+  reason: 'rewritten: merged with the shared-service sentence in Understanding the risk without blast-radius metaphor'
