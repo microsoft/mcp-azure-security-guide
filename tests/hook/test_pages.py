@@ -187,7 +187,7 @@ def test_service_catalog_shows_capability_notes_as_visible_text(site):
 def test_service_catalog_gives_each_service_a_heading_and_the_pages_that_cover_it(site):
     page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md")
 
-    assert [text(h2).removesuffix("¶") for h2 in page.css("h2")] == ["Gateway"]
+    assert [text(h2).removesuffix("¶") for h2 in page.css("h2")] == ["Gateways"]
     heading = page.css_first("section.g-service h3#apim.g-service__title")
     assert text(heading).removesuffix("¶") == "Azure API Management"
     covered = page.css_first("section.g-service .g-service__pages")
