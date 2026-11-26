@@ -844,18 +844,13 @@ body {
   min-width: 34rem;
 }
 
-.md-typeset .g-table small,
-.md-typeset .g-cap small {
+.md-typeset .g-table small {
   display: block;
   margin-top: 0.15rem;
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
   line-height: 1.45;
   opacity: 1;
-}
-
-.md-typeset .g-cap small {
-  display: inline;
 }
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
@@ -2385,7 +2380,6 @@ body {
   fill: var(--guide-muted);
 }
 
-.g-footer-links ul,
 .g-footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -2394,11 +2388,6 @@ body {
   margin: 0;
   padding: 0;
   font-size: var(--g-text-xs);
-  list-style: none;
-}
-
-.g-footer-links li {
-  margin: 0;
 }
 
 .g-footer-links :is(a, .g-footer-links__cookies) {
@@ -2466,12 +2455,6 @@ body {
 .g-feedback__button:is(:hover, :focus-visible) {
   border-color: var(--guide-accent);
   background: var(--guide-accent-surface);
-}
-
-.g-feedback__button svg {
-  width: 1rem;
-  height: 1rem;
-  fill: currentColor;
 }
 
 .g-feedback__thanks {
