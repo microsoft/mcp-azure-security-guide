@@ -93,7 +93,7 @@ Use this pattern when a legacy backend has inconsistent schemas, sparse document
 
 ### Recommendation {#recommendation}
 
-!!! warning "Do not wrap a poorly structured legacy API directly"
+!!! note "Do not wrap a poorly structured legacy API directly"
 
     MCP does not fix weak API design. An LLM cannot infer undocumented dependencies better than a human developer, and inconsistent endpoints are harder to govern and easier to exploit.
 
@@ -114,11 +114,16 @@ Complete these protocol migration steps:
 
 1. **Implement `server/discover`.** Every 2026-07-28 server must implement [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) to return `supportedVersions`, `capabilities`, `instructions`, `ttlMs`, and `cacheScope`.
 2. **Test `UnsupportedProtocolVersionError` handling.** Pin the protocol versions your server supports, and verify that an unsupported version returns HTTP `400` with JSON-RPC error `-32022` containing `data.supported` and `data.requested` per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
-3. **Adopt Multi Round-Trip Requests (MRTR).** Replace server-initiated elicitation, sampling, and roots requests with MRTR during the deprecation window.
+3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 no longer supports server-initiated requests. Return elicitation requests through MRTR. Sampling and Roots also travel through MRTR until they are removed, so plan their replacement in step 7.
 4. **Validate mirrored request headers.** Require `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get` (and on `tasks/*` with the Tasks extension). Reject header and body mismatches with HTTP `400` and JSON-RPC error `-32020`.
 5. **Handle legacy transport requests safely.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint, and ignore `Mcp-Session-Id` and `Last-Event-ID` headers from older clients without minting session IDs.
 6. **Migrate off HTTP plus Server-Sent Events immediately.** HTTP plus Server-Sent Events has been deprecated since 2025-03-26 and became eligible for removal three months after SEP-2596 reached Final on 2026-05-18. Move remaining endpoints to Streamable HTTP now.
-7. **Schedule 2027-07-28 deprecation migrations.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Each stays supported for at least 12 months. The first specification revision released on or after 2027-07-28 may remove them, per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). That window can shrink to 90 days for an active security risk. Pass directories or files through tool parameters, resource URIs, or server configuration instead of Roots. Call LLM provider APIs directly instead of Sampling. Log to `stderr` for `stdio` servers and use OpenTelemetry instead of Logging. Migrate DCR clients to pre-registered credentials or Client ID Metadata Documents (CIMD) before the window closes. On Entra ID, CIMD is [[cap:entra-cimd]].
+7. **Schedule 2027-07-28 deprecation migrations.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Each stays supported for at least 12 months. The first specification revision released on or after 2027-07-28 may remove them, per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). That window can shrink to 90 days for an active security risk. Plan these replacements:
+
+    - **Roots.** Pass directories or files through tool parameters, resource URIs, or server configuration.
+    - **Sampling.** Call LLM provider APIs directly.
+    - **Logging.** Log to `stderr` for `stdio` servers and use OpenTelemetry.
+    - **Dynamic Client Registration (DCR).** Migrate DCR clients to pre-registered credentials or Client ID Metadata Documents (CIMD) before the window closes. On Entra ID, CIMD is [[cap:entra-cimd]].
 
 ## Azure-specific considerations
 
