@@ -220,6 +220,30 @@ def test_incident_cards_show_kind_and_evidence(site):
     assert meta[1].startswith("2025-04-01 · Research · Research proof of concept")
 
 
+def test_incident_titles_are_headings_that_other_pages_can_link_to(site):
+    site.data["incidents"]["incidents"][0]["title"] = "Inspector *proxy* RCE [CVE-1] #2"
+
+    page = site.page("<!-- guide:incidents -->\n", src_uri="mcp/incidents.md")
+
+    heading = page.css_first("article.g-incident h3#inspector-rce.g-incident__title")
+    assert heading.css_first("a.headerlink").attributes["href"] == "#inspector-rce"
+    assert text(heading).removesuffix("¶") == "Inspector *proxy* RCE [CVE-1] #2"
+    assert [h3.attributes["id"] for h3 in page.css("h3")] == ["inspector-rce", "poisoning-poc"]
+    assert not page.css("article[id]")
+
+
+def test_incident_cards_list_their_controls_as_capabilities(site):
+    site.data["incidents"]["incidents"][0]["controls"] = ["apim-mcp"]
+
+    page = site.page("<!-- guide:incidents -->\n", src_uri="mcp/incidents.md")
+
+    first, second = page.css("article.g-incident")
+    capability = first.css_first(".g-incident__controls .g-cap")
+    assert text(capability.css_first(".g-chip--service")) == "API Management"
+    assert text(capability.css_first(".g-cap__name")) == "MCP server support"
+    assert second.css_first(".g-incident__controls") is None
+
+
 def test_diagram_inlines_both_layouts_with_a_text_description(site, tmp_path):
     folder = tmp_path / "diagrams"
     folder.mkdir()

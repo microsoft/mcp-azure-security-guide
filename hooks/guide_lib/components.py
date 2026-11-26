@@ -191,6 +191,7 @@ def crosswalk(ctx: Context, _: str | None) -> str:
 
 
 def incidents(ctx: Context, _: str | None) -> str:
+    """Markdown: each card's title is a real heading, so it gets the incident id, a permalink, and a TOC entry."""
     cards = [
         {
             "id": incident["id"],
@@ -200,11 +201,15 @@ def incidents(ctx: Context, _: str | None) -> str:
             "date": incident["date"],
             "summary": incident["summary"],
             "risks": [risk_chip(ctx, risk_id) for risk_id in incident["risks"]],
+            "controls": [
+                {**capability(ctx, cap_id), "note_id": f"{cap_id}-note-{next(ctx.page.counter)}"}
+                for cap_id in incident.get("controls", [])
+            ],
             "sources": incident["sources"],
         }
         for incident in ctx.guide.incidents.values()
     ]
-    return ctx.render("incidents.html", incidents=cards)
+    return ctx.render("incidents.md", incidents=cards)
 
 
 def camp_map(ctx: Context, _: str | None) -> str:
@@ -382,7 +387,7 @@ MARKERS: dict[str, Marker] = {
     "coverage-legend": Marker(coverage_legend),
     "service-catalog": Marker(service_catalog),
     "crosswalk": Marker(crosswalk),
-    "incidents": Marker(incidents),
+    "incidents": Marker(incidents, markdown=True),
     "camp-map": Marker(camp_map),
     "journey": Marker(journey),
     "reader-paths": Marker(reader_paths, markdown=True),
