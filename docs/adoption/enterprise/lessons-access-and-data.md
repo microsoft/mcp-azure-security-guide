@@ -1,6 +1,7 @@
 ---
 summary: "Production lessons on defense-in-depth authorization, least privilege, user context preservation, read-write separation, and data protection for MCP servers."
 eyebrow: "Adoption · Operate"
+icon: lock-check
 journey: operate
 ---
 
@@ -8,7 +9,7 @@ journey: operate
 
 <!-- guide:journey -->
 
-This page is for architects, developers, and security reviewers who want to avoid common authorization, identity, and data-leakage mistakes seen in early enterprise MCP deployments.
+**Who this is for.** This page is for architects, developers, and security reviewers who want to scope MCP server identities, preserve user context end to end, and keep sensitive data out of tool outputs.
 
 ## Enforce security at every layer
 
@@ -19,22 +20,22 @@ This page is for architects, developers, and security reviewers who want to avoi
 **Azure approach:** Enforce authorization at every layer:
 
 1. **Gateway:** [[svc:apim]] or [[svc:ai-gateway]] validates tokens, checks subscriptions, and enforces rate limits.
-2. **MCP server:** Your server code validates the Entra ID token `aud` claim and checks tool-level scopes such as `read:customers`.
-3. **Data store:** The database enforces row-level security scoped to the caller's identity or region.
+2. **MCP server:** Your server code validates the Microsoft Entra ID token `aud` claim and checks tool-level scopes such as `read:customers`.
+3. **Data store:** The database enforces per-item authorization scoped to the caller's identity or region.
 4. **Monitoring:** [[svc:app-insights]] records authorization outcomes at each layer.
 
 ## Apply least privilege from day one
 
-**Mistake:** Assigning broad Azure RBAC roles such as `Contributor` or `Owner`, or granting unused Microsoft Graph permissions to MCP server app registrations.
+**Mistake:** Assigning broad Azure role-based access control (RBAC) roles such as `Contributor` or `Owner`, or granting unused Microsoft Graph permissions to MCP server app registrations.
 
 **Why it matters:** A compromised MCP server inherits every permission attached to its identity, expanding the blast radius and complicating audits.
 
-**Azure approach:** Use [[cap:managed-identities-uami]] instead of service principals whenever possible so Azure rotates credentials automatically. Define custom delegated scopes per operation (`read:customers`, `write:orders`), avoid application permissions unless required, and run scheduled [[cap:entra-access-reviews]].
+**Azure approach:** Prefer user-assigned managed identities to service principals so Azure rotates credentials automatically: [[cap:managed-identities-uami]]. Define custom delegated scopes per operation (`read:customers`, `write:orders`), avoid application permissions unless required, and run scheduled [[cap:entra-access-reviews]].
 
 | MCP server | Avoid | Use instead |
 |---|---|---|
-| CRM reader | `Contributor` on subscription | `Reader` on a specific [[svc:cosmos-db]] container |
-| Order writer | `Owner` on resource group | Custom role granting `write:orders` only |
+| CRM reader | `Contributor` on subscription | `Cosmos DB Built-in Data Reader` scoped to the container ([[cap:cosmos-db-rbac]]) |
+| Order writer | `Owner` on resource group | Entra app role or delegated scope `write:orders` |
 | Report generator | `Global Administrator` | `Reports.Read.All` on Microsoft Graph |
 
 Review permissions every 90 days:
@@ -53,12 +54,14 @@ Review permissions every 90 days:
 **Azure approach:** Choose the pattern that matches your workload:
 
 - **On-Behalf-Of (OBO) flow:** For user-facing agents, the MCP server uses [[cap:entra-obo]] to exchange the user's token for a downstream token that preserves user identity end to end.
-- **Per-agent identity with verified user claims:** For background workflows, assign each agent its own [[svc:entra-agent-id]] identity and validate both agent identity and user claims on every request.
+- **Per-agent identity with token-verified user claims:** Assign each agent its own [[svc:entra-agent-id]] identity. Derive user claims (`oid`, `upn`, `roles`) only from a validated access token obtained through Entra ID On-Behalf-Of or the Entra Agent ID on-behalf-of flow, never from caller-supplied request parameters (MCP-01).
 
-=== "Good: agent and user context"
+The server builds its audit record from those verified token claims:
+
+=== "Good: audit record built from verified token claims"
 
     ```jsonc
-    // Preserves both the calling agent identity and the initiating user claims
+    // Server-side audit record populated from validated token claims, not caller parameters
     {
       "identity": "sales-copilot-agent-01",
       "user": {
@@ -73,7 +76,7 @@ Review permissions every 90 days:
     }
     ```
 
-=== "Bad: single shared identity"
+=== "Bad: audit record with one shared identity"
 
     ```jsonc
     // Hides the initiating user behind one shared service principal
@@ -97,13 +100,13 @@ Preserving user context lets [[svc:log-analytics]] attribute every call to a spe
 **Azure approach:** Deploy separate reader and writer MCP servers with distinct identities, scopes, and approval paths:
 
 - **Reader server (`crm-reader-mcp`):** Hosted on [[svc:functions]] with a read-only managed identity and no human approval gate.
-- **Writer server (`crm-writer-mcp`):** Hosted on [[svc:container-apps]] with elevated Entra ID scopes and human-in-the-loop approval via Azure Logic Apps or Multi Round-Trip Requests (MRTR).
+- **Writer server (`crm-writer-mcp`):** Hosted on [[svc:container-apps]] with elevated Entra ID scopes and human-in-the-loop approval via Multi Round-Trip Requests (MRTR).
 
 ## Validate inputs and filter outputs
 
 **Mistake:** Wrapping internal APIs without validating tool arguments or filtering tool responses before returning them to the model.
 
-**Why it matters:** Unvalidated arguments invite SQL and command injection. Unfiltered outputs can expose personally identifiable information (PII), internal hostnames, or credentials directly into the model context window.
+**Why it matters:** Unvalidated arguments allow SQL and command injection. Unfiltered outputs can expose personally identifiable information (PII), internal hostnames, or credentials directly into the model context window.
 
 **Azure approach:** Validate every tool argument against a strict JSON Schema (types, formats, bounds) and reject suspicious patterns before calling backends. On outbound responses, redact secrets and sensitive fields in server code, cap response sizes, and verify tool outputs against authoritative data sources.
 
@@ -115,9 +118,9 @@ Preserving user context lets [[svc:log-analytics]] attribute every call to a spe
 | API key or credential pattern | Block response | Alert security team |
 | External email address | Redact when policy requires | Yes |
 
-!!! warning "Purview DLP is not automatic for arbitrary MCP parameters"
+!!! warning "Purview data loss prevention is not automatic for arbitrary MCP parameters"
 
-    [[cap:purview-dspm]] and [[cap:purview-agent-365]] provide posture and audit visibility for AI agents, but [[cap:purview-mcp-dlp]] is not documented as automatic. Do not rely on Microsoft Purview alone to redact sensitive fields inside MCP tool arguments or responses; enforce deterministic redaction in your MCP server code.
+    [[cap:purview-dspm]] and [[cap:purview-agent-365]] provide posture and audit visibility for AI agents, while [[cap:purview-mcp-dlp]] has no documented automatic data loss prevention (DLP) coverage. Do not rely on Microsoft Purview alone to redact sensitive fields inside MCP tool arguments or responses. Enforce deterministic redaction in your MCP server code.
 
 ## Classify and control by sensitivity
 
