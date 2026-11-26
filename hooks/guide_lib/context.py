@@ -29,6 +29,7 @@ class PageInfo:
 @dataclass(frozen=True)
 class Site:
     pages: Mapping[str, PageInfo]
+    nav: frozenset[str]
 
     def info(self, path: str) -> PageInfo:
         if path not in self.pages:
