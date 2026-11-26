@@ -17,12 +17,12 @@ KNOWN_MISSES = {
 }
 
 
-def search_case(query: str, expected: set[str]):
-    marks = [pytest.mark.xfail(reason=KNOWN_MISSES[query], strict=True)] if query in KNOWN_MISSES else []
-    return pytest.param(query, expected, id=query, marks=marks)
+def search_case(query: sitefacts.SearchQuery):
+    marks = [pytest.mark.xfail(reason=KNOWN_MISSES[query.text], strict=True)] if query.text in KNOWN_MISSES else []
+    return pytest.param(query.text, query.right_pages, id=query.text, marks=marks)
 
 
-@pytest.mark.parametrize(("query", "expected"), [search_case(query, expected) for query, expected in QUERIES])
+@pytest.mark.parametrize(("query", "expected"), [search_case(query) for query in QUERIES])
 def test_search_returns_the_right_page_first(open_tab, query, expected):
     if not expected:
         pytest.fail(f"no page covers {query!r}: no risk lists it, no page cites it, and no page holds the catalog")
