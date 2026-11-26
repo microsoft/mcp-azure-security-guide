@@ -287,7 +287,7 @@ risks:
     page: mcp/mcp10-context-oversharing.md
     icon: database-alert
     coverage: partial
-    summary: "Weak tenant isolation, shared caches, or unbound state handles can leak one user's or tenant's conversation context into another caller's response."
+    summary: "Weak tenant isolation, shared caches, or unbound state handles can leak one caller's cached results, state, or stored data into another caller's response."
     services:
       - cosmos-db
       - managed-redis
