@@ -242,7 +242,7 @@ function assignPorts(geom, edges, paths, L) {
       end.toward = centre(other)[alongY ? 1 : 0];
       end.plain = !end.e.label && !end.e.twoWay;
     }
-    const key = (u) => (u.strong ? u.pref : u.members.reduce((s, m) => s + m.toward, 0) / u.members.length);
+    const aim = (u) => (u.strong ? u.pref : u.members.reduce((s, m) => s + m.toward, 0) / u.members.length);
     group.sort((a, b) => a.pref - b.pref || a.toward - b.toward || a.i - b.i);
     const units = [];
     for (const end of group) {
@@ -254,7 +254,7 @@ function assignPorts(geom, edges, paths, L) {
         units.push({ members: [end], plain: end.plain, kind: end.e.kind, end: end.end, strong: end.strong, pref: end.pref });
       }
     }
-    units.sort((a, b) => key(a) - key(b) || a.pref - b.pref || a.members[0].i - b.members[0].i);
+    units.sort((a, b) => aim(a) - aim(b) || a.pref - b.pref || a.members[0].i - b.members[0].i);
     const pos = spread(units, lo, hi, L.pitch);
     units.forEach((u, k) => {
       const bundle = u.members.length > 1 ? `${key}|${k}` : null;
