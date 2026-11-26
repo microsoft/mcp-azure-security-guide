@@ -13,9 +13,9 @@
 <rect class="dg-tab" x="606" y="208" width="173" height="22" rx="5"/>
 <text class="dg-tab-text" x="613" y="223.6" font-size="13" font-weight="600">Private execution plane</text>
 </g>
-<path class="dg-edge dg-edge-control" data-from="client" data-to="entra" d="M146 318L232 318A10 10 0 0 0 242 308L242 169" pathLength="235" stroke-dasharray="7 5" marker-start="url(#dg-deployment-remote-w-arrow-control)" marker-end="url(#dg-deployment-remote-w-arrow-control)"/>
 <path class="dg-edge dg-edge-flow" data-from="client" data-to="gateway" d="M146 346L338 346" marker-end="url(#dg-deployment-remote-w-arrow-flow)"/>
 <path class="dg-edge dg-edge-control" data-from="entra" data-to="gateway" d="M302 111L388 111A10 10 0 0 1 398 121L398 240" pathLength="223" stroke-dasharray="7 5" marker-end="url(#dg-deployment-remote-w-arrow-control)"/>
+<path class="dg-edge dg-edge-control" data-from="client" data-to="entra" d="M146 318L232 318A10 10 0 0 0 242 308L242 169" pathLength="235" stroke-dasharray="7 5" marker-start="url(#dg-deployment-remote-w-arrow-control)" marker-end="url(#dg-deployment-remote-w-arrow-control)"/>
 <path class="dg-edge dg-edge-flow" data-from="client" data-to="apic" d="M86 240L86 169" marker-end="url(#dg-deployment-remote-w-arrow-flow)"/>
 <path class="dg-edge dg-edge-flow" data-from="gateway" data-to="host" d="M458 346L611 346" marker-end="url(#dg-deployment-remote-w-arrow-flow)"/>
 <path class="dg-edge dg-edge-flow" data-from="host" data-to="backend" d="M731 346L900 346" marker-end="url(#dg-deployment-remote-w-arrow-flow)"/>
@@ -88,10 +88,6 @@
 <text class="dg-label" x="679" y="509.8" font-size="15" font-weight="600" text-anchor="middle">Centralized telemetry</text>
 <text class="dg-sub" x="679" y="529.9" font-size="14" font-weight="400" text-anchor="middle">Application Insights and Log Analytics</text>
 </g>
-<g class="dg-pill" data-from="client" data-to="entra">
-<rect class="dg-pill-control" x="213" y="235" width="59" height="24" rx="11"/>
-<text class="dg-pill-text" x="242.5" y="251.9" font-size="14" font-weight="400" text-anchor="middle">Token</text>
-</g>
 <g class="dg-pill" data-from="client" data-to="gateway">
 <rect class="dg-pill-flow" x="169" y="334" width="137" height="24" rx="11"/>
 <text class="dg-pill-text" x="237.5" y="350.9" font-size="14" font-weight="400" text-anchor="middle">Streamable HTTP</text>
@@ -99,6 +95,10 @@
 <g class="dg-pill" data-from="entra" data-to="gateway">
 <rect class="dg-pill-control" x="362" y="161" width="72" height="24" rx="11"/>
 <text class="dg-pill-text" x="398" y="177.9" font-size="14" font-weight="400" text-anchor="middle">Validate</text>
+</g>
+<g class="dg-pill" data-from="client" data-to="entra">
+<rect class="dg-pill-control" x="213" y="235" width="59" height="24" rx="11"/>
+<text class="dg-pill-text" x="242.5" y="251.9" font-size="14" font-weight="400" text-anchor="middle">Token</text>
 </g>
 <g class="dg-pill" data-from="client" data-to="apic">
 <rect class="dg-pill-flow" x="48" y="198" width="76" height="24" rx="11"/>

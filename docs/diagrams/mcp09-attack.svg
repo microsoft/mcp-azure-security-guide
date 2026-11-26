@@ -1,74 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 867 340" width="867" height="340" role="img" aria-labelledby="dg-mcp09-attack-w-title dg-mcp09-attack-w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 702 398" width="702" height="398" role="img" aria-labelledby="dg-mcp09-attack-w-title dg-mcp09-attack-w-desc">
 <title id="dg-mcp09-attack-w-title">How a forgotten demo MCP server exposes internal data</title>
 <desc id="dg-mcp09-attack-w-desc">A data science team deploys an unauthenticated demo MCP server to a public Container App with internal database credentials, bypassing review. Step 1: an external attacker scans public endpoints and invokes tools on the exposed MCP server without authentication. Step 2: the MCP server queries the internal database using its stored credentials. Step 3: the shadow MCP server returns sensitive internal records to the attacker in the tool response.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp09-attack-w-arrow-attack" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp09-attack-w-arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M721 14H841A12 12 0 0 1 853 26V170A12 12 0 0 1 841 182H721A12 12 0 0 1 709 170V26A12 12 0 0 1 721 14Z" pathLength="600" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="716" y="21" width="126" height="22" rx="5"/>
-<text class="dg-tab-text" x="723" y="36.6" font-size="13" font-weight="600">Internal network</text>
+<path class="dg-zone" d="M26 264H246A12 12 0 0 1 258 276V372A12 12 0 0 1 246 384H26A12 12 0 0 1 14 372V276A12 12 0 0 1 26 264Z" pathLength="710" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="21" y="271" width="126" height="22" rx="5"/>
+<text class="dg-tab-text" x="28" y="286.6" font-size="13" font-weight="600">Internal network</text>
 </g>
-<path class="dg-edge dg-edge-flow" data-from="team" data-to="shadow" d="M134 112L316 112" marker-end="url(#dg-mcp09-attack-w-arrow-flow)"/>
-<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="shadow" d="M362 228L362 170" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="shadow" data-to="db" d="M436 112L721 112" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="shadow" data-to="attacker" d="M390 170L390 228" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-flow" data-from="team" data-to="shadow" d="M136 75L136 133" marker-end="url(#dg-mcp09-attack-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="shadow" d="M468 159L246 159" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="shadow" data-to="db" d="M191 212L191 303" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="shadow" data-to="attacker" d="M246 187L468 187" marker-end="url(#dg-mcp09-attack-w-arrow-attack)"/>
 <g class="dg-node dg-role-actor" data-node="team">
-<rect class="dg-box" data-node="team" x="14" y="53" width="120" height="117" rx="18"/>
-<text class="dg-label" x="74" y="78.8" font-size="15" font-weight="600" text-anchor="middle">Data</text>
-<text class="dg-label" x="74" y="97.8" font-size="15" font-weight="600" text-anchor="middle">science</text>
-<text class="dg-label" x="74" y="116.8" font-size="15" font-weight="600" text-anchor="middle">team</text>
-<text class="dg-sub" x="74" y="136.9" font-size="14" font-weight="400" text-anchor="middle">Bypasses</text>
-<text class="dg-sub" x="74" y="154.9" font-size="14" font-weight="400" text-anchor="middle">review</text>
+<rect class="dg-box" data-node="team" x="26" y="14" width="220" height="61" rx="18"/>
+<text class="dg-label" x="136" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Data science team</text>
+<text class="dg-sub" x="136" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Bypasses review</text>
 </g>
 <g class="dg-node dg-role-attacker" data-node="attacker">
-<rect class="dg-box" data-node="attacker" x="316" y="228" width="120" height="98" rx="18"/>
-<text class="dg-label" x="376" y="253.8" font-size="15" font-weight="600" text-anchor="middle">External</text>
-<text class="dg-label" x="376" y="272.8" font-size="15" font-weight="600" text-anchor="middle">attacker</text>
-<text class="dg-sub" x="376" y="292.9" font-size="14" font-weight="400" text-anchor="middle">Internet</text>
-<text class="dg-sub" x="376" y="310.9" font-size="14" font-weight="400" text-anchor="middle">scanner</text>
+<rect class="dg-box" data-node="attacker" x="468" y="133" width="220" height="79" rx="18"/>
+<text class="dg-label" x="578" y="167.8" font-size="15" font-weight="600" text-anchor="middle">External attacker</text>
+<text class="dg-sub" x="578" y="187.9" font-size="14" font-weight="400" text-anchor="middle">Internet scanner</text>
 </g>
 <g class="dg-node dg-role-component" data-node="shadow">
-<rect class="dg-box" data-node="shadow" x="316" y="53" width="120" height="117" rx="10"/>
-<text class="dg-label" x="376" y="79.3" font-size="15" font-weight="600" text-anchor="middle">Shadow</text>
-<text class="dg-label" x="376" y="98.3" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="376" y="118.4" font-size="14" font-weight="400" text-anchor="middle">Public</text>
-<text class="dg-sub" x="376" y="136.4" font-size="14" font-weight="400" text-anchor="middle">endpoint</text>
-<text class="dg-sub" x="376" y="154.4" font-size="14" font-weight="400" text-anchor="middle">No auth</text>
+<rect class="dg-box" data-node="shadow" x="26" y="133" width="220" height="79" rx="10"/>
+<text class="dg-label" x="136" y="158.8" font-size="15" font-weight="600" text-anchor="middle">Shadow MCP server</text>
+<text class="dg-sub" x="136" y="178.9" font-size="14" font-weight="400" text-anchor="middle">Public endpoint</text>
+<text class="dg-sub" x="136" y="196.9" font-size="14" font-weight="400" text-anchor="middle">No auth</text>
 </g>
 <g class="dg-node dg-role-data" data-node="db">
-<rect class="dg-box" data-node="db" x="721" y="53" width="120" height="117" rx="10"/>
-<path class="dg-lid" d="M722 58Q781 66 840 58"/>
-<text class="dg-label" x="781" y="92.3" font-size="15" font-weight="600" text-anchor="middle">Internal</text>
-<text class="dg-label" x="781" y="111.3" font-size="15" font-weight="600" text-anchor="middle">database</text>
-<text class="dg-sub" x="781" y="131.4" font-size="14" font-weight="400" text-anchor="middle">Sensitive</text>
-<text class="dg-sub" x="781" y="149.4" font-size="14" font-weight="400" text-anchor="middle">records</text>
+<rect class="dg-box" data-node="db" x="26" y="303" width="220" height="69" rx="10"/>
+<path class="dg-lid" d="M27 308Q136 316 245 308"/>
+<text class="dg-label" x="136" y="336.8" font-size="15" font-weight="600" text-anchor="middle">Internal database</text>
+<text class="dg-sub" x="136" y="356.9" font-size="14" font-weight="400" text-anchor="middle">Sensitive records</text>
 </g>
 <g class="dg-pill" data-from="team" data-to="shadow">
-<rect class="dg-pill-flow" x="146" y="100" width="148" height="24" rx="11"/>
-<text class="dg-pill-text" x="220" y="116.9" font-size="14" font-weight="400" text-anchor="middle">Quick demo deploy</text>
+<rect class="dg-pill-flow" x="62" y="87" width="148" height="24" rx="11"/>
+<text class="dg-pill-text" x="136" y="103.9" font-size="14" font-weight="400" text-anchor="middle">Quick demo deploy</text>
 </g>
 <g class="dg-pill" data-from="attacker" data-to="shadow">
-<rect class="dg-pill-attack" x="202" y="192" width="154" height="24" rx="11"/>
-<text class="dg-pill-text" x="289" y="208.9" font-size="14" font-weight="400" text-anchor="middle">Calls public tools</text>
+<rect class="dg-pill-attack" x="285" y="147" width="154" height="24" rx="11"/>
+<text class="dg-pill-text" x="372" y="163.9" font-size="14" font-weight="400" text-anchor="middle">Calls public tools</text>
 </g>
 <g class="dg-step" data-from="attacker" data-to="shadow">
-<rect class="dg-step-dot" x="204" y="194" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="214" y="208.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
+<rect class="dg-step-dot" x="287" y="149" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="297" y="163.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
 </g>
 <g class="dg-pill" data-from="shadow" data-to="db">
-<rect class="dg-pill-attack" x="448" y="100" width="251" height="24" rx="11"/>
-<text class="dg-pill-text" x="583.5" y="116.9" font-size="14" font-weight="400" text-anchor="middle">Queries with stored credentials</text>
+<rect class="dg-pill-attack" x="66" y="236" width="251" height="24" rx="11"/>
+<text class="dg-pill-text" x="201.5" y="252.9" font-size="14" font-weight="400" text-anchor="middle">Queries with stored credentials</text>
 </g>
 <g class="dg-step" data-from="shadow" data-to="db">
-<rect class="dg-step-dot" x="450" y="102" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="460" y="116.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
+<rect class="dg-step-dot" x="68" y="238" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="78" y="252.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
 </g>
 <g class="dg-pill" data-from="shadow" data-to="attacker">
-<rect class="dg-pill-attack" x="396" y="182" width="188" height="24" rx="11"/>
-<text class="dg-pill-text" x="500" y="198.9" font-size="14" font-weight="400" text-anchor="middle">Returns tool response</text>
+<rect class="dg-pill-attack" x="258" y="175" width="188" height="24" rx="11"/>
+<text class="dg-pill-text" x="362" y="191.9" font-size="14" font-weight="400" text-anchor="middle">Returns tool response</text>
 </g>
 <g class="dg-step" data-from="shadow" data-to="attacker">
-<rect class="dg-step-dot" x="398" y="184" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="408" y="198.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
+<rect class="dg-step-dot" x="260" y="177" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="270" y="191.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
 </g>
 </svg>

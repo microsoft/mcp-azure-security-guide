@@ -3,8 +3,9 @@ export default {
   description:
     'A data science team deploys an unauthenticated demo MCP server to a public Container App with internal database credentials, bypassing review. Step 1: an external attacker scans public endpoints and invokes tools on the exposed MCP server without authentication. Step 2: the MCP server queries the internal database using its stored credentials. Step 3: the shadow MCP server returns sensitive internal records to the attacker in the tool response.',
   grid: `
-    team      shadow   db
-    .         attacker .
+    team    .
+    shadow  attacker
+    db      .
   `,
   narrow: `
     .  team      .

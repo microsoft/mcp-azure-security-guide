@@ -3,8 +3,9 @@ export default {
   description:
     'Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull pinned packages through Azure Artifacts feeds, then audit them, verify signatures, and generate SBOM records before deploying signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.',
   grid: `
-    apic     artifacts  pipeline  server
-    foundry  .          uami      firewall
+    apic     artifacts  pipeline
+    foundry  uami       server
+    .        .          firewall
   `,
   narrow: `
     apic      .

@@ -3,9 +3,10 @@ export default {
   description:
     'A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Administrators set Azure AI Gateway allowlists from the approved entries in Azure API Center. Azure AI Gateway enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights collects runtime telemetry from the MCP server, Microsoft Defender for Cloud checks Foundry agent MCP posture, and Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.',
   grid: `
-    scan     registry  monitor   .
-    agent    gateway   server    firewall
-    shields  defender  .         dest
+    scan     registry  monitor
+    agent    gateway   server
+    shields  defender  firewall
+    .        .         dest
   `,
   narrow: `
     .  shields   .

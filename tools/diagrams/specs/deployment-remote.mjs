@@ -40,9 +40,9 @@ export default {
     { label: 'Private execution plane', nodes: ['host', 'backend'] },
   ],
   edges: [
-    { from: 'client', to: 'entra', label: 'Token', kind: 'control', twoWay: true },
     { from: 'client', to: 'gateway', label: 'Streamable HTTP' },
     { from: 'entra', to: 'gateway', label: 'Validate', kind: 'control' },
+    { from: 'client', to: 'entra', label: 'Token', kind: 'control', twoWay: true },
     { from: 'client', to: 'apic', label: 'Discover' },
     { from: 'gateway', to: 'host', label: 'Authorized call' },
     { from: 'host', to: 'backend', label: 'Managed identity' },

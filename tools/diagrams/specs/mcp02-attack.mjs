@@ -3,8 +3,8 @@ export default {
   description:
     'An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).',
   grid: `
-    .         .      control  .
-    attacker  token  mcp      repos
+    attacker  token  .
+    control   mcp    repos
   `,
   narrow: `
     .  attacker  .
