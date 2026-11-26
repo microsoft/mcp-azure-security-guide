@@ -6,7 +6,7 @@ icon: shield-check
 
 # OWASP MCP Top 10
 
-This section maps the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services, aligned with [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the tables below to compare coverage levels, find Azure services for each risk, and check capability release statuses.
+This section maps the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services, aligned with [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the risk matrix below to compare coverage levels and find the Azure services for each risk.
 
 ## Coverage method
 
