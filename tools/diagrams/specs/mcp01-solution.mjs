@@ -14,12 +14,12 @@ export default {
     kv      .
   `,
   nodes: [
-    { id: 'client', label: 'MCP Client', role: 'actor' },
+    { id: 'client', label: 'MCP client', role: 'actor' },
     { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Managed identity and OBO', role: 'control' },
-    { id: 'mcp', label: 'MCP Server', sublabel: 'Managed identity', role: 'component' },
-    { id: 'pe', label: 'Private Endpoint', sublabel: 'No public access', role: 'control' },
+    { id: 'mcp', label: 'MCP server', sublabel: 'Managed identity', role: 'component' },
+    { id: 'pe', label: 'Private endpoint', sublabel: 'No public access', role: 'control' },
     { id: 'kv', label: 'Azure Key Vault', sublabel: 'RBAC and rotation', role: 'data' },
-    { id: 'db', label: 'Backend Service', sublabel: 'Database or API', role: 'data' },
+    { id: 'db', label: 'Backend service', sublabel: 'Database or API', role: 'data' },
   ],
   zones: [
     { label: 'Azure Virtual Network', nodes: ['mcp', 'pe'] },
