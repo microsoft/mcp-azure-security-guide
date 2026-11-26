@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import copy
 import sys
 from collections.abc import Callable
@@ -10,7 +11,7 @@ import markdown
 import material
 import pytest
 import yaml
-from pymdownx.slugs import slugify
+from mkdocs.config import load_config
 from selectolax.lexbor import LexborHTMLParser
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,13 +21,12 @@ from guide_lib.context import Context, PageContext, Site  # noqa: E402
 from guide_lib.data import Guide, load_guide  # noqa: E402
 from guide_lib.decorate import decorate  # noqa: E402
 from guide_lib.render import icon_lookup, renderer  # noqa: E402
-from guide_lib.source import expand, scan_page  # noqa: E402
+from guide_lib.source import WORDS_PER_MINUTE, expand, scan_page  # noqa: E402
 
 SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
 ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
-EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed", "pymdownx.tasklist"]
-EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tasklist": {"custom_checkbox": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
+MKDOCS_CONFIG = load_config(str(ROOT / "mkdocs.yml"))
 
 DATA = {
     "risks": {
@@ -183,14 +183,19 @@ DATA = {
     "moved_anchors": {"index.md#owasp-mcp-top-10": "mcp/index.md#the-risks"},
 }
 
+
+def words_read_in(minutes: float, word: str = "word") -> str:
+    return f"{word} " * int(minutes * WORDS_PER_MINUTE)
+
+
 PAGES = {
     "index.md": "# Home\n\nWelcome.\n",
     "start/index.md": "# Start here\n\n<!-- guide:reader-paths -->\n",
     "mcp/index.md": "# The risks\n\n<!-- guide:risk-matrix -->\n",
     "mcp/crosswalk.md": "# Crosswalk\n\n<!-- guide:crosswalk -->\n",
     "mcp/incidents.md": "# Incidents\n\n<!-- guide:incidents -->\n",
-    "adoption/when.md": "# When to use MCP\n\n" + "word " * 450 + "\n",
-    "adoption/build.md": "# Build\n\n" + "word " * 100 + "\n\n```python\n" + "code " * 1000 + "\n```\n",
+    "adoption/when.md": "# When to use MCP\n\n" + words_read_in(2.25) + "\n",
+    "adoption/build.md": "# Build\n\n" + words_read_in(0.5) + "\n\n```python\n" + words_read_in(5, "code") + "\n```\n",
     "adoption/deploy.md": "# Deploy\n\nShort.\n",
     "mcp/mcp03.md": "# MCP03: Tool Poisoning\n\nBody.\n",
     "mcp/mcp04.md": "# MCP04: Software Supply Chain Attacks\n\nBody.\n",
@@ -198,8 +203,13 @@ PAGES = {
 
 
 def fake_link(path: str, fragment: str = "") -> str:
-    url = "/" + path.removesuffix(".md").removesuffix("index") + ("/" if path.endswith(".md") else "")
-    return url.replace("//", "/") + (f"#{fragment}" if fragment else "")
+    if path == "index.md" or path.endswith("/index.md"):
+        url = "/" + path.removesuffix("index.md")
+    elif path.endswith(".md"):
+        url = "/" + path.removesuffix(".md") + "/"
+    else:
+        url = "/" + path
+    return f"{url}#{fragment}" if fragment else url
 
 
 @dataclass
@@ -235,7 +245,12 @@ class GuideSite:
             docs_dir=self.tmp,
         )
         expansion = expand(body, ctx)
-        html = markdown.markdown(expansion.markdown, extensions=EXTENSIONS, extension_configs=EXTENSION_CONFIGS)
+        with contextlib.chdir(ROOT):
+            html = markdown.markdown(
+                expansion.markdown,
+                extensions=MKDOCS_CONFIG.markdown_extensions,
+                extension_configs=MKDOCS_CONFIG.mdx_configs,
+            )
         return LexborHTMLParser(decorate(html, ctx, expansion.placeholders, asset))
 
 
