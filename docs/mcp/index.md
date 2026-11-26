@@ -1,5 +1,5 @@
 ---
-summary: "Compare all ten OWASP MCP Top 10 risks, their Azure implementation coverage, mapped Azure services, and capability release statuses."
+summary: "Compare all ten OWASP MCP Top 10 risks, their Azure implementation coverage, and the primary Azure services for each risk."
 eyebrow: "OWASP MCP Top 10"
 icon: shield-check
 ---
@@ -28,7 +28,5 @@ Each row shows a risk, its Azure coverage level, its primary Azure services, its
 
 ## Azure service catalog
 
-This table groups Azure services by architectural category. Each capability badge shows its release status and the date that status was verified. Verify preview and unverified capabilities against current Microsoft Learn documentation before you rely on them in production.
-
-<!-- guide:stub -->
+Browse the [Azure services](azure-services.md) page for every Azure service cited in this guide, grouped by category. Each entry lists its checked capabilities, release statuses, and the guide pages that cover it.
 
