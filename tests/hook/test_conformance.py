@@ -1,5 +1,3 @@
-"""tools/verify/check_conformance.py on a small docs folder: the risk page template and stub markers."""
-
 from __future__ import annotations
 
 import subprocess

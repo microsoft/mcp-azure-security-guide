@@ -1,5 +1,3 @@
-"""Print: the baseline checklist and a risk page print with no site header or navigation, and with their content."""
-
 from __future__ import annotations
 
 import pytest
@@ -7,8 +5,6 @@ import pytest
 import sitefacts
 
 PAGES = ["/start/baseline/", sitefacts.risk_page("MCP03")]
-# The site header, and every navigation landmark outside the page content: tabs, menus, the table of
-# contents, and the footer links.
 CHROME = "header.md-header, nav:not(article nav)"
 
 

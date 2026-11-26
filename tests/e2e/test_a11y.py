@@ -1,6 +1,3 @@
-"""Accessibility: axe-core reports no serious or critical violation on any page, at phone and desktop
-widths, in light and dark mode. The pages are the built sitemap plus the components page."""
-
 from __future__ import annotations
 
 from pathlib import Path

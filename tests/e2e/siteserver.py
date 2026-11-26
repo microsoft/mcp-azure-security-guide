@@ -1,26 +1,26 @@
 """Serve a built site under its production base path, gzipped like GitHub Pages.
 
-The base path comes from site_url in mkdocs.yml, so links and assets resolve as they do on the live
-site. A path outside the base path, or a missing file, gets 404.html with status 404. Text files are
-gzipped when the browser accepts gzip, so transferred bytes match production. The browser tests start
-the server in a thread. Lighthouse CI starts it as a command and waits for the "ready on" line.
-
-Usage: python tests/e2e/siteserver.py SITE_DIR [--port 8700]
+Text files are gzipped when the browser accepts gzip, so transferred bytes match production.
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import json
 import re
+import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
 SITE_URL = re.search(r"^site_url:\s*(\S+)", (REPO / "mkdocs.yml").read_text(encoding="utf-8"), re.M)[1]
 BASE_PATH = urlsplit(SITE_URL).path
+LIGHTHOUSE_COLLECT = json.loads((REPO / "lighthouserc.json").read_text(encoding="utf-8"))["ci"]["collect"]
+LIGHTHOUSE_READY_TEXT = LIGHTHOUSE_COLLECT["startServerReadyPattern"]
 # The Windows registry can map .js to text/plain, so content types do not come from mimetypes.
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -91,8 +91,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def build_site_leaving_warnings_to_run_all(site: Path, **run_options: Any) -> subprocess.CompletedProcess:
+    build = [sys.executable, "-m", "mkdocs", "build", "--quiet", "-d", str(site)]
+    return subprocess.run(build, cwd=REPO, **run_options)
+
+
 def serve(site: Path, port: int = 0) -> ThreadingHTTPServer:
-    """A server for site on 127.0.0.1, not yet started. Port 0 picks a free port."""
+    """Port 0 picks a free port."""
     handler = type("SiteHandler", (Handler,), {"site": site.resolve()})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = True
@@ -107,7 +112,7 @@ def main() -> None:
     if not (args.site / "index.html").is_file():
         sys.exit(f"{args.site} has no index.html. Build the site first.")
     server = serve(args.site, args.port)
-    print(f"ready on http://127.0.0.1:{server.server_port}{BASE_PATH}", flush=True)
+    print(f"{LIGHTHOUSE_READY_TEXT} http://127.0.0.1:{server.server_port}{BASE_PATH}", flush=True)
     server.serve_forever()
 
 

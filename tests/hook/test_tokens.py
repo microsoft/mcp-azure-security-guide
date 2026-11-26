@@ -1,5 +1,3 @@
-"""Tokens and markers: what a page shows after the hook expands them, and what fails the build."""
-
 from __future__ import annotations
 
 import pytest

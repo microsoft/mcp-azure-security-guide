@@ -1,5 +1,3 @@
-"""Data and front matter validation: every problem fails loudly and names the file, the entry, and the value."""
-
 from __future__ import annotations
 
 import pytest

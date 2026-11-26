@@ -22,7 +22,7 @@ import sitefacts
 import siteserver
 from conftest import Tab, new_tab
 from test_consent import GOOGLE, STUBS
-from test_layout import why
+from test_layout import click_failure_reason
 from test_print import CHROME
 
 T = TypeVar("T")
@@ -47,7 +47,7 @@ class Journey:
         self.rows: list[str] = []
         self.tabs: list[Tab] = []
 
-    def open(self, path: str | None = "/", **options: Any) -> Tab:
+    def open(self, path: str = "/", **options: Any) -> Tab:
         """A page in a fresh browser context that blocks other hosts unless a stub answers (conftest.new_tab)."""
         self.tabs.append(new_tab(self.browser, self.base_url, path, **options))
         return self.tabs[-1]
@@ -84,7 +84,7 @@ class Journey:
         return reason
 
     def write(self, feature: str, context: str, failure: str) -> None:
-        outside = sorted({url for tab in self.tabs for url in tab.outside})
+        off_origin_urls = sorted({url for tab in self.tabs for url in tab.off_origin_urls})
         lines = [
             f"# {feature} journey",
             "",
@@ -96,8 +96,8 @@ class Journey:
             "",
             f"Result: FAIL. {failure}" if failure else f"Result: PASS, {len(self.rows)} steps.",
             "",
-            f"Requests to other hosts, blocked or stubbed: {len(outside)}",
-            *(f"- {url}" for url in outside),
+            f"Requests to other hosts, blocked or stubbed: {len(off_origin_urls)}",
+            *(f"- {url}" for url in off_origin_urls),
         ]
         (self.folder / "journey.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -467,7 +467,7 @@ def navigation(journey: Journey) -> None:
         dismiss.click(timeout=3000)
         clicked = "clicked the X"
     except PlaywrightTimeoutError as error:
-        clicked = f"the X cannot be clicked: {why(error)}"
+        clicked = f"the X cannot be clicked: {click_failure_reason(error)}"
     page.goto(journey.url("/mcp/"))
     journey.step(
         "Dismiss the bar", page, want="clicking the X hides the bar, and it stays hidden on the next page",
@@ -479,7 +479,7 @@ def consent_and_feedback(journey: Journey) -> None:
     path = sitefacts.risk_page("MCP03")
 
     def google(tab: Tab) -> list[str]:
-        return [url for url in tab.outside if GOOGLE.match(url)]
+        return [url for url in tab.off_origin_urls if GOOGLE.match(url)]
 
     tab = journey.open(path, wait="networkidle")
     page = tab.page

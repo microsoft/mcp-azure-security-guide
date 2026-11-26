@@ -34,9 +34,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Refs from before the rehaul have no requirements-docs.txt. Their deploy workflow installed
-      # these versions.
-      - run: |
+      - name: Install requirements-docs.txt, or the versions deploys installed before that file existed
+        run: |
           if [ -f requirements-docs.txt ]; then
             pip install -r requirements-docs.txt
           else

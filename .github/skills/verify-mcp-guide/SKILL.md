@@ -126,4 +126,4 @@ Cleanup is safe to repeat. Run it after every failed iteration too. With nothing
 
 - `scripts/verify.py` runs `launch`, `doctor`, `drive`, `snap`, and `cleanup`. Run `verify.py <command> --help` for every option.
 - `scripts/journeys.py` holds the `Journey` recorder and one function per feature.
-- The scripts import modules from `tests/e2e/`: `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` for `STUBS` and `GOOGLE`, `test_print` for `CHROME`, and `test_layout` for `why`. If you rename any of them, update the scripts in the same change.
+- The scripts import modules from `tests/e2e/`: `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` for `STUBS` and `GOOGLE`, `test_print` for `CHROME`, and `test_layout` for `click_failure_reason`. If you rename any of them, update the scripts in the same change.

@@ -1,11 +1,3 @@
-"""Consent: with Microsoft's WCP consent library stubbed to require consent, the site makes no request
-to Google before the reader consents, and loads Google Analytics after the reader accepts.
-
-The stub implements the WCP API the site calls: WcpConsent.init(culture, placeholder, onInit,
-onConsentChanged, theme) and the siteConsent object with isConsentRequired, getConsent,
-getConsentFor, and manageConsent. It draws an Accept button into the site's banner placeholder.
-"""
-
 from __future__ import annotations
 
 import re
@@ -14,6 +6,7 @@ import pytest
 from playwright.sync_api import TimeoutError
 
 import sitefacts
+from conftest import Stub
 
 GOOGLE = re.compile(r"^https?://([^/]+\.)?(google[^/]*|gstatic\.com|doubleclick\.net)(:\d+)?/")
 WCP_STUB = """
@@ -50,13 +43,13 @@ WCP_STUB = """
   };
 })();
 """
-STUBS = {r"/wcp-consent\.js(\?|$)": ("text/javascript", WCP_STUB)}
+STUBS = {r"/wcp-consent\.js(\?|$)": Stub(content_type="text/javascript", body=WCP_STUB)}
 
 
 def test_no_google_request_before_consent(open_tab):
     tab = open_tab("/", stubs=STUBS, wait="networkidle")
 
-    google = [url for url in tab.outside if GOOGLE.match(url)]
+    google = [url for url in tab.off_origin_urls if GOOGLE.match(url)]
     assert not google, f"requests to Google before consent: {google}"
 
 
