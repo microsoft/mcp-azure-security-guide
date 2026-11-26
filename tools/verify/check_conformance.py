@@ -45,7 +45,6 @@ COMMENT = re.compile(r"<!--.*?-->")
 
 
 def sections(body: str) -> list[tuple[str, int]]:
-    """(H2 title, number of content lines) for each H2 section, in order."""
     found: list[tuple[str, int]] = []
     for text, _, kind in lines(body):
         heading = H2.match(text) if kind == "heading" else None
@@ -75,7 +74,6 @@ def template_problems(page: str, body: str) -> list[str]:
 
 
 def page_url(page: str) -> str:
-    """URL path of a built page: mcp/mcp03-tool-poisoning.md is /mcp/mcp03-tool-poisoning/, mcp/index.md is /mcp/."""
     stem = page.removesuffix(".md")
     return "/" + (stem.removesuffix("index") if stem.split("/")[-1] == "index" else stem + "/")
 

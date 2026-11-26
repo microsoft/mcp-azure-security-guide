@@ -1,4 +1,3 @@
-// Remote MCP server deployment architecture on Microsoft Azure.
 export default {
   title: 'Remote MCP server deployment architecture on Azure',
   description:

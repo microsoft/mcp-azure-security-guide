@@ -1,6 +1,3 @@
-// Spec parsing and layout: grid placement, text wrapping, zone label tabs, and
-// edge label pills. The result is a scene of plain numbers that svg.mjs draws.
-
 import { routeEdges, segments } from './route.mjs';
 
 export class DiagramError extends Error {
@@ -9,19 +6,13 @@ export class DiagramError extends Error {
 
 export const ROLES = ['actor', 'attacker', 'component', 'control', 'data', 'boundary-note'];
 export const KINDS = ['flow', 'attack', 'blocked', 'control', 'telemetry'];
-// Attack steps: these kinds carry a step number.
 const STEP_KINDS = ['attack', 'blocked'];
 
-// Values both layouts share; each layout below lists only what differs.
 const SHARED = {
   padX: 12, minH: 48, lid: 8, zonePad: 12, lane: 10,
   tabPadX: 7, tabPadY: 3, tabGap: 10, tabClear: 10, pillPadX: 8, pillPadY: 3,
-  // a step number's gap to its label text, and a blocked edge's gap to its target
   stepGap: 6, stopGap: 6,
-  // routing: port stub, corner radius, port inset from corners, port pitch, and
-  // where a wide straight edge into a zone's top runs (fraction of its width)
   stub: 14, radius: 10, inset: 14, pitch: 28, spine: 0.75, spineMin: 200,
-  // routing costs, in px of path length
   bend: 60, tight: 30, cross: 60, overlap: 8, near: 10, zoneCross: 40, away: 80,
 };
 
@@ -53,15 +44,12 @@ const EM = Object.fromEntries(
   }),
 );
 
-// A character outside the table counts as a full em.
 export function textWidth(text, size, weight) {
   let em = 0;
   for (const ch of text) em += EM[weight].get(ch) ?? 1;
   return em * size * 1.04;
 }
 
-// Words split on spaces; a lone "/", "&", "-", or dash stays with the word before
-// it, so no line starts with one.
 const words = (text) =>
   text
     .split(/\s+/)
@@ -84,9 +72,6 @@ function wrap(text, width, size, weight) {
   return lines;
 }
 
-// Wrap to the fewest lines that fit `width`, evening out the line lengths (the
-// narrowest width that keeps that many lines), unless the plain wrap breaks
-// after punctuation more often, which keeps phrases such as "MCP Server –" whole.
 function balance(text, width, size, weight) {
   const lines = wrap(text, width, size, weight);
   if (lines.length < 2) return lines;
@@ -102,8 +87,6 @@ function balance(text, width, size, weight) {
   const clean = (ls) => ls.slice(0, -1).filter((line) => /[,;:)/&\u2013\u2014-]$/.test(line)).length;
   return clean(lines) > clean(even) ? lines : even;
 }
-
-// ---------------------------------------------------------------- spec parsing
 
 const SPEC_KEYS = ['title', 'description', 'grid', 'narrow', 'nodes', 'zones', 'edges'];
 const NODE_KEYS = ['id', 'label', 'sublabel', 'items', 'role'];
@@ -180,7 +163,6 @@ export function parseSpec(raw, name) {
       kind,
       label: e.label === undefined ? '' : text(e.label, `edge ${i + 1} label`),
       twoWay: e.twoWay === true,
-      // An explicit step, else the edge's position among the attack steps.
       step: numbered ? (e.step ?? steps) : null,
     };
   });
@@ -213,8 +195,6 @@ function readCells(rows, nodes, which, fail) {
   return { cells, areas };
 }
 
-// --------------------------------------------------------------------- layout
-
 export function layoutDiagram(spec, mode) {
   const L = LAYOUTS[mode];
   const where = `${spec.name}, ${mode} layout`;
@@ -236,7 +216,6 @@ export function layoutDiagram(spec, mode) {
     }
     const pills = placePills(spec, geom, paths, tabs.list, L, where);
     if (pills.stuck.length) {
-      // Grow each gap once per pass, by the largest amount any label asked for.
       const most = { colExtra: [], rowExtra: [] };
       for (const g of pills.grow) most[g.axis][g.index] = Math.max(most[g.axis][g.index] ?? 0, g.amount);
       for (const axis of Object.keys(most)) most[axis].forEach((amount, index) => (state[axis][index] = (state[axis][index] ?? 0) + amount));
@@ -306,7 +285,6 @@ function place(spec, mode, L, state, where) {
     return base + (state.rowExtra[j] ?? 0);
   };
 
-  // Columns: node columns share one width; empty columns are narrow corridors.
   const gapsX = Array.from({ length: nCols - 1 }, (_, i) => gapX(i));
   let left = L.margin + outer('left', 0);
   const right = L.margin + outer('right', nCols - 1);
@@ -326,7 +304,6 @@ function place(spec, mode, L, state, where) {
   }
   const W = L.width ?? colX[nCols - 1] + colW[nCols - 1] + right;
 
-  // Rows: a row is as tall as its tallest node; a node fills its rows.
   const blocks = new Map();
   for (const [id, a] of areas) blocks.set(id, nodeBlock(spec.nodes.get(id), colX[a.c1] + colW[a.c1] - colX[a.c0], L, where));
   const gapsY = Array.from({ length: nRows - 1 }, (_, j) => gapY(j));
@@ -355,8 +332,6 @@ function place(spec, mode, L, state, where) {
     return { zi: z.zi, label: z.label, rect: { x0: r.x0 - ext(z, 'left'), y0: r.y0 - ext(z, 'top'), x1: r.x1 + ext(z, 'right'), y1: r.y1 + ext(z, 'bottom') } };
   });
 
-  // Lanes run through the middle of the free channel between cells and through
-  // corridors (empty columns and rows). Routes stay inside the grid.
   const xLanes = [];
   const yLanes = [];
   const colGaps = [];
@@ -431,13 +406,6 @@ function nodeBlock(node, width, L, where) {
   return { rows, text: y, lid, height: y + 2 * L.padY + lid, align: node.items.length ? 'start' : 'middle' };
 }
 
-// ----------------------------------------------------------------------- tabs
-
-// A zone's label tab sits inside its top-left corner. When edges cross that
-// corner, the tab moves to the leftmost stretch of the top edge they leave free,
-// wrapping to at most one more line than the label needs across the whole zone.
-// If nothing fits, the tab stays in the corner and the next pass routes edges
-// around it.
 function fixedTab(z, L) {
   const room = z.rect.x1 - z.rect.x0 - 2 * L.tabInset - 2 * L.tabPadX;
   return tabAt(z, z.rect.x0 + L.tabInset, balance(z.label, room, L.fs.tab, '600'), L);
@@ -489,21 +457,15 @@ function placeTabs(geom, paths, L, state) {
   return { list };
 }
 
-// ---------------------------------------------------------------------- pills
-
 const FRACTIONS = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95];
 const FROM_SOURCE = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
-// A step number sits in a filled circle as tall as a line of label text. A
-// number of two or more digits widens the circle into a pill.
 function stepBadge(step, L) {
   const h = L.lh.body + 2;
   const w = Math.max(h, Math.ceil(textWidth(String(step), L.fs.body, '600')) + 8);
   return { w, h, inset: (L.lh.body + 2 * L.pillPadY - h) / 2 };
 }
 
-// Pill sizes for a label on one line and on two. A step number takes the left
-// end of the pill and pushes the text right; textX is the text's centre.
 function pillShapes(label, L, badge) {
   const left = badge ? badge.inset + badge.w + L.stepGap : L.pillPadX;
   const shape = (lines) => {
@@ -526,12 +488,6 @@ const hits = (r, s) => (s.vertical ? r.x0 < s.at && s.at < r.x1 && s.lo < r.y1 &
 const overlaps = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 const grow = (r, by) => ({ x0: r.x0 - by, y0: r.y0 - by, x1: r.x1 + by, y1: r.y1 + by });
 
-// An edge label sits on a pill centred on its line, on the edge's longest
-// straight segment first, clear of arrowheads and bends. On a vertical segment
-// the pill may sit beside the line instead, which suits a pair of parallel
-// edges. An attack step's number sits at the left end of its label pill. With
-// no label, the number sits on the line, as near the source as it fits. Neither
-// covers a node, a tab, another pill or number, another edge, or a zone border.
 function placePills(spec, geom, paths, tabs, L, where) {
   const blocks = [...geom.nodeList.map((n) => grow(n.rect, 4)), ...tabs.map((t) => grow(t.rect, 4))];
   const segs = paths.map((path) => segments(path.points));
@@ -597,8 +553,6 @@ function placePills(spec, geom, paths, tabs, L, where) {
       placed.push(r);
       continue;
     }
-    // No room: lengthen the gaps that the edge's longest segment crosses, or its
-    // first segment for a step number with no label.
     const { s, u0, u1 } = ranges[0];
     const extent = s.vertical ? shapes[0].h : shapes[0].w;
     const short = extent - (u1 - u0);

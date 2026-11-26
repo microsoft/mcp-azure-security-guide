@@ -1,4 +1,3 @@
-// Reference architecture for Model Context Protocol (MCP) servers on Microsoft Azure.
 export default {
   title: 'Reference architecture for MCP servers on Azure',
   description:

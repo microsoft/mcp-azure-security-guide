@@ -1,8 +1,3 @@
-// Draws a laid-out scene as SVG. Every colour is a CSS variable with a light
-// fallback, and a dark fallback inside a prefers-color-scheme block, so the file
-// works inline on the site (which sets the variables) and as a plain image.
-
-// [variable, light fallback, dark fallback]
 const PALETTE = [
   ['fg', '#1f2328', '#f0f6fc'],
   ['muted', '#59636e', '#9198a1'],
@@ -20,7 +15,6 @@ const PALETTE = [
   ['on-risk', '#ffffff', '#ffffff'],
 ];
 
-// [selector, property, variable]
 const COLOURS = [
   ['.dg-zone', 'fill', 'zone'],
   ['.dg-zone', 'stroke', 'zone-line'],
@@ -63,8 +57,6 @@ const SHAPES =
   '.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}' +
   '.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}';
 
-// Dash patterns, each a list of dash and gap lengths. Blocked edges use dash-dot,
-// so they differ from control edges by shape as well as colour.
 const DASHES = { control: [7, 5], blocked: [10, 4, 2, 4], telemetry: [0, 5.5], zone: [6, 5] };
 
 function colourRules(column) {
@@ -172,22 +164,17 @@ export function renderSvg(spec, scene) {
   return `${out.join('\n')}\n`;
 }
 
-// Scale the dash pattern so the line starts and ends on its first dash: whole
-// periods plus that dash fill the path exactly.
 function dashed(tag, length, pattern) {
   const period = pattern.reduce((sum, v) => sum + v, 0);
   const periods = Math.max(1, Math.round((length - pattern[0]) / period));
   return `${tag} pathLength="${num(periods * period + pattern[0])}" stroke-dasharray="${pattern.join(' ')}"`;
 }
 
-// A blocked edge stops short of its target, so its stop bar stands clear of the node.
 function trimEnd(points, by) {
   const [p, q] = points.slice(-2);
   return [...points.slice(0, -1), [q[0] - Math.sign(q[0] - p[0]) * by, q[1] - Math.sign(q[1] - p[1]) * by]];
 }
 
-// Orthogonal polyline with a circular arc at each bend. The last segment keeps
-// room for the arrowhead.
 function roundedPath(points, radius, arrow, startArrow) {
   let d = `M${num(points[0][0])} ${num(points[0][1])}`;
   let length = 0;

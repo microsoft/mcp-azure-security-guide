@@ -1,16 +1,3 @@
-// Orthogonal edge routing.
-//
-// Edges travel along lanes (the free channels between grid cells, and empty
-// columns and rows) and along their own port lines. Each edge is a shortest path
-// on that grid of candidate lines, found with Dijkstra. The cost counts length,
-// bends, crossings, lines shared with or crowding other edges, and zone borders
-// crossed.
-//
-// Two passes: the first routes each edge on its own to pick the node sides it
-// leaves and enters; then ports are spread along each side so straight edges
-// stay straight, and edges that fan out from one side share a trunk; the second
-// pass routes every edge again between those fixed ports, avoiding the others.
-
 const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
 const opposite = (d) => (d + 2) % 4;
@@ -67,12 +54,6 @@ function makePort(rect, side, t, L, cost, bundle) {
   return { side, x, y, sx: x + DX[side] * L.stub, sy: y + DY[side] * L.stub, cost, bundle };
 }
 
-// First pass: candidate ports at the straight-line position when a side faces
-// the other node, and otherwise at the centre of each grid column (or row) the
-// side spans, the side centre winning ties. Sides facing away cost extra. So
-// does leaving across the reading direction (left to right in the wide layout,
-// top to bottom in the narrow one) when the two nodes are apart along it, which
-// keeps a fan-out on one side, where it shares a trunk.
 function sidePorts(geom, id, otherId, L, leaving) {
   const rect = geom.nodes.get(id).rect;
   const other = geom.nodes.get(otherId).rect;
@@ -141,7 +122,6 @@ function search(geom, starts, ends, others, L) {
       const q = ends[ei];
       const inward = opposite(q.side);
       let turn = d === inward ? 0 : L.bend + L.tight;
-      // A bend just before the port leaves too little straight line for the arrowhead.
       const up = parent.get(key);
       if (!turn && up >= 0 && (up & 3) !== inward) {
         const pv = up >> 2;
@@ -237,11 +217,6 @@ function simplify(points) {
   return out;
 }
 
-// Spread the ports on each node side. An end that can run straight to the facing
-// side of its other node is strong: it keeps its position and the rest move
-// around it. A weak end starts where the first pass put it. Unlabelled ends of
-// the same kind that want the same spot, leaving (or entering) the same side,
-// share one port, so a fan-out draws as a trunk that splits.
 function assignPorts(geom, edges, paths, L) {
   const ends = edges.flatMap((e, i) => [
     { i, end: 'from', node: e.from, other: e.to, side: paths[i].fromSide, otherSide: paths[i].toSide, at: paths[i].points[0], e },
@@ -267,8 +242,6 @@ function assignPorts(geom, edges, paths, L) {
       end.toward = centre(other)[alongY ? 1 : 0];
       end.plain = !end.e.label && !end.e.twoWay;
     }
-    // One numeric order: a straight end by its position, any other end by where
-    // it heads, so branches leave a side without crossing a straight neighbour.
     const key = (u) => (u.strong ? u.pref : u.members.reduce((s, m) => s + m.toward, 0) / u.members.length);
     group.sort((a, b) => a.pref - b.pref || a.toward - b.toward || a.i - b.i);
     const units = [];
@@ -291,7 +264,6 @@ function assignPorts(geom, edges, paths, L) {
   return ports;
 }
 
-// Where a straight edge between two facing sides can run, or null when it cannot.
 function straightPref(geom, aId, a, side, bId, b, otherSide, L) {
   if (otherSide !== opposite(side)) return null;
   const alongY = side % 2 === 0;
@@ -311,8 +283,6 @@ function straightPref(geom, aId, a, side, bId, b, otherSide, L) {
   if (!free.length) return null;
   const narrower = (alongY ? a.y1 - a.y0 : a.x1 - a.x0) <= (alongY ? b.y1 - b.y0 : b.x1 - b.x0) ? a : b;
   let want = centre(narrower)[alongY ? 1 : 0];
-  // A wide straight edge that enters a zone through its top edge runs right of
-  // centre, leaving the top-left corner to the zone's label tab.
   const entersZone = geom.zones.some((z) => z.rect.y0 > g0 && z.rect.y0 < g1 && z.rect.x0 <= lo && z.rect.x1 >= hi);
   if (!alongY && entersZone && hi - lo + 2 * L.inset >= L.spineMin) want = lo - L.inset + L.spine * (hi - lo + 2 * L.inset);
   if (free.some(([s, t]) => want >= s && want <= t)) return want;
@@ -320,10 +290,6 @@ function straightPref(geom, aId, a, side, bId, b, otherSide, L) {
   return (nearest[0] + nearest[1]) / 2;
 }
 
-// Keep ports in order inside [lo, hi], `pitch` apart where the side has room.
-// Strong ports first settle among themselves (two that want the same spot split
-// evenly), then weak ports fit around them; on a short side the pitch shrinks
-// before a strong port gives way.
 function spread(units, lo, hi, pitch) {
   const n = units.length;
   const strong = units.filter((u) => u.strong);
