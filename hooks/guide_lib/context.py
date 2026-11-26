@@ -19,6 +19,8 @@ class PageInfo:
     title: str | None
     minutes: int
     markers: frozenset[str]
+    tokens: frozenset[tuple[str, str]] = frozenset()
+    """(kind, id) of every inline token outside code, such as ("svc", "apim")."""
 
 
 @dataclass(frozen=True)

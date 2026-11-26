@@ -29,8 +29,8 @@ SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
 ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
 # The Markdown extensions mkdocs.yml enables, with the same tab slugs.
-EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed"]
-EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
+EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed", "pymdownx.tasklist"]
+EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tasklist": {"custom_checkbox": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
 
 DATA = {
     "risks": {
@@ -230,10 +230,11 @@ class GuideSite:
         src_uri: str = "demo.md",
         section: str | None = None,
         asset: Callable[[str], Path | None] = lambda src: None,
+        extra_pages: dict[str, str] | None = None,
     ) -> LexborHTMLParser:
         """Run one page through expand, Python-Markdown, and decorate, and parse the result."""
         guide = self.guide()
-        site = Site({path: scan_page({}, text) for path, text in {**PAGES, src_uri: body}.items()})
+        site = Site({path: scan_page({}, text) for path, text in {**PAGES, **(extra_pages or {}), src_uri: body}.items()})
         ctx = Context(
             guide=guide,
             site=site,

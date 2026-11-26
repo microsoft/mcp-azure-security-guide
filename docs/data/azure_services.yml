@@ -752,6 +752,12 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control
+  - id: cosmos-db-hierarchical-partition-keys
+    service: cosmos-db
+    name: "Hierarchical partition keys"
+    status: ga
+    checked: 2026-11-26
+    source: https://azure.microsoft.com/en-us/updates?id=generally-available-azure-cosmos-db-hierarchical-partition-keys
   - id: managed-redis-cache
     service: managed-redis
     name: "In-memory state cache"

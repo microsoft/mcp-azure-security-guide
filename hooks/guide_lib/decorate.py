@@ -4,6 +4,8 @@ real dimensions on content images, and hidden ids for anchors that moved to anot
 from __future__ import annotations
 
 import re
+from html import escape as escape_html
+from html import unescape as unescape_html
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from xml.etree import ElementTree
@@ -20,6 +22,8 @@ BLOCK = re.compile(r"<p>\s*(GUIDEBLOCK\d{6}Z)\s*</p>")
 IMG = re.compile(r"<img\b[^>]*>")
 ATTRIBUTE = re.compile(r"""\s([^\s"'<>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>`]+))?""")
 NUMBER = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*(px)?\s*$")
+TASK_ITEM = re.compile(r'(<li class="task-list-item">\s*<label class="task-list-control">\s*<input\b[^>]*?)(\s*/?>)(.*?)(?=</li>|<ul\b|<ol\b)', re.S)
+TAG = re.compile(r"<[^>]+>")
 
 
 def decorate(
@@ -29,6 +33,7 @@ def decorate(
     html = wrap_banner(html, ctx)
     html = fill(html, placeholders)
     html = size_images(html, asset)
+    html = name_task_checkboxes(html)
     return add_moved_anchors(html, ctx)
 
 
@@ -68,6 +73,22 @@ def fill(html: str, placeholders: Mapping[str, Placeholder]) -> str:
             )
         html = html.replace(key, placeholder.html)
     return html
+
+def name_task_checkboxes(html: str) -> str:
+    """Give each task list checkbox its item text as an accessible name.
+
+    pymdownx.tasklist puts the item text outside the checkbox's label, so a screen reader would announce
+    an unnamed checkbox.
+    """
+
+    def name(match: re.Match[str]) -> str:
+        tag, close, rest = match.groups()
+        if "aria-label" in tag:
+            return match.group()
+        text = " ".join(unescape_html(TAG.sub(" ", rest)).split())
+        return f'{tag} aria-label="{escape_html(text)}"{close}{rest}'
+
+    return TASK_ITEM.sub(name, html)
 
 
 def size_images(html: str, asset: Callable[[str], Path | None]) -> str:

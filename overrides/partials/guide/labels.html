@@ -1,4 +1,4 @@
-{#- Reader-facing labels for incident data ids, shared by incidents.html and seen.html. -#}
+{#- Reader-facing labels for data ids: incident kinds and evidence levels (incidents.md, seen.html) and service categories (service-catalog.md). -#}
 {% set incident_kinds = {
   "protocol": "Protocol",
   "server-bug": "Server bug",
@@ -12,4 +12,15 @@
   "disclosed": "disclosed vulnerability",
   "demonstrated": "researcher demonstration",
   "research": "research proof of concept",
+} %}
+{% set service_categories = {
+  "identity": "Identity and secrets",
+  "gateway": "Gateways",
+  "compute": "Compute and hosting",
+  "data": "Data and storage",
+  "security": "Security",
+  "monitoring": "Monitoring",
+  "governance": "Governance",
+  "network": "Networking",
+  "ai": "AI services",
 } %}

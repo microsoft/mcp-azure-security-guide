@@ -28,6 +28,8 @@ risk: MCP06
 
 Agents translate a user request into a sequence of tool calls and pull content from MCP resources, tool schemas, and tool outputs along the way. When retrieved content carries hidden instructions, the agent can pivot from the user's original goal to an attacker's objective while still appearing to fulfill the request.
 
+### Prompt injection via contextual payloads
+
 The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in its GitHub repository on 2026-02-19. The live [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still displays the earlier title, Prompt Injection via Contextual Payloads.
 
 Unlike direct prompt injection at the user boundary, intent flow subversion happens inside an active workflow. This pattern creates four immediate hazards:
