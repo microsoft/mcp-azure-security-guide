@@ -84,7 +84,7 @@ def redirects() -> dict[str, str]:
 
 
 def analytics_property() -> str:
-    return config()["extra"]["analytics"]["property"]
+    return config()["extra"]["guide_site"]["analytics_property"]
 
 
 def sitemap_pages(site: Path) -> list[str]:
