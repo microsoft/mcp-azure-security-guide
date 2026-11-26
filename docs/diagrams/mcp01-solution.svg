@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 982 514" width="982" height="514" role="img" aria-labelledby="dg-mcp01-solution-w-title dg-mcp01-solution-w-desc">
+<title id="dg-mcp01-solution-w-title">Passwordless identity, private Key Vault access, and scoped tokens for MCP servers</title>
+<desc id="dg-mcp01-solution-w-desc">An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. The MCP server authenticates to Microsoft Entra ID using a user-assigned managed identity or On-Behalf-Of flow instead of storing credentials. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint to Azure Key Vault with RBAC enabled and public access disabled, then calls the downstream service with the runtime credential.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp01-solution-w-arrow-control" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp01-solution-w-arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M280 191H675A12 12 0 0 1 687 203V336A12 12 0 0 1 675 348H280A12 12 0 0 1 268 336V203A12 12 0 0 1 280 191Z" pathLength="1128" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="350" y="198" width="164" height="22" rx="5"/>
+<text class="dg-tab-text" x="357" y="213.6" font-size="13" font-weight="600">Azure Virtual Network</text>
+</g>
+<path class="dg-edge dg-edge-flow" data-from="client" data-to="mcp" d="M134 283L280 283" marker-end="url(#dg-mcp01-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="mcp" data-to="entra" d="M340 230L340 130" pathLength="103" stroke-dasharray="7 5" marker-start="url(#dg-mcp01-solution-w-arrow-control)" marker-end="url(#dg-mcp01-solution-w-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="pe" d="M400 283L555 283" marker-end="url(#dg-mcp01-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="pe" data-to="kv" d="M675 283L848 283" pathLength="175" stroke-dasharray="7 5" marker-end="url(#dg-mcp01-solution-w-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="db" d="M340 336L340 394" marker-end="url(#dg-mcp01-solution-w-arrow-flow)"/>
+<g class="dg-node dg-role-actor" data-node="client">
+<rect class="dg-box" data-node="client" x="14" y="230" width="120" height="106" rx="18"/>
+<text class="dg-label" x="74" y="288.3" font-size="15" font-weight="600" text-anchor="middle">MCP Client</text>
+</g>
+<g class="dg-node dg-role-control" data-node="entra">
+<rect class="dg-box" data-node="entra" x="280" y="14" width="120" height="116" rx="10"/>
+<text class="dg-label" x="340" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft</text>
+<text class="dg-label" x="340" y="58.8" font-size="15" font-weight="600" text-anchor="middle">Entra ID</text>
+<text class="dg-sub" x="340" y="78.9" font-size="14" font-weight="400" text-anchor="middle">Managed</text>
+<text class="dg-sub" x="340" y="96.9" font-size="14" font-weight="400" text-anchor="middle">identity</text>
+<text class="dg-sub" x="340" y="114.9" font-size="14" font-weight="400" text-anchor="middle">and OBO</text>
+</g>
+<g class="dg-node dg-role-component" data-node="mcp">
+<rect class="dg-box" data-node="mcp" x="280" y="230" width="120" height="106" rx="10"/>
+<text class="dg-label" x="340" y="269.3" font-size="15" font-weight="600" text-anchor="middle">MCP Server</text>
+<text class="dg-sub" x="340" y="289.4" font-size="14" font-weight="400" text-anchor="middle">Managed</text>
+<text class="dg-sub" x="340" y="307.4" font-size="14" font-weight="400" text-anchor="middle">identity</text>
+</g>
+<g class="dg-node dg-role-control" data-node="pe">
+<rect class="dg-box" data-node="pe" x="555" y="230" width="120" height="106" rx="10"/>
+<text class="dg-label" x="615" y="259.8" font-size="15" font-weight="600" text-anchor="middle">Private</text>
+<text class="dg-label" x="615" y="278.8" font-size="15" font-weight="600" text-anchor="middle">Endpoint</text>
+<text class="dg-sub" x="615" y="298.9" font-size="14" font-weight="400" text-anchor="middle">No public</text>
+<text class="dg-sub" x="615" y="316.9" font-size="14" font-weight="400" text-anchor="middle">access</text>
+</g>
+<g class="dg-node dg-role-data" data-node="kv">
+<rect class="dg-box" data-node="kv" x="848" y="230" width="120" height="106" rx="10"/>
+<path class="dg-lid" d="M849 235Q908 243 967 235"/>
+<text class="dg-label" x="908" y="263.8" font-size="15" font-weight="600" text-anchor="middle">Azure</text>
+<text class="dg-label" x="908" y="282.8" font-size="15" font-weight="600" text-anchor="middle">Key Vault</text>
+<text class="dg-sub" x="908" y="302.9" font-size="14" font-weight="400" text-anchor="middle">RBAC and</text>
+<text class="dg-sub" x="908" y="320.9" font-size="14" font-weight="400" text-anchor="middle">rotation</text>
+</g>
+<g class="dg-node dg-role-data" data-node="db">
+<rect class="dg-box" data-node="db" x="280" y="394" width="120" height="106" rx="10"/>
+<path class="dg-lid" d="M281 399Q340 407 399 399"/>
+<text class="dg-label" x="340" y="427.8" font-size="15" font-weight="600" text-anchor="middle">Backend</text>
+<text class="dg-label" x="340" y="446.8" font-size="15" font-weight="600" text-anchor="middle">Service</text>
+<text class="dg-sub" x="340" y="466.9" font-size="14" font-weight="400" text-anchor="middle">Database</text>
+<text class="dg-sub" x="340" y="484.9" font-size="14" font-weight="400" text-anchor="middle">or API</text>
+</g>
+<g class="dg-pill" data-from="client" data-to="mcp">
+<rect class="dg-pill-flow" x="146" y="271" width="112" height="24" rx="11"/>
+<text class="dg-pill-text" x="202" y="287.9" font-size="14" font-weight="400" text-anchor="middle">Scoped token</text>
+</g>
+<g class="dg-pill" data-from="mcp" data-to="entra">
+<rect class="dg-pill-control" x="279" y="163" width="123" height="24" rx="11"/>
+<text class="dg-pill-text" x="340.5" y="179.9" font-size="14" font-weight="400" text-anchor="middle">Identity or OBO</text>
+</g>
+<g class="dg-pill" data-from="mcp" data-to="pe">
+<rect class="dg-pill-flow" x="412" y="271" width="121" height="24" rx="11"/>
+<text class="dg-pill-text" x="472.5" y="287.9" font-size="14" font-weight="400" text-anchor="middle">Private request</text>
+</g>
+<g class="dg-pill" data-from="pe" data-to="kv">
+<rect class="dg-pill-control" x="687" y="271" width="139" height="24" rx="11"/>
+<text class="dg-pill-text" x="756.5" y="287.9" font-size="14" font-weight="400" text-anchor="middle">RBAC secret read</text>
+</g>
+<g class="dg-pill" data-from="mcp" data-to="db">
+<rect class="dg-pill-flow" x="267" y="348" width="146" height="24" rx="11"/>
+<text class="dg-pill-text" x="340" y="364.9" font-size="14" font-weight="400" text-anchor="middle">Runtime credential</text>
+</g>
+</svg>
