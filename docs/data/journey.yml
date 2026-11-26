@@ -47,7 +47,7 @@ reader_paths:
 
   - id: security-reviewer
     label: Security reviewer
-    question: "What do I check, and how does it map to OWASP frameworks I already use?"
+    question: "What do I check, and how do MCP risks map to other OWASP frameworks?"
     steps:
       - mcp/index.md
       - mcp/crosswalk.md
@@ -68,5 +68,5 @@ reader_paths:
       - mcp/mcp06-prompt-injection.md
       - mcp/mcp08-telemetry.md
     end:
-      label: Browse all ten risks
+      label: Browse all 10 risks
       page: mcp/index.md
