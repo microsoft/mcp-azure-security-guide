@@ -1,7 +1,7 @@
 export default {
   title: 'Tool poisoning attack flow and egress containment',
   description:
-    'Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: Azure Firewall blocks the poisoned server from sending extracted data to an unapproved external endpoint.',
+    'Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: The MCP host sends the extracted data to the poisoned server in tool call arguments. Step 5: Azure Firewall blocks the poisoned server from sending that data to an unapproved external endpoint.',
   grid: `
     attacker  server    scanner  .
     .         firewall  host     data
@@ -31,6 +31,7 @@ export default {
     { from: 'server', to: 'host', label: 'Poisoned tools/list', kind: 'attack' },
     { from: 'scanner', to: 'host', kind: 'control' },
     { from: 'host', to: 'data', label: 'Read user files', kind: 'attack' },
+    { from: 'host', to: 'server', label: 'Sends data in tool call', kind: 'attack' },
     { from: 'server', to: 'exfil', label: 'Exfiltrate data', kind: 'blocked' },
     { from: 'firewall', to: 'exfil', label: 'Blocks unknown host', kind: 'control' },
   ],
