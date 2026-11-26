@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import pytest
 from playwright.sync_api import Browser, Page, Route, sync_playwright
@@ -84,53 +84,73 @@ def browser() -> Iterator[Browser]:
         browser.close()
 
 
+def new_blank_tab(
+    browser: Browser,
+    base_url: str,
+    *,
+    width: int = 1280,
+    height: int = 800,
+    scheme: str = "light",
+    stubs: dict[str, Stub] | None = None,
+) -> Tab:
+    origin = base_url.removesuffix(siteserver.BASE_PATH)
+    viewport = {"width": width, "height": height}
+    context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
+    context.set_default_timeout(10_000)
+    off_origin_urls: list[str] = []
+
+    def handle(route: Route) -> None:
+        url = route.request.url
+        local = url.startswith(origin + "/")
+        if not local:
+            off_origin_urls.append(url)
+        stub = next((answer for pattern, answer in (stubs or {}).items() if re.search(pattern, url)), None)
+        if stub:
+            route.fulfill(content_type=stub.content_type, body=stub.body)
+        elif local:
+            route.continue_()
+        else:
+            route.abort()
+
+    context.route("**/*", handle)
+    return Tab(context.new_page(), off_origin_urls)
+
+
+def new_tab(browser: Browser, base_url: str, path: str = "/", *, wait: str = "load", **options: Any) -> Tab:
+    """The caller closes tab.page.context. The verify-mcp-guide skill opens its tabs with this function too."""
+    tab = new_blank_tab(browser, base_url, **options)
+    try:
+        tab.page.goto(base_url + path.removeprefix("/"), wait_until=wait)
+    except Exception:
+        tab.page.context.close()
+        raise
+    return tab
+
+
 @pytest.fixture
 def open_blank_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
-    origin = base_url.removesuffix(siteserver.BASE_PATH)
-    contexts = []
+    tabs: list[Tab] = []
 
-    def open_blank_tab(
-        *,
-        width: int = 1280,
-        height: int = 800,
-        scheme: str = "light",
-        stubs: dict[str, Stub] | None = None,
-    ) -> Tab:
-        viewport = {"width": width, "height": height}
-        context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
-        context.set_default_timeout(10_000)
-        contexts.append(context)
-        off_origin_urls: list[str] = []
-
-        def handle(route: Route) -> None:
-            url = route.request.url
-            local = url.startswith(origin + "/")
-            if not local:
-                off_origin_urls.append(url)
-            stub = next((answer for pattern, answer in (stubs or {}).items() if re.search(pattern, url)), None)
-            if stub:
-                route.fulfill(content_type=stub.content_type, body=stub.body)
-            elif local:
-                route.continue_()
-            else:
-                route.abort()
-
-        context.route("**/*", handle)
-        return Tab(context.new_page(), off_origin_urls)
+    def open_blank_tab(**options: Any) -> Tab:
+        tabs.append(new_blank_tab(browser, base_url, **options))
+        return tabs[-1]
 
     yield open_blank_tab
-    for context in contexts:
-        context.close()
+    for tab in tabs:
+        tab.page.context.close()
 
 
 @pytest.fixture
-def open_tab(open_blank_tab: Callable[..., Tab], base_url: str) -> Callable[..., Tab]:
-    def open_tab(path: str = "/", *, wait: str = "load", **options: object) -> Tab:
-        tab = open_blank_tab(**options)
-        tab.page.goto(base_url + path.removeprefix("/"), wait_until=wait)
-        return tab
+def open_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
+    tabs: list[Tab] = []
 
-    return open_tab
+    def open_tab(path: str = "/", **options: Any) -> Tab:
+        tabs.append(new_tab(browser, base_url, path, **options))
+        return tabs[-1]
+
+    yield open_tab
+    for tab in tabs:
+        tab.page.context.close()
 
 
 @pytest.fixture(scope="session")

@@ -67,6 +67,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("banner meta text", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
     ("hero secondary button", "#ffffff", BANNER_LIGHT_END, TEXT),
     ("hero primary button", "--guide-banner-from", "#ffffff", TEXT),
+    ("page tool icon in the hero", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, UI),
+    ("focus ring on the hero and banners", "#ffffff", BANNER_LIGHT_END, UI),
     ("diagram label", "--dg-fg", "--dg-surface", TEXT),
     ("diagram secondary text", "--dg-muted", "--dg-surface", TEXT),
     ("diagram zone tab text", "--dg-muted", "--dg-chip", TEXT),
@@ -97,6 +99,7 @@ BADGES = {
     "ga": "--guide-status-ga",
     "preview": "--guide-status-preview",
     "unverified": "--guide-status-unverified",
+    "unavailable": "--guide-status-unavailable",
 }
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {

@@ -21,14 +21,14 @@ from pathlib import Path
 import sitecheck
 
 VERIFY = Path(__file__).resolve().parent
-SITE = "{site}"  # Stands for the built site directory in a command.
+SITE = "{site}"
 
 
 @dataclass(frozen=True)
 class Check:
     name: str
     command: tuple[str, ...]
-    skip_without: Path | None = None  # The check is skipped when this file is absent.
+    skip_without: Path | None = None
 
     @property
     def needs_site(self) -> bool:
@@ -36,7 +36,6 @@ class Check:
 
 
 def verify(script: str, *args: str, optional: bool = False) -> Check:
-    """A tools/verify script, named without its check_ prefix and .py suffix."""
     name = script.removeprefix("check_").removesuffix(".py")
     return Check(name, (sys.executable, str(VERIFY / script), *args), VERIFY / script if optional else None)
 
@@ -57,7 +56,6 @@ CHECKS = (
 
 
 def run(check: Check, site: Path) -> tuple[str, str]:
-    """PASS or FAIL, or SKIP when the check's optional script is absent, and the reason when it did not pass."""
     if check.skip_without and not check.skip_without.is_file():
         return skip(check, f"{check.skip_without.relative_to(sitecheck.REPO).as_posix()} is absent")
     print(f"\n== {check.name}", flush=True)

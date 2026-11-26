@@ -38,7 +38,6 @@ def sources(paths: list[Path]) -> list[Path]:
 
 
 def encode(source: Path, max_bytes: int) -> tuple[bytes, int, tuple[int, int]]:
-    """The WebP bytes at the highest quality step under max_bytes, that quality, and the new size."""
     with Image.open(source) as original:
         if getattr(original, "is_animated", False):
             raise ValueError(f"{source.as_posix()} is animated. Use a video, or export one frame as PNG.")

@@ -1,6 +1,3 @@
-// Behaviour of the generated SVG files, checked on the published specs and the
-// attack-flow fixture.   node --test "tools/diagrams/*.test.mjs"
-
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
@@ -22,7 +19,6 @@ const viewBox = (svg) => attrs(svg.match(/<svg\s[^>]*>/)[0]).viewBox.split(' ').
 const pathPoints = (d) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)|A[\d.]+ [\d.]+ 0 0 [01] (-?[\d.]+) (-?[\d.]+)/g)].map((m) => (m[1] === undefined ? [+m[3], +m[4]] : [+m[1], +m[2]]));
 const edgeName = (a) => `${a['data-from']} -> ${a['data-to']}`;
 
-// Label pills (class dg-pill) and step numbers (class dg-step) of each edge.
 const edgeGroups = (svg, cls) =>
   [...svg.matchAll(new RegExp(`<g class="${cls}" data-from="([^"]*)" data-to="([^"]*)">([\\s\\S]*?)</g>`, 'g'))].map((m) => ({
     edge: `${m[1]} -> ${m[2]}`,
@@ -30,7 +26,6 @@ const edgeGroups = (svg, cls) =>
     texts: [...m[3].matchAll(/<text\s[^>]*>([^<]*)<\/text>/g)].map((t) => ({ ...attrs(t[0]), content: t[1] })),
   }));
 
-// How far along a path a point lies, or -1 when the point is not on the path.
 const distanceAlong = (points, [x, y]) => {
   let run = 0;
   for (let k = 0; k + 1 < points.length; k++) {
@@ -68,7 +63,6 @@ test('no two node boxes, edge labels, step numbers, or zone tabs overlap, and no
     assert.ok(shapes.length > 0);
     shapes.forEach((a, i) =>
       shapes.slice(i + 1).forEach((b) => {
-        // A step number sits on its own edge's label pill.
         if (!(a.edge && a.edge === b.edge)) assert.ok(!overlap(a, b), `${file}: ${a.what} overlaps ${b.what}`);
       }),
     );
@@ -86,7 +80,6 @@ test('every edge starts on its source\'s border, ends on its target\'s border or
   const onBorder = ([x, y], r) =>
     ((Math.abs(x - r.x0) < 0.6 || Math.abs(x - r.x1) < 0.6) && y >= r.y0 && y <= r.y1) ||
     ((Math.abs(y - r.y0) < 0.6 || Math.abs(y - r.y1) < 0.6) && x >= r.x0 && x <= r.x1);
-  // Distance from a line's end to the box it heads into, or NaN when it heads elsewhere.
   const shortOf = ([x, y], [px, py], r) => {
     if (y === py) return y > r.y0 && y < r.y1 ? (x > px ? r.x0 - x : x - r.x1) : NaN;
     return x > r.x0 && x < r.x1 ? (y > py ? r.y0 - y : y - r.y1) : NaN;
@@ -159,8 +152,6 @@ test('ids are unique in each file, differ between files, and every reference res
   }
 });
 
-// The step each attack or blocked edge should show: its `step`, or else its
-// position among the attack and blocked edges, counting from 1.
 const attackSteps = (spec) =>
   spec.edges
     .filter((e) => e.kind === 'attack' || e.kind === 'blocked')
@@ -191,7 +182,6 @@ test('attack and blocked edges show their step numbers, and the fixture reads in
         assert.ok(along >= 0 && along < pathLength(points) / 2, `${name} should sit on its line, nearer the source`);
       }
     }
-    // The fixture runs left to right, and top to bottom in the narrow layout.
     const position = (r) => (file.endsWith('.narrow.svg') ? r.y0 + r.y1 : r.x0 + r.x1);
     const order = [...steps].sort((a, b) => +a.texts[0].content - +b.texts[0].content).map((g) => position(g.rect));
     assert.deepEqual(order, [...order].sort((a, b) => a - b), `${file}: the step numbers are out of reading order`);
@@ -200,7 +190,6 @@ test('attack and blocked edges show their step numbers, and the fixture reads in
   const shown = edgeGroups(renderDiagram('attack-flow', renumbered).files['attack-flow.svg'], 'dg-step').map((g) => [g.edge, g.texts[0].content]);
   assert.ok(shown.some(([edge, step]) => edge === expected[1].edge && step === '7'), 'an explicit step replaces the position');
   assert.deepEqual(shown.sort(), attackSteps(renumbered).map((s) => [s.edge, s.step]).sort());
-  // A long unlabelled attack step: its number still sits near the source.
   const spaced = renderDiagram('spaced', {
     title: 'Spaced attack step',
     grid: 'attacker . . . . target',
