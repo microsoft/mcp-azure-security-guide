@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 824" width="360" height="824" role="img" aria-labelledby="dg-mcp06-solution-n-title dg-mcp06-solution-n-desc">
+<title id="dg-mcp06-solution-n-title">Layered Azure controls for intent flow subversion</title>
+<desc id="dg-mcp06-solution-n-desc">The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests. Azure AI Content Safety Prompt Shields inspects untrusted MCP tool outputs and retrieved documents before they influence further actions. Azure AI Gateway enforces per-server tool allowlists and blocklists before forwarding requests to an MCP server inside a private virtual network, while sending audit and drift telemetry to Microsoft Defender for Cloud and Microsoft Sentinel. Azure Firewall enforces FQDN egress rules inside the private virtual network and blocks Step 1, an exfiltration attempt to an unapproved attacker endpoint.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp06-solution-n-stop" viewBox="0 0 3 15" refX="1.5" refY="7.5" markerWidth="3" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><rect class="dg-stop" width="3" height="15" rx="1"/></marker><marker id="dg-mcp06-solution-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp06-solution-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp06-solution-n-arrow-telemetry" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M48 476H312A12 12 0 0 1 324 488V696A12 12 0 0 1 312 708H48A12 12 0 0 1 36 696V488A12 12 0 0 1 48 476Z" pathLength="1018" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="42" y="482" width="192" height="24" rx="5"/>
+<text class="dg-tab-text" x="49" y="499.3" font-size="15" font-weight="600">Private virtual network</text>
+</g>
+<path class="dg-edge dg-edge-control" data-from="user" data-to="shields" d="M180 139L180 68" pathLength="67" stroke-dasharray="7 5" marker-start="url(#dg-mcp06-solution-n-arrow-control)" marker-end="url(#dg-mcp06-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="user" data-to="gateway" d="M180 199L180 259" marker-end="url(#dg-mcp06-solution-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="gateway" data-to="server" d="M312 289L330 289A10 10 0 0 1 340 299L340 536A10 10 0 0 1 330 546L312 546" pathLength="307" stroke-dasharray="7 5" marker-end="url(#dg-mcp06-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="gateway" data-to="defender" d="M180 319L180 379" pathLength="60.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp06-solution-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-flow" data-from="server" data-to="firewall" d="M180 576L180 636" marker-end="url(#dg-mcp06-solution-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-blocked" data-from="firewall" data-to="ext" d="M180 696L180 750" pathLength="50" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp06-solution-n-stop)"/>
+<g class="dg-node dg-role-actor" data-node="user">
+<rect class="dg-box" data-node="user" x="48" y="139" width="264" height="60" rx="18"/>
+<text class="dg-label" x="180" y="163.8" font-size="15" font-weight="600" text-anchor="middle">User and MCP host</text>
+<text class="dg-sub" x="180" y="184.8" font-size="15" font-weight="400" text-anchor="middle">Confirms MRTR actions</text>
+</g>
+<g class="dg-node dg-role-control" data-node="shields">
+<rect class="dg-box" data-node="shields" x="48" y="8" width="264" height="60" rx="10"/>
+<text class="dg-label" x="180" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Prompt Shields</text>
+<text class="dg-sub" x="180" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Scans untrusted outputs</text>
+</g>
+<g class="dg-node dg-role-control" data-node="gateway">
+<rect class="dg-box" data-node="gateway" x="48" y="259" width="264" height="60" rx="10"/>
+<text class="dg-label" x="180" y="283.8" font-size="15" font-weight="600" text-anchor="middle">Azure AI Gateway</text>
+<text class="dg-sub" x="180" y="304.8" font-size="15" font-weight="400" text-anchor="middle">Tool allowlists and blocklists</text>
+</g>
+<g class="dg-node dg-role-control" data-node="defender">
+<rect class="dg-box" data-node="defender" x="48" y="379" width="264" height="60" rx="10"/>
+<text class="dg-label" x="180" y="403.8" font-size="15" font-weight="600" text-anchor="middle">Defender and Sentinel</text>
+<text class="dg-sub" x="180" y="424.8" font-size="15" font-weight="400" text-anchor="middle">Threat alerts and drift</text>
+</g>
+<g class="dg-node dg-role-component" data-node="server">
+<rect class="dg-box" data-node="server" x="48" y="516" width="264" height="60" rx="10"/>
+<text class="dg-label" x="180" y="540.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="180" y="561.8" font-size="15" font-weight="400" text-anchor="middle">Requests MRTR approval</text>
+</g>
+<g class="dg-node dg-role-control" data-node="firewall">
+<rect class="dg-box" data-node="firewall" x="48" y="636" width="264" height="60" rx="10"/>
+<text class="dg-label" x="180" y="660.8" font-size="15" font-weight="600" text-anchor="middle">Azure Firewall</text>
+<text class="dg-sub" x="180" y="681.8" font-size="15" font-weight="400" text-anchor="middle">FQDN egress filtering</text>
+</g>
+<g class="dg-node dg-role-attacker" data-node="ext">
+<rect class="dg-box" data-node="ext" x="48" y="756" width="264" height="60" rx="18"/>
+<text class="dg-label" x="180" y="780.8" font-size="15" font-weight="600" text-anchor="middle">Attacker endpoint</text>
+<text class="dg-sub" x="180" y="801.8" font-size="15" font-weight="400" text-anchor="middle">Unapproved external host</text>
+</g>
+<g class="dg-pill" data-from="user" data-to="shields">
+<rect class="dg-pill-control" x="123" y="91" width="114" height="25" rx="11"/>
+<text class="dg-pill-text" x="180" y="108.8" font-size="15" font-weight="400" text-anchor="middle">Scan outputs</text>
+</g>
+<g class="dg-pill" data-from="user" data-to="gateway">
+<rect class="dg-pill-flow" x="110" y="211" width="140" height="25" rx="11"/>
+<text class="dg-pill-text" x="180" y="228.8" font-size="15" font-weight="400" text-anchor="middle">Goal-aligned call</text>
+</g>
+<g class="dg-pill" data-from="gateway" data-to="server">
+<rect class="dg-pill-control" x="191" y="345" width="143" height="25" rx="11"/>
+<text class="dg-pill-text" x="262.5" y="362.8" font-size="15" font-weight="400" text-anchor="middle">Allowed tool only</text>
+</g>
+<g class="dg-pill" data-from="gateway" data-to="defender">
+<rect class="dg-pill-telemetry" x="44" y="331" width="130" height="25" rx="11"/>
+<text class="dg-pill-text" x="109" y="348.8" font-size="15" font-weight="400" text-anchor="middle">Audit telemetry</text>
+</g>
+<g class="dg-pill" data-from="server" data-to="firewall">
+<rect class="dg-pill-flow" x="111" y="588" width="139" height="25" rx="11"/>
+<text class="dg-pill-text" x="180.5" y="605.8" font-size="15" font-weight="400" text-anchor="middle">Outbound traffic</text>
+</g>
+<g class="dg-pill" data-from="firewall" data-to="ext">
+<rect class="dg-pill-blocked" x="105" y="708" width="151" height="25" rx="11"/>
+<text class="dg-pill-text" x="191" y="725.8" font-size="15" font-weight="400" text-anchor="middle">Blocked egress</text>
+</g>
+<g class="dg-step" data-from="firewall" data-to="ext">
+<rect class="dg-step-dot" x="107" y="710" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="117.5" y="725.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
+</g>
+</svg>

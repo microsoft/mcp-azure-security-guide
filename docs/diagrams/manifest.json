@@ -1,4 +1,28 @@
 {
+  "mcp06-attack": {
+    "title": "Intent flow subversion through a poisoned MCP resource",
+    "description": "A developer asks an AI agent how to rotate API keys, and the agent reads a wiki page through an MCP resource. In Step 1, an attacker plants a hidden instruction inside the wiki page. In Step 2, the MCP resource returns the poisoned content into the agent prompt window alongside the user goal. In Step 3, the agent follows the hidden instruction and exfiltrates API keys to an attacker endpoint.",
+    "wide": {
+      "width": 798,
+      "height": 311
+    },
+    "narrow": {
+      "width": 360,
+      "height": 673
+    }
+  },
+  "mcp06-solution": {
+    "title": "Layered Azure controls for intent flow subversion",
+    "description": "The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests. Azure AI Content Safety Prompt Shields inspects untrusted MCP tool outputs and retrieved documents before they influence further actions. Azure AI Gateway enforces per-server tool allowlists and blocklists before forwarding requests to an MCP server inside a private virtual network, while sending audit and drift telemetry to Microsoft Defender for Cloud and Microsoft Sentinel. Azure Firewall enforces FQDN egress rules inside the private virtual network and blocks Step 1, an exfiltration attempt to an unapproved attacker endpoint.",
+    "wide": {
+      "width": 798,
+      "height": 503
+    },
+    "narrow": {
+      "width": 360,
+      "height": 824
+    }
+  },
   "mcp07-solution": {
     "title": "Token audience validation at the MCP gateway",
     "description": "",
