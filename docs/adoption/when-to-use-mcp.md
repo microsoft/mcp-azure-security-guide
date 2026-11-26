@@ -28,7 +28,7 @@ Before you expose an API or tool through MCP, answer four questions:
 3. Is the capability part of a broader workflow that combines multiple tools?
 4. Do you need interoperability across multiple AI clients and frameworks?
 
-If you answer yes to question 1 and at least one other question, MCP is a good fit. Otherwise, keep a traditional REST or gRPC API.
+MCP is a good fit when you answer yes to questions 1 and 2 and to question 3 or 4. If question 2 is no, fix the API contract first. Otherwise, keep a traditional REST or gRPC API.
 
 !!! tip "Safe starting point"
 
@@ -44,13 +44,13 @@ MCP and Agent-to-Agent (A2A) solve different integration problems. MCP connects 
 | Agent-to-Agent (A2A) | Agent-to-agent delegation | One specialized agent delegates a goal or multi-step task to another agent | [[svc:foundry]] A2A protocol 1.0 ([[status:foundry-a2a-v1]]) | [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) |
 | REST or gRPC | Application-to-service | Callers need deterministic contracts, low latency, or internal backend automation | [[svc:apim]] and standard Azure compute | Standard API authentication and network controls |
 
-Microsoft Foundry supports A2A through [[cap:foundry-a2a-v1]]. Use the `a2a` tool type for new integrations, and evaluate [[cap:foundry-a2a-preview]] separately.
+Microsoft Foundry supports A2A through [[cap:foundry-a2a-v1]]. Use the `a2a` tool type for new integrations, and test [[cap:foundry-a2a-preview]] outside production first.
 
 Inter-agent delegation introduces risks when agent channels lack authentication, message integrity, or semantic validation. These risks map to [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) in the OWASP Top 10 for Agentic Applications 2026. For how the OWASP MCP Top 10, 2025 edition maps to the OWASP Agentic Top 10 2026, see the [framework crosswalk](../mcp/crosswalk.md). That crosswalk is a maintainer mapping, not an official OWASP publication.
 
 !!! warning "Platform limits to factor in"
 
-    In [[svc:apim]], MCP policies apply to all tools on a server rather than per tool, and workspaces are not supported. When you need per-server tool allowlists and blocklists, use [[cap:ai-gateway-tool-controls]].
+    In [[svc:apim]], MCP policies apply to all tools on a server rather than per tool, and workspaces are not supported. For per-server tool control, use [[cap:ai-gateway-tool-controls]].
 
 ## When to expose APIs and tools through MCP
 
@@ -60,7 +60,7 @@ Use MCP when your scenario matches one or more of these patterns:
 
 Use MCP when an AI model should discover, understand, and call your API at runtime without custom connector code for each AI client. For example, an MCP server for support tickets lets an agent query and summarize tickets based on user intent without a hardcoded client integration.
 
-Key advantages:
+This pattern has these benefits:
 
 - AI clients discover tools and read descriptions at runtime.
 - Teams avoid maintaining separate connectors for each AI client.
@@ -76,7 +76,7 @@ On Azure, expose APIs with these options:
 
 Use MCP when multiple AI clients and frameworks must call the same backend capability. For example, if your organization uses multiple AI clients and custom agents, one MCP server can serve all of them instead of separate custom connectors.
 
-Why this helps:
+This pattern has these benefits:
 
 - One server implementation serves multiple AI clients without custom glue code.
 - Security teams enforce authentication and monitoring in one place.
@@ -91,7 +91,7 @@ Use MCP when a capability works alongside other tools such as search, calendar, 
 2. Check rules through a policy MCP server.
 3. Send an approval notice through a messaging MCP server.
 
-Operational gains:
+This pattern has these benefits:
 
 - Agents compose capabilities across systems through one protocol.
 - Teams add new tools to a workflow without rewriting orchestration glue.
@@ -103,7 +103,7 @@ On Azure, deploy domain-specific MCP servers and govern access through [[svc:api
 
 Use MCP when multiple teams need to publish and discover approved tools under central governance. For example, business units can register approved MCP servers in a private catalog so developers and agents only discover vetted endpoints.
 
-Governance outcomes:
+This pattern has these benefits:
 
 - Teams reuse vetted tools instead of building duplicate wrappers.
 - Security reviewers enforce approval workflows before discovery and keep inventory in one place.
@@ -117,7 +117,7 @@ On Azure, manage an internal catalog with these options:
 
 Use MCP when an agent must decide which tools to call in sequence and adapt based on intermediate results. For example, when a user asks an agent to analyze customer feedback and open a follow-up task if sentiment is negative, the agent calls a sentiment tool, evaluates the result, and conditionally calls a task tool.
 
-Design benefits:
+This pattern has these benefits:
 
 - Workflows adapt to intermediate outputs without hardcoded branches.
 - Small, discrete tools stay easier to authorize and audit.
@@ -150,7 +150,7 @@ Avoid MCP for internal microservices, infrastructure controllers, or batch jobs 
 
 ## Decision tree
 
-Work through these four steps in order to choose between a traditional API, Agent-to-Agent delegation, and MCP:
+Answer these four questions in sequence to choose between a traditional API, Agent-to-Agent delegation, and MCP:
 
 1. **Does an AI agent need to invoke this capability?** If no, use REST, gRPC, or a message queue. If yes, continue to step 2.
 2. **Is the agent delegating a task to another autonomous agent?** If yes, use Agent-to-Agent (A2A) and review [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/). If no, continue to step 3.
