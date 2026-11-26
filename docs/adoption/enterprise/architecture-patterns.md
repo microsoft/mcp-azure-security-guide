@@ -1,5 +1,5 @@
 ---
-summary: "Architectural patterns and managed Azure building blocks for operating MCP servers across business units and tenants."
+summary: "Choose a gateway topology, isolate business units and tenants, and adopt managed Azure building blocks for MCP servers."
 eyebrow: "Adoption · Operate"
 icon: sitemap
 journey: operate
@@ -9,7 +9,7 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** This page is for cloud architects and platform leads who need to choose a gateway topology, isolate business units or tenants, and adopt managed Azure MCP building blocks.
+**Who this is for.** Cloud architects and platform leads use this page to choose a gateway topology, isolate business units or tenants, and evaluate managed Azure MCP building blocks.
 
 ## Centralized MCP gateway
 
@@ -23,74 +23,74 @@ A centralized gateway gives every MCP client a single entry point for authentica
 | Monitoring | [[svc:app-insights]] | Track tool usage, errors, and latency |
 | Network | [[svc:azure-firewall]] and [[svc:virtual-network]] | Restrict egress and block unauthorized destinations |
 
-On Azure, you have four gateway options:
+Choose from four gateway options on Azure:
 
-- **Azure API Management:** Proxy existing remote MCP servers with [[cap:apim-mcp-passthrough]], or expose REST APIs as MCP tools with [[cap:apim-rest-to-mcp]].
-- **Azure AI Gateway:** Route and govern MCP servers with [[cap:ai-gateway-mcp]], and enforce per-server tool lists with [[cap:ai-gateway-tool-controls]].
-- **Application Gateway for Containers:** Route Kubernetes-hosted MCP servers with [[cap:app-gateway-containers-mcp]].
-- **Microsoft Foundry bring-your-own gateway:** Connect your existing gateway to Foundry agents with [[cap:foundry-byo-mcp-gateway]].
+- **Azure API Management.** Proxy existing remote MCP servers with [[cap:apim-mcp-passthrough]], or expose REST APIs as MCP tools with [[cap:apim-rest-to-mcp]].
+- **Azure AI Gateway.** Route and govern MCP servers with [[cap:ai-gateway-mcp]], and enforce per-server tool allowlists and blocklists with [[cap:ai-gateway-tool-controls]].
+- **Application Gateway for Containers.** Route Kubernetes-hosted MCP servers with [[cap:app-gateway-containers-mcp]].
+- **Microsoft Foundry bring-your-own gateway.** Connect your existing gateway to Microsoft Foundry agents with [[cap:foundry-byo-mcp-gateway]].
 
 !!! warning "API Management policy and workspace limits"
 
-    In Azure API Management, MCP policies apply to all tools exposed on a server rather than individual tools, and MCP capabilities are not supported in API Management workspaces. Use [[svc:ai-gateway]] when you need gateway-enforced per-tool allowlists or blocklists, and always enforce tool-level authorization inside your MCP server code.
+    API Management applies MCP policies to every tool on a server, not to individual tools. API Management workspaces do not support MCP capabilities. Use [[svc:ai-gateway]] when you need gateway-enforced per-tool allowlists or blocklists, and enforce tool-level authorization in your MCP server code.
 
-Deploy the gateway in a high-availability topology so it does not become a single point of failure, and keep inbound policies lightweight to limit request latency.
+Deploy the gateway for high availability so it does not become a single point of failure. Keep inbound policies lightweight to limit request latency.
 
 ## Scoped MCP servers by business unit
 
-Each department or business unit deploys its own MCP servers with domain-specific tools. Teams move at their own pace while central security policies limit the blast radius of a compromised server.
+Each department or business unit deploys its own MCP servers with domain-specific tools. Teams ship on their own schedule while central security policies limit the impact of a compromised MCP server.
 
-Example domain boundaries include:
+Common domain boundaries separate tools by department:
 
-- **Sales:** Read-only CRM queries on one server and opportunity updates with human approval on a separate writer server.
-- **Finance:** Expense report lookup, budget queries, and gated invoice generation.
-- **HR:** Employee directory queries, leave requests, and policy document retrieval.
-- **IT:** Ticket creation, service status checks, and knowledge base search.
+- **Sales.** Read-only CRM queries on one MCP server, and opportunity updates behind human approval on a separate writer server.
+- **Finance.** Expense report lookup, budget queries, and gated invoice generation.
+- **HR.** Employee directory queries, leave requests, and policy document retrieval.
+- **IT.** Ticket creation, service status checks, and knowledge base search.
 
-Isolate each business unit deployment in Azure:
+Isolate each business unit deployment across four Azure boundaries:
 
-- **Resource group:** Apply dedicated Azure role-based access control (RBAC) assignments.
-- **Virtual network:** Place servers in a dedicated virtual network peered to the shared platform virtual network.
-- **Managed identity:** Assign [[cap:managed-identities-uami]] with least-privilege permissions to that unit's data stores.
-- **Telemetry:** Send logs to a central [[svc:log-analytics]] workspace for cross-unit visibility.
+- **Resource group.** Assign dedicated Azure role-based access control (RBAC) roles per unit.
+- **Azure Virtual Network.** Place each unit's MCP servers in a dedicated virtual network peered to the shared platform virtual network.
+- **Managed identity.** Assign [[cap:managed-identities-uami]] with least-privilege access to that unit's data stores.
+- **Telemetry.** Route logs to a central [[svc:log-analytics]] workspace for cross-unit visibility.
 
 Enforce shared authentication and logging standards across units so federated ownership does not fragment your security posture.
 
 ## Tenant-based isolation
 
-Multi-tenant SaaS providers and organizations with strict data residency requirements isolate MCP deployments by customer or environment (development, staging, and production).
+Multi-tenant SaaS providers and organizations with strict data residency requirements isolate MCP deployments by customer or by environment, such as development, staging, and production.
 
-Choose one of two isolation models:
+Choose between two isolation models:
 
-1. **Separate Azure subscriptions per tenant:** Provides complete resource, network, and billing isolation. This model increases cost and operational overhead.
-2. **Shared infrastructure with data isolation:** Runs a shared MCP server farm while enforcing tenant boundaries in application and data tiers. Validate the tenant claim (`tid`) on every request, enforce per-item authorization in your data access code, and scope managed identities to tenant resources.
+- **Separate Azure subscriptions per tenant.** Give each tenant its own subscription for full resource, network, and billing isolation. Expect higher cost and operational overhead.
+- **Shared infrastructure with data isolation.** Run a shared MCP server farm and enforce tenant boundaries in your application and data tiers. Validate the tenant `tid` claim on every request, enforce per-item authorization in your data access code, and scope managed identities to tenant resources.
 
 ## Internal MCP catalog
 
-An internal catalog acts as a vetted directory of approved MCP servers so developers and agents discover only reviewed tools.
+An internal catalog is a vetted directory of approved MCP servers so developers and agents discover only reviewed tools. Build your internal catalog with one of two options:
 
-- **Azure API Center:** Store metadata, ownership, versioning, and lifecycle status for both remote and local MCP servers with [[cap:api-center-mcp-registry]]. Connect Microsoft Foundry developers to approved servers with [[cap:foundry-private-tool-catalog]].
-- **Custom catalog:** Useful only when you require bespoke metadata schemas or custom approval workflows that API Center does not cover, at the cost of ongoing engineering maintenance.
+- **Azure API Center.** Store metadata, ownership, versioning, and lifecycle status for remote and local MCP servers with [[cap:api-center-mcp-registry]]. Connect Foundry developers to approved servers with [[cap:foundry-private-tool-catalog]].
+- **Custom catalog.** Build a custom registry only when you need metadata schemas or approval workflows that API Center does not support. You take on ongoing engineering and maintenance work.
 
-Pair the catalog with enforcement controls such as [[cap:azure-policy-foundry-mcp-tools]] and [[cap:azure-policy-deny]] to block unapproved MCP endpoints in Foundry agents and selected hosting types, and pair the policies with inventory checks for Functions MCP bindings, which neither policy aliases nor Resource Graph can see, and for API Management MCP APIs, which Resource Graph cannot list.
+Pair the catalog with [[cap:azure-policy-foundry-mcp-tools]] and [[cap:azure-policy-deny]] to block unapproved MCP endpoints in Foundry agents and selected hosting types. Policy aliases and Azure Resource Graph cannot see Azure Functions MCP bindings, and Resource Graph cannot list API Management MCP APIs, so inventory both separately.
 
 ## Azure managed MCP building blocks
 
-Microsoft provides three managed building blocks that reduce the custom server code you maintain when you operate MCP at scale.
+Microsoft provides three managed building blocks that reduce the custom MCP server code you maintain at scale.
 
 ### Microsoft Foundry Toolboxes
 
-Use [[cap:foundry-toolboxes]] to group versioned tools behind one unified MCP endpoint with central authentication for prompt agents. In `azure-ai-projects` 2.3.0 and later, toolbox methods moved to `.toolboxes` and no longer require the `allow_preview=True` flag on `AIProjectClient`.
+Use [[cap:foundry-toolboxes]] to group versioned tools behind one MCP endpoint with central authentication for prompt agents. In `azure-ai-projects` 2.3.0 and later, toolbox methods moved to `.toolboxes` and no longer require `allow_preview=True` on `AIProjectClient`.
 
-Additional toolbox capabilities include [[cap:foundry-mcp-tasks]] and [[cap:foundry-toolboxes-preview]].
+Toolboxes also support [[cap:foundry-mcp-tasks]] and [[cap:foundry-toolboxes-preview]].
 
 !!! warning "Empty allowed_tools permits every tool"
 
-    When you configure [[cap:foundry-mcp-tool]] in Microsoft Foundry, an empty `allowed_tools` list (`[]`) allows every tool exposed by the MCP server, not zero tools. Always specify an explicit list of approved tool names.
+    When you configure [[cap:foundry-mcp-tool]] in Foundry, an empty `allowed_tools` list (`[]`) permits every tool on the MCP server, not zero tools. Always specify an explicit list of approved tool names.
 
 ### Microsoft Foundry browser automation
 
-Run browser workflows through Azure Playwright Workspaces with [[cap:foundry-browser-automation]] and [[cap:foundry-browser-session-recordings]]. Additional browser features include [[cap:foundry-browser-vnet-injection]] and [[cap:foundry-browser-preview-features]].
+Run browser workflows through Azure Playwright Workspaces with [[cap:foundry-browser-automation]] and [[cap:foundry-browser-session-recordings]]. Other browser capabilities cover [[cap:foundry-browser-vnet-injection]] and [[cap:foundry-browser-preview-features]].
 
 Enable the opt-in "Run JavaScript or Playwright code" tools only for reviewed scenarios where you have validated the isolation boundary and target sites.
 
@@ -104,19 +104,21 @@ Expose Azure service operations over MCP with [[cap:azure-mcp-server-3]]. Versio
 
 Restrict the tools exposed by `azmcp server start` to the smallest set each caller needs:
 
-- Use `--mode namespace` (the default), `consolidated`, `single`, or `all` based on how tightly you want to group tools.
+- Use `--mode namespace` as the default, or pass `consolidated`, `single`, or `all` to control how tightly tools are grouped.
 - Repeat `--namespace <name>` to expose only specific Azure service namespaces.
-- Repeat `--tool <name>` to expose only named tools (this forces `all` mode and cannot be combined with `--namespace`).
+- Repeat `--tool <name>` to expose only named tools. This flag forces `all` mode and cannot be combined with `--namespace`.
 - Add `--read-only` whenever the caller does not need write operations.
 - Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
 
 ## Architecture checklist
 
+Verify these architecture controls before production rollout:
+
 - [ ] Route production MCP traffic through a high-availability [[svc:apim]] or [[svc:ai-gateway]] deployment.
-- [ ] Isolate business-unit MCP servers into separate resource groups, subnets, and user-assigned managed identities.
+- [ ] Isolate business-unit MCP servers in separate resource groups, virtual network subnets, and user-assigned managed identities.
 - [ ] Register every approved remote and local MCP server in [[svc:api-center]] before granting agent access.
-- [ ] Specify explicit `allowed_tools` lists on Foundry MCP tools and keep Browser Automation code execution disabled unless reviewed.
-- [ ] Pin Azure MCP Server to a stable 3.0 or later release and scope tools with `--namespace`, `--tool`, or `--read-only`.
+- [ ] Set explicit `allowed_tools` lists on Foundry MCP tools, and keep browser automation code execution disabled unless reviewed.
+- [ ] Pin Azure MCP Server to a stable 3.0 or later release, and scope tools with `--namespace`, `--tool`, or `--read-only`.
 
 ## Related risks and next steps
 
