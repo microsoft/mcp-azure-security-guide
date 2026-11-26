@@ -11,6 +11,9 @@
   sentence: "Real-World Scenario: The Invisible Breach"
   reason: "rewritten: sentence-case attack admonition title 'Scenario: The invisible breach' under ## Real-world scenario"
 - page: /mcp/mcp08-telemetry/
+  sentence: "An attacker compromises an MCP server and spends three weeks quietly exfiltrating customer data."
+  reason: "rewritten: aligned entry point to 'compromised token' to match mcp08-attack diagram per review-r3."
+- page: /mcp/mcp08-telemetry/
   sentence: "When the breach is finally discovered through an external report, the security team scrambles to understand what happened."
   reason: "rewritten: tightened in ## Real-world scenario attack admonition"
 - page: /mcp/mcp08-telemetry/
