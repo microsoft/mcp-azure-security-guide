@@ -207,7 +207,11 @@ body {
 }
 
 .md-main__inner {
-  margin-top: 1.2rem;
+  margin-top: 0.6rem;
+}
+
+.md-content__inner::before {
+  height: 0;
 }
 
 @media screen and (min-width: 60em) {
@@ -378,8 +382,13 @@ body {
   background: var(--guide-banner-from);
 }
 
+.md-banner__inner,
+.md-banner .md-typeset {
+  color: rgb(255 255 255 / 0.88);
+}
+
 .md-banner__inner {
-  margin: 0.35rem auto;
+  margin: 0.3rem auto;
   font-size: var(--g-text-xs);
 }
 
@@ -387,18 +396,25 @@ body {
   color: #ffffff;
 }
 
+/* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
+   separator width and clipped there, so a separator that starts a line is never visible. */
 .g-specbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.15rem 0.7rem;
+  align-items: baseline;
+  row-gap: 0.1rem;
+  margin: -0.15rem 0 -0.15rem -1.3rem;
+  padding: 0.15rem 0.2rem 0.15rem 0;
   line-height: 1.5;
+  clip-path: inset(0 0 0 1.3rem);
 }
 
-.g-specbar__item + .g-specbar__item::before {
+.g-specbar > ::before {
   content: "·";
-  margin-right: 0.7rem;
-  color: rgb(255 255 255 / 0.6);
+  display: inline-block;
+  width: 1.3rem;
+  color: rgb(255 255 255 / 0.55);
+  text-align: center;
 }
 
 .md-banner .g-specbar__link {
@@ -780,6 +796,26 @@ body {
   padding: 0;
 }
 
+/* On phones a Markdown table (two to five columns in this guide) fits the column instead of scrolling
+   sideways: cells wrap anywhere and badges break before their checked date. */
+@media screen and (max-width: 44.984375em) {
+  .md-typeset table:not([class]) {
+    width: 100%;
+  }
+
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 0;
+    padding: 0.5rem 0.55rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .md-typeset table:not([class]) :is(.g-badge, .g-badge__date) {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
 .g-table-wrap {
   margin: 1.2rem 0;
   overflow-x: auto;
@@ -802,6 +838,12 @@ body {
 
 .md-typeset .g-table--catalog {
   min-width: 30rem;
+}
+
+.md-typeset .g-table--catalog th[scope="row"],
+.md-typeset .g-table--matrix th[scope="row"] .g-chip,
+.md-typeset .g-table--catalog th[scope="row"] .g-chip {
+  white-space: nowrap;
 }
 
 .md-typeset .g-table--catalog th[scope="rowgroup"] {
@@ -829,6 +871,7 @@ body {
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
   line-height: 1.45;
+  opacity: 1;
 }
 
 .md-typeset .g-cap small {
@@ -837,9 +880,14 @@ body {
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
 
-.md-typeset .admonition,
-.md-typeset details:not(.g-diagram__desc) {
+/* One accent per type. The default sits at the lowest specificity so every type rule below wins, and the
+   doubled .admonition class ties Material's per-type border rules, which this later stylesheet then wins. */
+.md-typeset :where(.admonition, details) {
   --g-adm-accent: var(--g-adm-note);
+}
+
+.md-typeset .admonition.admonition,
+.md-typeset details:not(.g-diagram__desc) {
   margin: 1.4rem 0;
   padding: 0 1.1rem;
   color: var(--guide-fg);
@@ -930,7 +978,8 @@ body {
 .md-typeset :is(.spec) { --g-adm-accent: var(--guide-accent); }
 
 /* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. */
-.md-typeset :is(.admonition, details).attack {
+.md-typeset .admonition.admonition.attack,
+.md-typeset details.attack:not(.g-diagram__desc) {
   border-color: color-mix(in srgb, var(--guide-risk) 55%, var(--guide-border));
   background-color: color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
   box-shadow: inset 3px 0 0 var(--guide-risk);
@@ -946,7 +995,7 @@ body {
   mask-image: var(--g-icon-spec);
 }
 
-.md-typeset .admonition.spec {
+.md-typeset .admonition.admonition.spec {
   font-size: 0.72rem;
 }
 
@@ -1028,10 +1077,25 @@ body {
 .md-typeset .task-list-control [type="checkbox"]:checked + .task-list-indicator::before {
   border-color: var(--guide-accent);
   background-color: var(--guide-accent);
-  -webkit-mask-image: var(--g-icon-check);
-  mask-image: var(--g-icon-check);
-  -webkit-mask-size: 75%;
-  mask-size: 75%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.md-typeset .task-list-control .task-list-indicator::after {
+  content: "";
+  position: absolute;
+  top: 0.18em;
+  left: -1.5em;
+  width: 1.05em;
+  height: 1.05em;
+  background-color: var(--guide-accent-fg);
+  -webkit-mask: var(--g-icon-check) center / 70% no-repeat;
+  mask: var(--g-icon-check) center / 70% no-repeat;
+  opacity: 0;
+}
+
+.md-typeset .task-list-control [type="checkbox"]:checked + .task-list-indicator::after {
+  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- Page banner */
@@ -1225,9 +1289,8 @@ body {
 
 .md-typeset .g-chip {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.35em;
+  gap: 0.35em;
   max-width: 100%;
   padding: 0.05em 0.55em;
   color: var(--guide-fg);
@@ -1238,6 +1301,10 @@ body {
   border: 1px solid var(--guide-border);
   border-radius: var(--g-radius-sm);
   background: var(--guide-surface);
+}
+
+.md-typeset .g-chip__label {
+  min-width: 0;
 }
 
 .md-typeset a.g-chip:is(:hover, :focus-visible) {
@@ -2256,6 +2323,16 @@ body {
   line-height: 1.2;
 }
 
+/* Long titles wrap to two lines instead of losing their end on phones. */
+.md-footer__title .md-ellipsis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  padding-block: 0.45rem;
+  white-space: normal;
+}
+
 .md-footer__direction {
   display: none;
 }
@@ -2325,7 +2402,11 @@ body {
   cursor: pointer;
 }
 
+/* guide.js toggles these with the hidden attribute; the display rules above must not undo it. */
+.md-content__button[hidden],
 .g-footer-links__cookies[hidden],
+.g-feedback[hidden],
+.g-feedback__button[hidden],
 .g-feedback__thanks[hidden] {
   display: none;
 }
