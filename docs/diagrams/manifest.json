@@ -73,7 +73,7 @@
   },
   "mcp04-attack": {
     "title": "Supply chain attack through a compromised MCP dependency",
-    "description": "An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious install or runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.",
+    "description": "An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.",
     "wide": {
       "width": 1041,
       "height": 355
@@ -85,9 +85,9 @@
   },
   "mcp04-solution": {
     "title": "Azure supply chain controls across governance, build, and runtime",
-    "description": "Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull vetted packages from Azure Artifacts, verify signatures and SBOM records, and deploy signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.",
+    "description": "Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull pinned packages through Azure Artifacts feeds, then audit them, verify signatures, and generate SBOM records before deploying signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.",
     "wide": {
-      "width": 890,
+      "width": 895,
       "height": 357
     },
     "narrow": {
@@ -97,10 +97,10 @@
   },
   "mcp05-attack": {
     "title": "Command injection attack path through an unsanitized MCP tool",
-    "description": "Step 1: An attacker submits a crafted prompt or malicious URL to the AI agent. Step 2: The agent sends tool arguments containing shell metacharacters to the MCP server inside the server host. Step 3: The MCP server concatenates the arguments into a shell command string and passes it to the operating system shell. Step 4: The shell executes the injected command and reads sensitive host files or environment secrets.",
+    "description": "Step 1: An attacker submits a crafted prompt to the AI agent. Step 2: The agent sends tool arguments containing shell metacharacters to the MCP server inside the server host. Step 3: The MCP server concatenates the arguments into a shell command string and passes it to the operating system shell. Step 4: The shell executes the injected command and reads sensitive host files or environment secrets.",
     "wide": {
       "width": 800,
-      "height": 267
+      "height": 286
     },
     "narrow": {
       "width": 360,
@@ -109,10 +109,10 @@
   },
   "mcp05-solution": {
     "title": "Layered Azure controls for MCP command injection prevention",
-    "description": "An MCP client sends requests through Azure API Management, which validates authentication and request schemas and optionally checks inputs with Azure AI Content Safety Prompt Shields as a supporting signal. Inside a private virtual network, the MCP server validates arguments against an allowlist and invokes tools with parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall blocks unauthorized outbound traffic from the runtime, while API Management and the MCP server send audit logs to Azure Monitor Log Analytics.",
+    "description": "An MCP client sends requests through Azure API Management, which validates tokens and optionally checks inputs with Azure AI Content Safety Prompt Shields as a supporting signal. Inside a private virtual network, the MCP server validates request schemas and arguments against an allowlist and invokes tools with parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall blocks unauthorized outbound traffic from the runtime, while API Management and the MCP server send audit logs to Azure Monitor Log Analytics.",
     "wide": {
       "width": 800,
-      "height": 418
+      "height": 452
     },
     "narrow": {
       "width": 360,
@@ -120,10 +120,10 @@
     }
   },
   "mcp06-attack": {
-    "title": "Intent flow subversion through a poisoned MCP resource",
-    "description": "A developer asks an AI agent how to rotate API keys, and the agent reads a wiki page through an MCP resource. In Step 1, an attacker plants a hidden instruction inside the wiki page. In Step 2, the MCP resource returns the poisoned content into the agent prompt window alongside the user goal. In Step 3, the agent follows the hidden instruction and exfiltrates API keys to an attacker endpoint.",
+    "title": "Intent flow subversion through a poisoned MCP tool output",
+    "description": "A developer asks an AI agent how to rotate API keys, and the agent calls a documentation MCP tool. In step 1, an attacker plants a hidden instruction inside the documentation page. In step 2, the documentation MCP tool returns the poisoned tool output into the agent prompt window alongside the user goal. In step 3, the agent follows the hidden instruction and exfiltrates API keys to an attacker endpoint.",
     "wide": {
-      "width": 798,
+      "width": 800,
       "height": 311
     },
     "narrow": {
@@ -133,14 +133,14 @@
   },
   "mcp06-solution": {
     "title": "Layered Azure controls for intent flow subversion",
-    "description": "The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests. Azure AI Content Safety Prompt Shields inspects untrusted MCP tool outputs and retrieved documents before they influence further actions. Azure AI Gateway enforces per-server tool allowlists and blocklists before forwarding requests to an MCP server inside a private virtual network, while sending audit and drift telemetry to Microsoft Defender for Cloud and Microsoft Sentinel. Azure Firewall enforces FQDN egress rules inside the private virtual network and blocks Step 1, an exfiltration attempt to an unapproved attacker endpoint.",
+    "description": "The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests. Azure AI Content Safety Prompt Shields inspects untrusted MCP tool outputs and retrieved documents before they influence further actions. Azure AI Gateway enforces per-server tool allowlists and blocklists before forwarding requests to an MCP server inside a private virtual network, while sending audit and drift telemetry to Azure Monitor Log Analytics and Microsoft Sentinel. Azure Firewall enforces FQDN egress rules inside the private virtual network and blocks step 1, the exfiltration attempt to an unapproved endpoint.",
     "wide": {
       "width": 798,
       "height": 503
     },
     "narrow": {
       "width": 360,
-      "height": 824
+      "height": 819
     }
   },
   "mcp07-attack": {

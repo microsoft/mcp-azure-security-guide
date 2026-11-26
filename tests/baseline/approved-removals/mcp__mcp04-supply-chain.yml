@@ -148,3 +148,15 @@
 - page: /mcp/mcp04-supply-chain/
   sentence: 'Back to: OWASP MCP Top 10'
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Within hours, attackers are using your credentials to spin up cryptocurrency miners in your Azure subscription."
+  reason: "rewritten: Replaced idiom 'spin up' with 'start' in active present tense in Real-world scenario per technical-writing Global English rules."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Modern software relies on hundreds of open-source packages, SDKs, base images, and build-time components."
+  reason: "rewritten: Replaced generic opener 'Modern software relies on' with concrete 'MCP server builds pull' in Understanding the risk per unslop rule 27."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Each dependency can bring its own transitive dependencies, creating a broad software supply chain."
+  reason: "rewritten: Removed trailing -ing phrase in Understanding the risk per unslop rule 3."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "In MCP environments, this risk also includes compromised connectors, poisoned server images, modified manifests, and dependency confusion attacks that change what code or tooling is actually deployed."
+  reason: "rewritten: Cut adverb 'actually' and tightened in Understanding the risk per unslop rule 30."
