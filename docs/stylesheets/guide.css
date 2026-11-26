@@ -397,16 +397,16 @@ body {
 }
 
 /* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
-   separator width and clipped there, so a separator that starts a line is never visible. */
+   separator width and clipped there, so a separator that starts a line is never visible. The bar stays a
+   plain block: a flex box beside Material's floated close button would drop its negative margin. */
 .g-specbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  row-gap: 0.1rem;
-  margin: -0.15rem 0 -0.15rem -1.3rem;
-  padding: 0.15rem 0.2rem 0.15rem 0;
+  margin-left: -1.3rem;
   line-height: 1.5;
-  clip-path: inset(0 0 0 1.3rem);
+  clip-path: inset(-0.3rem -0.3rem -0.3rem 1.3rem);
+}
+
+.g-specbar > * {
+  display: inline-block;
 }
 
 .g-specbar > ::before {
@@ -1723,7 +1723,9 @@ body {
   overflow: hidden;
   color: var(--guide-banner-fg);
   border-radius: var(--g-radius-lg);
-  background: linear-gradient(135deg, var(--guide-banner-from) 0%, color-mix(in srgb, var(--guide-banner-from) 40%, var(--guide-banner-to)) 50%, var(--guide-banner-to) 100%);
+  background:
+    radial-gradient(ellipse 45% 70% at 88% 45%, rgb(140 158 255 / 0.32), transparent 70%),
+    linear-gradient(135deg, var(--guide-banner-from) 0%, color-mix(in srgb, var(--guide-banner-from) 40%, var(--guide-banner-to)) 50%, var(--guide-banner-to) 100%);
   isolation: isolate;
 }
 
@@ -1743,12 +1745,18 @@ body {
 .md-typeset .g-hero::after {
   content: "";
   position: absolute;
-  top: -40%;
-  right: -10%;
+  top: 50%;
+  right: 3.2rem;
   z-index: -1;
-  width: 60%;
-  height: 140%;
-  background: radial-gradient(closest-side, rgb(140 158 255 / 0.35), transparent);
+  width: 8rem;
+  height: 8rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 1.6rem;
+  background:
+    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 3.8rem no-repeat,
+    rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 1.6rem rgb(140 158 255 / 0.06), 0 0 0 3.4rem rgb(140 158 255 / 0.04);
+  transform: translateY(-50%);
 }
 
 .md-typeset .g-hero__title {
@@ -1797,6 +1805,12 @@ body {
 .md-typeset .g-hero .md-button--primary:is(:hover, :focus-visible) {
   color: var(--guide-banner-from);
   background: #e6e9ff;
+}
+
+@media screen and (max-width: 69em) {
+  .md-typeset .g-hero::after {
+    display: none;
+  }
 }
 
 @media screen and (max-width: 44.984375em) {
