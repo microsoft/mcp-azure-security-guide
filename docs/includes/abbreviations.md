@@ -15,5 +15,5 @@
 *[SBOM]: Software Bill of Materials
 *[SEP]: Specification Enhancement Proposal
 *[SSE]: Server-Sent Events
-*[SSRF]: server-side request forgery
+*[SSRF]: Server-side request forgery
 *[WORM]: Write-Once, Read-Many storage
