@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 731" width="360" height="731" role="img" aria-labelledby="dg-mcp10-attack-n-title dg-mcp10-attack-n-desc">
+<title id="dg-mcp10-attack-n-title">Cross-tenant context leakage through state handles and shared caches</title>
+<desc id="dg-mcp10-attack-n-desc">Company A sends a valid pipeline request to a multi-tenant MCP server. In Step 1, the server writes Company A context to a shared store under an unbound state handle. In Step 2, untrusted input injects persistent instructions into the shared store. In Step 3, a state-handle mix-up or a public cacheScope response places Company A data into a shared intermediary cache. In Step 4, the shared cache serves Company A confidential data to Company B.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp10-attack-n-arrow-attack" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp10-attack-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
+<path class="dg-edge dg-edge-flow" data-from="tenantA" data-to="server" d="M166 68L166 128" marker-end="url(#dg-mcp10-attack-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-attack" data-from="server" data-to="store" d="M166 188L166 270" marker-end="url(#dg-mcp10-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="store" d="M166 420L166 338" marker-end="url(#dg-mcp10-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="server" data-to="cache" d="M324 158L328 158A10 10 0 0 1 338 168L338 572A1 1 0 0 1 337 573L324 573" marker-end="url(#dg-mcp10-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="cache" data-to="tenantB" d="M166 603L166 663" marker-end="url(#dg-mcp10-attack-n-arrow-attack)"/>
+<g class="dg-node dg-role-actor" data-node="tenantA">
+<rect class="dg-box" data-node="tenantA" x="8" y="8" width="316" height="60" rx="18"/>
+<text class="dg-label" x="166" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Tenant A caller</text>
+<text class="dg-sub" x="166" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Company A sales rep</text>
+</g>
+<g class="dg-node dg-role-actor" data-node="tenantB">
+<rect class="dg-box" data-node="tenantB" x="8" y="663" width="316" height="60" rx="18"/>
+<text class="dg-label" x="166" y="687.8" font-size="15" font-weight="600" text-anchor="middle">Tenant B caller</text>
+<text class="dg-sub" x="166" y="708.8" font-size="15" font-weight="400" text-anchor="middle">Company B employee</text>
+</g>
+<g class="dg-node dg-role-attacker" data-node="attacker">
+<rect class="dg-box" data-node="attacker" x="8" y="420" width="316" height="60" rx="18"/>
+<text class="dg-label" x="166" y="444.8" font-size="15" font-weight="600" text-anchor="middle">Untrusted input</text>
+<text class="dg-sub" x="166" y="465.8" font-size="15" font-weight="400" text-anchor="middle">Context injection source</text>
+</g>
+<g class="dg-node dg-role-component" data-node="server">
+<rect class="dg-box" data-node="server" x="8" y="128" width="316" height="60" rx="10"/>
+<text class="dg-label" x="166" y="152.8" font-size="15" font-weight="600" text-anchor="middle">Multi-tenant MCP server</text>
+<text class="dg-sub" x="166" y="173.8" font-size="15" font-weight="400" text-anchor="middle">Unbound state handles</text>
+</g>
+<g class="dg-node dg-role-data" data-node="store">
+<rect class="dg-box" data-node="store" x="8" y="270" width="316" height="68" rx="10"/>
+<path class="dg-lid" d="M9 275Q166 283 323 275"/>
+<text class="dg-label" x="166" y="302.8" font-size="15" font-weight="600" text-anchor="middle">Shared context store</text>
+<text class="dg-sub" x="166" y="323.8" font-size="15" font-weight="400" text-anchor="middle">Flat keys, no tenant scope</text>
+</g>
+<g class="dg-node dg-role-component" data-node="cache">
+<rect class="dg-box" data-node="cache" x="8" y="543" width="316" height="60" rx="10"/>
+<text class="dg-label" x="166" y="567.8" font-size="15" font-weight="600" text-anchor="middle">Shared cache</text>
+<text class="dg-sub" x="166" y="588.8" font-size="15" font-weight="400" text-anchor="middle">Ignores tenant identity</text>
+</g>
+<g class="dg-pill" data-from="tenantA" data-to="server">
+<rect class="dg-pill-flow" x="110" y="80" width="113" height="25" rx="11"/>
+<text class="dg-pill-text" x="166.5" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Valid request</text>
+</g>
+<g class="dg-pill" data-from="server" data-to="store">
+<rect class="dg-pill-attack" x="67" y="211" width="199" height="25" rx="11"/>
+<text class="dg-pill-text" x="177" y="228.8" font-size="15" font-weight="400" text-anchor="middle">Unbound handle write</text>
+</g>
+<g class="dg-step" data-from="server" data-to="store">
+<rect class="dg-step-dot" x="69" y="213" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="79.5" y="228.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
+</g>
+<g class="dg-pill" data-from="attacker" data-to="store">
+<rect class="dg-pill-attack" x="64" y="372" width="205" height="25" rx="11"/>
+<text class="dg-pill-text" x="177" y="389.8" font-size="15" font-weight="400" text-anchor="middle">Injects shared memory</text>
+</g>
+<g class="dg-step" data-from="attacker" data-to="store">
+<rect class="dg-step-dot" x="66" y="374" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="76.5" y="389.8" font-size="15" font-weight="600" text-anchor="middle">2</text>
+</g>
+<g class="dg-pill" data-from="server" data-to="cache">
+<rect class="dg-pill-attack" x="127" y="514" width="205" height="25" rx="11"/>
+<text class="dg-pill-text" x="240" y="531.8" font-size="15" font-weight="400" text-anchor="middle">Mix-up or public cache</text>
+</g>
+<g class="dg-step" data-from="server" data-to="cache">
+<rect class="dg-step-dot" x="129" y="516" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="139.5" y="531.8" font-size="15" font-weight="600" text-anchor="middle">3</text>
+</g>
+<g class="dg-pill" data-from="cache" data-to="tenantB">
+<rect class="dg-pill-attack" x="72" y="615" width="189" height="25" rx="11"/>
+<text class="dg-pill-text" x="177" y="632.8" font-size="15" font-weight="400" text-anchor="middle">Leaks Tenant A data</text>
+</g>
+<g class="dg-step" data-from="cache" data-to="tenantB">
+<rect class="dg-step-dot" x="74" y="617" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="84.5" y="632.8" font-size="15" font-weight="600" text-anchor="middle">4</text>
+</g>
+</svg>

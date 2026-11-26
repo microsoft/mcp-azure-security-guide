@@ -167,6 +167,30 @@
       "height": 907
     }
   },
+  "mcp10-attack": {
+    "title": "Cross-tenant context leakage through state handles and shared caches",
+    "description": "Company A sends a valid pipeline request to a multi-tenant MCP server. In Step 1, the server writes Company A context to a shared store under an unbound state handle. In Step 2, untrusted input injects persistent instructions into the shared store. In Step 3, a state-handle mix-up or a public cacheScope response places Company A data into a shared intermediary cache. In Step 4, the shared cache serves Company A confidential data to Company B.",
+    "wide": {
+      "width": 798,
+      "height": 420
+    },
+    "narrow": {
+      "width": 360,
+      "height": 731
+    }
+  },
+  "mcp10-solution": {
+    "title": "Multi-tenant MCP context isolation across Azure layers",
+    "description": "An MCP client authenticates with Microsoft Entra ID to obtain a token with tenant and user claims, then sends MCP POST requests to Azure API Management. API Management validates the token and forwards verified tenant and user claims to the MCP server inside a private virtual network without caching private responses. The MCP server inspects untrusted context and outputs with Prompt Shields and PII detection, stores ephemeral state handles in Azure Cache for Redis keyed by tenant, user, and handle with short expiry, persists data in Azure Cosmos DB with hierarchical partition keys, and emits read and purge telemetry to Azure Monitor and Microsoft Purview.",
+    "wide": {
+      "width": 799,
+      "height": 351
+    },
+    "narrow": {
+      "width": 360,
+      "height": 853
+    }
+  },
   "reference-architecture": {
     "title": "Reference architecture for MCP servers on Azure",
     "description": "Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents authenticate with Microsoft Entra ID using OAuth 2.1 and RFC 8707 resource indicators to obtain an access token, then send requests to Azure API Management. API Management validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.",
