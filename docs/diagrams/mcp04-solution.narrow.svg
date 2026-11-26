@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 916" width="360" height="916" role="img" aria-labelledby="dg-mcp04-solution-n-title dg-mcp04-solution-n-desc">
+<title id="dg-mcp04-solution-n-title">Azure supply chain controls across governance, build, and runtime</title>
+<desc id="dg-mcp04-solution-n-desc">Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull vetted packages from Azure Artifacts, verify signatures and SBOM records, and deploy signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp04-solution-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp04-solution-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M20 8H312A12 12 0 0 1 324 20V228A12 12 0 0 1 312 240H20A12 12 0 0 1 8 228V20A12 12 0 0 1 20 8Z" pathLength="1073" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="14" y="14" width="107" height="24" rx="5"/>
+<text class="dg-tab-text" x="21" y="31.3" font-size="15" font-weight="600">Governance</text>
+</g>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M20 260H312A12 12 0 0 1 324 272V480A12 12 0 0 1 312 492H20A12 12 0 0 1 8 480V272A12 12 0 0 1 20 260Z" pathLength="1073" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="14" y="266" width="131" height="24" rx="5"/>
+<text class="dg-tab-text" x="21" y="283.3" font-size="15" font-weight="600">Build boundary</text>
+</g>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M20 676H312A12 12 0 0 1 324 688V896A12 12 0 0 1 312 908H20A12 12 0 0 1 8 896V688A12 12 0 0 1 20 676Z" pathLength="1073" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="14" y="682" width="135" height="24" rx="5"/>
+<text class="dg-tab-text" x="21" y="699.3" font-size="15" font-weight="600">Virtual network</text>
+</g>
+<path class="dg-edge dg-edge-control" data-from="apic" data-to="foundry" d="M166 108L166 168" pathLength="55" stroke-dasharray="7 5" marker-end="url(#dg-mcp04-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="artifacts" data-to="pipeline" d="M166 360L166 420" marker-end="url(#dg-mcp04-solution-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="pipeline" data-to="server" d="M312 450L330 450A10 10 0 0 1 340 460L340 736A10 10 0 0 1 330 746L312 746" marker-end="url(#dg-mcp04-solution-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="uami" data-to="server" d="M239 606L239 716" pathLength="115" stroke-dasharray="7 5" marker-end="url(#dg-mcp04-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-control" data-from="server" data-to="firewall" d="M166 776L166 836" pathLength="55" stroke-dasharray="7 5" marker-end="url(#dg-mcp04-solution-n-arrow-control)"/>
+<g class="dg-node dg-role-control" data-node="apic">
+<rect class="dg-box" data-node="apic" x="20" y="48" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="72.8" font-size="15" font-weight="600" text-anchor="middle">Azure API Center</text>
+<text class="dg-sub" x="166" y="93.8" font-size="15" font-weight="400" text-anchor="middle">Private MCP registry</text>
+</g>
+<g class="dg-node dg-role-control" data-node="foundry">
+<rect class="dg-box" data-node="foundry" x="20" y="168" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="192.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft Foundry</text>
+<text class="dg-sub" x="166" y="213.8" font-size="15" font-weight="400" text-anchor="middle">Private tool catalog</text>
+</g>
+<g class="dg-node dg-role-control" data-node="artifacts">
+<rect class="dg-box" data-node="artifacts" x="20" y="300" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="324.8" font-size="15" font-weight="600" text-anchor="middle">Azure Artifacts</text>
+<text class="dg-sub" x="166" y="345.8" font-size="15" font-weight="400" text-anchor="middle">Private package feed</text>
+</g>
+<g class="dg-node dg-role-component" data-node="pipeline">
+<rect class="dg-box" data-node="pipeline" x="20" y="420" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="444.8" font-size="15" font-weight="600" text-anchor="middle">CI/CD pipeline</text>
+<text class="dg-sub" x="166" y="465.8" font-size="15" font-weight="400" text-anchor="middle">SBOM and signature check</text>
+</g>
+<g class="dg-node dg-role-control" data-node="uami">
+<rect class="dg-box" data-node="uami" x="20" y="546" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="570.8" font-size="15" font-weight="600" text-anchor="middle">Managed identity</text>
+<text class="dg-sub" x="166" y="591.8" font-size="15" font-weight="400" text-anchor="middle">Scoped RBAC roles</text>
+</g>
+<g class="dg-node dg-role-component" data-node="server">
+<rect class="dg-box" data-node="server" x="20" y="716" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="740.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="166" y="761.8" font-size="15" font-weight="400" text-anchor="middle">Pinned container image</text>
+</g>
+<g class="dg-node dg-role-control" data-node="firewall">
+<rect class="dg-box" data-node="firewall" x="20" y="836" width="292" height="60" rx="10"/>
+<text class="dg-label" x="166" y="860.8" font-size="15" font-weight="600" text-anchor="middle">Azure Firewall</text>
+<text class="dg-sub" x="166" y="881.8" font-size="15" font-weight="400" text-anchor="middle">FQDN egress allowlist</text>
+</g>
+<g class="dg-pill" data-from="apic" data-to="foundry">
+<rect class="dg-pill-control" x="93" y="120" width="146" height="25" rx="11"/>
+<text class="dg-pill-text" x="166" y="137.8" font-size="15" font-weight="400" text-anchor="middle">Approved catalog</text>
+</g>
+<g class="dg-pill" data-from="artifacts" data-to="pipeline">
+<rect class="dg-pill-flow" x="96" y="372" width="141" height="25" rx="11"/>
+<text class="dg-pill-text" x="166.5" y="389.8" font-size="15" font-weight="400" text-anchor="middle">Vetted packages</text>
+</g>
+<g class="dg-pill" data-from="pipeline" data-to="server">
+<rect class="dg-pill-flow" x="214" y="514" width="120" height="25" rx="11"/>
+<text class="dg-pill-text" x="274" y="531.8" font-size="15" font-weight="400" text-anchor="middle">Signed deploy</text>
+</g>
+<g class="dg-pill" data-from="uami" data-to="server">
+<rect class="dg-pill-control" x="173" y="643" width="132" height="25" rx="11"/>
+<text class="dg-pill-text" x="239" y="660.8" font-size="15" font-weight="400" text-anchor="middle">Scoped identity</text>
+</g>
+<g class="dg-pill" data-from="server" data-to="firewall">
+<rect class="dg-pill-control" x="113" y="788" width="106" height="25" rx="11"/>
+<text class="dg-pill-text" x="166" y="805.8" font-size="15" font-weight="400" text-anchor="middle">Egress filter</text>
+</g>
+</svg>

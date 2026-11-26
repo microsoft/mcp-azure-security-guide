@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 589" width="360" height="589" role="img" aria-labelledby="dg-mcp04-attack-n-title dg-mcp04-attack-n-desc">
+<title id="dg-mcp04-attack-n-title">Supply chain attack through a compromised MCP dependency</title>
+<desc id="dg-mcp04-attack-n-desc">An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious install or runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp04-attack-n-arrow-attack" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M20 361H340A12 12 0 0 1 352 373V461A12 12 0 0 1 340 473H20A12 12 0 0 1 8 461V373A12 12 0 0 1 20 361Z" pathLength="886" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="14" y="367" width="200" height="24" rx="5"/>
+<text class="dg-tab-text" x="21" y="384.3" font-size="15" font-weight="600">Production environment</text>
+</g>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="registry" d="M180 68L180 128" marker-end="url(#dg-mcp04-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="registry" data-to="build" d="M180 188L180 248" marker-end="url(#dg-mcp04-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="build" data-to="host" d="M260 308L260 401" marker-end="url(#dg-mcp04-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="host" data-to="exfil" d="M180 461L180 521" marker-end="url(#dg-mcp04-attack-n-arrow-attack)"/>
+<g class="dg-node dg-role-attacker" data-node="attacker">
+<rect class="dg-box" data-node="attacker" x="20" y="8" width="320" height="60" rx="18"/>
+<text class="dg-label" x="180" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Attacker</text>
+<text class="dg-sub" x="180" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Account hijack or typosquat</text>
+</g>
+<g class="dg-node dg-role-component" data-node="registry">
+<rect class="dg-box" data-node="registry" x="20" y="128" width="320" height="60" rx="10"/>
+<text class="dg-label" x="180" y="152.8" font-size="15" font-weight="600" text-anchor="middle">Public registry</text>
+<text class="dg-sub" x="180" y="173.8" font-size="15" font-weight="400" text-anchor="middle">npm or PyPI</text>
+</g>
+<g class="dg-node dg-role-component" data-node="build">
+<rect class="dg-box" data-node="build" x="20" y="248" width="320" height="60" rx="10"/>
+<text class="dg-label" x="180" y="272.8" font-size="15" font-weight="600" text-anchor="middle">Build pipeline</text>
+<text class="dg-sub" x="180" y="293.8" font-size="15" font-weight="400" text-anchor="middle">Unpinned install</text>
+</g>
+<g class="dg-node dg-role-component" data-node="host">
+<rect class="dg-box" data-node="host" x="20" y="401" width="320" height="60" rx="10"/>
+<text class="dg-label" x="180" y="425.8" font-size="15" font-weight="600" text-anchor="middle">MCP server host</text>
+<text class="dg-sub" x="180" y="446.8" font-size="15" font-weight="400" text-anchor="middle">Runs backdoor code</text>
+</g>
+<g class="dg-node dg-role-attacker" data-node="exfil">
+<rect class="dg-box" data-node="exfil" x="20" y="521" width="320" height="60" rx="18"/>
+<text class="dg-label" x="180" y="545.8" font-size="15" font-weight="600" text-anchor="middle">External server</text>
+<text class="dg-sub" x="180" y="566.8" font-size="15" font-weight="400" text-anchor="middle">Receives stolen data</text>
+</g>
+<g class="dg-pill" data-from="attacker" data-to="registry">
+<rect class="dg-pill-attack" x="98" y="80" width="165" height="25" rx="11"/>
+<text class="dg-pill-text" x="191" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Publish backdoor</text>
+</g>
+<g class="dg-step" data-from="attacker" data-to="registry">
+<rect class="dg-step-dot" x="100" y="82" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="110.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
+</g>
+<g class="dg-pill" data-from="registry" data-to="build">
+<rect class="dg-pill-attack" x="114" y="200" width="132" height="25" rx="11"/>
+<text class="dg-pill-text" x="190.5" y="217.8" font-size="15" font-weight="400" text-anchor="middle">Pull package</text>
+</g>
+<g class="dg-step" data-from="registry" data-to="build">
+<rect class="dg-step-dot" x="116" y="202" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="126.5" y="217.8" font-size="15" font-weight="600" text-anchor="middle">2</text>
+</g>
+<g class="dg-pill" data-from="build" data-to="host">
+<rect class="dg-pill-attack" x="187" y="332" width="147" height="25" rx="11"/>
+<text class="dg-pill-text" x="271" y="349.8" font-size="15" font-weight="400" text-anchor="middle">Deploy artifact</text>
+</g>
+<g class="dg-step" data-from="build" data-to="host">
+<rect class="dg-step-dot" x="189" y="334" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="199.5" y="349.8" font-size="15" font-weight="600" text-anchor="middle">3</text>
+</g>
+<g class="dg-pill" data-from="host" data-to="exfil">
+<rect class="dg-pill-attack" x="98" y="473" width="165" height="25" rx="11"/>
+<text class="dg-pill-text" x="191" y="490.8" font-size="15" font-weight="400" text-anchor="middle">Exfiltrate secrets</text>
+</g>
+<g class="dg-step" data-from="host" data-to="exfil">
+<rect class="dg-step-dot" x="100" y="475" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="110.5" y="490.8" font-size="15" font-weight="600" text-anchor="middle">4</text>
+</g>
+</svg>

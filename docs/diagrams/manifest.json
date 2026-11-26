@@ -1,4 +1,28 @@
 {
+  "mcp04-attack": {
+    "title": "Supply chain attack through a compromised MCP dependency",
+    "description": "An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious install or runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.",
+    "wide": {
+      "width": 1041,
+      "height": 355
+    },
+    "narrow": {
+      "width": 360,
+      "height": 589
+    }
+  },
+  "mcp04-solution": {
+    "title": "Azure supply chain controls across governance, build, and runtime",
+    "description": "Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull vetted packages from Azure Artifacts, verify signatures and SBOM records, and deploy signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.",
+    "wide": {
+      "width": 890,
+      "height": 357
+    },
+    "narrow": {
+      "width": 360,
+      "height": 916
+    }
+  },
   "mcp07-attack": {
     "title": "Cross-server token replay without audience validation",
     "description": "Microsoft Entra ID issues a valid token for the HR MCP server. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
