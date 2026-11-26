@@ -796,26 +796,6 @@ body {
   padding: 0;
 }
 
-/* On phones a Markdown table (two to five columns in this guide) fits the column instead of scrolling
-   sideways: cells wrap anywhere and badges break before their checked date. */
-@media screen and (max-width: 44.984375em) {
-  .md-typeset table:not([class]) {
-    width: 100%;
-  }
-
-  .md-typeset table:not([class]) :is(th, td) {
-    min-width: 0;
-    padding: 0.5rem 0.55rem;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-  }
-
-  .md-typeset table:not([class]) :is(.g-badge, .g-badge__date) {
-    flex-wrap: wrap;
-    white-space: normal;
-  }
-}
-
 .g-table-wrap {
   margin: 1.2rem 0;
   overflow-x: auto;
@@ -1305,6 +1285,17 @@ body {
 
 .md-typeset .g-chip__label {
   min-width: 0;
+}
+
+/* Material lets links break anywhere; an id or a label word never splits mid-word. */
+.md-typeset .g-chip {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.md-typeset .g-chip__id {
+  flex: none;
+  white-space: nowrap;
 }
 
 .md-typeset a.g-chip:is(:hover, :focus-visible) {
