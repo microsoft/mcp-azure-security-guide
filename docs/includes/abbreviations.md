@@ -1,1 +1,17 @@
-<!-- A writer fills this file with the guide's abbreviations. pymdownx.snippets appends it to every page. -->
+*[A2A]: Agent-to-Agent protocol
+*[AEAD]: Authenticated Encryption with Associated Data
+*[ASI]: Agentic Security Initiative / Agentic Security Item
+*[CBOM]: Cryptographic Bill of Materials
+*[CIMD]: Client ID Metadata Documents
+*[DCR]: Dynamic Client Registration
+*[DSPM]: Data Security Posture Management
+*[EMA]: Enterprise-Managed Authorization
+*[ID-JAG]: Identity Assertion Authorization Grant
+*[MCPS]: MCP Secure
+*[MRTR]: Multi Round-Trip Requests
+*[OBO]: On-Behalf-Of OAuth 2.0 flow
+*[PKCE]: Proof Key for Code Exchange
+*[PRM]: Protected Resource Metadata (RFC 9728)
+*[SBOM]: Software Bill of Materials
+*[SEP]: Specification Enhancement Proposal
+*[WORM]: Write-Once, Read-Many storage
