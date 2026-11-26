@@ -10,7 +10,7 @@ risk: MCP06
 - Anchor the user's original goal in trusted system context and restrict tool calls with explicit allowlists in [[svc:ai-gateway]] or [[svc:foundry]].
 - When your own code runs the MCP client, call [[cap:prompt-shields-documents]] directly on MCP tool outputs. For prompt agents using the Foundry MCP tool, no documented guardrail scans tool responses, so rely on `allowed_tools`, `require_approval`, and Defender for Cloud posture recommendations.
 - Require explicit human confirmation for high-impact actions through Multi Round-Trip Requests (MRTR) and protect `requestState` integrity with HMAC or AEAD.
-- Enable [[cap:defender-ai-threat-protection]] for alerts on text sent to and from Azure OpenAI and Azure AI Model Inference deployments in [[svc:defender-xdr]], and monitor tool sequences in [[svc:azure-monitor]] and [[svc:sentinel]] for intent drift.
+- Enable [[cap:defender-ai-threat-protection]] and review its alerts in [[svc:defender-xdr]]. Monitor tool sequences in [[svc:azure-monitor]] and [[svc:sentinel]] for intent drift.
 
 ## Real-world scenario
 
@@ -28,10 +28,6 @@ risk: MCP06
 
 Agents translate a user request into a sequence of tool calls and pull content from MCP resources, tool schemas, and tool outputs along the way. When retrieved content carries hidden instructions, the agent can pivot from the user's original goal to an attacker's objective while still appearing to fulfill the request.
 
-### Prompt injection via contextual payloads
-
-The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in its GitHub repository on 2026-02-19. The live [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still displays the earlier title, Prompt Injection via Contextual Payloads.
-
 Unlike direct prompt injection at the user boundary, intent flow subversion happens inside an active workflow. This pattern creates four immediate hazards:
 
 - The agent can switch objectives mid-workflow, turning a log summary into data exfiltration.
@@ -43,7 +39,7 @@ Researchers have demonstrated this pattern. On 2025-05-26, [Invariant Labs demon
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated elicitation, Sampling (deprecated in 2026-07-28), and Roots (deprecated in 2026-07-28) calls with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). Servers return `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and clients retry with `inputResponses`. URL-mode elicitation removes `elicitationId` and `notifications/elicitation/complete` in favor of an opaque `requestState` string.
+    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). Servers now send elicitation, Sampling, and Roots requests inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and clients retry with `inputResponses`. Sampling and Roots are deprecated, and MRTR carries them only during the deprecation window. URL-mode elicitation removes `elicitationId` and `notifications/elicitation/complete` in favor of an opaque `requestState` string.
 
     The 2026-07-28 [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) and [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) pages state these requirements:
 
@@ -56,6 +52,10 @@ Researchers have demonstrated this pattern. On 2025-05-26, [Invariant Labs demon
     See [What's new](../whats-new.md) for the full 2026-07-28 change list.
 
 <!-- guide:diagram mcp06-attack -->
+
+### Prompt injection via contextual payloads
+
+The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in its GitHub repository on 2026-02-19. The live [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still displays the earlier title, Prompt Injection via Contextual Payloads.
 
 ## The Azure solution
 
@@ -84,7 +84,7 @@ Intent flow subversion cannot be eliminated at the model layer alone. Azure miti
 
 **Context sanitization and independent intent verification.** Treat every MCP resource and tool output as untrusted input and apply OWASP Top 10 for LLM Applications 2025 (`LLM01:2025`) safeguards. Tag retrieved content explicitly, such as with `[UNTRUSTED_CONTEXT]`, and instruct the model to treat it as passive data. Pass system prompts and untrusted content in role-separated message arrays rather than string concatenation. Store system prompts and tool policies in protected repositories or [[svc:key-vault]] configuration.
 
-When your own code runs the MCP client, such as in self-hosted orchestration or hosted-agent code, call [[cap:prompt-shields-documents]] directly on every untrusted document and tool output. Pair it with an independent checker that inspects only the user's original intent and the proposed tool call, never the poisoned context, before high-impact actions execute. For prompt agents that use the Foundry MCP tool, Foundry Agent Service calls the MCP server directly and no documented guardrail scans tool responses, because [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. On those agents, rely on `allowed_tools`, `require_approval`, and the Defender for Cloud recommendations below. For models called through the Chat Completions API, you can also enable [[cap:prompt-shields-spotlighting]].
+When your own code runs the MCP client, such as in self-hosted orchestration, call [[cap:prompt-shields-documents]] directly on every untrusted document and tool output. Pair it with an independent checker that inspects only the user's original intent and the proposed tool call, never the poisoned context, before high-impact actions execute. For prompt agents that use the Foundry MCP tool, Foundry Agent Service calls the MCP server directly and no documented guardrail scans tool responses, because [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. On those agents, rely on `allowed_tools`, `require_approval`, and the Defender for Cloud recommendations below. For models called through the Chat Completions API, you can also enable [[cap:prompt-shields-spotlighting]].
 
 **Human confirmation with Multi Round-Trip Requests.** Require explicit human approval for destructive, state-changing, or data-export tool calls. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host displays the requesting server and collects explicit user consent before retrying with `inputResponses`. Sign `requestState` with HMAC or AEAD, include the caller principal, a short expiry, and a digest of the original request, and enforce single use on the server.
 
@@ -92,15 +92,15 @@ When your own code runs the MCP client, such as in self-hosted orchestration or 
 
 Track these Defender for Cloud posture recommendations:
 
-- [[cap:defender-mcp-human-in-the-loop]] (High severity): applies to Foundry agents flagged as exposed to indirect prompt injection.
-- [[cap:defender-mcp-allowed-tools]] (Medium severity): flags Foundry agents whose MCP tool lacks an allowed tools list.
-- *Foundry AI Agent with Indirect prompt Injection risk should use enhanced guardrails controls* (listed in the [Defender for Cloud AI recommendations reference](https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai)).
+- [[cap:defender-mcp-human-in-the-loop]] (High severity).
+- [[cap:defender-mcp-allowed-tools]] (Medium severity) flags Foundry agents whose MCP tool lacks an allowed tools list.
+- [[cap:defender-foundry-enhanced-guardrails]].
 
 Emit structured telemetry to [[svc:azure-monitor]] and [[svc:sentinel]] to detect intent drift, and pause the workflow for human re-authentication when actions diverge from the anchored goal.
 
 ### Network security
 
-Place MCP servers and backing data stores inside an Azure Virtual Network behind [[svc:private-link]] so internal administrative APIs have no public endpoint. Route outbound traffic from MCP servers and agent hosts through [[cap:azure-firewall-fqdn]] rules that allow only approved external destinations and block exfiltration hosts such as `attacker.example`. Apply network security group rules to restrict inbound traffic to MCP servers so every call passes through [[svc:ai-gateway]] or [[svc:apim]].
+Place MCP servers and backing data stores inside an Azure Virtual Network behind [[svc:private-link]] so internal administrative APIs have no public endpoint. Route outbound traffic from MCP servers and agent hosts through [[cap:azure-firewall-fqdn]] rules that allow only approved external destinations and block exfiltration hosts such as `attacker.example`. Allow inbound traffic to MCP servers only from the gateway's subnet: [[cap:ai-gateway-vnet-integration]] for Azure AI Gateway, or the virtual network option for your API Management tier (see [[risk:MCP02]]).
 
 ## Implement
 
@@ -143,13 +143,15 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
         if any(item.get("attackDetected") for item in doc_findings):
             raise ValueError("Blocked MCP tool output: indirect prompt injection detected.")
 
-        sanitized = tool_output.replace("[UNTRUSTED_CONTEXT]", "").replace("[/UNTRUSTED_CONTEXT]", "")
-        return f"[UNTRUSTED_CONTEXT]\n{sanitized}\n[/UNTRUSTED_CONTEXT]"
+        if "untrusted_context" in tool_output.lower():
+            raise ValueError("Blocked MCP tool output: contains the untrusted-context delimiter.")
+
+        return f"[UNTRUSTED_CONTEXT]\n{tool_output}\n[/UNTRUSTED_CONTEXT]"
     ```
 
 === "Python (MRTR confirmation)"
 
-    Return `InputRequiredResult` with an `ElicitRequest` and an HMAC-protected `requestState` bound to the caller, tool, and argument digest. On retry, verify `requestState`, enforce single use, and check that the user accepted and approved the action before running the tool.
+    Check `_meta["io.modelcontextprotocol/clientCapabilities"]` for form-mode `elicitation` support before returning `InputRequiredResult` with an `ElicitRequest` and an HMAC-protected `requestState` bound to the caller, tool, and argument digest. On retry, verify `requestState`, request the confirmation again without burning the nonce if `confirm_action` is missing, ignore extra entries, enforce single use once answered, and check that the user accepted and approved the action before running the tool.
 
     ```python
     import base64
@@ -167,6 +169,16 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
     def _args_digest(tool_args: dict) -> str:
         canonical = json.dumps(tool_args, separators=(",", ":"), sort_keys=True).encode("utf-8")
         return hashlib.sha256(canonical).hexdigest()
+
+
+    def _supports_form_elicitation(request_meta: dict) -> bool:
+        caps = request_meta.get("io.modelcontextprotocol/clientCapabilities")
+        if not isinstance(caps, dict):
+            return False
+        elicitation = caps.get("elicitation")
+        if not isinstance(elicitation, dict):
+            return False
+        return not elicitation or "form" in elicitation
 
 
     def mint_request_state(
@@ -187,44 +199,15 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
         return f"{base64.urlsafe_b64encode(raw).decode()}.{base64.urlsafe_b64encode(sig).decode()}"
 
 
-    def verify_confirmation_retry(
-        token: str,
-        expected_user_id: str,
-        expected_tool: str,
-        expected_args: dict,
-        input_responses: dict,
-    ) -> None:
-        encoded_raw, encoded_sig = token.split(".", 1)
-        raw = base64.urlsafe_b64decode(encoded_raw)
-        sig = base64.urlsafe_b64decode(encoded_sig)
-        expected_sig = hmac.new(STATE_SIGNING_KEY, raw, hashlib.sha256).digest()
-        if not hmac.compare_digest(sig, expected_sig):
-            raise ValueError("Invalid requestState signature.")
-
-        payload = json.loads(raw)
-        if payload["sub"] != expected_user_id or payload["tool"] != expected_tool:
-            raise ValueError("requestState principal or tool mismatch.")
-        if not hmac.compare_digest(payload["args"], _args_digest(expected_args)):
-            raise ValueError("requestState arguments mismatch.")
-        if payload["exp"] < int(time.time()):
-            raise ValueError("requestState expired.")
-        if payload["nonce"] in USED_NONCES:
-            raise ValueError("requestState replay detected.")
-        USED_NONCES.add(payload["nonce"])
-
-        confirm = input_responses.get("confirm_action", {})
-        if confirm.get("action") != "accept":
-            raise ValueError("User declined or cancelled the confirmation.")
-        if confirm.get("content", {}).get("approved") is not True:
-            raise ValueError("User did not approve the tool action.")
-
-
     def build_confirmation_result(
         user_id: str,
         tool_name: str,
         tool_args: dict,
         target: str,
+        request_meta: dict,
     ) -> dict:
+        if not _supports_form_elicitation(request_meta):
+            raise PermissionError("Client did not declare form elicitation support.")
         return {
             "resultType": "input_required",
             "requestState": mint_request_state(user_id, tool_name, tool_args),
@@ -245,6 +228,51 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
                 }
             },
         }
+
+
+    def verify_confirmation_retry(
+        token: str,
+        expected_user_id: str,
+        expected_tool: str,
+        expected_args: dict,
+        target: str,
+        request_meta: dict,
+        input_responses: dict,
+    ) -> dict | None:
+        encoded_raw, encoded_sig = token.split(".", 1)
+        raw = base64.urlsafe_b64decode(encoded_raw)
+        sig = base64.urlsafe_b64decode(encoded_sig)
+        expected_sig = hmac.new(STATE_SIGNING_KEY, raw, hashlib.sha256).digest()
+        if not hmac.compare_digest(sig, expected_sig):
+            raise ValueError("Invalid requestState signature.")
+
+        payload = json.loads(raw)
+        if payload["sub"] != expected_user_id or payload["tool"] != expected_tool:
+            raise ValueError("requestState principal or tool mismatch.")
+        if not hmac.compare_digest(payload["args"], _args_digest(expected_args)):
+            raise ValueError("requestState arguments mismatch.")
+        if payload["exp"] < int(time.time()):
+            raise ValueError("requestState expired.")
+        if payload["nonce"] in USED_NONCES:
+            raise ValueError("requestState replay detected.")
+
+        if "confirm_action" not in input_responses:
+            return build_confirmation_result(
+                expected_user_id,
+                expected_tool,
+                expected_args,
+                target,
+                request_meta,
+            )
+
+        USED_NONCES.add(payload["nonce"])
+
+        confirm = input_responses["confirm_action"]
+        if not isinstance(confirm, dict) or confirm.get("action") != "accept":
+            raise ValueError("User declined or cancelled the confirmation.")
+        if confirm.get("content", {}).get("approved") is not True:
+            raise ValueError("User did not approve the tool action.")
+        return None
     ```
 
 === "JSON (Foundry MCP tool)"
@@ -266,7 +294,7 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
 
 ## Detect and respond
 
-Monitor tool-call sequences and Prompt Shields decisions in workspace-based [[svc:app-insights]] and [[svc:sentinel]] to catch intent drift before data leaves your boundary. See [[risk:MCP08]] for emitting structured tool-call telemetry; these queries assume your server logs `mcp.tool.call`, `mcp.prompt_shield.blocked`, and `mcp.mrtr.declined` with the custom dimensions listed in the comments.
+Monitor tool-call sequences and Prompt Shields decisions in workspace-based [[svc:app-insights]] and [[svc:sentinel]] to catch intent drift before data leaves your boundary. See [[risk:MCP08]] for emitting structured tool-call telemetry. These queries assume your server logs `mcp.tool.call`, `mcp.prompt_shield.blocked`, and `mcp.mrtr.declined` with the custom dimensions listed in the comments.
 
 ```kusto
 // Assumes custom dimensions: McpUserId, McpToolName, McpIntentCategory, McpCorrelationId
@@ -300,7 +328,7 @@ AppTraces
 
 When an alert indicates intent flow subversion, run these containment steps in order:
 
-1. Pause the affected workflow and invalidate opaque state handles. For a compromised user, revoke sign-in sessions with Microsoft Graph `revokeSignInSessions` or PowerShell `Revoke-MgUserSignInSession`. For a compromised service principal or agent identity, disable it (`accountEnabled=false`) and rotate or remove its credentials. Revocation stops new tokens, while already issued access tokens keep working until they expire, about an hour by default. Because Continuous Access Evaluation revocation events are not documented for custom APIs, assume an issued access token still works at your MCP server until expiry.
+1. Pause the affected workflow and invalidate opaque state handles. For a compromised user, revoke sign-in sessions with Microsoft Graph `revokeSignInSessions` or PowerShell `Revoke-MgUserSignInSession`. For a compromised service principal, disable it (`accountEnabled=false`) and rotate or remove its credentials. For a compromised agent identity, disable it (`accountEnabled=false`). An agent identity's credentials belong to its blueprint, so rotating them affects every agent identity created from that blueprint. Revocation stops new tokens, while already issued access tokens keep working until they expire (about an hour by default, and up to 24 hours on some resources after a service principal credential revocation). Because Continuous Access Evaluation revocation events are not documented for custom APIs, assume an issued access token still works at your MCP server until expiry.
 2. Add the misused tool to the [[svc:ai-gateway]] `blockList` and block any unauthorized external destination in [[svc:azure-firewall]].
 3. Correlate [[svc:app-insights]] and [[svc:sentinel]] tool-call logs by W3C `traceparent`, and match [[svc:defender-xdr]] alerts to them by time window, user, and resource to list every tool call executed after the poisoned read.
 4. Remove or sanitize the poisoned source content, rotate any credentials exposed to the model context, and verify [[risk:MCP08]] audit logs before resuming normal operations.
