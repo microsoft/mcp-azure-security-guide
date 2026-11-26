@@ -23,3 +23,23 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "mkdocs-material"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: "pip"
+    directory: "/tools/verify"
+    groups:
+      verify-tools:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "npm"
+    directories:
+      - "/tests/e2e"
+      - "/tools/verify/kusto"
+    groups:
+      test-tools:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
