@@ -1,4 +1,5 @@
 edition: "2025"
+spec_version: "2026-07-28"
 
 coverage_levels:
   - id: full
@@ -24,7 +25,7 @@ risks:
       - key-vault
       - entra-id
       - private-link
-      - redis
+      - managed-redis
       - prompt-shields
     related: [MCP07, MCP04, MCP08]
     crosswalk:
@@ -127,7 +128,6 @@ risks:
       - mcp-remote-rce
       - claude-code-consent-bypass
       - claude-code-base-url-key-leak
-      - claude-code-hooks-rce
       - invariant-tool-poisoning
     legacy_coverage_slug: azure-implementation-new-guidance
 
@@ -136,7 +136,7 @@ risks:
     title: "Command Injection and Execution"
     page: mcp/mcp05-command-injection.md
     icon: console
-    coverage: full
+    coverage: partial
     summary: "Passing unvalidated tool arguments into shell commands or code interpreters allows attackers to run arbitrary commands on the MCP server host."
     services:
       - container-apps
@@ -158,7 +158,6 @@ risks:
     incidents:
       - mcp-remote-rce
       - claude-code-consent-bypass
-      - claude-code-hooks-rce
       - mcp-inspector-rce
     legacy_coverage_slug: azure-implementation-full
 
@@ -230,7 +229,7 @@ risks:
     page: mcp/mcp08-telemetry.md
     icon: eye-off
     coverage: full
-    summary: "Without structured, tamper-evident logs and distributed traces, teams cannot detect active MCP attacks, scope breaches, or prove compliance."
+    summary: "Without structured, tamper-evident logs and distributed traces, teams cannot detect active MCP attacks, measure the scope of a breach, or prove compliance."
     services:
       - log-analytics
       - app-insights
@@ -291,7 +290,7 @@ risks:
     summary: "Weak tenant isolation, shared caches, or unbound state handles can leak one user's or tenant's conversation context into another caller's response."
     services:
       - cosmos-db
-      - redis
+      - managed-redis
       - apim
       - purview
       - prompt-shields
@@ -305,7 +304,7 @@ risks:
         primary: [LLM02, LLM09]
       asi2026:
         primary: [ASI06]
-    crosswalk_rationale: "Cross-tenant leakage and poisoned shared memory match ASI06, which the official OWASP mapping links to LLM08:2025 and LLM09:2026 vector weaknesses alongside LLM02 sensitive information disclosure."
+    crosswalk_rationale: "Cross-tenant leakage and poisoned shared memory match ASI06, which the official OWASP mapping links to LLM08:2025 and LLM09:2026 vector weaknesses alongside LLM02:2026 sensitive information disclosure."
     incidents:
       - github-mcp-exfiltration
       - supabase-mcp-support-tickets
