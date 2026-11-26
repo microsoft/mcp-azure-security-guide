@@ -30,6 +30,15 @@ Audience validation must occur in both APIM (first layer) and within the MCP ser
 **Protected Resource Metadata**  
 MCP servers publish OAuth metadata at /.well-known/oauth-protected-resource (RFC 9728), clearly advertising required audiences and scopes. This ensures clients request correctly scoped tokens and reduces accidental misconfiguration.
 
+**Client registration**  
+[Client ID Metadata Documents (CIMD)](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration) became the recommended client registration method in Model Context Protocol (MCP) specification 2025-11-25 under Specification Enhancement Proposal SEP-991. MCP specification 2026-07-28 deprecates Dynamic Client Registration (DCR), with earliest removal in the first revision released on or after 2027-07-28.
+
+Microsoft Entra ID supports [Client ID Metadata Documents](https://learn.microsoft.com/en-us/entra/agent-id/client-id-metadata-documents) in public preview (checked 2026-11-26), with no service-level agreement and not for production use. To configure it, publish Protected Resource Metadata (PRM) with `authorization_servers` set to `https://login.microsoftonline.com/{tenant}/oauth21/2026-08` (or `organizations`). The standard `/v2.0` endpoint does not select CIMD. The MCP client hosts a JSON metadata document at an HTTPS URL with `client_id` equal to that URL and `token_endpoint_auth_method` set to `none`. Before sending a CIMD client ID, the client checks `client_id_metadata_document_supported`, then completes the authorization code flow with PKCE `S256`. Client secrets and `private_key_jwt` are not supported in preview.
+
+Entra ID does not provide a tenant-managed domain allowlist or blocklist for CIMD URLs. Control which clients can connect through [Entra ID consent policies and admin-added clients](https://learn.microsoft.com/en-us/entra/agent-id/manage-client-id-metadata-document-clients). For a strict posture, block user consent to unverified apps and add each approved CIMD client by URL in the Microsoft Entra admin center (**Entra ID** > **Agents** > **Agent identities** > **Add agent identity**) or with `POST /beta/servicePrincipals/microsoft.graph.agentIdentity` using `clientIdMetadataDocumentUrl`. Under the default consent posture, users can grant only `openid` and `User.Read`.
+
+Because CIMD uses a user-present delegated flow with no client credentials, [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id) evaluates the signed-in user's policies. A Conditional Access policy targeting an agent identity does not cover requests made on behalf of a user. CIMD identities still appear in agent inventory, audit logs, and sign-in logs, while app management policies do not cover CIMD metadata.
+
 **Network isolation as a backstop**  
 Even with a valid token, network isolation limits who can reach the MCP server:
 

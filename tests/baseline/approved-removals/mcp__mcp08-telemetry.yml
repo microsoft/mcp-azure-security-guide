@@ -1,0 +1,7 @@
+# P0 spec alignment (gap report R06, R07)
+- page: /mcp/mcp08-telemetry/
+  sentence: "The MCP specification emphasizes logging tool invocations, resource access, and sampling requests because these signals are essential for understanding who did what, when, and why in an MCP environment."
+  reason: "outdated: 2026-07-28 deprecates sampling (SEP-2577) and replaces server-initiated requests with Multi Round-Trip Requests (SEP-2322) (spec.md rows 3, 8)"
+- page: /mcp/mcp08-telemetry/
+  sentence: "MCP servers should emit structured telemetry that includes MCP-specific attributes such as user_id, session_id, tool_name, and request parameters to support investigation and forensic analysis."
+  reason: "outdated: 2026-07-28 removes protocol sessions (SEP-2567); telemetry now uses W3C trace context in _meta (SEP-414) and application state handles (spec.md rows 1, 10)"

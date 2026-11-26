@@ -1,0 +1,4 @@
+# P0 spec alignment (gap report R01)
+- page: /
+  sentence: "Aligned with the MCP Specification 2025-11-25 | OWASP MCP Top 10"
+  reason: "outdated: the guide now aligns with MCP specification 2026-07-28 and names the OWASP MCP Top 10 2025 edition (spec.md rows 15-16, owasp.md row 1.1)"

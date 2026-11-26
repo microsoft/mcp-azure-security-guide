@@ -1,0 +1,13 @@
+# P0 spec alignment (gap report R02): reference links repointed to 2026-07-28
+- page: /adoption/development-best-practices/
+  sentence: "MCP Schema Design - Official JSON Schema usage guidelines for tools"
+  reason: "rewritten: same link now targets the 2026-07-28 schema reference and uses a colon separator (spec.md URL list)"
+- page: /adoption/development-best-practices/
+  sentence: "Tools Specification - Complete reference for tool definitions, schemas, and error handling"
+  reason: "rewritten: same link now targets the 2026-07-28 tools page and uses a colon separator (spec.md URL list)"
+- page: /adoption/development-best-practices/
+  sentence: "Server Implementation - Core server features and capabilities"
+  reason: "outdated: 2026-07-28 replaces the initialize handshake with server/discover, so the entry now links the Discovery page (spec.md row 1)"
+- page: /adoption/development-best-practices/
+  sentence: "Resources - How to return resource links and embedded resources from tools"
+  reason: "rewritten: same link now targets the 2026-07-28 resources page and uses a colon separator (spec.md URL list)"
