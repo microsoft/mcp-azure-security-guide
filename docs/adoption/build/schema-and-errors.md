@@ -9,7 +9,7 @@ journey: build
 
 <!-- guide:journey -->
 
-This page is for developers defining tool contracts and error responses in an MCP server. By the end of it, you can write valid JSON Schema 2020-12 input and output schemas, enforce 2026-07-28 schema and error rules, and return actionable errors without leaking internal details.
+**Who this is for.** This page is for developers defining tool contracts and error responses in an MCP server. By the end of it, you can write valid JSON Schema 2020-12 input and output schemas, enforce 2026-07-28 schema and error rules, and return actionable errors without leaking internal details.
 
 ## Input schema (required) {#input-schema-required}
 
@@ -20,11 +20,12 @@ Follow these Model Context Protocol (MCP) specification 2026-07-28 requirements:
 - Set `inputSchema` to a valid JSON Schema object, never `null`.
 - Default to JSON Schema 2020-12 when no `$schema` field is present.
 - Use `{"type": "object", "additionalProperties": false}` for tools that take no parameters.
-- Keep tool names between 1 and 128 characters, case-sensitive, using only `A-Z`, `a-z`, `0-9`, `_`, `-`, and `.`.
+
+The specification also recommends (`SHOULD`) keeping tool names between 1 and 128 characters, case-sensitive, using only `A-Z`, `a-z`, `0-9`, `_`, `-`, and `.`.
 
 !!! spec "Changed in 2026-07-28"
 
-    JSON Schema 2020-12 became the default dialect in MCP specification 2025-11-25 under Specification Enhancement Proposal (SEP) SEP-1613. MCP specification 2026-07-28 (SEP-2106) permits any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service. Servers should also return `tools/list` results in a deterministic order to support caching. See [What's new](../../whats-new.md) for the full changelog.
+    JSON Schema 2020-12 became the default dialect in MCP specification 2025-11-25 under SEP-1613, a Specification Enhancement Proposal (SEP). MCP specification 2026-07-28 (SEP-2106) permits any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service. Servers should also return `tools/list` results in a deterministic order to support caching. See [What's new](../../whats-new.md) for the full changelog.
 
 Keep schemas simple and self-documenting. Clear property descriptions tell the model both what values are valid and when to choose each option.
 
@@ -33,10 +34,12 @@ Keep schemas simple and self-documenting. Clear property descriptions tell the m
     ```json
     {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "customer_email": {
           "type": "string",
           "format": "email",
+          "maxLength": 254,
           "description": "Customer email address for communication and ticket tracking."
         },
         "issue_type": {
@@ -52,6 +55,7 @@ Keep schemas simple and self-documenting. Clear property descriptions tell the m
         },
         "description": {
           "type": "string",
+          "maxLength": 2000,
           "description": "Detailed description of the issue in the customer's own words, including error messages or symptoms."
         }
       },
@@ -59,17 +63,18 @@ Keep schemas simple and self-documenting. Clear property descriptions tell the m
     }
     ```
 
-    This schema works well for five reasons:
+    This schema works well for six reasons:
 
+    - `"additionalProperties": false` rejects unexpected fields before execution (MCP-04).
+    - `maxLength` bounds cap free-text fields against oversized payloads (MCP-04).
     - Enums constrain choices and prevent invalid values.
     - Descriptions explain when to pick each option.
-    - Required fields state what the caller must supply.
-    - Defaults reduce decision overhead for common cases.
-    - Format constraints validate input shape before execution.
+    - Required fields state what the caller must supply, and defaults cover common cases.
+    - Turn on format assertion in your validator, or add a `pattern`, because JSON Schema 2020-12 treats `format` as an annotation by default.
 
 ## Output schema (optional) {#output-schema-optional}
 
-Tools may optionally define an `outputSchema` to validate structured results.
+Tools can define an `outputSchema` to validate structured results.
 
 When you provide an `outputSchema`:
 
@@ -91,19 +96,28 @@ Avoid unstructured responses that bury values in prose:
 }
 ```
 
-Prefer structured responses with clear, extractable fields:
+Prefer a full MCP tool result that places the structured object in `structuredContent` and also returns the serialized JSON in a `content` text block for compatibility:
 
 ```json
 {
-  "ticket_id": "12345",
-  "status": "open",
-  "assigned_team": "IT",
-  "estimated_response_time": "2 hours",
-  "next_steps": [
-    "Customer notified via email",
-    "IT team alerted",
-    "Agent will follow up if no response in 2 hours"
-  ]
+  "resultType": "complete",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"ticket_id\":\"12345\",\"status\":\"open\",\"assigned_team\":\"IT\",\"estimated_response_time\":\"2 hours\"}"
+    }
+  ],
+  "structuredContent": {
+    "ticket_id": "12345",
+    "status": "open",
+    "assigned_team": "IT",
+    "estimated_response_time": "2 hours",
+    "next_steps": [
+      "Customer notified via email",
+      "IT team alerted",
+      "Agent will follow up if no response in 2 hours"
+    ]
+  }
 }
 ```
 
@@ -117,6 +131,7 @@ MCP distinguishes between errors an agent can correct and protocol-level failure
 
 ```json
 {
+  "resultType": "complete",
   "content": [
     {
       "type": "text",
@@ -163,8 +178,7 @@ Structure every tool execution error in three parts: what happened, why it happe
     **Resource not found:**
 
     ```text
-    Order #12345 not found. Verify the order ID is correct.
-    Recent orders: #12344, #12346, #12347.
+    No order #12345 is in your account. Verify the order ID and try again.
     ```
 
 ??? example "Poor error messages"
@@ -230,6 +244,7 @@ Include a sanitized request ID in tool error responses so operations teams can c
 
 ```json
 {
+  "resultType": "complete",
   "content": [
     {
       "type": "text",
@@ -240,21 +255,21 @@ Include a sanitized request ID in tool error responses so operations teams can c
 }
 ```
 
-In MCP specification 2026-07-28, `_meta` reserves `traceparent`, `tracestate`, and `baggage` for OpenTelemetry trace context propagation (SEP-414). Sending these keys is optional, and any present value must follow the W3C Trace Context and W3C Baggage formats. Log stack traces, input parameters, user identity, and backend service names server-side only, such as in [[svc:app-insights]] and [[svc:log-analytics]].
+In MCP specification 2026-07-28, `_meta` reserves `traceparent`, `tracestate`, and `baggage` for OpenTelemetry trace context propagation (SEP-414). Sending these keys is optional, and any present value must follow the W3C Trace Context and W3C Baggage formats. Log stack traces, redacted input parameters, user identity, and backend service names server-side only, such as in [[svc:app-insights]] and [[svc:log-analytics]].
 
 ## Schema and error checklist
 
 Verify these items before exposing tools to agents:
 
-- [ ] Every tool defines a valid JSON Schema 2020-12 `inputSchema` with no automatic network `$ref` dereferencing.
-- [ ] Composition keywords are bounded by depth, subschema count, and time budget.
-- [ ] Tool responses return structured JSON and conform to `outputSchema` when declared.
+- [ ] Every tool defines a valid JSON Schema 2020-12 `inputSchema` with `"additionalProperties": false`, string bounds, and no automatic network `$ref` dereferencing (MCP-04).
+- [ ] Composition keywords are bounded by depth, subschema count, and time budget (MCP-11).
+- [ ] Tool responses return structured JSON with `resultType` and conform to `outputSchema` when declared (MCP-11).
 - [ ] Error messages state what failed, why, and the next action without leaking internal paths, schemas, or credentials.
 - [ ] Sanitized request IDs link agent errors to server-side logs.
 
 ## Related risks and next steps
 
-Related OWASP MCP Top 10 risks: [[risk:MCP05]] [[risk:MCP08]] [[risk:MCP10]]
+Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP05]] [[risk:MCP08]] [[risk:MCP10]]
 
 - Return to [Tool design principles](tool-design.md).
 - Continue to [Tasks extension security](tasks-security.md).

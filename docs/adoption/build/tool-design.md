@@ -9,13 +9,13 @@ journey: build
 
 <!-- guide:journey -->
 
-This page is for developers designing tools for an MCP server. By the end of it, you can separate task-oriented tools from raw API wrappers, apply five core tool design rules, and avoid the four most common anti-patterns.
+**Who this is for.** This page is for developers designing tools for an MCP server. By the end of it, you can separate task-oriented tools from raw API wrappers, apply five core tool design rules, and avoid the four most common anti-patterns.
 
 ## Experience-oriented versus system APIs {#experience-oriented-vs-system-apis}
 
-The most common mistake when building MCP servers is treating them like REST APIs and exposing every operation as a separate tool. Large, granular tool sets overwhelm language models and reduce agent accuracy.
+A frequent mistake when building MCP servers is treating them like REST APIs and exposing every operation as a separate tool. Large tool sets lower tool-selection accuracy.
 
-Design for agent experience rather than API completeness. Traditional APIs expose endpoints for caller flexibility. MCP tools should expose tasks that accomplish a specific user goal.
+Design for agent experience rather than API completeness. Traditional APIs expose endpoints for caller flexibility. MCP tools should expose tasks that accomplish a specific user goal. Apply two rules when you choose tools:
 
 - Avoid auto-generating tools from OpenAPI specifications that expose every endpoint.
 - Prefer task-oriented tools that encapsulate multi-step workflows.
@@ -42,7 +42,7 @@ Apply these five guidelines when you design any MCP tool.
     - Group related operations into composite tools.
     - Use tool parameters for variations, such as a `status` parameter instead of `get_active_orders` and `get_pending_orders`.
 
-    As a rule of thumb, if a single MCP server exposes more than 10 to 15 tools, consolidate them or split them across multiple servers.
+    As a rule of thumb, if a single MCP server exposes more than 15 tools, consolidate them or split them across multiple servers.
 
 ??? tip "2. Use task-focused naming"
 
@@ -96,17 +96,20 @@ Apply these five guidelines when you design any MCP tool.
       "description": "Creates a new support ticket with customer details, issue description, and priority. Automatically assigns the ticket to the right team based on category. Use when a customer reports a problem or needs help.",
       "inputSchema": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "customer_email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "maxLength": 254
           },
           "issue_type": {
             "type": "string",
             "enum": ["billing", "technical", "account"]
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2000
           }
         },
         "required": ["customer_email", "issue_type", "description"]
@@ -140,25 +143,25 @@ Avoid these four patterns when building MCP tools.
 
     Allowing unlimited tool invocations lets runaway agent loops exhaust backend resources.
 
-    Enforce per-user and per-client rate limits at the gateway using [[cap:apim-mcp-passthrough]] or [[cap:ai-gateway-tool-controls]].
+    Enforce rate limits in the MCP server, keyed by the caller's identity, and return HTTP 429 with `Retry-After` (MCP-03). Add a gateway limit as a second layer with [[cap:apim-mcp-passthrough]] or [[cap:ai-gateway-tool-controls]].
 
 !!! warning "API Management policy scope"
 
-    [[svc:apim]] applies MCP policies server-wide across all tools on an MCP server rather than per tool. When you need per-server tool allowlists, blocklists, or per-tool rate controls, use [[cap:ai-gateway-tool-controls]].
+    [[svc:apim]] applies MCP policies server-wide across all tools on an MCP server rather than per tool. When you need per-server tool allowlists or blocklists, use [[cap:ai-gateway-tool-controls]].
 
 ## Tool design checklist
 
 Verify these items before writing tool schemas:
 
-- [ ] Each MCP server exposes 10 to 15 focused, task-oriented tools at most.
+- [ ] Each MCP server exposes at most 15 focused, task-oriented tools.
 - [ ] Every tool name describes a user task rather than a low-level database or CRUD call.
-- [ ] Business rules and authorization checks run on the MCP server, never in prompt text alone.
+- [ ] Business rules and authorization checks run on the MCP server, never in prompt text alone (MCP-04).
 - [ ] Tool descriptions state the action, automatic side effects, and intended trigger in 2 to 3 sentences.
-- [ ] Rate limits protect every tool endpoint at the gateway layer.
+- [ ] Rate limits run inside the MCP server per caller identity, with gateway limits as a second layer (MCP-03).
 
 ## Related risks and next steps
 
-Related OWASP MCP Top 10 risks: [[risk:MCP02]] [[risk:MCP03]] [[risk:MCP05]]
+Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP02]] [[risk:MCP03]] [[risk:MCP05]]
 
 - Return to the [Development best practices overview](../development-best-practices.md).
 - Continue to [Schema design and error handling](schema-and-errors.md).
