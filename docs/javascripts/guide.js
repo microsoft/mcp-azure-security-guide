@@ -3,11 +3,13 @@
 (function () {
   "use strict";
 
+  // Page data is JSON in an element's data-json attribute or text. Material's instant navigation re-creates inline
+  // scripts without their id, so data in page content needs an attribute on another element.
   function readJson(id) {
     var element = document.getElementById(id);
     if (!element) return null;
     try {
-      return JSON.parse(element.textContent);
+      return JSON.parse(element.getAttribute("data-json") || element.textContent);
     } catch (error) {
       return null;
     }
