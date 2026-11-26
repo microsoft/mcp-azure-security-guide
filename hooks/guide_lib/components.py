@@ -168,7 +168,7 @@ def service_catalog(ctx: Context, _: str | None) -> str:
         for service_id in risk["services"]:
             covered[service_id].add(risk["page"])
     for path, info in ctx.site.pages.items():
-        if "service-catalog" in info.markers:
+        if path not in ctx.site.nav or "service-catalog" in info.markers:
             continue
         for kind, ident in info.tokens:
             if kind == "svc" and ident in covered:
