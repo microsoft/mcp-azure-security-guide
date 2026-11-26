@@ -1018,7 +1018,7 @@ body {
   top: 0.18em;
   width: 1.05em;
   height: 1.05em;
-  border: 1.5px solid var(--guide-border-strong);
+  border: 1.5px solid color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg));
   border-radius: 0.25em;
   background-color: var(--guide-bg);
   -webkit-mask-image: none;
@@ -1794,7 +1794,7 @@ body {
 
 .md-typeset .g-journey__step--done > a {
   color: var(--guide-fg);
-  border-top-color: color-mix(in srgb, var(--guide-accent) 55%, var(--guide-bg));
+  border-top-color: color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg));
 }
 
 .md-typeset .g-journey__step--current > a,

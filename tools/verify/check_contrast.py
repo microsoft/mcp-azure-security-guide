@@ -1,0 +1,295 @@
+"""Check WCAG AA contrast for the guide's color tokens in the light and dark schemes.
+
+Reads docs/stylesheets/tokens.css and checks every pair declared in PAIRS (text 4.5:1, large text 3:1,
+non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in both schemes.
+A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
+color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B. Translucent
+results are composited over --guide-bg. An unknown token or expression fails the check.
+
+Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/tokens.css] [--verbose]
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+TOKENS = REPO / "docs" / "stylesheets" / "tokens.css"
+
+TEXT, LARGE, UI = 4.5, 3.0, 3.0
+
+# Surfaces that text and badges sit on, as guide.css draws them.
+ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
+SPEC_BG = "color-mix(in srgb, var(--guide-accent) 5%, var(--guide-bg))"
+WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 5%, var(--guide-bg))"
+SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
+BANNER_LIGHT_END = "var(--guide-banner-to)"
+BANNER_DARK_END = "var(--guide-banner-from)"
+
+# (what, foreground, background, minimum ratio). Both schemes run every row.
+PAIRS: list[tuple[str, str, str, float]] = [
+    ("body text", "--guide-fg", "--guide-bg", TEXT),
+    ("secondary text", "--guide-muted", "--guide-bg", TEXT),
+    ("secondary text on a surface", "--guide-muted", "--guide-surface", TEXT),
+    ("text on a surface (chips, table headers)", "--guide-fg", "--guide-surface", TEXT),
+    ("link", "--guide-accent", "--guide-bg", TEXT),
+    ("link, hover", "--guide-accent-strong", "--guide-bg", TEXT),
+    ("link on a table row hover", "--guide-accent", "--guide-surface-2", TEXT),
+    ("link in an attack scenario", "--guide-accent", ATTACK_BG, TEXT),
+    ("text in an attack scenario", "--guide-fg", ATTACK_BG, TEXT),
+    ("link in a spec note", "--guide-accent", SPEC_BG, TEXT),
+    ("link in a warning", "--guide-accent", WARNING_BG, TEXT),
+    ("risk id on a chip", "--guide-risk", "--guide-surface", TEXT),
+    ("primary button and Continue", "--guide-accent-fg", "--guide-accent", TEXT),
+    ("primary button, hover", "--guide-accent-fg", "--guide-accent-strong", TEXT),
+    ("current navigation item on phones", "--guide-accent", "--guide-accent-surface", TEXT),
+    ("Sherpa callout title", "--guide-sherpa-ink", SHERPA_BG, TEXT),
+    ("Sherpa callout text", "--guide-muted", SHERPA_BG, TEXT),
+    ("search highlight", "--guide-accent", "--guide-bg", TEXT),
+    ("code text", "--guide-fg", "--g-code-bg", TEXT),
+    ("code comment and punctuation", "--guide-muted", "--g-code-bg", TEXT),
+    ("code keyword", "--g-code-keyword", "--g-code-bg", TEXT),
+    ("code string", "--g-code-string", "--g-code-bg", TEXT),
+    ("code function", "--g-code-function", "--g-code-bg", TEXT),
+    ("code number", "--g-code-number", "--g-code-bg", TEXT),
+    ("code special", "--g-code-special", "--g-code-bg", TEXT),
+    ("specification bar text", "rgb(255 255 255 / 0.88)", "--guide-banner-from", TEXT),
+    ("specification bar link", "#ffffff", "--guide-banner-from", TEXT),
+    ("banner title", "--guide-banner-fg", BANNER_LIGHT_END, LARGE),
+    ("banner summary", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
+    ("banner eyebrow", "rgb(255 255 255 / 0.92) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
+    ("banner chip", "#ffffff", "rgb(255 255 255 / 0.08) over var(--guide-banner-to)", TEXT),
+    ("banner badge", "#ffffff", "rgb(255 255 255 / 0.12) over var(--guide-banner-to)", TEXT),
+    ("banner meta text", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
+    ("hero secondary button", "#ffffff", BANNER_LIGHT_END, TEXT),
+    ("hero primary button", "--guide-banner-from", "#ffffff", TEXT),
+    ("diagram label", "--dg-fg", "--dg-surface", TEXT),
+    ("diagram secondary text", "--dg-muted", "--dg-surface", TEXT),
+    ("diagram zone tab text", "--dg-muted", "--dg-chip", TEXT),
+    ("diagram flow label pill", "--dg-fg", "--dg-chip", TEXT),
+    ("diagram control label pill", "--dg-fg", "--dg-accent-surface", TEXT),
+    ("diagram attack label pill", "--dg-fg", "--dg-risk-surface", TEXT),
+    ("diagram step numeral", "--dg-on-risk", "--dg-risk-strong", TEXT),
+    ("diagram node border", "--dg-line", "--dg-surface", UI),
+    ("diagram flow edge on a zone", "--dg-line", "--dg-zone", UI),
+    ("diagram zone border", "--dg-zone-line", "--dg-zone", UI),
+    ("diagram control border", "--dg-accent", "--dg-surface", UI),
+    ("diagram attack edge", "--dg-risk", "--dg-surface", UI),
+    ("diagram attack edge on a zone", "--dg-risk", "--dg-zone", UI),
+    ("focus ring", "--guide-focus", "--guide-bg", UI),
+    ("focus ring on a surface", "--guide-focus", "--guide-surface", UI),
+    ("current journey step bar", "--guide-accent", "--guide-bg", UI),
+    ("completed journey step bar", "color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg))", "--guide-bg", UI),
+    ("checklist box border", "color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg))", "--guide-bg", UI),
+    ("caveat button ring", "--guide-muted", "--guide-bg", UI),
+    ("caveat popover text", "--guide-fg", "--guide-surface-2", TEXT),
+]
+
+# Every badge kind: text on its own tint, the checked date on that tint, and its border on each background.
+BADGES = {
+    "full": "--guide-cov-full",
+    "partial": "--guide-cov-partial",
+    "new": "--guide-cov-new",
+    "ga": "--guide-status-ga",
+    "preview": "--guide-status-preview",
+    "unverified": "--guide-status-unverified",
+}
+BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
+BADGE_BACKGROUNDS = {
+    "page": "--guide-bg",
+    "table row hover": "--guide-surface-2",
+    "surface": "--guide-surface",
+    "attack scenario": ATTACK_BG,
+}
+
+SCHEMES = {"light": '[data-md-color-scheme="default"]', "dark": '[data-md-color-scheme="slate"]'}
+
+COMMENT = re.compile(r"/\*.*?\*/", re.S)
+BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}")
+DECLARATION = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+RGB = re.compile(r"^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[/,]\s*([\d.]+%?))?\s*\)$")
+VAR = re.compile(r"^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$")
+MIX = re.compile(r"^color-mix\(\s*in srgb\s*,(.+)\)$")
+
+
+class ContrastError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Color:
+    r: float
+    g: float
+    b: float
+    a: float = 1.0
+
+    def over(self, below: Color) -> Color:
+        a = self.a + below.a * (1 - self.a)
+        if a == 0:
+            return Color(0, 0, 0, 0)
+        mix = lambda top, bottom: (top * self.a + bottom * below.a * (1 - self.a)) / a  # noqa: E731
+        return Color(mix(self.r, below.r), mix(self.g, below.g), mix(self.b, below.b), a)
+
+    def luminance(self) -> float:
+        def linear(channel: float) -> float:
+            c = channel / 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+        return 0.2126 * linear(self.r) + 0.7152 * linear(self.g) + 0.0722 * linear(self.b)
+
+    def hex(self) -> str:
+        return "#" + "".join(f"{round(c):02x}" for c in (self.r, self.g, self.b)) + ("" if self.a >= 1 else f"/{self.a:.2f}")
+
+
+def read_layers(css: str) -> dict[str, list[dict[str, str]]]:
+    """For each scheme, the custom properties set on the root element, then those set on the body."""
+    root: dict[str, str] = {}
+    body: dict[str, dict[str, str]] = {scheme: {} for scheme in SCHEMES}
+    for selector_list, body_text in BLOCK.findall(COMMENT.sub("", css)):
+        selectors = {s.strip() for s in selector_list.split(",")}
+        declarations = dict(DECLARATION.findall(body_text))
+        if ":root" in selectors:
+            root.update(declarations)
+        for scheme, attribute in SCHEMES.items():
+            if attribute in selectors:
+                body[scheme].update(declarations)
+    return {scheme: [root, body[scheme]] for scheme in SCHEMES}
+
+
+def split_top(text: str, separator: str = ",") -> list[str]:
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == separator and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    parts.append(text[start:])
+    return [p.strip() for p in parts]
+
+
+class Scheme:
+    def __init__(self, name: str, layers: list[dict[str, str]]):
+        self.name = name
+        self.values: dict[str, str] = {}
+        for layer in layers:
+            self.values.update(layer)
+
+    def token(self, name: str, seen: tuple[str, ...] = ()) -> Color:
+        if name in seen:
+            raise ContrastError(f"{name} refers to itself through {' -> '.join(seen)}")
+        if name not in self.values:
+            raise ContrastError(f"no token {name} in the {self.name} scheme")
+        return self.color(self.values[name], seen + (name,))
+
+    def color(self, expression: str, seen: tuple[str, ...] = ()) -> Color:
+        text = expression.strip()
+        if " over " in text:
+            top, _, bottom = text.partition(" over ")
+            return self.color(top, seen).over(self.color(bottom, seen))
+        if text.startswith("--"):
+            return self.token(text, seen)
+        if text == "transparent":
+            return Color(0, 0, 0, 0)
+        if match := HEX.match(text):
+            digits = match[1] if len(match[1]) == 6 else "".join(c * 2 for c in match[1])
+            return Color(*(int(digits[i : i + 2], 16) for i in (0, 2, 4)))
+        if match := RGB.match(text):
+            alpha = match[4] or "1"
+            a = float(alpha[:-1]) / 100 if alpha.endswith("%") else float(alpha)
+            return Color(float(match[1]), float(match[2]), float(match[3]), a)
+        if match := VAR.match(text):
+            return self.token(match[1], seen) if match[1] in self.values or not match[2] else self.color(match[2], seen)
+        if match := MIX.match(text):
+            return self.mix(match[1], seen)
+        raise ContrastError(f"cannot read the color {text!r} in the {self.name} scheme")
+
+    def mix(self, arguments: str, seen: tuple[str, ...]) -> Color:
+        """color-mix(in srgb, ...) with premultiplied alpha, as browsers compute it."""
+        parts = split_top(arguments)
+        if len(parts) != 2:
+            raise ContrastError(f"color-mix needs two colors: {arguments!r}")
+        colors, weights = [], []
+        for part in parts:
+            match = re.match(r"^(.*?)(?:\s+([\d.]+)%)?$", part)
+            colors.append(self.color(match[1], seen))
+            weights.append(float(match[2]) / 100 if match[2] else None)
+        p1, p2 = weights
+        if p1 is None and p2 is None:
+            p1 = p2 = 0.5
+        elif p1 is None:
+            p1 = 1 - p2
+        elif p2 is None:
+            p2 = 1 - p1
+        c1, c2 = colors
+        a = c1.a * p1 + c2.a * p2
+        if a == 0:
+            return Color(0, 0, 0, 0)
+        channel = lambda x, y: (x * c1.a * p1 + y * c2.a * p2) / a  # noqa: E731
+        return Color(channel(c1.r, c2.r), channel(c1.g, c2.g), channel(c1.b, c2.b), min(a, 1.0))
+
+    def solid(self, expression: str, below: Color | None = None) -> Color:
+        color = self.color(expression)
+        if color.a < 1:
+            color = color.over(below or self.token("--guide-bg"))
+        return color
+
+
+def ratio(fg: Color, bg: Color) -> float:
+    light, dark = sorted((fg.luminance(), bg.luminance()), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def checks() -> list[tuple[str, str, str, float]]:
+    rows = list(PAIRS)
+    for kind, color in BADGES.items():
+        fill = BADGE_FILL.format(color=f"var({color})")
+        rows.append((f"{kind} badge text", color, fill, TEXT))
+        rows.append((f"{kind} badge checked date", "--guide-muted", fill, TEXT))
+        for where, background in BADGE_BACKGROUNDS.items():
+            rows.append((f"{kind} badge border on the {where}", color, background, UI))
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Check WCAG AA contrast of the color tokens in both schemes.")
+    parser.add_argument("--tokens", type=Path, default=TOKENS)
+    parser.add_argument("--verbose", action="store_true", help="print every pair, not only failures")
+    args = parser.parse_args()
+
+    layers = read_layers(args.tokens.read_text(encoding="utf-8"))
+    rows = checks()
+    failures, lowest = [], {}
+    for name, scheme_layers in layers.items():
+        scheme = Scheme(name, scheme_layers)
+        for what, fg_expr, bg_expr, minimum in rows:
+            try:
+                bg = scheme.solid(bg_expr)
+                fg = scheme.solid(fg_expr, below=bg)
+            except ContrastError as error:
+                failures.append(f"{name}: {what}: {error}")
+                continue
+            value = ratio(fg, bg)
+            line = f"{name:<5} {value:5.2f}:1 (needs {minimum:.1f}) {what}: {fg.hex()} on {bg.hex()}"
+            if value < minimum:
+                failures.append(line)
+            elif args.verbose:
+                print(f"  ok    {line}")
+            if minimum not in lowest or value < lowest[minimum][0]:
+                lowest[minimum] = (value, f"{name} {what}")
+
+    for failure in failures:
+        print(f"  FAIL  {failure}")
+    total = len(rows) * len(layers)
+    margins = ", ".join(f"lowest {value:.2f}:1 against {minimum:.1f} ({where})" for minimum, (value, where) in sorted(lowest.items()))
+    print(f"{'FAIL' if failures else 'PASS'}: {total - len(failures)} of {total} color pairs meet WCAG AA in {len(layers)} schemes; {margins}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

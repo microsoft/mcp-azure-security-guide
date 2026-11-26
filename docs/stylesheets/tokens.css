@@ -231,7 +231,7 @@
   --dg-surface: var(--guide-bg);
   --dg-chip: var(--guide-surface);
   --dg-zone: color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg));
-  --dg-zone-line: color-mix(in srgb, var(--guide-fg) 45%, var(--guide-bg));
+  --dg-zone-line: color-mix(in srgb, var(--guide-fg) 50%, var(--guide-bg));
   --dg-accent: var(--guide-accent);
   --dg-accent-surface: var(--guide-accent-surface);
   --dg-risk: var(--guide-risk);
