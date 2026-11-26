@@ -9,7 +9,7 @@ journey: migrate
 
 <!-- guide:journey -->
 
-**Who this is for.** Architects and API owners who wrap existing services for AI agents or upgrade older MCP servers to Model Context Protocol (MCP) specification 2026-07-28. By the end of this page, you can select a migration pattern, account for Azure gateway limits, and schedule protocol deprecation work.
+**Who this is for.** This page is for architects and API owners who wrap existing services for AI agents or upgrade older MCP servers to Model Context Protocol (MCP) specification 2026-07-28. By the end of this page, you can select a migration pattern, account for Azure gateway limits, and schedule protocol deprecation work.
 
 ## Overview
 
@@ -75,6 +75,8 @@ Use this pattern when you build a new service for AI agents or re-architect an e
 
 Design the MCP server as the primary interface over your business logic and data layers, and deploy it behind API Management or AI Gateway. You can add traditional REST endpoints alongside the MCP server later if non-agent clients need them.
 
+Apply these design rules:
+
 - **Action-oriented tools.** Give each tool one responsibility, a clear verb-noun name, a natural-language description, and a strict JSON Schema.
 - **Gateway enforcement.** Place every production MCP server behind a gateway for token validation, rate limiting, and centralized Azure Monitor Application Insights telemetry.
 - **Backend access.** Authenticate backend data access with separate downstream tokens or managed identities for Azure resources, and never pass the caller's access token straight through to downstream APIs:
@@ -91,14 +93,14 @@ Use this pattern when a legacy backend has inconsistent schemas, sparse document
 
 ### Recommendation {#recommendation}
 
-!!! danger "Do not wrap a poorly structured legacy API directly"
+!!! warning "Do not wrap a poorly structured legacy API directly"
 
     MCP does not fix weak API design. An LLM cannot infer undocumented dependencies better than a human developer, and inconsistent endpoints are harder to govern and easier to exploit.
 
 Follow one of two paths instead:
 
-1. **Modernize the API first.** Standardize schemas with OpenAPI or JSON Schema, document error responses, and simplify multi-step operations, then apply Pattern 1 or Pattern 2.
-2. **Build a facade.** Create an MCP-first facade using Pattern 3 that hides legacy quirks and translates clean tool calls into legacy backend requests.
+- **Modernize the API first.** Standardize schemas with OpenAPI or JSON Schema, document error responses, and simplify multi-step operations, then apply Pattern 1 or Pattern 2.
+- **Build a facade.** Create an MCP-first facade using Pattern 3 that hides legacy quirks and translates clean tool calls into legacy backend requests.
 
 ## Protocol version and deprecation plan
 
@@ -106,28 +108,26 @@ If you already run MCP servers on MCP specification 2025-11-25 or earlier, plan 
 
 !!! spec "Changed in 2026-07-28"
 
-    Specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake under Specification Enhancement Proposals (SEPs) SEP-2567 and SEP-2575. Servers that still require `initialize` implement an older revision and need migration. See [What's new](../whats-new.md) for the full release breakdown.
+    Specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake under SEP-2567 and SEP-2575 (Specification Enhancement Proposals). Servers that still require `initialize` implement an older revision and need migration. See [What's new](../whats-new.md) for the full release breakdown.
 
 Complete these protocol migration steps:
 
 1. **Implement `server/discover`.** Every 2026-07-28 server must implement [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) to return `supportedVersions`, `capabilities`, `instructions`, `ttlMs`, and `cacheScope`.
 2. **Test `UnsupportedProtocolVersionError` handling.** Pin the protocol versions your server supports, and verify that an unsupported version returns HTTP `400` with JSON-RPC error `-32022` containing `data.supported` and `data.requested` per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
-3. **Handle legacy transport requests safely.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint, and ignore `Mcp-Session-Id` and `Last-Event-ID` headers from older clients without minting session IDs.
-4. **Migrate off HTTP plus Server-Sent Events immediately.** HTTP plus Server-Sent Events has been deprecated since 2025-03-26 and became eligible for removal three months after SEP-2596 reached Final on 2026-05-18. Move remaining endpoints to Streamable HTTP now.
-5. **Schedule 2027-07-28 deprecation migrations.** Roots, sampling, logging under SEP-2577, and Dynamic Client Registration (DCR) remain supported for at least 12 months after 2026-07-28 and are eligible for removal in the first specification revision released on or after 2027-07-28, per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). That window can shrink to 90 days for an active security risk. Migrate DCR clients to pre-registered credentials or Client ID Metadata Documents (CIMD) before the window closes.
+3. **Adopt Multi Round-Trip Requests (MRTR).** Replace server-initiated elicitation, sampling, and roots requests with MRTR during the deprecation window.
+4. **Validate mirrored request headers.** Require `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get` (and on `tasks/*` with the Tasks extension). Reject header and body mismatches with HTTP `400` and JSON-RPC error `-32020`.
+5. **Handle legacy transport requests safely.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint, and ignore `Mcp-Session-Id` and `Last-Event-ID` headers from older clients without minting session IDs.
+6. **Migrate off HTTP plus Server-Sent Events immediately.** HTTP plus Server-Sent Events has been deprecated since 2025-03-26 and became eligible for removal three months after SEP-2596 reached Final on 2026-05-18. Move remaining endpoints to Streamable HTTP now.
+7. **Schedule 2027-07-28 deprecation migrations.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Each stays supported for at least 12 months. The first specification revision released on or after 2027-07-28 may remove them, per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). That window can shrink to 90 days for an active security risk. Pass directories or files through tool parameters, resource URIs, or server configuration instead of Roots. Call LLM provider APIs directly instead of Sampling. Log to `stderr` for `stdio` servers and use OpenTelemetry instead of Logging. Migrate DCR clients to pre-registered credentials or Client ID Metadata Documents (CIMD) before the window closes. On Entra ID, CIMD is [[cap:entra-cimd]].
 
 ## Azure-specific considerations
 
-Review these gateway limits and operational tradeoffs before promoting a migrated MCP server to production.
+Review the API Management MCP limits on [Deployment architecture](deployment-architecture.md#remote-mcp-architecture) before promoting a migrated MCP server to production.
 
-!!! warning "Azure API Management MCP limits"
+Verify stateless 2026-07-28 gateway support before switching traffic:
 
-    - Exposing a REST API as an MCP server supports tools only, with no resources or prompts. Proxying an existing MCP server supports tools and resources, with no prompts.
-    - Policies apply to all tools on an MCP server rather than per tool, and MCP server capabilities are not supported in API Management workspaces.
-    - Built-in `cache-lookup` and `cache-store` policies cache HTTP `GET` requests only, while MCP calls use HTTP `POST`. Do not access `context.Response.Body` in MCP-scope policies because reading the body breaks streaming.
-    - Stateless 2026-07-28 support differs across gateways:
-        - [[cap:apim-mcp-2026-07-28]]
-        - [[cap:ai-gateway-mcp-2026-07-28]]
+- [[cap:apim-mcp-2026-07-28]]
+- [[cap:ai-gateway-mcp-2026-07-28]]
 
 Address four integration areas during rollout:
 
@@ -147,7 +147,7 @@ Verify each item before exposing migrated APIs to production agents:
 - [ ] Pin supported protocol versions and implement `server/discover`.
 - [ ] Test HTTP `400` and JSON-RPC `-32022` `UnsupportedProtocolVersionError` responses for unsupported versions.
 - [ ] Migrate any HTTP plus Server-Sent Events server to Streamable HTTP immediately.
-- [ ] Schedule migrations off Roots, sampling, logging, and Dynamic Client Registration before 2027-07-28.
+- [ ] Schedule migrations off Roots, Sampling, Logging, and Dynamic Client Registration before 2027-07-28.
 - [ ] Apply gateway rate limits, configure [[svc:app-insights]] telemetry, and test with sample agents before expanding tool scope.
 
 ## Next steps
