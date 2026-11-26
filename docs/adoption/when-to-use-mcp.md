@@ -1,221 +1,233 @@
-# When to Use MCP
+---
+summary: "Decide when to expose an API or tool through MCP, when to keep a traditional API, and when to use Agent-to-Agent delegation."
+eyebrow: "Adoption · When"
+icon: "sign-direction"
+journey: when
+---
+
+# When to use MCP
+
+<!-- guide:journey -->
+
+**Who this is for.** This page is for architects and platform leads deciding whether an API belongs behind a Model Context Protocol (MCP) server. You will evaluate an API against four criteria, choose between MCP, traditional APIs, and Agent-to-Agent (A2A) delegation, and pick Azure services for a pilot.
 
 ## Overview
 
-The Model Context Protocol (MCP) is a powerful standard, but it's not the right choice for every API or integration. This page helps you decide when MCP adds value, and when traditional APIs or other approaches are more appropriate.
+MCP standardizes how AI systems discover and call tools and data sources, but it is not the right fit for every API. Exposing an endpoint through MCP adds protocol translation, authorization design, and governance work.
 
-!!! tip "MCP is the AI Integration Layer"
+Before you build an MCP server, answer one question. Does the AI system need to discover and reason about this capability at runtime, or is a fixed integration simpler and safer?
 
-    Just as REST APIs standardized how applications communicate with each other, MCP standardizes how AI systems discover, understand, and interact with tools and data sources. But standardization has a cost: added complexity, new security considerations, and governance overhead.
-    
-    The key question: **Does the solution need to dynamically discover and reason about this capability, or is it better to hardcode the integration?**
+!!! spec "Changed in 2026-07-28"
 
-## Decision Framework
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `initialize` handshake in favor of stateless Streamable HTTP requests and `server/discover`. Stateless servers scale out without session affinity. See [What's new](../whats-new.md) for all specification changes.
 
-Before MCP-enabling an API or tool, ask:
+## Decision framework
 
-1. **Will an AI agent need to discover and invoke this without hardcoded integration?**
-2. **Does the operation have clear semantic meaning that an LLM can understand?**
-3. **Is this part of a broader agent workflow involving multiple tools?**
-4. **Do you need interoperability across different AI frameworks and clients?**
+Before you expose an API or tool through MCP, answer four questions:
 
-If you answer "yes" to most of these, MCP is likely a good fit. If most answers are "no," consider starting with a traditional API.
+1. Does an AI agent need to discover and call this capability without hardcoded integration?
+2. Does the operation have clear semantic meaning that a language model can interpret reliably?
+3. Is the capability part of a broader workflow that combines multiple tools?
+4. Do you need interoperability across multiple AI clients and frameworks?
+
+If you answer yes to most of these questions, MCP is a good fit. If you answer no to most of them, keep a traditional REST or gRPC API.
 
 !!! tip "Safe starting point"
 
-    If MCP looks like a good fit, start with a single read-only workflow first. Validate usability, telemetry, and governance before introducing write actions or broader tool exposure.
+    Start with a single read-only workflow. Validate tool descriptions, telemetry, and access controls before you expose write actions or a broader tool catalog.
 
----
+### MCP versus Agent-to-Agent and traditional APIs
 
-## When to Expose APIs and Tools Through MCP
+MCP and Agent-to-Agent (A2A) solve different integration problems. MCP connects a model or agent to tools and data sources. A2A delegates tasks from one autonomous agent to another. Traditional REST or gRPC APIs handle deterministic, low-latency, or service-to-service traffic without model reasoning.
 
-??? success "1. Discoverable and Usable by AI Agents or Copilots"
+| Pattern | Integration boundary | When to choose | Azure options | Primary security frameworks |
+|---|---|---|---|---|
+| MCP | Model-to-tool and data | An agent needs to discover and invoke tools dynamically across AI clients | [[svc:apim]], [[svc:ai-gateway]], [[svc:foundry]] | [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP07]], [[risk:MCP09]] |
+| Agent-to-Agent (A2A) | Agent-to-agent delegation | One specialized agent delegates a goal or multi-step task to another agent | [[svc:foundry]] A2A protocol 1.0 ([[status:foundry-a2a-v1]]) | [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) |
+| REST or gRPC | Application-to-service | Callers need deterministic contracts, low latency, or internal backend automation | [[svc:apim]] and standard Azure compute | Standard API authentication and network controls |
 
-    Use MCP when your API should be automatically discoverable, described, and callable by an AI model without requiring developers to write custom integration code for each AI system.
+Microsoft Foundry supports A2A through [[cap:foundry-a2a-v1]]. Use the `a2a` tool type for new integrations. The `a2a_preview` tool type, protocol 0.3, and A2A endpoints on hosted agents remain in preview.
 
-    **Example**: An API that exposes support tickets. With MCP, an AI agent can browse, query, and summarize tickets without hardcoded integrations. The agent discovers the tool at runtime, reads its description, and invokes it based on user intent.
+Inter-agent delegation introduces risks when agent channels lack authentication, message integrity, or semantic validation. These risks map to [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) in the OWASP Top 10 for Agentic Applications 2026. For how the OWASP MCP Top 10, 2025 edition maps to the OWASP Agentic Top 10 2026, see the [framework crosswalk](../mcp/crosswalk.md). That crosswalk is a maintainer mapping, not an official OWASP publication.
 
-    **Benefits**:
-    
-    - AI systems can reason about when and how to use your tool
-    - No need to maintain custom connectors for Claude, ChatGPT, Copilot, etc.
-    - Tools become part of the agent's dynamic capability set
+!!! warning "Platform limits to factor in"
 
-    **Azure Implementation**: Expose Azure Functions, Logic Apps, or custom APIs as MCP servers. Use Azure API Management to provide a governed discovery layer.
+    Account for these limits when choosing a gateway or protocol:
 
-??? success "2. Standardized Interoperability"
+    - In [[svc:foundry]], A2A agent targets are text-only with no streaming, and `AgentOnBehalfOfUser` authentication is in preview.
+    - In [[svc:apim]], MCP policies apply to all tools on a server rather than per tool, and workspaces are not supported. When you need per-server tool allowlists and blocklists, use [[cap:ai-gateway-tool-controls]].
 
-    Use MCP when you need to work with multiple AI clients and frameworks and want to avoid building custom connectors or integrations for each one.
+## When to expose APIs and tools through MCP
 
-    **Example**: Your organization uses GitHub Copilot, Microsoft Copilot Studio, and custom AI agents. Instead of building three separate integrations, you expose a single MCP server that all systems can consume.
+Use MCP when your scenario matches one or more of these patterns:
 
-    **Benefits**:
-    
-    - Write once, integrate everywhere
-    - Future-proof against new AI clients entering your environment
-    - Centralized governance and security posture
+??? success "1. Discoverable by AI agents and copilots"
 
-    **Azure Implementation**: Deploy MCP servers behind Azure API Management with consistent authentication (Microsoft Entra ID), rate limiting, and monitoring across all consumers.
+    Use MCP when an AI model should discover, understand, and call your API at runtime without custom connector code for each AI client.
 
-??? success "3. Integration with Ecosystem That Supports Tool Integration"
+    For example, an MCP server for support tickets lets an agent query and summarize tickets based on user intent without a hardcoded client integration.
 
-    Use MCP when your capability is part of a broader agent workflow that involves other tools like search, calendar, reports, tickets, or orders.
+    This pattern gives you three benefits:
 
-    **Example**: An expense approval workflow where the agent needs to:
-    
-    1. Retrieve expense data (MCP server for Finance API)
-    2. Check policy compliance (MCP server for Policy Engine)
-    3. Send approval notifications (MCP server for Messaging API)
+    - AI clients discover tools and read descriptions at runtime.
+    - Teams avoid maintaining separate connectors for each AI client.
+    - New tools join an agent's capability set without client code changes.
 
-    Agents can reason across systems in a consistent way when all capabilities speak the same protocol.
+    On Azure, expose APIs with these options:
 
-    **Benefits**:
-    
-    - Enables complex, multi-step orchestration
-    - Agents can compose capabilities without custom glue code
-    - Easier to add new tools to the workflow
+    - [[cap:functions-mcp-tool-trigger]]
+    - [[cap:apim-rest-to-mcp]]
+    - [[cap:ai-gateway-mcp]]
 
-    **Azure Implementation**: Deploy a set of specialized MCP servers (read-only, write-only, domain-specific) and allow agents to discover and chain them through Azure API Management.
+??? success "2. Standardized interoperability"
 
-??? success "4. Publish to Marketplace or Into Ecosystem"
+    Use MCP when multiple AI clients and frameworks must call the same backend capability.
 
-    Use MCP when you want to share your tools with other teams, developers, or AI runtimes in a consistent, future-proof format.
+    For example, if your organization uses GitHub Copilot, Microsoft Copilot Studio, and custom agents, one MCP server can serve all three instead of three custom connectors.
 
-    **Example**: An internal "MCP Registry" where different business units publish their approved tools. AI agents can discover available capabilities from the registry and invoke them with proper governance.
+    This pattern gives you three benefits:
 
-    **Benefits**:
-    
-    - Democratizes AI capabilities across your organization
-    - Encourages reuse and discoverability
-    - Centralized governance and approval process
+    - One server implementation serves multiple AI clients.
+    - New AI clients adopt the server without custom glue code.
+    - Security teams enforce authentication and monitoring in one place.
 
-    **Azure Implementation**: Use Azure API Management and an internal MCP registry with role-based access control.
+    On Azure, place MCP servers behind [[svc:apim]] or [[svc:ai-gateway]] with [[svc:entra-id]] authentication, rate limiting, and [[svc:azure-monitor]] logging.
 
-??? success "5. Multi-Step Orchestration"
+??? success "3. Multi-tool agent workflows"
 
-    Use MCP when the capability supports **"agentic" flows** where an AI solution needs to make decisions, invoke multiple tools in sequence, and adapt based on intermediate results.
+    Use MCP when a capability works alongside other tools such as search, calendar, tickets, or policy checks.
 
-    **Example**: "Analyze customer sentiment and create a follow-up task if negative." The agent needs to:
-    
-    1. Call sentiment analysis (MCP server)
-    2. Interpret the result
-    3. Conditionally create a task (MCP server)
+    For example, an expense approval workflow can combine three MCP servers:
 
-    Traditional APIs require the orchestration logic to be hardcoded. MCP allows the agent to handle the decision-making.
+    1. Retrieve expense records from a finance MCP server.
+    2. Check rules through a policy MCP server.
+    3. Send an approval notice through a messaging MCP server.
 
-    **Benefits**:
-    
-    - Flexibility for dynamic, context-aware workflows
-    - Reduces need for brittle, hardcoded orchestration
-    - Agents can adapt to changing conditions
+    This pattern gives you three benefits:
 
-    **Azure Implementation**: Deploy lightweight MCP servers for discrete operations. Use Azure Monitor and Application Insights to observe how agents compose these operations in practice.
+    - Agents compose capabilities across systems through one protocol.
+    - Teams add new tools to a workflow without rewriting orchestration glue.
+    - Separating read-only and write-only servers limits the impact of a compromised tool.
 
----
+    On Azure, deploy domain-specific MCP servers and govern access through [[svc:apim]] or [[svc:ai-gateway]].
 
-## When NOT to Expose APIs and Tools Through MCP
+??? success "4. Shared internal catalog"
 
-??? warning "1. Not Semantically Useful to an Agent"
+    Use MCP when multiple teams need to publish and discover approved tools under central governance.
 
-    Avoid MCP when your API lacks semantic clarity and may have inconsistent schemas, missing descriptions, and unclear input/output contracts.
+    For example, business units can register approved MCP servers in a private catalog so developers and agents only discover vetted endpoints.
 
-    **Why?** MCP thrives when endpoints have clear, well-documented, natural-language-friendly descriptions. If your API is poorly documented or uses inconsistent naming, the LLM won't understand how to use it correctly, leading to errors and unpredictable behavior.
+    This pattern gives you three benefits:
 
-    **Instead**: Fix the API design first. Standardize schemas, add clear descriptions, and ensure consistency. Then consider MCP.
+    - Teams reuse vetted tools instead of building duplicate wrappers.
+    - Security reviewers enforce approval workflows before discovery.
+    - Inventory stays visible in one place.
 
-??? warning "2. Already Available in an Existing MCP Server"
+    On Azure, manage an internal catalog with these options:
 
-    Avoid MCP when the capability already exists in an established, trusted MCP server.
+    - [[cap:api-center-mcp-registry]]
+    - [[cap:foundry-private-tool-catalog]]
 
-    **Why?** Duplicating functionality creates governance headaches, version conflicts, and confusion for AI clients trying to choose the "right" tool.
+??? success "5. Dynamic multi-step orchestration"
 
-    **Instead**: Extend or federate the existing MCP server. Contribute to the shared capability rather than forking.
+    Use MCP when an agent must decide which tools to call in sequence and adapt based on intermediate results.
 
-    **Example**: If there's already an approved "Document Summarizer" MCP server, don't create a second one. Add your document sources to the existing server or propose enhancements.
+    For example, when a user asks an agent to analyze customer feedback and open a follow-up task if sentiment is negative, the agent calls a sentiment tool, evaluates the result, and conditionally calls a task tool.
 
-??? warning "3. Missing Use Case"
+    This pattern gives you two benefits:
 
-    Avoid MCP when you don't have a clear, validated use case for AI agents to invoke the API.
+    - Workflows adapt to intermediate outputs without hardcoded branches.
+    - Small, discrete tools stay easier to authorize and audit.
 
-    **Why?** MCP introduces complexity, security considerations, and governance overhead. Building an MCP server "just in case" wastes resources and increases attack surface.
+    On Azure, deploy focused MCP servers for discrete operations and track tool chains in [[svc:azure-monitor]] and [[svc:app-insights]].
 
-    **Instead**: Start with OpenAPI or REST. Wait until there's demonstrated demand from AI agents or copilots. Then expose the API through MCP.
+## When not to expose APIs and tools through MCP
 
-    **Example**: An internal HR API that's only called by a single legacy application. Unless there's a plan to integrate it with an agent, there's no reason to MCP-enable it.
+Keep a traditional API or extend an existing server in these situations:
 
-??? warning "4. Fine-Grained Control or Tight Latency Requirements"
+??? warning "1. Unclear schemas or descriptions"
 
-    Avoid MCP when the API is part of a critical path with strict latency, performance, or determinism requirements.
+    Avoid MCP when your API has inconsistent schemas, missing parameter descriptions, or ambiguous input and output contracts.
 
-    **Why?** MCP introduces additional layers (protocol translation, LLM decision-making, token limits). For high-frequency trading, real-time telemetry, or mission-critical systems, direct API calls are more reliable.
+    Language models rely on tool names, descriptions, and JSON Schemas to choose and populate tool calls. Poorly documented APIs cause invalid parameters and failed tool calls.
 
-    **Instead**: Keep these APIs as traditional REST/gRPC. If needed, wrap them with a thin MCP layer for monitoring or observability, but don't route critical transactions through it.
+    Instead, clean up the API contract, standardize naming, and write clear parameter descriptions before exposing it through MCP.
 
-    **Example**: A stock trading API that must execute in milliseconds. The overhead of LLM reasoning and MCP protocol negotiation is unacceptable.
+??? warning "2. Already available in an existing MCP server"
 
-??? warning "5. Strictly for Backend or Internal Use"
+    Avoid creating a new MCP server when an approved server already provides the capability.
 
-    Avoid MCP when the API is purely for internal microservices, management operations, or infrastructure automation with no AI interaction.
+    Duplicate servers create version drift, extra review burden, and tool-selection conflicts when agents see overlapping descriptions.
 
-    **Why?** MCP is designed for AI agents, not for service-to-service communication. Internal APIs that will never be invoked by an LLM don't benefit from MCP's capabilities.
+    Instead, extend or federate the existing server. For example, add a new document source to an approved document-summary server rather than deploying a second server.
 
-    **Instead**: Use standard REST, gRPC, or message queues. Reserve MCP for user-facing or agent-facing capabilities.
+??? warning "3. No validated AI use case"
 
-    **Example**: An internal logging pipeline, a Kubernetes controller API, or a database backup service. These are operational, not conversational.
+    Avoid building an MCP server without a confirmed agent or copilot consumer.
 
----
+    Every MCP server adds authentication, policy, and monitoring overhead and expands the set of actions an agent can trigger.
 
-## Decision Tree
+    Instead, publish a standard OpenAPI or REST endpoint first and add MCP only when an AI workflow requires dynamic discovery.
 
+??? warning "4. Tight latency or deterministic control requirements"
+
+    Avoid MCP on critical paths that require millisecond latency, high throughput, or strict determinism.
+
+    MCP workflows involve model reasoning, token limits, and protocol overhead that do not fit real-time transaction paths such as trading engines or telemetry ingestion.
+
+    Instead, keep critical transactions on direct REST or gRPC calls. If operators need AI-assisted diagnostics, expose a separate read-only MCP tool for observability.
+
+??? warning "5. Backend or internal service-to-service traffic"
+
+    Avoid MCP for internal microservices, infrastructure controllers, or batch jobs with no AI agent in the loop.
+
+    MCP solves model-to-tool integration, not general service-to-service messaging. Operational pipelines such as log shippers, Kubernetes controllers, and database backups belong on REST, gRPC, or message queues.
+
+## Decision tree
+
+Use this flow to choose between a traditional API, Agent-to-Agent delegation, and MCP:
+
+```text
+Does an AI agent need to invoke this capability?
+├── NO  -> Use REST, gRPC, or a message queue.
+└── YES -> Is it delegating a task to another autonomous agent?
+    ├── YES -> Use Agent-to-Agent (A2A) and review OWASP ASI07:2026.
+    └── NO  -> Does the API have clear schemas and semantic descriptions?
+        ├── NO  -> Fix the API contract first, then revisit.
+        └── YES -> Is it part of a multi-tool workflow or multi-client ecosystem?
+            ├── NO  -> Keep a direct API until dynamic discovery is needed.
+            └── YES -> Expose through MCP, starting with a read-only pilot.
 ```
-┌─────────────────────────────────────────┐
-│ Will an AI agent invoke this API?       │
-└─────────────┬───────────────────────────┘
-              │
-      ┌───────┴────────┐
-      │ NO             │ YES
-      │                │
-      ▼                ▼
-  Use REST       ┌─────────────────────────────┐
-  or gRPC        │ Does it have clear semantic │
-                 │ descriptions & consistency? │
-                 └─────────────┬───────────────┘
-                               │
-                       ┌───────┴────────┐
-                       │ NO             │ YES
-                       │                │
-                       ▼                ▼
-                 Fix API first   ┌───────────────────────┐
-                 then revisit    │ Part of multi-tool    │
-                                 │ workflow or ecosystem?│
-                                 └─────────┬─────────────┘
-                                           │
-                                   ┌───────┴────────┐
-                                   │ NO             │ YES
-                                   │                │
-                                   ▼                ▼
-                             Consider MCP    MCP is a
-                             for future      strong fit
-```
-
----
 
 ## Summary
 
-| **Use MCP When** | **Avoid MCP When** |
-|------------------|---------------------|
-| AI agents need to discover and invoke dynamically | API is purely internal/operational |
-| You need interoperability across AI frameworks | Lacks clear semantic descriptions |
-| Part of multi-tool orchestration workflows | Already covered by existing MCP server |
-| Publishing to internal catalog or marketplace | No validated AI use case yet |
-| Supports agentic, multi-step decision flows | Critical path with tight latency needs |
+| Use MCP when | Avoid MCP when |
+|---|---|
+| AI agents need dynamic tool discovery and invocation | Traffic is strictly internal or operational |
+| Multiple AI clients need one standard integration | Schemas and descriptions are unclear |
+| Capabilities combine in multi-tool workflows | An approved MCP server already covers the need |
+| Teams publish vetted tools to an internal catalog | No validated AI use case exists yet |
+| Agents adapt across multi-step tool chains | Critical paths require tight latency or determinism |
 
----
+### Pre-adoption checklist
 
-## Next Steps
+Complete these checks before you build your first MCP server:
 
-- **Ready to proceed?** → [Migration Guidance](migration-guidance.md) for practical implementation patterns
-- **Designing your first server?** → [Development Best Practices](development-best-practices.md) for tool, schema, and testing guidance
-- **Planning production deployment?** → [Deployment Patterns](deployment-architecture.md) for remote MCP guidance on Azure
-- **Want to learn from others?** → [Enterprise Patterns & Lessons Learned](enterprise-patterns.md) for real-world adoption strategies
-- **Need to secure your MCP servers?** → [OWASP MCP Top 10](../index.md#owasp-mcp-top-10) for comprehensive security guidance
+- [ ] Confirm that an AI agent needs dynamic discovery rather than a fixed REST or gRPC call.
+- [ ] Decide whether the boundary is model-to-tool (MCP) or agent-to-agent delegation (A2A).
+- [ ] Check [[svc:api-center]] to confirm no approved MCP server already provides the capability.
+- [ ] Verify that every planned tool has a clear description and strict input schema.
+- [ ] Scope your first pilot to a single read-only workflow behind [[svc:apim]] or [[svc:ai-gateway]] with [[svc:entra-id]] authentication.
+
+## Next steps
+
+Review these OWASP risks before you start building: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP07]], and [[risk:MCP09]].
+
+Continue through the adoption journey:
+
+- [Migration guidance](migration-guidance.md) for patterns that expose existing APIs as MCP servers.
+- [Development best practices](development-best-practices.md) for tool, schema, and testing design.
+- [Deployment architecture](deployment-architecture.md) for hosting remote MCP servers on Azure.
+- [Enterprise patterns](enterprise-patterns.md) for scaling identity, governance, and operations.
+- [OWASP MCP Top 10](../mcp/index.md) for risk-by-risk Azure security controls.
+

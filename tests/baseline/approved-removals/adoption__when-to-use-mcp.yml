@@ -1,0 +1,448 @@
+# Rehaul (w-when): adoption/when-to-use-mcp.md updated to adoption template, voice.md, unslop, and R39 (MCP vs A2A).
+- page: /adoption/when-to-use-mcp/
+  sentence: "When to Use MCP"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "The Model Context Protocol (MCP) is a powerful standard, but it's not the right choice for every API or integration."
+  reason: "rewritten: tightened Overview and Who this is for section on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "This page helps you decide when MCP adds value, and when traditional APIs or other approaches are more appropriate."
+  reason: "rewritten: tightened Overview and Who this is for section on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP is the AI Integration Layer"
+  reason: "cut: tip admonition title removed in favor of plain Overview prose per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Just as REST APIs standardized how applications communicate with each other, MCP standardizes how AI systems discover, understand, and interact with tools and data sources."
+  reason: "rewritten: tightened Overview and Who this is for section on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "But standardization has a cost: added complexity, new security considerations, and governance overhead."
+  reason: "rewritten: tightened Overview and Who this is for section on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "The key question: Does the solution need to dynamically discover and reason about this capability, or is it better to hardcode the integration?"
+  reason: "rewritten: tightened Overview and Who this is for section on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Decision Framework"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Before MCP-enabling an API or tool, ask:"
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Will an AI agent need to discover and invoke this without hardcoded integration?"
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Does the operation have clear semantic meaning that an LLM can understand?"
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Is this part of a broader agent workflow involving multiple tools?"
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Do you need interoperability across different AI frameworks and clients?"
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "If you answer \"yes\" to most of these, MCP is likely a good fit."
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "If most answers are \"no,\" consider starting with a traditional API."
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "If MCP looks like a good fit, start with a single read-only workflow first."
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Validate usability, telemetry, and governance before introducing write actions or broader tool exposure."
+  reason: "rewritten: tightened Decision framework questions and Safe starting point tip on adoption/when-to-use-mcp.md"
+- page: /adoption/when-to-use-mcp/
+  sentence: "When to Expose APIs and Tools Through MCP"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "1. Discoverable and Usable by AI Agents or Copilots"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP when your API should be automatically discoverable, described, and callable by an AI model without requiring developers to write custom integration code for each AI system."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: An API that exposes support tickets."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "With MCP, an AI agent can browse, query, and summarize tickets without hardcoded integrations."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "The agent discovers the tool at runtime, reads its description, and invokes it based on user intent."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "AI systems can reason about when and how to use your tool"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "No need to maintain custom connectors for Claude, ChatGPT, Copilot, etc."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Tools become part of the agent's dynamic capability set"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Azure Implementation: Expose Azure Functions, Logic Apps, or custom APIs as MCP servers."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use Azure API Management to provide a governed discovery layer."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "2. Standardized Interoperability"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP when you need to work with multiple AI clients and frameworks and want to avoid building custom connectors or integrations for each one."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: Your organization uses GitHub Copilot, Microsoft Copilot Studio, and custom AI agents."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead of building three separate integrations, you expose a single MCP server that all systems can consume."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Write once, integrate everywhere"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Future-proof against new AI clients entering your environment"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Centralized governance and security posture"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Azure Implementation: Deploy MCP servers behind Azure API Management with consistent authentication (Microsoft Entra ID), rate limiting, and monitoring across all consumers."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "3. Integration with Ecosystem That Supports Tool Integration"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP when your capability is part of a broader agent workflow that involves other tools like search, calendar, reports, tickets, or orders."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: An expense approval workflow where the agent needs to:"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Retrieve expense data (MCP server for Finance API)"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Check policy compliance (MCP server for Policy Engine)"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Send approval notifications (MCP server for Messaging API)"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Agents can reason across systems in a consistent way when all capabilities speak the same protocol."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Enables complex, multi-step orchestration"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Agents can compose capabilities without custom glue code"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Easier to add new tools to the workflow"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Azure Implementation: Deploy a set of specialized MCP servers (read-only, write-only, domain-specific) and allow agents to discover and chain them through Azure API Management."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "4. Publish to Marketplace or Into Ecosystem"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP when you want to share your tools with other teams, developers, or AI runtimes in a consistent, future-proof format."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: An internal \"MCP Registry\" where different business units publish their approved tools."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "AI agents can discover available capabilities from the registry and invoke them with proper governance."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Democratizes AI capabilities across your organization"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Encourages reuse and discoverability"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Centralized governance and approval process"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Azure Implementation: Use Azure API Management and an internal MCP registry with role-based access control."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "5. Multi-Step Orchestration"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP when the capability supports \"agentic\" flows where an AI solution needs to make decisions, invoke multiple tools in sequence, and adapt based on intermediate results."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: \"Analyze customer sentiment and create a follow-up task if negative.\""
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "The agent needs to:"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Call sentiment analysis (MCP server)"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Interpret the result"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Conditionally create a task (MCP server)"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Traditional APIs require the orchestration logic to be hardcoded."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP allows the agent to handle the decision-making."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Flexibility for dynamic, context-aware workflows"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Reduces need for brittle, hardcoded orchestration"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Agents can adapt to changing conditions"
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Azure Implementation: Deploy lightweight MCP servers for discrete operations."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use Azure Monitor and Application Insights to observe how agents compose these operations in practice."
+  reason: "rewritten: tightened under When to expose APIs and tools through MCP on adoption/when-to-use-mcp.md with capability tokens per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "When NOT to Expose APIs and Tools Through MCP"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "1. Not Semantically Useful to an Agent"
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP when your API lacks semantic clarity and may have inconsistent schemas, missing descriptions, and unclear input/output contracts."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Why?"
+  reason: "cut: rhetorical sub-question removed; explanation follows directly in When not to expose APIs and tools through MCP"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP thrives when endpoints have clear, well-documented, natural-language-friendly descriptions."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "If your API is poorly documented or uses inconsistent naming, the LLM won't understand how to use it correctly, leading to errors and unpredictable behavior."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead: Fix the API design first."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Standardize schemas, add clear descriptions, and ensure consistency."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Then consider MCP."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "2. Already Available in an Existing MCP Server"
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP when the capability already exists in an established, trusted MCP server."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Duplicating functionality creates governance headaches, version conflicts, and confusion for AI clients trying to choose the \"right\" tool."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead: Extend or federate the existing MCP server."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Contribute to the shared capability rather than forking."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: If there's already an approved \"Document Summarizer\" MCP server, don't create a second one."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Add your document sources to the existing server or propose enhancements."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "3. Missing Use Case"
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP when you don't have a clear, validated use case for AI agents to invoke the API."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP introduces complexity, security considerations, and governance overhead."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Building an MCP server \"just in case\" wastes resources and increases attack surface."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead: Start with OpenAPI or REST."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Wait until there's demonstrated demand from AI agents or copilots."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Then expose the API through MCP."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: An internal HR API that's only called by a single legacy application."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Unless there's a plan to integrate it with an agent, there's no reason to MCP-enable it."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "4. Fine-Grained Control or Tight Latency Requirements"
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP when the API is part of a critical path with strict latency, performance, or determinism requirements."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP introduces additional layers (protocol translation, LLM decision-making, token limits)."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "For high-frequency trading, real-time telemetry, or mission-critical systems, direct API calls are more reliable."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead: Keep these APIs as traditional REST/gRPC."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "If needed, wrap them with a thin MCP layer for monitoring or observability, but don't route critical transactions through it."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: A stock trading API that must execute in milliseconds."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "The overhead of LLM reasoning and MCP protocol negotiation is unacceptable."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "5. Strictly for Backend or Internal Use"
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP when the API is purely for internal microservices, management operations, or infrastructure automation with no AI interaction."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "MCP is designed for AI agents, not for service-to-service communication."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Internal APIs that will never be invoked by an LLM don't benefit from MCP's capabilities."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Instead: Use standard REST, gRPC, or message queues."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Reserve MCP for user-facing or agent-facing capabilities."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Example: An internal logging pipeline, a Kubernetes controller API, or a database backup service."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "These are operational, not conversational."
+  reason: "rewritten: tightened under When not to expose APIs and tools through MCP on adoption/when-to-use-mcp.md per voice.md and unslop"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Decision Tree"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "┌─────────────────────────────────────────┐"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "│ Will an AI agent invoke this API? │"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "└─────────────┬───────────────────────────┘"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "┌───────┴────────┐"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "│ NO │ YES"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "▼ ▼"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use REST ┌─────────────────────────────┐"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "or gRPC │ Does it have clear semantic │"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "│ descriptions & consistency? │"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "└─────────────┬───────────────┘"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Fix API first ┌───────────────────────┐"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "then revisit │ Part of multi-tool │"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "│ workflow or ecosystem?│"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "└─────────┬─────────────┘"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Consider MCP MCP is a"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "for future strong fit"
+  reason: "rewritten: updated ASCII Decision tree on adoption/when-to-use-mcp.md to include Agent-to-Agent (A2A) delegation (R39)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Use MCP When"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Avoid MCP When"
+  reason: "rewritten: converted heading or table header to sentence case per voice.md Section 6; same slug preserved"
+- page: /adoption/when-to-use-mcp/
+  sentence: "AI agents need to discover and invoke dynamically"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "API is purely internal/operational"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "You need interoperability across AI frameworks"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Lacks clear semantic descriptions"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Part of multi-tool orchestration workflows"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Already covered by existing MCP server"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Publishing to internal catalog or marketplace"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "No validated AI use case yet"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Supports agentic, multi-step decision flows"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Critical path with tight latency needs"
+  reason: "rewritten: tightened Summary comparison table on adoption/when-to-use-mcp.md (removed slashes and filler)"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Ready to proceed?"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "→ Migration Guidance for practical implementation patterns"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Designing your first server?"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "→ Development Best Practices for tool, schema, and testing guidance"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Planning production deployment?"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "→ Deployment Patterns for remote MCP guidance on Azure"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Want to learn from others?"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "→ Enterprise Patterns & Lessons Learned for real-world adoption strategies"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "Need to secure your MCP servers?"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
+- page: /adoption/when-to-use-mcp/
+  sentence: "→ OWASP MCP Top 10 for comprehensive security guidance"
+  reason: "rewritten: updated Next steps list on adoption/when-to-use-mcp.md without arrow glyphs or ampersands per voice.md and unslop rule 33"
