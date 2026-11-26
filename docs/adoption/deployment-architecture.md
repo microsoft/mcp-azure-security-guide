@@ -77,7 +77,7 @@ Three Azure gateway options support MCP servers:
   - [[cap:ai-gateway-mcp]]
   - [[cap:ai-gateway-mcp-2026-07-28]]
   - [[cap:ai-gateway-tool-controls]]
-- **Application Gateway for Containers.**
+- **Application Gateway for Containers.** Routes Kubernetes MCP traffic through the `MCPRoute` API (`alb.networking.azure.io/v1alpha1`).
   - [[cap:app-gateway-containers-mcp]]
 
 !!! warning "Azure API Management MCP limits"
@@ -98,7 +98,7 @@ A remote gateway architecture delivers five operational controls:
 
 | Benefit | How the remote architecture delivers it |
 |---|---|
-| Identity-based access | OAuth tokens from Entra ID, checked by Conditional Access, replace static keys |
+| Identity-based access | Entra ID issues OAuth tokens under Conditional Access policies instead of static keys |
 | Centralized policy | Gateways enforce rate limits, token checks, and tool lists |
 | Centralized visibility | Gateways and hosts log calls to Application Insights and Log Analytics |
 | Server governance | Approved endpoints are cataloged in [[cap:api-center-mcp-registry]] |
@@ -122,9 +122,9 @@ Check the verified 2026-07-28 readiness of each Azure service before assuming na
 
 | Service | 2026-07-28 readiness | Verified notes |
 |---|---|---|
-| [[svc:ai-gateway]] | [[status:ai-gateway-mcp-2026-07-28]] | Supports 2026-07-28 stateless requests and rejects missing `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name` (on `tools/call`, `resources/read`, and `prompts/get`, and on `tasks/*` with the Tasks extension), or `params._meta` with HTTP `400` and `-32602`. |
+| [[svc:ai-gateway]] | [[status:ai-gateway-mcp-2026-07-28]] | Supports 2026-07-28 stateless requests. Rejects a 2026-07-28 request that lacks a required header or `params._meta` with HTTP `400` and `-32602`. |
 | [[svc:apim]] | [[status:apim-mcp-2026-07-28]] | No Microsoft Learn page documents 2026-07-28, `Mcp-Method`, `Mcp-Name`, or `server/discover`. Passthrough requires backend MCP 2025-06-18 or later. |
-| [[svc:functions]] | [[status:functions-mcp-2026-07-28]] | Open [issue #290](https://github.com/Azure/azure-functions-mcp-extension/issues/290) reports that the Functions MCP extension still uses `initialize` and `Mcp-Session-Id`. Self-hosted SDK servers require stateless Streamable HTTP, which does not confirm 2026-07-28 support ([[status:functions-mcp-self-hosted]]). |
+| [[svc:functions]] | [[status:functions-mcp-2026-07-28]] | Open [issue #290](https://github.com/Azure/azure-functions-mcp-extension/issues/290) reports that the Functions MCP extension still uses `initialize` and `Mcp-Session-Id`. Self-hosted SDK servers ([[status:functions-mcp-self-hosted]]) require stateless Streamable HTTP, which does not confirm 2026-07-28 support. |
 | [[svc:container-apps]] | [[status:container-apps-mcp-2026-07-28]] | Dynamic sessions documentation reports protocol 2025-03-26 with `initialize`, and the Container Apps authentication page lists `Mcp-Session-Id` for CORS. A custom container runs whatever MCP SDK you package, so 2026-07-28 support depends on that SDK. |
 | [[svc:app-service]] | [[status:app-service-mcp-2026-07-28]] | Built-in MCP lists Streamable HTTP without confirming 2026-07-28 stateless behavior. |
 | [[svc:foundry]] | [[status:foundry-mcp-2026-07-28]] | No Microsoft Learn page confirms 2026-07-28, though Microsoft Foundry requires hosted local MCP servers to be stateless. |
@@ -137,13 +137,20 @@ Choose the hosting and topology pattern that matches your authentication, isolat
 
 Host a single MCP server behind a gateway. Use [[cap:managed-identities-uami]] for downstream Azure access and Application Insights for telemetry. Authentication behavior differs across Azure compute hosts:
 
-- **Azure Functions.** The Streamable HTTP endpoint is `/runtime/webhooks/mcp`. Point clients at `/runtime/webhooks/mcp` only, not the legacy `/runtime/webhooks/mcp/sse` endpoint. By default, `extensions.mcp.system.webhookAuthorizationLevel` is `System`, so clients must send the `mcp_extension` system key in the `x-functions-key` header or the `code` query string. Send it in the header, because a key in a query string can leak into logs. For OAuth access, first turn on App Service built-in authentication with Microsoft Entra ID, set **Restrict access** to **Require authentication**, and return HTTP `401` for unauthenticated requests. Then set `webhookAuthorizationLevel` to `Anonymous` and set `WEBSITE_AUTH_PRM_DEFAULT_WITH_SCOPES` to the scopes clients request, such as `api://<client-id>/user_impersonation`. Built-in authorization grants server-level access only. Keep `extensions.mcp.encryptClientState` at `true` in `host.json` outside debugging.
-  - [[cap:functions-mcp-tool-trigger]]
-  - [[cap:functions-mcp-resource-trigger]]
-  - [[cap:functions-mcp-prompt-trigger]]
-  - [[cap:functions-mcp-self-hosted]]
-  - [[cap:functions-mcp-auth-prm]]
-- **Azure Container Apps.** Custom containers run any MCP SDK over Streamable HTTP. Built-in authentication (EasyAuth) does not emit RFC 9728 Protected Resource Metadata (PRM), tracked in open [issue #1736](https://github.com/microsoft/azure-container-apps/issues/1736). No official Microsoft Learn workaround exists. Issue comments describe serving `/.well-known/oauth-protected-resource` from app code with `excludedPaths`, or using `AllowAnonymous` with an HTTP `401` sent by the app, because built-in authentication (EasyAuth) returns a `401` without `resource_metadata`. Fronting the app with API Management relies on API Management's Protected Resource Metadata samples rather than a documented Container Apps pattern. For dynamic sessions, set `isMCPServerApiKeyDisabled=true` to require Entra ID tokens with audience `https://dynamicsessions.io` and the **Azure ContainerApps Session Executor** role.
+- **Azure Functions.** The Streamable HTTP endpoint is `/runtime/webhooks/mcp`. Point clients at `/runtime/webhooks/mcp` only, not the legacy `/runtime/webhooks/mcp/sse` endpoint. By default, `extensions.mcp.system.webhookAuthorizationLevel` is `System`, so clients must send the `mcp_extension` system key in the `x-functions-key` header or the `code` query string. Send it in the header, because a key in a query string can leak into logs. To configure OAuth access instead of system keys, complete these steps:
+
+    1. Turn on App Service built-in authentication with Microsoft Entra ID, set **Restrict access** to **Require authentication**, and return HTTP `401` for unauthenticated requests.
+    2. Set `extensions.mcp.system.webhookAuthorizationLevel` to `Anonymous` in `host.json`.
+    3. Set the `WEBSITE_AUTH_PRM_DEFAULT_WITH_SCOPES` application setting to a comma-separated list of scopes, such as `api://<client-id>/user_impersonation`.
+
+    Built-in authorization grants server-level access only. Keep `extensions.mcp.encryptClientState` at `true` in `host.json` outside debugging. Azure Functions provides these MCP capabilities:
+
+    - [[cap:functions-mcp-tool-trigger]]
+    - [[cap:functions-mcp-resource-trigger]]
+    - [[cap:functions-mcp-prompt-trigger]]
+    - [[cap:functions-mcp-self-hosted]]
+    - [[cap:functions-mcp-auth-prm]]
+- **Azure Container Apps.** Custom containers run any MCP SDK over Streamable HTTP. Built-in authentication (EasyAuth) does not emit RFC 9728 Protected Resource Metadata (PRM), tracked in open [issue #1736](https://github.com/microsoft/azure-container-apps/issues/1736). No official Microsoft Learn workaround exists. Issue comments describe two workarounds. Serve `/.well-known/oauth-protected-resource` from app code and list it in `excludedPaths`, or set `AllowAnonymous` and send the `401` from the app, because the built-in `401` lacks `resource_metadata`. Fronting the app with API Management relies on API Management's Protected Resource Metadata samples rather than a documented Container Apps pattern. For dynamic sessions, set `isMCPServerApiKeyDisabled=true` to require Entra ID tokens with audience `https://dynamicsessions.io` and the **Azure ContainerApps Session Executor** role.
   - [[cap:container-apps-easyauth-prm]]
   - [[cap:container-apps-dynamic-sessions-mcp]]
 - **Azure App Service.** Exposes an OpenAPI 3.0.x REST API as one tools-only Streamable HTTP MCP server per app and publishes `/.well-known/oauth-protected-resource`. Enforce route authorization in your app alongside built-in MCP authorization.
