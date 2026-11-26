@@ -18,7 +18,6 @@ from urllib.parse import unquote
 
 import sitecheck
 
-# The target of a Markdown inline link or image, a reference definition, or an HTML href.
 LINK_TARGET = re.compile(r"\]\(\s*<?([^\s)>]+)|^\s*\[[^\]]+\]:\s*<?([^\s>]+)|\bhref=[\"']([^\"']+)", re.M)
 SITE_LINK = re.compile(re.escape(sitecheck.SITE_URL) + r"[^\s)\"'<>\]]*")
 
@@ -28,18 +27,11 @@ def markdown_files() -> list[Path]:
     return sorted([*sitecheck.DOCS.rglob("*.md"), repo / "README.md", *(repo / "skills").rglob("*.md")])
 
 
-def page_path(md: Path) -> str:
-    """URL path of a docs page: docs/index.md is "/" and docs/mcp/mcp01.md is "/mcp/mcp01/"."""
-    stem = md.relative_to(sitecheck.DOCS).with_suffix("").as_posix()
-    return "/" + (stem.removesuffix("index") if stem == "index" or stem.endswith("/index") else stem + "/")
-
-
 def anchor(path: str, fragment: str) -> str:
     return f"{path}#{unquote(fragment)}" if fragment else path
 
 
 def linked_anchors() -> set[str]:
-    """Site pages and anchors that Markdown files link to, by absolute site URL or, in docs/, by relative .md link."""
     anchors = set()
     for md in markdown_files():
         text = md.read_text(encoding="utf-8")
@@ -57,7 +49,7 @@ def linked_anchors() -> set[str]:
             else:
                 continue
             if linked.is_relative_to(sitecheck.DOCS):
-                anchors.add(anchor(page_path(linked), fragment))
+                anchors.add(anchor(sitecheck.url_path(linked.relative_to(sitecheck.DOCS).as_posix()), fragment))
     return anchors
 
 

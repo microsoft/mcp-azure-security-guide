@@ -18,7 +18,6 @@ import sitecheck
 
 
 def problem(site: Path, url: str) -> str | None:
-    """Why a URL does not lead to an existing file and id in the built site, or None when it does."""
     try:
         target = sitecheck.resolve(site, url)
     except sitecheck.Unresolved as error:

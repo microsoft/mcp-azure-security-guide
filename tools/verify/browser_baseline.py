@@ -50,7 +50,6 @@ def serve(site: Path) -> ThreadingHTTPServer:
 
 
 def capture(site: Path, shots: Path, axe: Path) -> list[dict]:
-    """Take every screenshot and return one record per axe scan."""
     pages = sitecheck.pages(site)
     server = serve(site)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -87,7 +86,6 @@ def capture(site: Path, shots: Path, axe: Path) -> list[dict]:
 
 
 def scan(tab: Page, axe: Path) -> dict:
-    """axe-core violations on the open page, and the body background that shows which color scheme applied."""
     tab.add_script_tag(path=axe)
     return {
         "background": tab.evaluate("getComputedStyle(document.body).backgroundColor"),
@@ -96,7 +94,6 @@ def scan(tab: Page, axe: Path) -> dict:
 
 
 def summary(scans: list[dict]) -> str:
-    """Markdown table of critical and serious violations per page and run."""
     runs = [f"{width} {scheme}" for width in AXE_WIDTHS for scheme in SCHEMES]
     cells: dict[str, dict[str, str]] = defaultdict(dict)
     rules: dict[str, set[str]] = defaultdict(set)

@@ -1,26 +1,20 @@
-// Draws a laid-out scene as SVG. Every colour is a CSS variable with a light
-// fallback, and a dark fallback inside a prefers-color-scheme block, so the file
-// works inline on the site (which sets the variables) and as a plain image.
-
-// [variable, light fallback, dark fallback]
-const PALETTE = [
-  ['fg', '#1f2328', '#f0f6fc'],
-  ['muted', '#59636e', '#9198a1'],
-  ['line', '#6e7781', '#8b949e'],
-  ['surface', '#ffffff', '#151b23'],
-  ['chip', '#eef1f4', '#262c36'],
-  ['zone', '#f6f8fa', '#10151c'],
-  ['zone-line', '#818b98', '#5d6570'],
-  ['accent', '#3949ab', '#8c9eff'],
-  ['accent-surface', '#eef0fb', '#1c2245'],
-  ['risk', '#cf222e', '#ff7b72'],
-  ['risk-surface', '#ffebe9', '#3a1a1d'],
+const PALETTE = {
+  fg: { light: '#1f2328', dark: '#f0f6fc' },
+  muted: { light: '#59636e', dark: '#9198a1' },
+  line: { light: '#6e7781', dark: '#8b949e' },
+  surface: { light: '#ffffff', dark: '#151b23' },
+  chip: { light: '#eef1f4', dark: '#262c36' },
+  zone: { light: '#f6f8fa', dark: '#10151c' },
+  'zone-line': { light: '#818b98', dark: '#5d6570' },
+  accent: { light: '#3949ab', dark: '#8c9eff' },
+  'accent-surface': { light: '#eef0fb', dark: '#1c2245' },
+  risk: { light: '#cf222e', dark: '#ff7b72' },
+  'risk-surface': { light: '#ffebe9', dark: '#3a1a1d' },
   // step number circles: a deeper red in dark mode keeps the white numeral at 4.5:1
-  ['risk-strong', '#cf222e', '#da3633'],
-  ['on-risk', '#ffffff', '#ffffff'],
-];
+  'risk-strong': { light: '#cf222e', dark: '#da3633' },
+  'on-risk': { light: '#ffffff', dark: '#ffffff' },
+};
 
-// [selector, property, variable]
 const COLOURS = [
   ['.dg-zone', 'fill', 'zone'],
   ['.dg-zone', 'stroke', 'zone-line'],
@@ -63,20 +57,18 @@ const SHAPES =
   '.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}' +
   '.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}';
 
-// Dash patterns, each a list of dash and gap lengths. Blocked edges use dash-dot,
-// so they differ from control edges by shape as well as colour.
 const DASHES = { control: [7, 5], blocked: [10, 4, 2, 4], telemetry: [0, 5.5], zone: [6, 5] };
 
-function colourRules(column) {
+function colourRules(scheme) {
   const bySelector = new Map();
   for (const [selector, property, name] of COLOURS) {
-    const hex = PALETTE.find((p) => p[0] === name)[column];
+    const hex = PALETTE[name][scheme];
     bySelector.set(selector, [...(bySelector.get(selector) ?? []), `${property}:var(--dg-${name},${hex})`]);
   }
   return [...bySelector].map(([selector, decls]) => `${selector}{${decls.join(';')}}`).join('');
 }
 
-const STYLE = `${SHAPES}${colourRules(1)}@media (prefers-color-scheme:dark){${colourRules(2)}}`;
+const STYLE = `${SHAPES}${colourRules('light')}@media (prefers-color-scheme:dark){${colourRules('dark')}}`;
 
 const num = (v) => {
   const r = Math.round(v * 10) / 10;
@@ -117,7 +109,7 @@ export function renderSvg(spec, scene) {
 
   for (const e of scene.edges) {
     const blocked = e.kind === 'blocked';
-    const points = blocked ? trimEnd(e.points, L.stopGap) : e.points;
+    const points = blocked ? trimEnd(e.points, L.stopBarGap) : e.points;
     const { d, length } = roundedPath(points, L.radius, L.arrow, e.twoWay ? L.arrow : 0);
     let tag = `<path class="dg-edge dg-edge-${e.kind}" data-from="${e.from}" data-to="${e.to}" d="${d}"`;
     if (DASHES[e.kind]) tag = dashed(tag, length, DASHES[e.kind]);
@@ -155,7 +147,7 @@ export function renderSvg(spec, scene) {
       out.push(`<rect class="dg-pill-${e.kind}" x="${num(r.x0)}" y="${num(r.y0)}" width="${num(r.x1 - r.x0)}" height="${num(h)}" rx="${num(Math.min(h / 2, 11))}"/>`);
       e.pill.lines.forEach((line, k) => {
         const y = r.y0 + L.pillPadY + k * L.lh.body + L.lh.body / 2 + L.fs.body * 0.35;
-        out.push(`<text class="dg-pill-text" x="${num(e.pill.textX)}" y="${num(y)}" font-size="${L.fs.body}" font-weight="400" text-anchor="middle">${esc(line)}</text>`);
+        out.push(`<text class="dg-pill-text" x="${num(e.pill.textCentreX)}" y="${num(y)}" font-size="${L.fs.body}" font-weight="400" text-anchor="middle">${esc(line)}</text>`);
       });
       out.push('</g>');
     }
@@ -172,22 +164,17 @@ export function renderSvg(spec, scene) {
   return `${out.join('\n')}\n`;
 }
 
-// Scale the dash pattern so the line starts and ends on its first dash: whole
-// periods plus that dash fill the path exactly.
 function dashed(tag, length, pattern) {
   const period = pattern.reduce((sum, v) => sum + v, 0);
   const periods = Math.max(1, Math.round((length - pattern[0]) / period));
   return `${tag} pathLength="${num(periods * period + pattern[0])}" stroke-dasharray="${pattern.join(' ')}"`;
 }
 
-// A blocked edge stops short of its target, so its stop bar stands clear of the node.
 function trimEnd(points, by) {
   const [p, q] = points.slice(-2);
   return [...points.slice(0, -1), [q[0] - Math.sign(q[0] - p[0]) * by, q[1] - Math.sign(q[1] - p[1]) * by]];
 }
 
-// Orthogonal polyline with a circular arc at each bend. The last segment keeps
-// room for the arrowhead.
 function roundedPath(points, radius, arrow, startArrow) {
   let d = `M${num(points[0][0])} ${num(points[0][1])}`;
   let length = 0;

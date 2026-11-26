@@ -45,7 +45,6 @@ COMMENT = re.compile(r"<!--.*?-->")
 
 
 def sections(body: str) -> list[tuple[str, int]]:
-    """(H2 title, number of content lines) for each H2 section, in order."""
     found: list[tuple[str, int]] = []
     for text, _, kind in lines(body):
         heading = H2.match(text) if kind == "heading" else None
@@ -72,12 +71,6 @@ def template_problems(page: str, body: str) -> list[str]:
         problems.append(f"{page}: H2 sections are {list(titles)}, expected {list(TEMPLATE)}")
     problems += [f"{page}: section {title!r} is empty" for title, count in found if count == 0]
     return problems
-
-
-def page_url(page: str) -> str:
-    """URL path of a built page: mcp/mcp03-tool-poisoning.md is /mcp/mcp03-tool-poisoning/, mcp/index.md is /mcp/."""
-    stem = page.removesuffix(".md")
-    return "/" + (stem.removesuffix("index") if stem.split("/")[-1] == "index" else stem + "/")
 
 
 def main() -> int:
@@ -119,9 +112,9 @@ def main() -> int:
         )
         failures += template_problems(page, body)
         if args.site:
-            html = built.get(page_url(page))
+            html = built.get(sitecheck.url_path(page))
             if html is None:
-                failures.append(f"{page}: no built page at {page_url(page)} in {args.site}")
+                failures.append(f"{page}: no built page at {sitecheck.url_path(page)} in {args.site}")
             else:
                 ids = sitecheck.ids(html)
                 failures += [f"{page}: built page has no id {anchor!r}" for anchor in KEPT_IDS if anchor not in ids]

@@ -1,6 +1,4 @@
-"""Shared helpers for the tools/verify scripts: pages, ids, redirects, and main-content text of a built site.
-
-URL paths are relative to the site root and start with a slash. "/" is the home page and
+"""URL paths are relative to the site root and start with a slash. "/" is the home page and
 "/mcp/mcp03-tool-poisoning/" is a risk page.
 """
 
@@ -23,28 +21,56 @@ BASELINE = REPO / "tests" / "baseline"
 SITE_URL = "https://microsoft.github.io/mcp-azure-security-guide/"
 SITE_BASE_PATH = urlsplit(SITE_URL).path
 
-# The first selector that matches is the main content: Material's article, then fallbacks for other themes.
-CONTENT_SELECTORS = ("article.md-content__inner", "article", "main")
-# The content root already excludes the site header, navigation, and footer. Banners, journey steppers,
-# and related-page navs inside it are page content, so header, nav, and footer are not skipped.
+CONTENT_SELECTOR = "article.md-content__inner"
 SKIPPED_TAGS = frozenset({"script", "style", "noscript", "template", "svg"})
 PERMALINK_CLASS = "headerlink"
 INLINE_TAGS = frozenset(
     "a abbr b bdi bdo cite code data del dfn em i img ins kbd mark q s samp small span strong sub sup time u var wbr"
     .split()
 )
-# A period after one of these words, or after a list number such as "1.", does not end a sentence.
 ABBREVIATIONS = frozenset({"e.g.", "i.e.", "vs.", "etc.", "cf.", "approx."})
 LIST_NUMBER = re.compile(r"\d+\.")
 SENTENCE_END = re.compile(r"[.!?][\"')\]]*(?= )")
 CHARACTER_FOLDS = str.maketrans(
     {
-        **dict.fromkeys("\u2018\u2019\u201a\u201b\u2032", "'"),
-        **dict.fromkeys("\u201c\u201d\u201e\u201f\u2033\u00ab\u00bb", '"'),
-        **dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-"),
-        "\u2026": "...",
-        # Pilcrow permalink sign, soft hyphen, and zero-width characters.
-        **dict.fromkeys("\u00b6\u00ad\u200b\u200c\u200d\u2060\ufeff"),
+        **dict.fromkeys(
+            "\N{LEFT SINGLE QUOTATION MARK}"
+            "\N{RIGHT SINGLE QUOTATION MARK}"
+            "\N{SINGLE LOW-9 QUOTATION MARK}"
+            "\N{SINGLE HIGH-REVERSED-9 QUOTATION MARK}"
+            "\N{PRIME}",
+            "'",
+        ),
+        **dict.fromkeys(
+            "\N{LEFT DOUBLE QUOTATION MARK}"
+            "\N{RIGHT DOUBLE QUOTATION MARK}"
+            "\N{DOUBLE LOW-9 QUOTATION MARK}"
+            "\N{DOUBLE HIGH-REVERSED-9 QUOTATION MARK}"
+            "\N{DOUBLE PRIME}"
+            "\N{LEFT-POINTING DOUBLE ANGLE QUOTATION MARK}"
+            "\N{RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK}",
+            '"',
+        ),
+        **dict.fromkeys(
+            "\N{HYPHEN}"
+            "\N{NON-BREAKING HYPHEN}"
+            "\N{FIGURE DASH}"
+            "\N{EN DASH}"
+            "\N{EM DASH}"
+            "\N{HORIZONTAL BAR}"
+            "\N{MINUS SIGN}",
+            "-",
+        ),
+        "\N{HORIZONTAL ELLIPSIS}": "...",
+        **dict.fromkeys(
+            "\N{PILCROW SIGN}"
+            "\N{SOFT HYPHEN}"
+            "\N{ZERO WIDTH SPACE}"
+            "\N{ZERO WIDTH NON-JOINER}"
+            "\N{ZERO WIDTH JOINER}"
+            "\N{WORD JOINER}"
+            "\N{ZERO WIDTH NO-BREAK SPACE}"
+        ),
     }
 )
 
@@ -63,6 +89,11 @@ def page_key(path: str) -> str:
     return path.strip("/").replace("/", "__") or "index"
 
 
+def url_path(source: str) -> str:
+    stem = source.removesuffix(".md")
+    return "/" + (stem.removesuffix("index") if stem.split("/")[-1] == "index" else stem + "/")
+
+
 def pages(site: Path) -> dict[str, Path]:
     """Every built page by URL path, without 404.html and mkdocs-redirects stubs."""
     found = {
@@ -74,7 +105,6 @@ def pages(site: Path) -> dict[str, Path]:
 
 
 def redirect_target(html: Path) -> str | None:
-    """The URL that a mkdocs-redirects stub sends readers to, or None for a normal page."""
     meta = parse(html).css_first('meta[http-equiv="refresh" i]')
     if meta is None:
         return None
@@ -104,11 +134,10 @@ def ids(html: Path) -> set[str]:
 
 
 def content_root(html: Path) -> LexborNode:
-    tree = parse(html)
-    for selector in CONTENT_SELECTORS:
-        if (node := tree.css_first(selector)) is not None:
-            return node
-    raise ValueError(f"{html}: no element matches {CONTENT_SELECTORS}")
+    node = parse(html).css_first(CONTENT_SELECTOR)
+    if node is None:
+        raise ValueError(f"{html}: no element matches {CONTENT_SELECTOR}")
+    return node
 
 
 def heading_ids(html: Path) -> list[str]:

@@ -42,7 +42,6 @@ import sitecheck
 
 KUSTO = Path(__file__).with_name("kusto")
 FENCE = re.compile(r"(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?P<info>.*)")
-# The first word of the info string, or the first class of an attribute list such as { .python title="x" }.
 LANGUAGE = re.compile(r"\{[^}]*?\.([\w#+-]+)|\.?([\w#.+-]+)")
 ALIASES = {"py": "python", "yml": "yaml", "kql": "kusto"}
 OPT_OUT = "snippet: skip"
@@ -50,7 +49,6 @@ COMMENT_STARTS = ("#", "//", "/*", "<!--", "--", ";")
 JSONC_COMMENT = re.compile(r'("(?:\\.|[^"\\])*")|//[^\n]*')
 XML_DECLARATION = re.compile(r"\A\s*<\?xml\b.*?\?>", re.S)
 POLICY_EXPRESSION = re.compile(r"@[({]")
-# Brackets inside a C# string, char, or comment do not count toward the end of a policy expression.
 CSHARP_TOKEN = re.compile(
     r"(?P<open>[({\[])|(?P<close>[)}\]])"
     r"|//[^\n]*|/\*.*?\*/"
@@ -60,14 +58,13 @@ CSHARP_TOKEN = re.compile(
     re.S,
 )
 BICEP_DIAGNOSTIC = re.compile(r"\((?P<line>\d+),\d+\) : (?P<level>Error|Warning|Info) (?P<message>.+?)(?: \[\S+\])?$")
-# Each build starts the .NET Bicep compiler, and az adds a Python process, so cap the parallel builds.
 BICEP_WORKERS = 4
 
 
 @dataclass(frozen=True)
 class Block:
     page: Path
-    line: int  # Line of the opening fence. Line n of the code is line `line + n` of the page.
+    fence_line: int
     lang: str
     code: str
     closed: bool
@@ -75,19 +72,17 @@ class Block:
 
 @dataclass(frozen=True)
 class Finding:
-    line: int | None  # Line within the block's code, when the parser reports one.
+    code_line: int | None
     message: str
     error: bool = True
 
 
 class Unavailable(Exception):
-    """The tool for a check is not installed, so the blocks it would check are skipped for this reason."""
+    pass
 
 
 def extract(page: Path) -> list[Block]:
-    """Every fenced code block in a Markdown file, with the indentation of its fence removed from its code.
-
-    As in pymdownx.superfences, a fence closes on the same run of backticks or tildes at the same
+    """As in pymdownx.superfences, a fence closes on the same run of backticks or tildes at the same
     indentation, and a less indented line before that leaves it unclosed.
     """
     lines = page.read_text(encoding="utf-8").split("\n")
@@ -166,7 +161,6 @@ def check_xml(code: str) -> list[Finding]:
 
 
 def expression_end(text: str, start: int) -> int | None:
-    """Index just past the bracket that closes the one at text[start], or None when it never closes."""
     depth = 0
     for token in CSHARP_TOKEN.finditer(text, start):
         depth += (token.lastgroup == "open") - (token.lastgroup == "close")
@@ -176,7 +170,6 @@ def expression_end(text: str, start: int) -> int | None:
 
 
 def blank(text: str) -> str:
-    """Spaces in place of every character but line breaks, so line numbers stay the same."""
     return re.sub(r"[^\n]", " ", text)
 
 
@@ -237,7 +230,6 @@ def each(check: Callable[[str], list[Finding]]) -> Callable[[list[str]], list[li
     return lambda codes: [check(code) for code in codes]
 
 
-# Each check takes the code of every block in its language and returns the findings for each block.
 CHECKS: dict[str, Callable[[list[str]], list[list[Finding]]]] = {
     "python": each(check_python),
     "json": each(check_json),
@@ -290,12 +282,12 @@ def main() -> int:
         checked[lang] += len(queue)
         for block, findings in zip(queue, results):
             for finding in findings:
-                line = block.line + finding.line if finding.line else None
-                report.append((block, "FAIL" if finding.error else "note", line, finding.message))
+                page_line = block.fence_line + finding.code_line if finding.code_line else None
+                report.append((block, "FAIL" if finding.error else "note", page_line, finding.message))
 
-    for block, kind, line, message in sorted(report, key=lambda entry: (entry[0].page, entry[0].line)):
-        at = f" (line {line})" if line else ""
-        print(f"  {kind} {shown(block.page)}:{block.line} {block.lang}{at}: {message}")
+    for block, kind, page_line, message in sorted(report, key=lambda entry: (entry[0].page, entry[0].fence_line)):
+        at = f" (line {page_line})" if page_line else ""
+        print(f"  {kind} {shown(block.page)}:{block.fence_line} {block.lang}{at}: {message}")
     failures = len({block for block, kind, _, _ in report if kind == "FAIL"})
     print(f"Checked {checked.total()} code blocks: {tally(checked)}")
     print(f"Skipped {skipped.total()} code blocks: {tally(skipped)}")

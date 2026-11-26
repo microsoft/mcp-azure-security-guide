@@ -25,12 +25,10 @@ APPROVAL_KEYS = ("page", "sentence", "reason")
 
 
 def match_key(sentence: str) -> str:
-    """The sentence with all whitespace removed and dash runs collapsed, for comparison only."""
     return re.sub(r"-+", "-", "".join(sitecheck.normalize(sentence).split()))
 
 
 def load_approved(directory: Path) -> set[tuple[str, str]]:
-    """(page key, match key) of every approved removal, after checking that each entry is well formed."""
     approved = set()
     for file in sorted(directory.glob("*.yml")):
         entries = yaml.safe_load(file.read_text(encoding="utf-8")) or []

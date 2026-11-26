@@ -22,14 +22,12 @@ import sitecheck
 MAX_IMAGE_KIB = 200
 MAX_TOTAL_MIB = 3
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".bmp", ".ico")
-# Alt text that is empty or only an id and a generic word, such as "MCP05 Scenario" or "Diagram".
 GENERIC_ALT = re.compile(
     r"(?:[a-z]+-?\d+)?\s*(?:scenario|diagram|image|figure|screenshot|banner|picture|illustration)?", re.I
 )
 
 
 def is_image(path: Path) -> bool:
-    """True for an image suffix, and for image content under another name such as mcp06-scenario.old."""
     if path.suffix.lower() in IMAGE_SUFFIXES:
         return True
     with path.open("rb") as file:
@@ -88,7 +86,7 @@ def main() -> int:
                 try:
                     files.add(sitecheck.resolve(args.site, url))
                 except sitecheck.Unresolved:
-                    pass  # check_links reports a broken src.
+                    pass
         weight = html.stat().st_size + sum(file.stat().st_size for file in files)
         print(f"  {kib(weight):>13}  {path}  (images: {len(files)})")
 
