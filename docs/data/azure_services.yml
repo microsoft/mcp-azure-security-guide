@@ -755,10 +755,9 @@ capabilities:
   - id: cosmos-db-hierarchical-partition-keys
     service: cosmos-db
     name: "Hierarchical partition keys"
-    status: unverified
+    status: ga
     checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys
-    note: "The Microsoft Learn overview has no preview banner or general availability statement, while its SDK and emulator sections still reference preview versions."
+    source: https://azure.microsoft.com/en-us/updates?id=generally-available-azure-cosmos-db-hierarchical-partition-keys
   - id: managed-redis-cache
     service: managed-redis
     name: "In-memory state cache"
