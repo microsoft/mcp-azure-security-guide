@@ -1,4 +1,3 @@
-{#- Markdown, so each title is a heading with the incident id, a permalink, and a table of contents entry. Data text is escaped by hand: Markdown partials are not autoescaped. -#}
 {% from "labels.html" import incident_kinds, evidence_labels %}
 {% for incident in incidents %}
 <article class="g-incident g-incident--{{ incident.kind }}" markdown>

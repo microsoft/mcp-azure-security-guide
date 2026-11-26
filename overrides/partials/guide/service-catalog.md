@@ -1,4 +1,3 @@
-{#- Markdown, so each service is a heading that search and the table of contents can reach. Data text is escaped by hand: Markdown partials are not autoescaped. -#}
 {% from "labels.html" import service_categories %}
 {% for group in groups %}
 ## {{ service_categories[group.category] }}

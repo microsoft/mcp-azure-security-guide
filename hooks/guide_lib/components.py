@@ -1,9 +1,3 @@
-"""Components rendered from the data: inline tokens, block markers, and the page banner.
-
-Each function builds a small view model and hands it to ctx.render with one partial from
-overrides/partials/guide/. URLs come from ctx.page.link, so nothing here knows the site layout.
-"""
-
 from __future__ import annotations
 
 import json
@@ -72,10 +66,13 @@ def capability(ctx: Context, capability_id: str) -> dict[str, Any]:
     }
 
 
+def edition(framework_id: str) -> str:
+    return framework_id[-4:]
+
+
 def framework_item(ctx: Context, framework_id: str, item_id: str) -> dict[str, Any]:
-    """A framework item with its year-qualified label, such as LLM01:2025."""
     item = ctx.guide.framework_items[framework_id][item_id]
-    return {"label": f"{item_id}:{framework_id[-4:]}", "name": item["name"], "url": item["url"]}
+    return {"label": f"{item_id}:{edition(framework_id)}", "name": item["name"], "url": item["url"]}
 
 
 def primary_items(ctx: Context, risk: Entry) -> list[dict[str, Any]]:
@@ -87,14 +84,12 @@ def primary_items(ctx: Context, risk: Entry) -> list[dict[str, Any]]:
 
 
 def cap_token(ctx: Context, capability_id: str) -> str:
-    """Chip, name, and badge. A note sits in a popover, so its sentence never lands inside the reader's sentence."""
     view = capability(ctx, capability_id)
     view["note_id"] = f"{capability_id}-note-{next(ctx.page.counter)}" if view["note"] else None
     return ctx.render("cap.html", cap=view)
 
 
 def capnote_token(ctx: Context, capability_id: str) -> str:
-    """The capability's note as plain text, for a notes column in a table."""
     entry = _get(ctx.guide.capabilities, capability_id, "capability", "azure_services.yml")
     if "note" not in entry:
         raise GuideError(f"capability {capability_id!r} has no note in azure_services.yml")
@@ -162,11 +157,6 @@ def coverage_legend(ctx: Context, _: str | None) -> str:
 
 
 def service_catalog(ctx: Context, _: str | None) -> str:
-    """Markdown: one heading per service, grouped by category, so a search for a service name lands on it.
-
-    Each service lists its capabilities and the pages that cover it: risk pages whose risk names the
-    service in risks.yml, and pages that cite it with a token.
-    """
     covered: dict[str, set[str]] = {service_id: set() for service_id in ctx.guide.services}
     for risk in ctx.guide.risks.values():
         for service_id in risk["services"]:
@@ -222,7 +212,6 @@ def crosswalk(ctx: Context, _: str | None) -> str:
 
 
 def incidents(ctx: Context, _: str | None) -> str:
-    """Markdown: each card's title is a real heading, so it gets the incident id, a permalink, and a TOC entry."""
     cards = [
         {
             "id": incident["id"],
@@ -244,7 +233,6 @@ def incidents(ctx: Context, _: str | None) -> str:
 
 
 def camp_map(ctx: Context, _: str | None) -> str:
-    """Sherpa camps against the risks each covers, split into lab steps and mentions without a lab."""
     rows = [
         {
             "camp": camp_chip(camp),
@@ -257,7 +245,6 @@ def camp_map(ctx: Context, _: str | None) -> str:
 
 
 def journey(ctx: Context, _: str | None) -> str:
-    """The adoption strip. On a page with journey: in its front matter, that step is current."""
     ids = list(ctx.guide.adoption)
     current = ids.index(ctx.page.meta["journey"]) if "journey" in ctx.page.meta else None
     steps = [
@@ -273,7 +260,6 @@ def journey(ctx: Context, _: str | None) -> str:
 
 
 def reader_paths(ctx: Context, _: str | None) -> str:
-    """Markdown: one content tab per reader path, each step with its reading time, then the closing action."""
     here = posixpath.dirname(ctx.page.src_uri) or "."
 
     def step(path: str) -> dict[str, Any]:
@@ -324,7 +310,6 @@ def hero(ctx: Context, _: str | None) -> str:
 
 
 def hands_on(ctx: Context, _: str | None) -> str:
-    """Full when a camp has a lab step for the risk, partial when camps only name it, none without a camp."""
     risk = _page_risk(ctx, "hands-on")
     camps = ctx.guide.camps_for(risk["id"])
     labs = [camp for camp, lab in camps if lab]
@@ -373,7 +358,6 @@ def seen_in_production(ctx: Context, _: str | None) -> str:
 
 
 def diagram(ctx: Context, name: str | None) -> str:
-    """A figure with the wide and narrow SVGs inline, built by tools/diagrams into docs/diagrams/."""
     if not name or not NAME.match(name):
         raise GuideError(f"<!-- guide:diagram {name or ''} -->: give a diagram name such as mcp03-attack")
     folder = ctx.docs_dir / DIAGRAMS
@@ -408,7 +392,6 @@ def _svg(path: Path) -> str:
 class Marker:
     render: Callable[[Context, str | None], str]
     markdown: bool = False
-    """The output is Markdown, because it needs theme components such as content tabs."""
     takes_name: bool = False
 
 
@@ -441,7 +424,6 @@ def banner_kind(src_uri: str, meta: Mapping[str, Any]) -> str:
 
 
 def banner(ctx: Context, h1: str) -> str:
-    """The page banner around the page's original h1 element, which keeps its id."""
     meta = ctx.page.meta
     risk = ctx.guide.risks[meta["risk"]] if "risk" in meta else None
     risk_view = None

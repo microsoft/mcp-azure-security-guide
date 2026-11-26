@@ -1,6 +1,3 @@
-"""HTML side of the hook: banner around the first h1, rendered components in place of placeholders,
-real dimensions on content images, and hidden ids for anchors that moved to another page."""
-
 from __future__ import annotations
 
 import re
@@ -29,7 +26,6 @@ TAG = re.compile(r"<[^>]+>")
 def decorate(
     html: str, ctx: Context, placeholders: Mapping[str, Placeholder], asset: Callable[[str], Path | None]
 ) -> str:
-    """The page HTML after Markdown, decorated. asset(src) returns the file an img src points to, or None."""
     html = wrap_banner(html, ctx)
     html = fill(html, placeholders)
     html = size_images(html, asset)
@@ -38,7 +34,6 @@ def decorate(
 
 
 def wrap_banner(html: str, ctx: Context) -> str:
-    """Wrap the first h1 in the banner. Pages without front matter, and the hero page, keep their h1 as is."""
     meta = ctx.page.meta
     if not meta or "hero" in meta:
         return html
@@ -53,7 +48,6 @@ def wrap_banner(html: str, ctx: Context) -> str:
 
 
 def fill(html: str, placeholders: Mapping[str, Placeholder]) -> str:
-    """Swap each placeholder for its HTML. A block replaces the whole paragraph Markdown wrapped it in."""
     done = set()
 
     def block(match: re.Match[str]) -> str:
@@ -75,9 +69,7 @@ def fill(html: str, placeholders: Mapping[str, Placeholder]) -> str:
     return html
 
 def name_task_checkboxes(html: str) -> str:
-    """Give each task list checkbox its item text as an accessible name.
-
-    pymdownx.tasklist puts the item text outside the checkbox's label, so a screen reader would announce
+    """pymdownx.tasklist puts the item text outside the checkbox's label, so a screen reader would announce
     an unnamed checkbox.
     """
 
@@ -92,8 +84,6 @@ def name_task_checkboxes(html: str) -> str:
 
 
 def size_images(html: str, asset: Callable[[str], Path | None]) -> str:
-    """Add loading, decoding, width, and height to every img that lacks them. Sizes come from the file."""
-
     def size(match: re.Match[str]) -> str:
         tag = match.group()
         attributes = {name.lower(): value.strip("\"'") for name, value in ATTRIBUTE.findall(tag)}
@@ -113,7 +103,6 @@ def size_images(html: str, asset: Callable[[str], Path | None]) -> str:
 
 
 def image_size(path: Path) -> tuple[int, int]:
-    """(width, height) in CSS pixels: the viewBox for SVG, the pixel size for raster images."""
     if path.suffix.lower() != ".svg":
         with Image.open(path) as image:
             return image.size
@@ -134,7 +123,6 @@ def _has_id(html: str, value: str) -> bool:
 
 
 def add_moved_anchors(html: str, ctx: Context) -> str:
-    """For each anchor moved away from this page, a hidden element with the old id and a redirect map."""
     moved = {
         old.partition("#")[2]: new
         for old, new in ctx.guide.moved_anchors.items()
