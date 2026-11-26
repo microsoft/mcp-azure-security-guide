@@ -29,6 +29,13 @@ def test_home_page_fits_its_screen_budget(open_tab, width, height, screens):
     )
 
 
+@pytest.mark.parametrize("width", [390, 1280])
+def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width):
+    tab = open_tab(sitemap_page, width=width, height=844)
+
+    overflow = tab.page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    assert overflow <= 0, f"{sitemap_page} scrolls {overflow} px sideways at {width} px wide"
+
 def test_header_tabs_fit_at_768(open_tab):
     tab = open_tab("/", width=768, height=1024)
     tabs = tab.page.get_by_role("navigation", name="Tabs")

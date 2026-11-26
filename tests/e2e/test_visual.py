@@ -16,6 +16,9 @@ from PIL import Image, ImageChops
 BASELINES = Path(__file__).with_name("baselines")
 PAGES = ["/", "/mcp/mcp03-tool-poisoning/", "/adoption/deployment-architecture/", "/mcp/", "/reference/components/"]
 VIEWPORTS = {390: 844, 768: 1024, 1280: 800}
+# Screens compared from the top of each page. Pages change below the fold with every content edit; the
+# components page shows every component, so it gets more.
+SCREENS = {"/reference/components/": 3}
 PAGE_DATE_BLOCK = ".md-source-file"
 MAX_DIFFERENT = 0.01
 ANTIALIASING_NOISE_OUT_OF_255 = 24
@@ -47,17 +50,25 @@ def different_pixels(expected: Image.Image, actual: Image.Image) -> tuple[float,
 @pytest.mark.parametrize("path", PAGES)
 def test_page_matches_its_baseline(open_blank_tab, base_url, results_dir, request, path, width, scheme):
     name = f"{path.strip('/').replace('/', '__') or 'index'}__{width}__{scheme}.png"
+    height = SCREENS.get(path, 1) * VIEWPORTS[width]
     tab = open_blank_tab(width=width, height=VIEWPORTS[width], scheme=scheme)
     response = tab.page.goto(base_url + path.removeprefix("/"), wait_until="networkidle")
     assert response.status == 200, f"{path} answers {response.status}"
     tab.page.evaluate(LOAD_IMAGES)
     mask = [tab.page.locator(PAGE_DATE_BLOCK)]
-    png = tab.page.screenshot(full_page=True, animations="disabled", caret="hide", mask=mask)
+    if height == VIEWPORTS[width]:
+        png = tab.page.screenshot(animations="disabled", caret="hide", mask=mask)
+    else:
+        # A full-page capture resizes the viewport, and Material then scrolls its sticky sidebars to a
+        # position that varies from run to run, so taller captures mask them.
+        clip = {"x": 0, "y": 0, "width": width, "height": height}
+        mask.append(tab.page.locator(".md-sidebar"))
+        png = tab.page.screenshot(full_page=True, clip=clip, animations="disabled", caret="hide", mask=mask)
 
-    baseline = BASELINES / name
+    baseline = BASELINES / name.replace(".png", ".webp")
     if request.config.getoption("update_baselines"):
         BASELINES.mkdir(exist_ok=True)
-        baseline.write_bytes(png)
+        Image.open(io.BytesIO(png)).save(baseline, lossless=True, method=6)
         return
     output = results_dir / "visual"
     output.mkdir(exist_ok=True)
