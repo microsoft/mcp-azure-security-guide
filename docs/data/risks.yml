@@ -110,7 +110,6 @@ risks:
     services:
       - api-center
       - azure-artifacts
-      - defender-for-cloud
       - foundry
       - managed-identities
       - azure-firewall
