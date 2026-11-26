@@ -1,5 +1,5 @@
 ---
-summary: "Compare all ten OWASP MCP Top 10 risks, their Azure implementation coverage, mapped Azure services, and capability release statuses."
+summary: "<!-- guide:stub -->"
 eyebrow: "Reference · Components"
 icon: "palette-swatch-outline"
 search:
@@ -17,6 +17,9 @@ search:
 | Generally available | [[status:apim-mcp-content-safety]] |
 | Preview | [[status:app-gateway-containers-mcp]] |
 | Not yet verified | [[status:apim-mcp-2026-07-28]] |
+| Not available | <span class="g-badge g-badge--unavailable">Not available</span> |
+
+<!-- The Not available badge is written out until a capability in docs/data/azure_services.yml has that status; then use its [[status:...]] token. -->
 
 ## Chips
 
@@ -56,8 +59,6 @@ Enforce the token passthrough ban by accepting only tokens issued for your MCP s
 | RFC 8693 token exchange grant | [[svc:entra-id]] | [[status:entra-rfc8693-token-exchange]] | Identity |
 
 <!-- guide:camp-map -->
-
-<!-- guide:service-catalog -->
 
 ## Diagram
 
@@ -202,4 +203,5 @@ AzureDiagnostics
 - [OWASP MCP Top 10](../mcp/index.md): risk matrix
 - [OWASP framework crosswalk](../mcp/crosswalk.md): crosswalk
 - [MCP security incidents](../mcp/incidents.md): incident cards
+- [Azure services](../mcp/azure-services.md): service catalog
 - [Start here](../start/index.md): reader paths

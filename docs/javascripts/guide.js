@@ -336,6 +336,32 @@
     );
   }
 
+  // A block that scrolls sideways needs a tab stop, or a keyboard cannot scroll it. Material gives one to code
+  // blocks only on devices with hover and none to its table wrappers, so each page view marks both. Sizes change
+  // as fonts load and screens rotate; the resize check waits a frame so it lands after Material's own.
+  var SCROLLERS = ".md-typeset pre > code, .md-typeset__scrollwrap";
+  var resizes = window.ResizeObserver
+    ? new ResizeObserver(function (entries) {
+        requestAnimationFrame(function () {
+          entries.forEach(function (entry) {
+            markScroller(entry.target);
+          });
+        });
+      })
+    : null;
+
+  function markScroller(element) {
+    if (element.scrollWidth > element.clientWidth) element.tabIndex = 0;
+    else element.removeAttribute("tabindex");
+  }
+
+  function markScrollers() {
+    document.querySelectorAll(SCROLLERS).forEach(function (element) {
+      markScroller(element);
+      if (resizes) resizes.observe(element);
+    });
+  }
+
   var firstPage = true;
 
   function onPage() {
@@ -343,6 +369,7 @@
     if (!firstPage) track("config", property, { page_path: location.pathname });
     firstPage = false;
     render();
+    markScrollers();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {
       button.hidden = !navigator.clipboard;
     });

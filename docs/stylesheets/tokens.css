@@ -82,6 +82,7 @@
   --guide-status-ga: #116329;
   --guide-status-preview: #0550ae;
   --guide-status-unverified: #59636e;
+  --guide-status-unavailable: #3f3f46;
   --guide-sherpa-ink: #0f766e;
   --guide-focus: #3949ab;
 
@@ -131,6 +132,7 @@
   --guide-status-ga: #3fb950;
   --guide-status-preview: #79c0ff;
   --guide-status-unverified: #9198a1;
+  --guide-status-unavailable: #d4d4d8;
   --guide-sherpa-ink: #5eead4;
   --guide-focus: #8c9eff;
 

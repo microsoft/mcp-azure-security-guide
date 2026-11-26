@@ -61,6 +61,12 @@ body {
   outline-offset: 2px !important;
 }
 
+/* The light theme's focus color is the banner indigo itself, so focus turns white on the dark gradients. */
+.md-typeset :is(.g-hero, .g-banner),
+.md-banner {
+  --guide-focus: #ffffff;
+}
+
 .md-typeset {
   font-size: var(--g-text-base);
   line-height: var(--g-leading);
@@ -292,6 +298,11 @@ body {
   font-size: var(--g-text-xs);
 }
 
+/* Material dims the star and fork counts to 75%, which takes muted text under 4.5:1. */
+.md-source__facts {
+  opacity: 1;
+}
+
 .md-source:hover {
   color: var(--guide-fg);
   opacity: 1;
@@ -301,6 +312,13 @@ body {
   color: var(--guide-muted);
   background-color: var(--guide-bg);
   box-shadow: inset 0 -1px 0 var(--guide-border);
+}
+
+/* Material shows the tabs only from 1220px; the five sections fit in a 768px tablet header too. */
+@media screen and (min-width: 48em) {
+  .md-tabs {
+    display: block;
+  }
 }
 
 .md-tabs__item {
@@ -816,41 +834,12 @@ body {
   color: var(--guide-muted);
 }
 
-.md-typeset .g-table--catalog {
-  min-width: 30rem;
-}
-
-.md-typeset .g-table--catalog th[scope="row"],
-.md-typeset .g-table--matrix th[scope="row"] .g-chip,
-.md-typeset .g-table--catalog th[scope="row"] .g-chip {
+.md-typeset .g-table--matrix th[scope="row"] .g-chip {
   white-space: nowrap;
-}
-
-.md-typeset .g-table--catalog th[scope="rowgroup"] {
-  padding-top: 0.8rem;
-  color: var(--guide-muted);
-  font-size: var(--g-text-xs);
-  font-weight: 650;
-  letter-spacing: var(--g-tracking-caps);
-  text-transform: uppercase;
-  background: var(--guide-surface-2);
-}
-
-.md-typeset .g-table--catalog tbody tr:first-child th[scope="rowgroup"] {
-  border-top: 1px solid var(--guide-border);
 }
 
 .md-typeset .g-table--camps {
   min-width: 34rem;
-}
-
-.md-typeset .g-table small {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--guide-muted);
-  font-size: var(--g-text-xs);
-  line-height: 1.45;
-  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
@@ -1369,10 +1358,19 @@ body {
 .md-typeset .g-badge--ga { --g-badge: var(--guide-status-ga); --g-badge-on-dark: #56d364; }
 .md-typeset .g-badge--preview { --g-badge: var(--guide-status-preview); --g-badge-on-dark: #a5d6ff; }
 .md-typeset .g-badge--unverified { --g-badge: var(--guide-status-unverified); border-style: dashed; }
+.md-typeset .g-badge--unavailable { --g-badge: var(--guide-status-unavailable); --g-badge-on-dark: #e4e4e7; }
 
 .md-typeset .g-badge--unverified::before {
   background: none;
   box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* A documented absence is a settled fact: solid ink and a dash, where an open question is a dashed, paler
+   badge with an empty ring. The label carries the meaning; color and shape only repeat it. */
+.md-typeset .g-badge--unavailable::before {
+  width: 0.6em;
+  height: max(1.5px, 0.15em);
+  border-radius: 1px;
 }
 
 .md-typeset .g-badge__date {
@@ -1380,8 +1378,8 @@ body {
   font-weight: 450;
 }
 
-/* In running text the date stays for screen readers but leaves the line; tables and the catalog show it. */
-.md-typeset :is(p, li, dd) .g-badge__date {
+/* In running text the date stays for screen readers but leaves the line; tables and the service catalog show it. */
+.md-typeset :is(p, li, dd):not(.g-service__capabilities > li) .g-badge__date {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1592,6 +1590,16 @@ body {
   font-size: var(--g-text-xs);
 }
 
+/* The count of services a card leaves out reads as a note on the list, not as one more service. */
+.md-typeset .g-chip--more {
+  padding-inline: 0.15em;
+  color: var(--guide-muted);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  border-color: transparent;
+  background: none;
+}
+
 .md-typeset .g-risk-card__lab {
   grid-area: lab;
   display: inline-flex;
@@ -1700,6 +1708,37 @@ body {
   box-shadow: var(--g-shadow-md);
 }
 
+/* On a phone the cards stack in one column, so they drop what the next click shows anyway: risk cards lose
+   their service chips (the risk page and the risk matrix list every service) and path cards their extra
+   padding. This keeps the home page within five phone screens. */
+@container g-content (max-width: 30rem) {
+  .md-typeset .g-risk-card {
+    grid-template-rows: auto;
+    grid-template-areas:
+      "id badge"
+      "title title"
+      "lab lab";
+    padding: 0.75rem 0.85rem 0.7rem 1rem;
+  }
+
+  .md-typeset .g-risk-card > ul.g-risk-card__services {
+    display: none;
+  }
+
+  .md-typeset .g-risk-card__lab {
+    margin-top: 0.15rem;
+  }
+
+  .md-typeset .g-path-card {
+    gap: 0.2rem;
+    padding: 0.8rem 1rem 0.85rem;
+  }
+
+  .md-typeset .g-path-card__link {
+    font-size: var(--g-text-base);
+  }
+}
+
 /* ---------------------------------------------------------------- Hero (home) */
 
 .md-typeset .g-hero {
@@ -1800,9 +1839,44 @@ body {
   }
 }
 
+/* On the home page the page tools sit in the hero's top corner instead of on a line of their own above it. */
+.md-typeset:has(> .g-hero) {
+  position: relative;
+}
+
+.md-typeset > .md-content__button:has(~ .g-hero) {
+  --guide-focus: #ffffff;
+  position: absolute;
+  z-index: 1;
+  top: 1.2rem;
+  right: 0.6rem;
+  margin: 0;
+  color: rgb(255 255 255 / 0.86);
+  border-color: rgb(255 255 255 / 0.3);
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+.md-typeset > .md-content__button:not(:first-child):has(~ .g-hero) {
+  right: 2.5rem;
+}
+
+.md-typeset > .md-content__button:has(~ .g-hero):hover {
+  color: #ffffff;
+  background-color: rgb(255 255 255 / 0.14);
+}
+
+.md-typeset > .g-copy-page__status:has(~ .g-hero) {
+  position: absolute;
+  z-index: 1;
+  top: 1.2rem;
+  right: 4.4rem;
+  color: rgb(255 255 255 / 0.86);
+  line-height: 1.6rem;
+}
+
 @media screen and (max-width: 44.984375em) {
   .md-typeset .g-hero {
-    padding: 2rem 1.2rem 1.6rem;
+    padding: 2.8rem 1.2rem 1.6rem;
   }
 
   .md-typeset .g-hero__title {
@@ -1812,6 +1886,17 @@ body {
   .md-typeset .g-hero__promise {
     font-size: var(--g-text-base);
   }
+}
+
+/* The home page is a run of short bands (a heading, a sentence, a grid), so its bands sit closer than the
+   sections of a reading page. The UX plan caps it at three screens at 1280x800 and five at 390x844. */
+.md-typeset > .g-hero ~ h2:not(.g-hero + h2) {
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+}
+
+.md-typeset > .g-hero ~ h3 {
+  margin-top: 1.4rem;
 }
 
 /* ---------------------------------------------------------------- Journey stepper */
@@ -1918,6 +2003,12 @@ body {
   font-weight: 650;
 }
 
+/* A card's heading is the link target, so it scrolls a little lower and the card's top edge stays in view
+   below the header. */
+.md-typeset :is(.g-incident__title, .g-service__title):target {
+  --md-scroll-offset: -1.1rem;
+}
+
 .md-typeset .g-incident__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1961,6 +2052,83 @@ body {
 
 .md-typeset .g-incident__sources > li {
   margin: 0;
+}
+
+/* ---------------------------------------------------------------- Azure service catalog */
+
+/* One card per service on the incident card recipe. Each capability is a row: its name and caveat on the
+   left and, once the card is wide enough, its status badge on the right, so the badges line up down the
+   card. The catalog is where readers check statuses, so its badges keep the checked date. */
+.md-typeset .g-service {
+  container: g-service / inline-size;
+  margin: 0.8rem 0;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.md-typeset .g-service__title {
+  margin: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+.md-typeset .g-service__meta {
+  margin: 0.2rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.md-typeset .g-service__pages {
+  margin: 0.6rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.md-typeset ul.g-service__capabilities {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset ul.g-service__capabilities > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-items: baseline;
+  gap: 0.3rem 1.2rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--guide-border);
+}
+
+.md-typeset ul.g-service__capabilities > li:last-child {
+  padding-bottom: 0;
+}
+
+.md-typeset .g-service__note {
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  opacity: 1;
+}
+
+@container g-service (min-width: 30rem) {
+  .md-typeset ul.g-service__capabilities > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .md-typeset .g-service__capabilities .g-badge {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .md-typeset .g-service__note {
+    grid-column: 1;
+  }
 }
 
 /* ---------------------------------------------------------------- Hands-on callout (Sherpa) */
