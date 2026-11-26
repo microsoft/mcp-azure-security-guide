@@ -1711,3 +1711,26 @@
 - page: /adoption/enterprise-patterns/
   sentence: → OWASP MCP Top 10
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+
+# Review r6 fixes
+- page: /adoption/enterprise-patterns/
+  sentence: ToolInvocations
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| where tool_name == "export_customer_data"'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| summarize Count = count() by user_upn'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| project user_upn, Count, AlertMessage = "Unusual export activity"'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| where result_status == "unauthorized"'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| summarize FailedAttempts = count() by user_upn, tool_name'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '| summarize Invocations = count() by tool_name'
+  reason: 'rewritten: replaced nonexistent ToolInvocations table with workspace-based AppTraces queries matching MCP08 in docs/adoption/enterprise/lessons-operations.md'

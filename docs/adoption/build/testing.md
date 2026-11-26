@@ -9,7 +9,7 @@ journey: build
 
 <!-- guide:journey -->
 
-This page is for developers building automated test suites for MCP servers. By the end of it, you can structure tests across three layers, verify Model Context Protocol (MCP) specification 2026-07-28 compliance, and debug failures in real agent workflows.
+**Who this is for.** This page is for developers building automated test suites for MCP servers. By the end of it, you can structure tests across three layers, verify Model Context Protocol (MCP) specification 2026-07-28 compliance, and debug failures in real agent workflows.
 
 Testing MCP servers differs from testing traditional REST APIs. Beyond verifying that endpoints return expected payloads, you must verify that language models can discover your tools, extract the right parameters, and recover from errors. A tool that works in isolation can still fail if its description is ambiguous or its schema is unclear.
 
@@ -21,7 +21,7 @@ Structure your MCP test suite in three layers, where each layer builds on the on
 | --- | --- | --- | --- |
 | 1. Unit tests | Tool logic and business rules | Fast, deterministic | Validation bugs, rule errors, unhandled exceptions |
 | 2. Protocol tests | MCP specification compliance | Moderate | Invalid schemas, header mismatches, auth gaps |
-| 3. Agent tests | End-to-end LLM behavior | Slowest, highest signal | Wrong tool selection, bad parameter extraction, broken workflows |
+| 3. Agent tests | End-to-end language-model behavior | Slowest, highest signal | Wrong tool selection, bad parameter extraction, broken workflows |
 
 Skip unit tests and you spend time debugging agent failures caused by basic logic errors. Skip agent tests and you ship tools that pass protocol checks but fail in real user conversations.
 
@@ -41,6 +41,10 @@ Unit tests are fast and deterministic. Run them on every commit to catch logic b
 ??? example "Unit test examples"
 
     ```python
+    from unittest import mock
+    import pytest
+
+
     def test_file_support_request_creates_ticket():
         """Test basic ticket creation flow."""
         result = file_support_request(
@@ -79,17 +83,28 @@ Unit tests are fast and deterministic. Run them on every commit to catch logic b
 
 Test that your MCP server conforms to MCP specification 2026-07-28, including stateless request handling, JSON-RPC formatting, and authentication enforcement.
 
-Cover five areas in protocol tests:
+!!! spec "Changed in 2026-07-28"
+
+    MCP specification 2026-07-28 removes `initialize` and protocol sessions, requires `server/discover`, `MCP-Protocol-Version` and `Mcp-Method` on every request, `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, and `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]` on every request. See [What's new](../../whats-new.md).
+
+Cover six areas in protocol tests:
 
 - **Server discovery and versioning.** Confirm `server/discover` returns supported versions and capabilities, and unsupported versions fail with HTTP 400 and error `-32022` (`UnsupportedProtocolVersion`).
+- **Required request metadata.** Confirm a request missing `_meta["io.modelcontextprotocol/protocolVersion"]` or `_meta["io.modelcontextprotocol/clientCapabilities"]` fails with HTTP 400 and error `-32602`.
 - **Tool discovery.** Confirm `tools/list` returns valid tool definitions with JSON Schema 2020-12 `inputSchema` objects.
 - **Tool invocation.** Confirm `tools/call` accepts requests with required `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and returns valid response structures with `resultType`.
 - **Error and header validation.** Confirm header-body mismatches return HTTP 400 and error `-32020` (`HeaderMismatch`), and HTTP `GET` and `DELETE` requests return `405 Method Not Allowed`.
-- **Authentication.** Confirm requests without a valid token or with the wrong audience (`aud`) claim fail with HTTP 401 or 403.
+- **Authentication.** Confirm requests without a valid token or with the wrong audience (`aud`) claim fail with HTTP 401, and a token without the required scope fails with HTTP 403.
+
+The examples below use hypothetical test-harness helpers (`MCPClient`, `ProtocolError`, `create_test_agent`, and `mock_rate_limiting`). Substitute your official MCP SDK client and HTTP test client when writing real tests.
 
 ??? example "Protocol test examples"
 
     ```python
+    import httpx
+    import pytest
+
+
     def test_tools_list_returns_valid_schemas():
         """Verify tool definitions conform to the MCP specification."""
         response = client.request("tools/list")
@@ -113,9 +128,39 @@ Cover five areas in protocol tests:
             },
         )
 
+        assert response["resultType"] == "complete"
         assert "content" in response
         assert isinstance(response["content"], list)
         assert all("type" in item for item in response["content"])
+
+
+    def test_header_mismatch_rejected():
+        """Verify mismatched Mcp-Name headers return HTTP 400 and -32020."""
+        response = httpx.post(
+            server_url,
+            headers={
+                "Authorization": f"Bearer {valid_token}",
+                "MCP-Protocol-Version": "2026-07-28",
+                "Mcp-Method": "tools/call",
+                "Mcp-Name": "other_tool",
+            },
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {
+                    "name": "file_support_request",
+                    "arguments": {},
+                    "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientCapabilities": {},
+                    },
+                },
+            },
+        )
+
+        assert response.status_code == 400
+        assert response.json()["error"]["code"] == -32020
 
 
     def test_unauthorized_request_rejected():
@@ -155,11 +200,12 @@ Test with real language-model agents to confirm that your tools work in practice
             "Customer jane@example.com was charged twice for order #5678"
         )
 
-        assert "file_support_request" in response.tool_calls
-        call = response.tool_calls["file_support_request"]
-        assert call["customer_email"] == "jane@example.com"
-        assert call["issue_type"] == "billing"
-        assert "charged twice" in call["description"]
+        calls = [c for c in response.tool_calls if c["name"] == "file_support_request"]
+        assert len(calls) == 1
+        args = calls[0]["arguments"]
+        assert args["customer_email"] == "jane@example.com"
+        assert args["issue_type"] == "billing"
+        assert "charged twice" in args["description"]
 
 
     def test_agent_handles_ambiguous_request():
@@ -175,7 +221,7 @@ Test with real language-model agents to confirm that your tools work in practice
 
 
     def test_agent_recovers_from_rate_limit():
-        """Test error recovery behavior."""
+        """Test that the agent retries after a rate-limit error (first call succeeds, second hits limit, third retries)."""
         agent = create_test_agent(tools=["lookup_order"])
 
         with mock_rate_limiting(limit=1):
@@ -184,7 +230,11 @@ Test with real language-model agents to confirm that your tools work in practice
             )
 
         assert response.success
-        assert len(response.tool_calls) == 3
+        assert [c["name"] for c in response.tool_calls] == [
+            "lookup_order",
+            "lookup_order",
+            "lookup_order",
+        ]
     ```
 
 Include five scenario types in your agent test suite: happy path requests, ambiguous input, multi-step tasks, validation error recovery, and high-priority edge cases.
@@ -204,12 +254,12 @@ When an agent test fails, check unit and protocol tests first. If lower layers p
 Verify these items before promoting an MCP server to production:
 
 - [ ] Unit tests cover input validation, business guardrails, and sanitized error paths on every commit.
-- [ ] Protocol tests verify `server/discover`, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, and HTTP 401 and 403 auth rejection.
+- [ ] Protocol tests verify `server/discover`, `_meta` requirements, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, HTTP 401 on missing or wrong-audience tokens, and HTTP 403 on insufficient scope (MCP-02, MCP-06).
 - [ ] Agent tests validate tool selection, parameter extraction, and error recovery on representative prompts.
 
 ## Related risks and next steps
 
-Related OWASP MCP Top 10 risks: [[risk:MCP03]] [[risk:MCP05]] [[risk:MCP06]]
+Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP03]] [[risk:MCP05]] [[risk:MCP06]]
 
 - Return to the [Development best practices overview](../development-best-practices.md).
 - Continue to the next adoption stage: [Deployment architecture](../deployment-architecture.md).

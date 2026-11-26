@@ -1057,3 +1057,23 @@
 - page: /adoption/development-best-practices/
   sentence: → Migration Guidance for adapter patterns
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+
+# Review r6 fixes
+- page: /adoption/development-best-practices/
+  sentence: Tools may optionally define an outputSchema to validate structured results.
+  reason: 'rewritten: removed redundant "may optionally" in docs/adoption/build/schema-and-errors.md (unslop rule 23)'
+- page: /adoption/development-best-practices/
+  sentence: 'assert "file_support_request" in response.tool_calls'
+  reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'
+- page: /adoption/development-best-practices/
+  sentence: 'call = response.tool_calls["file_support_request"]'
+  reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'
+- page: /adoption/development-best-practices/
+  sentence: 'assert call["customer_email"] == "jane@example.com"'
+  reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'
+- page: /adoption/development-best-practices/
+  sentence: 'assert call["issue_type"] == "billing"'
+  reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'
+- page: /adoption/development-best-practices/
+  sentence: 'assert "charged twice" in call["description"]'
+  reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'

@@ -1,6 +1,7 @@
 ---
 summary: "Production lessons on tool curation, phased rollouts, first-class audit trails, adversarial testing, versioning, and network egress boundaries."
 eyebrow: "Adoption · Operate"
+icon: clipboard-check-outline
 journey: operate
 ---
 
@@ -8,7 +9,7 @@ journey: operate
 
 <!-- guide:journey -->
 
-This page is for platform engineers, security reviewers, and operations teams who curate MCP tool catalogs, build audit pipelines, test for agent threats, and enforce egress boundaries.
+**Who this is for.** This page is for platform engineers, security reviewers, and operations teams who curate MCP tool catalogs, build audit pipelines, test for agent threats, and enforce egress boundaries.
 
 ## Curate tools intentionally
 
@@ -16,15 +17,17 @@ This page is for platform engineers, security reviewers, and operations teams wh
 
 **Why it matters:** Agents invoke tools that are not production-ready, misread vague descriptions, or chain low-risk tools (`list_all_users` plus `export_data`) into high-risk actions.
 
-**Azure approach:** Register approved servers in [[cap:api-center-mcp-registry]] and run every proposed tool through a seven-step review before listing it:
+**Azure approach:** Register approved servers in [[cap:api-center-mcp-registry]] and run every proposed tool through a seven-step lifecycle:
 
 1. Propose the tool with clear input and output schemas.
 2. Threat-model trust boundaries and tool-chaining risks.
 3. Review the tool description for clarity and ambiguity.
 4. Classify the sensitivity of the underlying data.
 5. Run adversarial prompt tests against the tool.
-6. Approve and register the tool in [[svc:api-center]] with ownership metadata.
+6. Approve the tool, register its server in [[svc:api-center]], and record each tool's ownership metadata.
 7. Monitor production invocations and prune unused tools quarterly.
+
+Record the review result as catalog metadata:
 
 ```yaml
 tool:
@@ -49,7 +52,7 @@ Keep experimental or internal-only tools hidden from default discovery so agents
 
 **Why it matters:** Large tool sets expand the blast radius, degrade model tool selection, and leave no baseline for anomaly detection.
 
-**Azure approach:** Roll out in stages across development, staging, and production. Start with 3 to 5 read-only tools, monitor telemetry in [[svc:app-insights]] for 2 to 4 weeks, expand read coverage once controls hold, and introduce write tools only behind human approval workflows. Enforce deployment gates with [[cap:azure-policy-deny]] and [[cap:azure-policy-foundry-mcp-tools]].
+**Azure approach:** Roll out in stages across development, staging, and production. Start with 3 to 5 read-only tools, monitor telemetry in [[svc:app-insights]] for 2 to 4 weeks, expand read coverage once controls hold, and introduce write tools in weeks 9 to 12 only behind human approval workflows. Enforce deployment gates with [[cap:azure-policy-deny]] and [[cap:azure-policy-foundry-mcp-tools]].
 
 ## Make audit trails first-class
 
@@ -57,7 +60,7 @@ Keep experimental or internal-only tools hidden from default discovery so agents
 
 **Why it matters:** Without structured telemetry, you cannot detect abuse, troubleshoot failures, or produce compliance evidence for GDPR, HIPAA, SOC 2, or ISO 27001.
 
-**Azure approach:** Emit structured custom events to [[svc:app-insights]], centralize them in [[svc:log-analytics]], build operational dashboards in [[svc:azure-monitor]], and create threat detection rules in [[svc:sentinel]].
+**Azure approach:** Emit structured traces to [[svc:app-insights]], centralize them in [[svc:log-analytics]], build operational dashboards in [[svc:azure-monitor]], and create threat detection rules in [[svc:sentinel]].
 
 !!! spec "Changed in 2026-07-28"
 
@@ -76,6 +79,9 @@ Keep experimental or internal-only tools hidden from default discovery so agents
   "tool": {
     "name": "get_customer_details",
     "version": "1.2.0",
+    "redacted_params": {
+      "customer_id": "12345"
+    },
     "result_status": "success",
     "response_size_bytes": 2048,
     "duration_ms": 145
@@ -94,34 +100,51 @@ Keep experimental or internal-only tools hidden from default discovery so agents
 
 Never log full prompt text, raw PII from tool responses, or credentials. Hash or redact sensitive inputs, and route high-sensitivity tool records to a restricted audit workspace.
 
-Use separate Kusto queries in [[svc:log-analytics]] to monitor custom `ToolInvocations` events (replace table and column names with your workspace schema):
+Use workspace-based [[svc:app-insights]] `AppTraces` queries in [[svc:log-analytics]] with the same custom dimensions shown in [[risk:MCP08]]:
 
 === "Unusual export volume"
 
     ```kql
-    ToolInvocations
+    // Assumes AppTraces custom dimensions: mcp_method, mcp_name, user_id
+    AppTraces
     | where TimeGenerated > ago(1h)
-    | where tool_name == "export_customer_data"
-    | summarize Count = count() by user_upn
+    | extend
+        McpMethod = tostring(Properties.mcp_method),
+        ToolName = tostring(Properties.mcp_name),
+        UserId = tostring(Properties.user_id)
+    | where McpMethod == "tools/call" and ToolName == "export_customer_data"
+    | summarize Count = count() by UserId
     | where Count > 10
-    | project user_upn, Count, AlertMessage = "Unusual export activity"
+    | project UserId, Count, AlertMessage = "Unusual export activity"
     ```
 
 === "Authorization failures"
 
     ```kql
-    ToolInvocations
-    | where result_status == "unauthorized"
-    | summarize FailedAttempts = count() by user_upn, tool_name
+    // Assumes AppTraces custom dimensions: mcp_name, user_id, http_status, jsonrpc_error_code
+    AppTraces
+    | where TimeGenerated > ago(24h)
+    | extend
+        ToolName = tostring(Properties.mcp_name),
+        UserId = tostring(Properties.user_id),
+        HttpStatus = toint(Properties.http_status),
+        JsonRpcError = toint(Properties.jsonrpc_error_code)
+    | where HttpStatus in (401, 403) or JsonRpcError == -32020
+    | summarize FailedAttempts = count() by UserId, ToolName
     | order by FailedAttempts desc
     ```
 
 === "Tool adoption"
 
     ```kql
-    ToolInvocations
+    // Assumes AppTraces custom dimensions: mcp_method, mcp_name
+    AppTraces
     | where TimeGenerated > ago(7d)
-    | summarize Invocations = count() by tool_name
+    | extend
+        McpMethod = tostring(Properties.mcp_method),
+        ToolName = tostring(Properties.mcp_name)
+    | where McpMethod == "tools/call" and isnotempty(ToolName)
+    | summarize Invocations = count() by ToolName
     | order by Invocations desc
     ```
 
@@ -135,9 +158,9 @@ Configure [[svc:sentinel]] alerts for high per-user invocation rates (more than 
 
 **Azure approach:** Fold MCP servers into your application security and red-team programs:
 
-- **Threat modeling:** Map trust boundaries between agents, MCP servers, and backends with the Microsoft Threat Modeling Tool before deployment.
+- **Threat modeling:** Map trust boundaries between agents, MCP servers, and backends before deployment.
 - **Adversarial testing:** Test hidden instruction overrides, unauthorized admin tool requests, secret exfiltration attempts, multi-tool chaining, and SQL or command injection payloads in tool arguments.
-- **CI/CD scanning:** Run static code analysis, container image scanning with [[svc:defender-for-cloud]] (Defender for Containers), secret scanning, dependency scanning (Dependabot), and IaC scanning with Defender for DevOps.
+- **Continuous integration and delivery scanning:** Run static code analysis, container image vulnerability scanning, secret scanning, dependency scanning, and infrastructure-as-code scanning on every build.
 - **Continuous red teaming:** Re-run adversarial suites on every new tool release and conduct quarterly MCP red-team exercises.
 
 Verify eight threat classes before production launch: prompt injection, command injection, tool poisoning, privilege escalation, authorization bypass, token leakage in logs or errors, external data exfiltration, and rate-limit evasion.
@@ -148,7 +171,7 @@ Verify eight threat classes before production launch: prompt injection, command 
 
 **Why it matters:** Unannounced schema changes break connected agents and remove any clean rollback path when a release introduces a security regression.
 
-**Azure approach:** Tag images with semantic versions (`crm-mcp:1.2.0`) in Azure Container Registry with vulnerability scanning enabled, run parallel versions with traffic splitting in [[svc:container-apps]], and publish version histories and deprecation notices in [[svc:api-center]]. Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
+**Azure approach:** Tag images with semantic versions (`crm-mcp:1.2.0`), pin production deployments by image digest (`@sha256:...`), run parallel versions during rollouts on [[svc:container-apps]], and publish version histories and deprecation notices in [[svc:api-center]]. Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
 
 ## Enforce strict network boundaries
 
@@ -156,14 +179,14 @@ Verify eight threat classes before production launch: prompt injection, command 
 
 **Why it matters:** A compromised server, poisoned tool, or prompt injection can exfiltrate data to attacker-controlled hosts or establish command-and-control channels.
 
-**Azure approach:** Deploy MCP servers inside an [[svc:virtual-network]] with strict network security group rules, route Azure data access over [[svc:private-link]], and default-deny all other egress through [[cap:azure-firewall-fqdn]]. Allowlist only required endpoints (such as `*.database.windows.net`, `*.documents.azure.com`, and `login.microsoftonline.com`), log blocked attempts with network security group flow logs, and alert on unexpected outbound destinations.
+**Azure approach:** Deploy MCP servers inside a [[svc:virtual-network]] with strict network security group rules, route Azure data access over [[svc:private-link]], and default-deny all other egress through [[cap:azure-firewall-fqdn]]. Allowlist only the exact fully qualified domain names of your required external endpoints (such as `login.microsoftonline.com`), and keep database traffic off public endpoints by routing it through private endpoints. Log denied egress with Azure Firewall logs in [[svc:log-analytics]], record network traffic with [[cap:virtual-network-flow-logs]], and alert on unexpected outbound destinations.
 
 ## Operations checklist
 
 - [ ] Review and register every production tool in [[svc:api-center]] with owner, sensitivity, and quarterly review metadata.
 - [ ] Log structured tool invocations with correlation IDs and user claims to [[svc:log-analytics]], without logging secrets or raw PII.
 - [ ] Run adversarial prompt, injection, and tool-chaining tests before releasing new or updated tools.
-- [ ] Pin immutable semantic version tags on all MCP server container images.
+- [ ] Pin all MCP server container images by digest (`@sha256:...`).
 - [ ] Enforce default-deny outbound traffic with [[svc:azure-firewall]] FQDN allowlists and [[svc:private-link]].
 
 ## Related risks and next steps

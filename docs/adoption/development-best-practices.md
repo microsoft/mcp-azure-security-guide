@@ -9,21 +9,28 @@ journey: build
 
 <!-- guide:journey -->
 
+**Who this is for.** This section is for developers and architects building MCP servers on Azure after deciding MCP fits the workload. By working through these guides, you can design focused, task-oriented tools, enforce Model Context Protocol (MCP) specification 2026-07-28 schema and Tasks security rules, and test servers across unit, protocol, and agent layers.
+
 ## Overview {#overview}
 
-This section is for developers and architects building MCP servers on Azure after deciding MCP fits the workload. By working through these guides, you can design focused, task-oriented tools, enforce Model Context Protocol (MCP) specification 2026-07-28 schema and Tasks security rules, and test servers across unit, protocol, and agent layers.
+Azure offers multiple hosting and gateway paths for custom MCP servers:
 
-Azure offers multiple hosting and gateway paths for custom MCP servers, including [[cap:functions-mcp-tool-trigger]], [[cap:functions-mcp-self-hosted]], [[cap:apim-mcp-passthrough]], and [[cap:ai-gateway-tool-controls]].
+- [[cap:functions-mcp-tool-trigger]]
+- [[cap:functions-mcp-self-hosted]]
+- [[cap:apim-mcp-passthrough]]
+- [[cap:ai-gateway-mcp]]
+
+The Functions MCP extension does not yet confirm stateless 2026-07-28 support: [[cap:functions-mcp-2026-07-28]]. Review the per-service readiness table in [Stateless MCP 2026-07-28 impact on gateways and hosts](deployment-architecture.md#stateless-mcp-2026-07-28-impact-on-gateways-and-hosts) before choosing a host.
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes protocol sessions and `initialize`, requires `server/discover` and request headers (`MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` on tool, resource, and prompt calls), adds `$ref` and composition security rules for JSON Schema 2020-12 (SEP-2106), and moves Tasks into the `io.modelcontextprotocol/tasks` Beta extension (SEP-2663). Review [What's new](../whats-new.md) for the full list of changes.
+    MCP specification 2026-07-28 removes protocol sessions and `initialize`, requires `server/discover`, `MCP-Protocol-Version` and `Mcp-Method` on every request, and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. It adds `$ref` and composition security rules for JSON Schema 2020-12 under SEP-2106, a Specification Enhancement Proposal (SEP), and moves Tasks into the `io.modelcontextprotocol/tasks` extension (SEP-2663). Review [What's new](../whats-new.md) for the full list of changes.
 
 !!! tip "Quick-start checklist"
 
     Read this section before you write your first MCP server:
 
-    - Keep tool sets small and focused (10 to 15 tools per server at most).
+    - Keep tool sets small and focused, at most 15 tools per server.
     - Use task-oriented names and clear descriptions.
     - Define valid JSON Schema 2020-12 contracts for tool inputs and outputs.
     - Return structured, decision-ready JSON data.
@@ -43,7 +50,7 @@ Expose tasks that complete a user goal rather than wrapping every backend REST e
 Schemas form the contract between your MCP server and calling agents. Read [Schema design and error handling](build/schema-and-errors.md) for JSON Schema 2020-12 rules and output formatting:
 
 - [Input schema (required)](build/schema-and-errors.md#input-schema-required){#input-schema-required}: Required `inputSchema` rules, naming constraints, and 2026-07-28 `$ref` and composition bounds.
-- [Output schema (optional)](build/schema-and-errors.md#output-schema-optional){#output-schema-optional}: How `outputSchema` and `structuredContent` validate tool responses.
+- [Output schema (optional)](build/schema-and-errors.md#output-schema-optional){#output-schema-optional}: How `outputSchema` validates `structuredContent`.
 - [Output content guidelines](build/schema-and-errors.md#output-content-guidelines){#output-content-guidelines}: Why structured JSON beats HTML and prose for agent reasoning.
 
 ## Error handling {#error-handling}
@@ -57,7 +64,7 @@ Clear, sanitized error responses help agents recover without exposing internal s
 
 ## Tasks extension security {#tasks-extension-security}
 
-Long-running operations now live in the Beta `io.modelcontextprotocol/tasks` MCP extension (SEP-2663), with [[cap:foundry-mcp-tasks]] available in Microsoft Foundry. Read [Tasks extension security](build/tasks-security.md) for the two required protocol controls (unguessable task IDs and per-request authentication and authorization), recommended TTL and polling rate-limit controls, and governance considerations.
+Long-running operations now live in the `io.modelcontextprotocol/tasks` MCP extension (SEP-2663), currently at the Beta stage. Microsoft Foundry toolbox endpoints return long-running results as tasks: [[cap:foundry-mcp-tasks]]. Read [Tasks extension security](build/tasks-security.md) for the two required protocol controls (unguessable task IDs and per-request authentication and authorization), recommended time-to-live (TTL) and polling rate-limit controls, and governance considerations.
 
 ## Testing MCP servers {#testing-mcp-servers}
 
@@ -73,7 +80,7 @@ Verify both protocol conformance and real language-model behavior before shippin
 
 ### MCP specification {#mcp-specification}
 
-- [MCP Schema Design](https://modelcontextprotocol.io/specification/2026-07-28/schema): Official JSON Schema usage guidelines for tools
+- [Schema Reference](https://modelcontextprotocol.io/specification/2026-07-28/schema): TypeScript and JSON schema for every protocol message
 - [Tools Specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): Complete reference for tool definitions, schemas, and error handling
 - [Server Discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover): Core server discovery endpoint, supported versions, and capabilities
 - [Resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources): How to return resource links and embedded resources from tools
@@ -81,15 +88,15 @@ Verify both protocol conformance and real language-model behavior before shippin
 
 !!! note "JSON Schema 2020-12 and 2026-07-28 schema rules"
 
-    JSON Schema 2020-12 became the default dialect for MCP tool schemas in MCP specification 2025-11-25 under Specification Enhancement Proposal SEP-1613. MCP specification 2026-07-28 (SEP-2106) allows any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service.
+    JSON Schema 2020-12 became the default dialect in MCP specification 2025-11-25 (SEP-1613), and MCP specification 2026-07-28 (SEP-2106) adds `$ref` network-dereference bans and composition bounds. See [Input schema (required)](build/schema-and-errors.md#input-schema-required) for the full rules.
 
 ### Tool design best practices {#tool-design-best-practices}
 
-- [Anthropic: Writing Tools for Agents](https://www.anthropic.com/engineering/writing-tools-for-agents): Practical guidance on designing effective tools for language-model agents
+- [Anthropic: Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents): Practical guidance on designing effective tools for language-model agents
 
 ## Related security topics {#related-security-topics}
 
-Apply these OWASP MCP Top 10 risk pages alongside this build guidance:
+Apply these OWASP MCP Top 10, 2025 edition risk pages alongside this build guidance:
 
 - [[risk:MCP03]]: Defending against malicious tool definitions and descriptions.
 - [[risk:MCP05]]: Preventing command injection through structured, validated tool parameters.
