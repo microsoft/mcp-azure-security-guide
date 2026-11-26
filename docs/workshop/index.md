@@ -1,59 +1,66 @@
-# MCP Security Summit Workshop
+---
+summary: "Pair the OWASP MCP Top 10 guidance with hands-on Azure labs in the open-source Sherpa MCP Security Workshop."
+eyebrow: "Workshop"
+icon: "school-outline"
+---
 
-:material-school: **[Launch MCP Security Workshop](https://azure-samples.github.io/sherpa/)**
+# MCP Security Summit workshop {#mcp-security-summit-workshop}
 
-Ready to put the OWASP MCP Top 10 security guidance into practice? The **MCP Security Workshop** provides hands-on labs and exercises that walk through implementing secure MCP servers on Azure.
+[Launch the MCP Security Workshop](https://azure-samples.github.io/sherpa/) to practice securing MCP servers on Azure through guided labs. The workshop lives in the open-source [Azure-Samples/sherpa GitHub repository](https://github.com/Azure-Samples/sherpa) and supports both individual study and team training sessions.
 
-![MCP Security Workshop](sherpa-mcp-workshop.webp)
+!!! spec "Changed in 2026-07-28"
+    Sherpa documentation states alignment with MCP specification 2025-11-25, while lab scripts send `protocolVersion` `2024-11-05` (`2025-03-26` in one Camp 2 sample) and rely on `initialize` and `Mcp-Session-Id`. The Camp 2 Azure API Management policy also rate-limits by `Mcp-Session-Id`. Model Context Protocol (MCP) specification 2026-07-28 removed `initialize` and protocol-level sessions. Read [What's new](../whats-new.md) before adapting lab patterns to new 2026-07-28 deployments.
 
-The workshop is open source and designed for both individual learning and team training sessions.
+## Workshop overview
 
-## Workshop Overview
+The Sherpa workshop organizes hands-on exercises into six stages that move from a first local exploit to a hardened Azure deployment:
 
-The workshop covers:
+- Base Camp builds a local Python and FastMCP server in Visual Studio Code and runs your first credential and authorization exploits.
+- Camp 1 configures managed identities for Azure resources, Azure Key Vault, and Microsoft Entra ID OAuth validation.
+- Camp 2 deploys an API Management gateway with rate limiting, content safety, and network isolation.
+- Camp 3 hardens tool inputs and outputs against injection and oversharing attacks.
+- Camp 4 adds logging, dashboards, alerts, and incident response in Azure Monitor Application Insights.
+- The Summit summarizes production deployment readiness across all camps.
 
-- **Practical Implementation**: Step-by-step guidance for building secure MCP servers using Azure services
-- **Security Controls**: Hands-on exercises implementing the security patterns described in this guide
-- **Real-World Scenarios**: Labs based on common enterprise deployment patterns
-- **Azure Integration**: Deep-dive on Azure services like Managed Identity, Key Vault, API Management, and more
+The table below maps each camp to the OWASP MCP Top 10 risks covered in hands-on labs or mentioned without a lab step:
 
-## What You'll Learn
+<!-- guide:camp-map -->
 
-The workshop reinforces the security concepts from this guide through practical implementation:
+## What you learn {#what-youll-learn}
 
-- Setting up secure authentication with Managed Identity
-- Implementing proper secret management with Key Vault
-- Configuring network isolation with VNets and Private Endpoints
-- Adding telemetry and monitoring with Application Insights
-- Implementing authorization and access controls
-- Testing for MCP-specific security threats
+In the labs, you practice the security controls described in this guide:
+
+- Configure authentication with managed identities and Entra ID.
+- Store and retrieve secrets in Key Vault instead of source code or local files.
+- Isolate MCP traffic with an Azure Virtual Network and Azure Private Link private endpoints.
+- Capture tool telemetry and security alerts with Application Insights.
+- Enforce gateway and server authorization checks.
+- Test MCP servers for command injection, prompt injection, and context oversharing.
 
 ## Prerequisites
 
-To complete the workshop exercises, you'll need:
+To complete the workshop exercises, you need:
 
-- An Azure subscription 
-- Basic familiarity with Azure concepts
-- Understanding of the OWASP MCP Top 10 (covered in this guide)
+- An Azure subscription.
+- Basic familiarity with Azure services and command-line tools.
+- Understanding of the OWASP MCP Top 10 risks covered in this guide.
 
-## Getting Started
+Check the [Sherpa prerequisites page](https://azure-samples.github.io/sherpa/prerequisites/) for required local tools and versions.
 
-1. **Read the Guide**: Review the [OWASP MCP Top 10](../index.md#owasp-mcp-top-10) sections relevant to the labs you want to complete
-2. **Access the Workshop**: Visit [azure-samples.github.io/sherpa](https://azure-samples.github.io/sherpa/)
-3. **Follow the Labs**: Complete the hands-on exercises at your own pace
-4. **Apply to Production**: Use the patterns and code from the workshop as templates for your own MCP deployments
+## Getting started
 
-## Feedback and Contributions
+Read the theory in this guide before running each lab. Reviewing the risk page first helps you understand the attack mechanism and the 2026-07-28 protocol controls before you run the 2025-era lab scripts:
 
-The workshop is continuously evolving based on community feedback and emerging patterns. If you have suggestions or want to contribute new labs:
+1. Read the [OWASP MCP Top 10](../mcp/index.md) pages that match the camp you plan to complete.
+2. Check [What's new](../whats-new.md) to see where MCP specification 2026-07-28 differs from the workshop scripts.
+3. Open the [MCP Security Workshop](https://azure-samples.github.io/sherpa/) and follow the labs at your own pace.
+4. Audit your own MCP server code with the [MCP implementation security review skill](../tools/security-review-skill.md) before deploying to production.
 
-- **Workshop Repository**: Contributions welcome on GitHub
-- **Issues and Discussions**: Share your experience and help improve the content
+## Feedback and contributions
 
----
+The workshop is open source under the MIT license and accepts community contributions:
 
-**Next Steps:**
+- Browse the lab source code, report issues, or open pull requests in the [Azure-Samples/sherpa GitHub repository](https://github.com/Azure-Samples/sherpa).
+- Review the [Sherpa contributing guide](https://azure-samples.github.io/sherpa/resources/contributing/) before submitting new labs or fixes.
+- Return to the [OWASP MCP Top 10 hub](../mcp/index.md) or [Enterprise patterns](../adoption/enterprise-patterns.md) when translating lab patterns into production architecture.
 
-- **Start the Workshop**: [azure-samples.github.io/sherpa](https://azure-samples.github.io/sherpa/)
-- **Review Security Patterns**: [Enterprise Patterns & Lessons Learned](../adoption/enterprise-patterns.md)
-- **Back to Home**: [OWASP MCP Top 10 Guide](../index.md)
