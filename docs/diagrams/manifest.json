@@ -11,6 +11,30 @@
       "height": 488
     }
   },
+  "mcp08-attack": {
+    "title": "Undetected data exfiltration from an unmonitored MCP server",
+    "description": "Step 1: an attacker with compromised credentials invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot scope the breach.",
+    "wide": {
+      "width": 798,
+      "height": 283
+    },
+    "narrow": {
+      "width": 360,
+      "height": 783
+    }
+  },
+  "mcp08-solution": {
+    "title": "Correlated MCP telemetry, immutable storage, and SIEM detection on Azure",
+    "description": "An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage WORM and feeds alerts and Kusto queries to Microsoft Sentinel and Microsoft Defender XDR.",
+    "wide": {
+      "width": 800,
+      "height": 536
+    },
+    "narrow": {
+      "width": 360,
+      "height": 907
+    }
+  },
   "reference-architecture": {
     "title": "Reference architecture for MCP servers on Azure",
     "description": "",
