@@ -257,6 +257,13 @@ capabilities:
     checked: 2026-11-26
     source: https://github.com/Azure/aigateway/blob/main/labs/05-mcp-tool-controls/README.md
     note: "Enforces per-server allowlists, blocklists where block wins, accessState, and request rate limits before calling backends."
+  - id: ai-gateway-vnet-integration
+    service: ai-gateway
+    name: "Outbound virtual network integration"
+    status: preview
+    checked: 2026-11-26
+    source: https://ai.gateway.azure.com/docs/networking/vnet
+    note: "Requires a dedicated /27 or larger subnet delegated to Microsoft.App/environments in the same subscription and region, and does not restrict inbound client calls."
   - id: app-gateway-containers-mcp
     service: app-gateway-containers
     name: "MCP gateway"
@@ -276,6 +283,13 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=562914
+  - id: api-center-custom-metadata
+    service: api-center
+    name: "Custom metadata properties"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/api-center/metadata
+    note: "Applies to APIs, environments, and deployments, including MCP server entries registered as API type MCP; avoid sensitive text in property names."
   - id: functions-mcp-tool-trigger
     service: functions
     name: "MCP tool trigger"
@@ -379,6 +393,13 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview
+  - id: entra-pim-azure-resources
+    service: entra-id
+    name: "Privileged Identity Management for Azure resources"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-apis
+    note: "Requires Microsoft Entra ID P2 or Microsoft Entra ID Governance licenses for users with eligible or time-bound assignments, approvers, and reviewers."
   - id: entra-cimd
     service: entra-id
     name: "Client ID Metadata Documents"
