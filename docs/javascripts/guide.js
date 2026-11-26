@@ -110,6 +110,23 @@
     window.scrollTo(0, 0);
   }
 
+  function currentAnchor() {
+    try {
+      return decodeURIComponent(location.hash.slice(1));
+    } catch (error) {
+      return location.hash.slice(1);
+    }
+  }
+
+  // The hook writes a map of anchors that moved off this page; follow it when the URL names one.
+  function followMovedAnchor() {
+    var moved = readJson("guide-moved-anchors");
+    var anchor = currentAnchor();
+    if (moved && anchor && Object.prototype.hasOwnProperty.call(moved, anchor)) {
+      location.replace(new URL(moved[anchor], location.href).href);
+    }
+  }
+
   var firstPage = true;
 
   function onPage() {
@@ -117,6 +134,7 @@
     if (!firstPage) track("config", property, { page_path: location.pathname });
     firstPage = false;
     render();
+    followMovedAnchor();
   }
 
   document.addEventListener("click", function (event) {
@@ -130,6 +148,8 @@
       track("event", "search", { search_term: input.value });
     }
   });
+
+  window.addEventListener("hashchange", followMovedAnchor);
 
   initConsent();
   if (window.document$) window.document$.subscribe(onPage);
