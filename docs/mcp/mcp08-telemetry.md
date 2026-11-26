@@ -12,7 +12,7 @@
 
 ## Understanding the Risk
 
-Without comprehensive audit and telemetry, MCP systems operate blindly. Security teams cannot detect attacks in progress, investigate incidents after they occur, demonstrate compliance to auditors, or establish baselines for normal behavior. The MCP specification emphasizes logging tool invocations, resource access, and sampling requests because these signals are essential for understanding *who did what, when, and why* in an MCP environment.
+Without comprehensive audit and telemetry, MCP systems operate blindly. Security teams cannot detect attacks in progress, investigate incidents after they occur, demonstrate compliance to auditors, or establish baselines for normal behavior. In Model Context Protocol (MCP) specification 2026-07-28, sampling is deprecated under Specification Enhancement Proposal SEP-2577, and Multi Round-Trip Requests (MRTR) replace server-initiated requests under SEP-2322. Log tool invocations, resource access, MRTR `InputRequiredResult` and `inputResponses` round-trips, `resultType` values, and the `Mcp-Method` header on every request. Also log the `Mcp-Name` header where the specification requires it: `tools/call`, `resources/read`, and `prompts/get` requests, plus `tasks/get`, `tasks/update`, and `tasks/cancel` requests when the Tasks extension is active. These signals establish who called what, when, and with what outcome.
 
 ## The Azure Solution
 
@@ -22,7 +22,7 @@ Effective MCP security requires centralized, correlated, and MCP-aware telemetry
 Azure Log Analytics provide a single platform for ingesting logs from MCP servers, API Management, Entra ID, and underlying Azure services. Using Kusto Query Language (KQL), security teams can correlate identity events, tool invocations, and data access across the full request lifecycle.
 
 **MCP-aware application telemetry**  
-Application Insights with OpenTelemetry enables distributed tracing, capturing the complete path of a request from user input through tool execution and response. MCP servers should emit structured telemetry that includes MCP-specific attributes such as user_id, session_id, tool_name, and request parameters to support investigation and forensic analysis.
+Application Insights with OpenTelemetry enables distributed tracing, capturing the complete path of a request from user input through tool execution and response. MCP specification 2026-07-28 removes protocol-level sessions, so do not rely on a protocol `session_id` field. Instead, propagate W3C Trace Context and W3C Baggage through the reserved `_meta` keys `traceparent`, `tracestate`, and `baggage` when present (SEP-414). Emit structured telemetry that records `user_id`, any application-level opaque state handle, `tool_name`, `resultType`, and sanitized request parameters for forensic analysis.
 
 **Visibility and investigation dashboards**  
 Azure Monitor Workbooks provide dashboards that surface tool usage patterns, authentication failures, error rates, and anomalous behavior. These views help security teams quickly distinguish normal activity from suspicious behavior.

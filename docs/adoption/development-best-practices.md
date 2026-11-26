@@ -661,10 +661,14 @@ At this layer, test with actual LLM agents to validate that your tools work in p
 
 ### MCP Specification
 
-- [MCP Schema Design](https://modelcontextprotocol.io/specification/2025-06-18/schema) - Official JSON Schema usage guidelines for tools
-- [Tools Specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) - Complete reference for tool definitions, schemas, and error handling
-- [Server Implementation](https://modelcontextprotocol.io/specification/2025-11-25/server) - Core server features and capabilities
-- [Resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) - How to return resource links and embedded resources from tools
+- [MCP Schema Design](https://modelcontextprotocol.io/specification/2026-07-28/schema): Official JSON Schema usage guidelines for tools
+- [Tools Specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): Complete reference for tool definitions, schemas, and error handling
+- [Server Discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover): Core server discovery endpoint, supported versions, and capabilities
+- [Resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources): How to return resource links and embedded resources from tools
+
+!!! note "JSON Schema 2020-12 and 2026-07-28 schema rules"
+
+    JSON Schema 2020-12 became the default dialect for MCP tool schemas in MCP specification 2025-11-25 under Specification Enhancement Proposal SEP-1613. MCP specification 2026-07-28 (SEP-2106) allows any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service.
 
 ### Tool Design Best Practices
 

@@ -1,8 +1,8 @@
 # OWASP MCP Top 10 Security Guidance for Azure
 
-Aligned with the MCP Specification [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25) | [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/)
+Aligned with [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) | [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) | Reviewed 2026-11-26
 
-![MCP05 Scenario](./images/owasp-mcp-guide.png)
+![Overview diagram connecting the Model Context Protocol logo to the ten OWASP MCP Top 10 security risk categories](./images/owasp-mcp-guide.png)
 
 This guide provides comprehensive security and adoption guidance for implementing the Model Context Protocol (MCP) on Microsoft Azure. It combines the OWASP MCP Top 10 security framework with practical Azure implementation patterns, migration strategies, and lessons learned from enterprise deployments. Whether you're evaluating MCP, migrating existing APIs, or scaling to production, you'll find actionable guidance for building secure, governed MCP systems on Azure.
 
