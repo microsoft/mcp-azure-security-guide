@@ -57,6 +57,9 @@ plugins:
   - search
   - glightbox
 
+hooks:
+  - hooks/guide.py
+
 extra:
   analytics:
     provider: google
@@ -67,6 +70,12 @@ extra:
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - pymdownx.tabbed:
+      alternate_style: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.emoji:
