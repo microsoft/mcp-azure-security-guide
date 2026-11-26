@@ -40,7 +40,7 @@ MCP also creates contextual secret leakage. Secrets passed in tool arguments, to
 Three protocol rules directly govern secret handling in MCP specification 2026-07-28:
 
 - **Token passthrough ban and confused deputy defense.** An MCP server must validate the audience (`aud`) claim and accept only tokens issued for itself. This rule from the [MCP authorization security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) dates from 2025-06-18 and is unchanged in 2026-07-28. The server must not pass the client's inbound token to an upstream API. Forwarding a caller's token or proxying requests with a static client ID without per-client consent creates a confused deputy vulnerability.
-- **No secrets in form-mode elicitation.** Servers must not use form-mode elicitation to request passwords, API keys, access tokens, or payment credentials. This rule from the [MCP elicitation specification](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) dates from 2025-06-18 and is unchanged in 2026-07-28. Form inputs flow through the MCP client and can enter model context or logs. Use URL-mode elicitation for sensitive inputs, and do not use URL mode to authorize the MCP client's access to the MCP server. In 2026-07-28 [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), `requestState` is attacker-controlled input that servers must protect for integrity, for example with HMAC or AEAD, when it affects authorization, resource access, or business logic.
+- **No secrets in form-mode elicitation.** Servers must not use form-mode elicitation to request passwords, API keys, access tokens, or payment credentials. Revision 2025-06-18 barred servers from requesting sensitive information through elicitation. Revision 2025-11-25 added URL mode and limited the ban to form mode, and [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) keeps that rule. Form inputs flow through the MCP client and can enter model context or logs. Use URL-mode elicitation for sensitive inputs, and do not use URL mode to authorize the MCP client's access to the MCP server. In 2026-07-28 [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), `requestState` is attacker-controlled input that servers must protect for integrity, for example with HMAC or AEAD, when it affects authorization, resource access, or business logic.
 - **No secrets in mirrored headers.** Servers should not annotate passwords, keys, tokens, or personal data with `x-mcp-header` because gateways and intermediaries inspect HTTP headers.
 
 <!-- guide:diagram mcp01-attack -->
@@ -69,9 +69,11 @@ For an API Management `validate-azure-ad-token` policy example, see the [Impleme
 
 **Prefer identity over secrets.** Assign [[cap:managed-identities-uami]] to every Azure-hosted MCP server. Azure services trust that identity directly, so your server accesses databases, storage, and Key Vault without passwords, keys, or connection strings.
 
-**Centralize unavoidable secrets and enforce lifecycle governance.** When a tool must call a third-party API with a static credential, store the secret in [[svc:key-vault]] with [[cap:key-vault-rbac]]. Retrieve the secret at runtime and never inject it at build time. Rotate stored credentials on a schedule, enable purge protection and Key Vault access logging, and back sensitive keys with hardware security modules where compliance requires it. Pair technical controls with a credential lifecycle policy and periodic audits of configurations, endpoints, and stored contexts.
+**Centralize unavoidable secrets and enforce lifecycle governance.** When a tool must call a third-party API with a static credential, store the secret with [[cap:key-vault-rbac]]. Retrieve the secret at runtime and never inject it at build time. Rotate stored credentials on a schedule, enable purge protection and Key Vault access logging, and back sensitive keys with hardware security modules where compliance requires it. Pair technical controls with a credential lifecycle policy and periodic audits of configurations, endpoints, and stored contexts.
 
-**Acquire separate downstream tokens with On-Behalf-Of.** Issue short-lived access tokens scoped to the specific MCP server and tool, and bind each token to the calling user or agent identity rather than sharing one token across workloads. Never pass the caller's inbound access token upstream. Validate the token `aud` claim for your MCP server, then use [[cap:entra-obo]] to exchange it for a separate, narrowly scoped downstream token. Relay any Conditional Access claims challenge (`401` with `WWW-Authenticate`) back to the caller. Because [[cap:entra-rfc8693-token-exchange]] is not documented on Microsoft Learn, use the [Microsoft Entra ID On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
+**Request narrowly scoped, short-lived tokens.** Request each access token for your MCP server's audience with only the scopes the tool needs, and never share a token across workloads or agents. Entra ID access tokens last 60 to 90 minutes by default.
+
+**Acquire separate downstream tokens with On-Behalf-Of.** Never pass the caller's inbound access token upstream. Validate the token `aud` claim for your MCP server, then use [[cap:entra-obo]] to exchange it for a separate, narrowly scoped downstream token. Relay any Conditional Access claims challenge (`401` with `WWW-Authenticate`) back to the caller. Because [[cap:entra-rfc8693-token-exchange]] is not documented on Microsoft Learn, use the [Microsoft Entra ID On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
 
 **Isolate secrets from model context and state handles.** Use ephemeral execution contexts for any operation that touches credentials. Redact tokens and keys from tool outputs and telemetry before they reach the model context window or logs. Under the [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), never treat possession of a state handle as authentication. Store the state each handle points to in [[svc:managed-redis]], keyed by `{tenantId}:{userId}:{handleId}` with a short time-to-live (for example, 15 minutes). When a workflow requires user-supplied credentials, use URL-mode elicitation and verify the authenticated user who opens the link.
 
@@ -84,7 +86,7 @@ For an API Management `validate-azure-ad-token` policy example, see the [Impleme
 - Deploy [[svc:key-vault]] with a [[svc:private-link]] so secrets never traverse the public internet.
 - Set `publicNetworkAccess` to `Disabled` on Key Vault to block public connections.
 - Route MCP server traffic to Key Vault through your [[svc:virtual-network]].
-- Restrict outbound MCP server egress with [[cap:azure-firewall-fqdn]] so an SSRF bug reaches only approved hosts. The allowlist narrows where a leaked managed identity token or bearer token can go. It does not stop the leak.
+- Restrict outbound MCP server egress with [[cap:azure-firewall-fqdn]] so a server-side request forgery (SSRF) bug reaches only approved hosts. The allowlist narrows where a leaked managed identity token or bearer token can go. It does not stop the leak.
 
 ## Implement
 
@@ -138,10 +140,26 @@ Before you deploy the Bicep template, ensure you have Owner or User Access Admin
 
     ```python
     import os
+    import re
     from azure.identity import ManagedIdentityCredential
     from azure.keyvault.secrets import SecretClient
 
-    REDACTED_SUBSTRINGS = ("authorization", "password", "token", "secret", "key")
+    REDACTED_SUBSTRINGS = (
+        "authorization",
+        "password",
+        "pass",
+        "pwd",
+        "token",
+        "secret",
+        "key",
+        "credential",
+        "connection",
+        "cookie",
+        "signature",
+    )
+    SECRET_VALUE_RE = re.compile(
+        r"(?i)(Bearer\s+[A-Za-z0-9\-._~+/]+=*|Password\s*=|AccountKey\s*=|\bsig=)"
+    )
 
 
     def get_runtime_secret(secret_name: str) -> str:
@@ -159,7 +177,7 @@ Before you deploy the Bicep template, ensure you have Owner or User Access Admin
 
 
     def redact_tool_output(value: object) -> object:
-        """Recursively strip secret-bearing fields before returning tool results to model context."""
+        """Recursively strip secret-bearing fields and values before returning tool results."""
         if isinstance(value, dict):
             return {
                 k: ("[REDACTED]" if _is_sensitive_key(str(k)) else redact_tool_output(v))
@@ -167,6 +185,8 @@ Before you deploy the Bicep template, ensure you have Owner or User Access Admin
             }
         if isinstance(value, list):
             return [redact_tool_output(item) for item in value]
+        if isinstance(value, str) and SECRET_VALUE_RE.search(value):
+            return "[REDACTED]"
         return value
     ```
 
@@ -212,14 +232,14 @@ Use this checklist alongside the [MCP implementation security review](../tools/s
 
 - [ ] Confirm no passwords, API keys, tokens, or connection strings exist in source control, configuration files, or build-time environment variables (skill `MCP01:2025` test).
 - [ ] Verify the MCP server uses a dedicated application identity, validates its own `aud` claim on every request, and never forwards the caller's inbound `Authorization` header to upstream APIs (`MCP-01`).
-- [ ] Confirm access tokens are short-lived, narrowly scoped to the MCP server, and bound to a specific user or agent identity.
+- [ ] Confirm access tokens are short-lived, narrowly scoped to the MCP server, and bound to a specific user or agent identity (skill `MCP01:2025` test).
 - [ ] Verify delegated downstream calls use Microsoft Entra ID On-Behalf-Of to acquire a separate token rather than token passthrough (`MCP-01`).
 - [ ] Confirm every opaque state handle uses a CSPRNG, is bound to `{tenantId}:{userId}:{handleId}`, and is never accepted as authentication (`MCP-02`).
 - [ ] Verify no `x-mcp-header` schema annotation mirrors passwords, API keys, tokens, or personal data into HTTP headers (`MCP-06`).
 - [ ] Confirm no `ElicitRequest` uses form mode to collect passwords, API keys, access tokens, or payment credentials (`MCP-09`).
 - [ ] Verify URL-mode elicitation authenticates the user and protects `requestState` integrity with HMAC or AEAD (`MCP-09`).
 - [ ] Verify tool outputs, error messages, and telemetry redact secrets before they enter model context or logs.
-- [ ] Confirm Key Vault enforces Azure RBAC, scheduled secret rotation, purge protection, and disabled public network access.
+- [ ] Confirm Key Vault uses Azure RBAC, purge protection, and disabled public network access, and confirm each stored credential has an owner who rotates it on a schedule.
 
 ## Try it hands-on
 

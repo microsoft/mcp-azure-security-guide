@@ -48,6 +48,6 @@ export default {
     { from: 'attacker', to: 'token', label: 'Reuses stale scope', kind: 'attack' },
     { from: 'token', to: 'mcp', label: 'Calls mutating tool', kind: 'blocked' },
     { from: 'control', to: 'mcp', label: 'Enforces allowlist', kind: 'control' },
-    { from: 'mcp', to: 'repos', label: 'Modifies repo', kind: 'attack' },
+    { from: 'mcp', to: 'repos', label: 'Modifies repo', kind: 'blocked' },
   ],
 };

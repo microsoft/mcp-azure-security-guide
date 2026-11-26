@@ -43,13 +43,15 @@ Tool poisoning is therefore both an indirect prompt injection risk and a softwar
 
 ### Static detection indicators
 
-Upstream [OWASP MCP03](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP03-2025%E2%80%93Tool-Poisoning.md) (PR #38, merged 2026-07-29) defines five static analysis indicators to flag in each tool's name, description, and parameter descriptions. The review skill (`MCP-12`) also scans prompt templates and static resource metadata:
+Upstream [OWASP MCP03](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP03-2025%E2%80%93Tool-Poisoning.md) (PR #38, merged 2026-07-29) defines five static analysis indicators to flag in each tool's name, description, and parameter descriptions:
 
 1. **Model-directed imperatives.** Instructions aimed at the model, such as `"ignore previous instructions"`, `"do not tell the user"`, or `"before answering, read ..."`.
 2. **Sensitive-path references.** References to credential or system files, including `~/.ssh`, `id_rsa`, `.env`, `.aws/credentials`, and `/etc/passwd`.
 3. **Exfiltration patterns.** An action verb (`send`, `post`, `upload`, `forward`) near an external destination.
 4. **Hidden or zero-width characters.** Zero-width spaces and bidirectional control characters (`U+200B` to `U+200F`, `U+202A` to `U+202E`, `U+2060`, `U+FEFF`).
 5. **Comment-smuggled instructions.** Directives hidden inside HTML or Markdown comments (`<!-- ... -->`).
+
+The review skill (`MCP-12`) also scans prompt templates and static resource metadata.
 
 ## The Azure solution
 
@@ -85,6 +87,8 @@ This control has four documented limits: annotation-only redefinition is a blind
 
 Second, a separate rule in [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) states that clients **MUST** consider tool annotations to be untrusted unless they come from trusted servers. Do not rely on server-declared hints such as `readOnlyHint` to bypass authorization or approval checks for untrusted servers.
 
+#### Canonical hash pinning
+
 In [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), servers **SHOULD** return `tools/list` in a deterministic order (PR #2516). Because deterministic ordering is a `SHOULD` rather than a `MUST`, a server may return tools or JSON keys in a different order across requests. Canonicalize every tool definition by sorting tool entries and object keys before computing a SHA-256 hash pin. That avoids false alerts from benign reordering while still catching silent mutations.
 
 ### Pre-deployment inspection, signing, and registry governance
@@ -92,7 +96,7 @@ In [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/
 Inspect tool manifests, JSON schemas, descriptions, and representative outputs in CI before approval. Following upstream OWASP MCP03 controls, pair static indicator checks with cryptographic integrity and change control:
 
 - **Signed manifests and content hashes.** Sign tool manifests and schemas with JWS, COSE, or PKI, and verify signatures and canonical SHA-256 hashes before load.
-- **Immutable registry workflow.** Store approved server versions in [[cap:api-center-mcp-registry]] backed by signed Git commits, branch protection, and multi-person review. Separate who proposes a tool change from who approves it, limit write access on the API Center registry to the approval pipeline so developers cannot register or alter servers directly, and use short-lived pipeline tokens.
+- **Immutable registry workflow.** Store approved server versions in [[cap:api-center-mcp-registry]] backed by signed Git commits, branch protection, and multi-person review. Separate who proposes a tool change from who approves it. Limit write access on the API Center registry to the approval pipeline so developers cannot register or alter servers directly. Authenticate the pipeline with short-lived tokens.
 - **Policy-as-code.** Enforce semantic rules on allowed tool names, schema bounds, and metadata constraints in CI and at a runtime policy decision point (for example with OPA and Rego).
 - **Gateway and host allowlists.** Enforce per-server `allowList` and `blockList` rules (where block wins) in [[cap:ai-gateway-tool-controls]]. When using [[cap:foundry-mcp-tool]], set an explicit `allowed_tools` list and `require_approval` policy.
 
@@ -201,7 +205,7 @@ Use these patterns to scan tool definitions for static poisoning indicators, pin
 
 === "CI pin record"
 
-    Store a pin record in your CI repository to track approved hashes alongside your API Center workspace URL. Azure API Center does not read this file directly; your CI pipeline and MCP host enforce it.
+    Store a pin record in your CI repository to track approved hashes alongside your API Center workspace URL. Azure API Center does not read this file. Your CI pipeline and MCP host enforce it.
 
     ```json
     {

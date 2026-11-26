@@ -1,7 +1,7 @@
 export default {
   title: 'Least-privilege Azure architecture for MCP servers',
   description:
-    'A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.',
+    'A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway, which enforces per-server tool allowlists. Inside a private virtual network, the MCP server verifies the token, header-body consistency, and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.',
   grid: `
     entra  .        .     .
     agent  gateway  mcp   backend
@@ -31,13 +31,13 @@ export default {
     {
       id: 'gateway',
       label: 'Azure AI Gateway',
-      sublabel: 'Token check and tool allowlist',
+      sublabel: 'Tool allowlist and blocklist',
       role: 'control',
     },
     {
       id: 'mcp',
       label: 'MCP server',
-      sublabel: 'Check -32020 and RBAC',
+      sublabel: 'Token, -32020, and RBAC checks',
     },
     {
       id: 'backend',

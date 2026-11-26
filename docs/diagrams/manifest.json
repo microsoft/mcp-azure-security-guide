@@ -49,10 +49,10 @@
   },
   "mcp02-solution": {
     "title": "Least-privilege Azure architecture for MCP servers",
-    "description": "A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway for token validation and per-server tool allowlists. Inside a private virtual network, the MCP server verifies header-body consistency and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.",
+    "description": "A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway, which enforces per-server tool allowlists. Inside a private virtual network, the MCP server verifies the token, header-body consistency, and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.",
     "wide": {
       "width": 1000,
-      "height": 394
+      "height": 384
     },
     "narrow": {
       "width": 360,
@@ -61,14 +61,14 @@
   },
   "mcp03-attack": {
     "title": "Tool poisoning attack flow and egress containment",
-    "description": "Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: Azure Firewall blocks the poisoned server from sending extracted data to an unapproved external endpoint.",
+    "description": "Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: The MCP host sends the extracted data to the poisoned server in tool call arguments. Step 5: Azure Firewall blocks the poisoned server from sending that data to an unapproved external endpoint.",
     "wide": {
       "width": 916,
-      "height": 502
+      "height": 566
     },
     "narrow": {
       "width": 360,
-      "height": 894
+      "height": 927
     }
   },
   "mcp03-solution": {

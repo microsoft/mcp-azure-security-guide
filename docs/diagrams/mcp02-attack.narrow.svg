@@ -11,7 +11,7 @@
 <path class="dg-edge dg-edge-attack" data-from="attacker" data-to="token" d="M180 68L180 128" marker-end="url(#dg-mcp02-attack-n-arrow-attack)"/>
 <path class="dg-edge dg-edge-blocked" data-from="token" data-to="mcp" d="M312 158L330 158A10 10 0 0 1 340 168L340 410A9 9 0 0 1 331 419L318 419" pathLength="310" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-n-stop)"/>
 <path class="dg-edge dg-edge-control" data-from="control" data-to="mcp" d="M180 312L180 389" pathLength="79" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-attack-n-arrow-control)"/>
-<path class="dg-edge dg-edge-attack" data-from="mcp" data-to="repos" d="M246 449L246 542" marker-end="url(#dg-mcp02-attack-n-arrow-attack)"/>
+<path class="dg-edge dg-edge-blocked" data-from="mcp" data-to="repos" d="M246 449L246 536" pathLength="90" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-n-stop)"/>
 <g class="dg-node dg-role-attacker" data-node="attacker">
 <rect class="dg-box" data-node="attacker" x="48" y="8" width="264" height="60" rx="18"/>
 <text class="dg-label" x="180" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Phished user</text>
@@ -59,7 +59,7 @@
 <text class="dg-pill-text" x="180" y="350.8" font-size="15" font-weight="400" text-anchor="middle">Enforces allowlist</text>
 </g>
 <g class="dg-pill" data-from="mcp" data-to="repos">
-<rect class="dg-pill-attack" x="177" y="473" width="138" height="25" rx="11"/>
+<rect class="dg-pill-blocked" x="177" y="473" width="138" height="25" rx="11"/>
 <text class="dg-pill-text" x="256.5" y="490.8" font-size="15" font-weight="400" text-anchor="middle">Modifies repo</text>
 </g>
 <g class="dg-step" data-from="mcp" data-to="repos">
