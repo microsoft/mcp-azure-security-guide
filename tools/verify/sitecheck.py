@@ -56,6 +56,11 @@ def page_key(path: str) -> str:
     return path.strip("/").replace("/", "__") or "index"
 
 
+def url_path(source: str) -> str:
+    stem = source.removesuffix(".md")
+    return "/" + (stem.removesuffix("index") if stem.split("/")[-1] == "index" else stem + "/")
+
+
 def pages(site: Path) -> dict[str, Path]:
     """Every built page by URL path, without 404.html and mkdocs-redirects stubs."""
     found = {

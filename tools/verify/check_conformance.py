@@ -73,11 +73,6 @@ def template_problems(page: str, body: str) -> list[str]:
     return problems
 
 
-def page_url(page: str) -> str:
-    stem = page.removesuffix(".md")
-    return "/" + (stem.removesuffix("index") if stem.split("/")[-1] == "index" else stem + "/")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check risk pages against the template and find stub markers.")
     parser.add_argument("site", type=Path, nargs="?", help="built site directory; adds the section id check")
@@ -117,9 +112,9 @@ def main() -> int:
         )
         failures += template_problems(page, body)
         if args.site:
-            html = built.get(page_url(page))
+            html = built.get(sitecheck.url_path(page))
             if html is None:
-                failures.append(f"{page}: no built page at {page_url(page)} in {args.site}")
+                failures.append(f"{page}: no built page at {sitecheck.url_path(page)} in {args.site}")
             else:
                 ids = sitecheck.ids(html)
                 failures += [f"{page}: built page has no id {anchor!r}" for anchor in KEPT_IDS if anchor not in ids]

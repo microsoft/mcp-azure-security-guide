@@ -27,11 +27,6 @@ def markdown_files() -> list[Path]:
     return sorted([*sitecheck.DOCS.rglob("*.md"), repo / "README.md", *(repo / "skills").rglob("*.md")])
 
 
-def page_path(md: Path) -> str:
-    stem = md.relative_to(sitecheck.DOCS).with_suffix("").as_posix()
-    return "/" + (stem.removesuffix("index") if stem == "index" or stem.endswith("/index") else stem + "/")
-
-
 def anchor(path: str, fragment: str) -> str:
     return f"{path}#{unquote(fragment)}" if fragment else path
 
@@ -54,7 +49,7 @@ def linked_anchors() -> set[str]:
             else:
                 continue
             if linked.is_relative_to(sitecheck.DOCS):
-                anchors.add(anchor(page_path(linked), fragment))
+                anchors.add(anchor(sitecheck.url_path(linked.relative_to(sitecheck.DOCS).as_posix()), fragment))
     return anchors
 
 
