@@ -9,7 +9,7 @@ journey: build
 
 <!-- guide:journey -->
 
-**Who this is for.** This page is for developers designing tools for an MCP server. By the end of it, you can separate task-oriented tools from raw API wrappers, apply five core tool design rules, and avoid the four most common anti-patterns.
+**Who this is for.** This page is for developers designing tools for an MCP server. By the end of it, you can separate task-oriented tools from raw API wrappers, apply five core tool design rules, and avoid four common anti-patterns.
 
 ## Experience-oriented versus system APIs {#experience-oriented-vs-system-apis}
 

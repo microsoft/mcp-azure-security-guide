@@ -85,7 +85,7 @@ Test that your MCP server conforms to MCP specification 2026-07-28, including st
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes `initialize` and protocol sessions, requires `server/discover`, `MCP-Protocol-Version` and `Mcp-Method` on every request, `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, and `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]` on every request. See [What's new](../../whats-new.md).
+    MCP specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. Every request also includes `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. See [What's new](../../whats-new.md).
 
 Cover six areas in protocol tests:
 
@@ -139,6 +139,7 @@ The examples below use hypothetical test-harness helpers (`MCPClient`, `Protocol
         response = httpx.post(
             server_url,
             headers={
+                "Accept": "application/json, text/event-stream",
                 "Authorization": f"Bearer {valid_token}",
                 "MCP-Protocol-Version": "2026-07-28",
                 "Mcp-Method": "tools/call",
@@ -254,7 +255,7 @@ When an agent test fails, check unit and protocol tests first. If lower layers p
 Verify these items before promoting an MCP server to production:
 
 - [ ] Unit tests cover input validation, business guardrails, and sanitized error paths on every commit.
-- [ ] Protocol tests verify `server/discover`, `_meta` requirements, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, HTTP 401 on missing or wrong-audience tokens, and HTTP 403 on insufficient scope (MCP-02, MCP-06).
+- [ ] Protocol tests verify `server/discover`, `_meta` requirements, `-32020`, `-32022`, HTTP 405 on `GET` and `DELETE`, HTTP 401 on missing or wrong-audience tokens, and HTTP 403 on insufficient scope (MCP-01, MCP-02, MCP-06).
 - [ ] Agent tests validate tool selection, parameter extraction, and error recovery on representative prompts.
 
 ## Related risks and next steps

@@ -38,8 +38,8 @@ Individual developers or teams experiment with MCP servers on [[svc:functions]] 
 
 Teams begin with read-only use cases and prove governance controls before enabling mutations:
 
-1. **Weeks 1 to 4:** Deploy 3 to 5 read-only MCP servers (reports, dashboards, document lookup) using managed identities with data-plane reader roles on each data source.
-2. **Weeks 5 to 8:** Monitor invocations in [[svc:app-insights]] for 2 to 4 weeks, validate authorization controls, expand read coverage, and collect user feedback.
+1. **Weeks 1 to 4:** Deploy read-only MCP servers with 3 to 5 tools (reports, dashboards, document lookup) using managed identities with data-plane reader roles on each data source.
+2. **Weeks 5 to 8:** Monitor invocations in [[svc:app-insights]], validate authorization controls, expand read coverage, and collect user feedback.
 3. **Weeks 9 to 12:** Introduce write operations behind human approval workflows and Conditional Access policies.
 4. **Week 13 and beyond:** Expand tool coverage based on demonstrated audit and safety metrics.
 
@@ -73,7 +73,7 @@ Early enterprise deployments surfaced twelve recurring operational lessons, spli
 
 ## The identity and governance challenge
 
-Unlike predictable web or mobile API clients, MCP agents choose tools dynamically based on user prompts, tool descriptions, and prior tool outputs. Enterprise deployments pair [[cap:entra-agent-id-platform]] and [[cap:entra-ca-agent-identities]] across gateway, capability, data, and audit boundaries.
+Unlike predictable web or mobile API clients, MCP agents choose tools dynamically based on user prompts, tool descriptions, and prior tool outputs. Pair [[cap:entra-agent-id-platform]] and [[cap:entra-ca-agent-identities]] with controls at four boundaries: gateway, capability, data, and audit.
 
 !!! note "Enterprise-Managed Authorization"
 
@@ -88,7 +88,7 @@ Read the full identity model, licensing notes, and layered control table in [Ide
 | Adoption | Start with read-only tools, prove governance works, then expand gradually |
 | Architecture | Separate read and write servers, route through a central gateway, and maintain a catalog |
 | Identity | Use dedicated agent identities, preserve user context, and layer four control boundaries |
-| Operations | Pin semantic versions, log every tool call, and run adversarial tests before release |
+| Operations | Pin image digests, log every tool call, and run adversarial tests before release |
 | Organization | Federate domain ownership under central authentication, policy, and telemetry standards |
 
 ### Operational readiness checklist

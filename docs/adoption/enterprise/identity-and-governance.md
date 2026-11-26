@@ -43,7 +43,7 @@ An agent identity blueprint is a template that holds credentials and settings fo
 
 ### Conditional Access for agents
 
-Apply Conditional Access across your agent fleet with [[cap:entra-ca-agent-identities]], and block high-risk autonomous agents with [[cap:entra-ca-agent-risk]]. Microsoft consolidates agent policy configuration into one workflow in [Secure autonomous agents with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents). See [[risk:MCP07]] for detailed identity and blueprint configuration.
+Allow only approved agent identities and blueprints with [[cap:entra-ca-agent-identities]], and block high-risk autonomous agents with [[cap:entra-ca-agent-risk]]. Microsoft consolidates agent policy configuration into one workflow in [Secure autonomous agents with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents). See [[risk:MCP07]] for detailed identity and blueprint configuration.
 
 !!! warning "Agent identity policies do not cover delegated user flows"
 
@@ -53,7 +53,7 @@ Apply Conditional Access across your agent fleet with [[cap:entra-ca-agent-ident
 
 !!! note "Extension status"
 
-    Enterprise-Managed Authorization (`io.modelcontextprotocol/enterprise-managed-authorization`) is a Stable official MCP extension, declared stable on 2026-06-18 with its dated 2026-07-28 revision published on 2026-10-23. It was introduced alongside 2025-11-25 as SEP-990, a Specification Enhancement Proposal (SEP), and lives outside the core specification. See [What's new](../../whats-new.md) for the full specification timeline.
+    Enterprise-Managed Authorization (`io.modelcontextprotocol/enterprise-managed-authorization`) is a Stable official MCP extension, declared stable on 2026-06-18 with its dated 2026-07-28 revision published on 2026-10-23. It was introduced alongside 2025-11-25 as SEP-990 and lives outside the core specification. See [What's new](../../whats-new.md) for the full specification timeline.
 
 Enterprise-Managed Authorization lets an enterprise identity provider govern MCP OAuth grants and revocation centrally instead of relying on per-server user consent prompts:
 

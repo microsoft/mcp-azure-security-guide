@@ -17,15 +17,14 @@ Every tool must define an `inputSchema` using JSON Schema. The schema acts as th
 
 Follow these Model Context Protocol (MCP) specification 2026-07-28 requirements:
 
-- Set `inputSchema` to a valid JSON Schema object, never `null`.
+- Set `inputSchema` to a valid JSON Schema object (never `null`) with `type: "object"` at the root.
 - Default to JSON Schema 2020-12 when no `$schema` field is present.
-- Use `{"type": "object", "additionalProperties": false}` for tools that take no parameters.
 
-The specification also recommends (`SHOULD`) keeping tool names between 1 and 128 characters, case-sensitive, using only `A-Z`, `a-z`, `0-9`, `_`, `-`, and `.`.
+For tools that take no parameters, the specification recommends `{"type": "object", "additionalProperties": false}`, though `{"type": "object"}` is also valid. It also recommends (`SHOULD`) keeping tool names between 1 and 128 characters, case-sensitive, using only `A-Z`, `a-z`, `0-9`, `_`, `-`, and `.`, and unique within a server.
 
 !!! spec "Changed in 2026-07-28"
 
-    JSON Schema 2020-12 became the default dialect in MCP specification 2025-11-25 under SEP-1613, a Specification Enhancement Proposal (SEP). MCP specification 2026-07-28 (SEP-2106) permits any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service. Servers should also return `tools/list` results in a deterministic order to support caching. See [What's new](../../whats-new.md) for the full changelog.
+    JSON Schema 2020-12 became the default dialect in MCP specification 2025-11-25 under SEP-1613. MCP specification 2026-07-28 (SEP-2106) permits any JSON Schema 2020-12 keyword and adds two security rules. Implementations must not automatically dereference a `$ref` that resolves to a network URI, and any opt-in mode must default to off. Implementations should bound composition keywords by depth, subschema count, and time budget to prevent denial of service. Servers should also return `tools/list` results in a deterministic order to support caching. See [What's new](../../whats-new.md) for the full changelog.
 
 Keep schemas simple and self-documenting. Clear property descriptions tell the model both what values are valid and when to choose each option.
 
@@ -63,14 +62,15 @@ Keep schemas simple and self-documenting. Clear property descriptions tell the m
     }
     ```
 
-    This schema works well for six reasons:
+    This schema works well for five reasons:
 
     - `"additionalProperties": false` rejects unexpected fields before execution (MCP-04).
     - `maxLength` bounds cap free-text fields against oversized payloads (MCP-04).
     - Enums constrain choices and prevent invalid values.
     - Descriptions explain when to pick each option.
     - Required fields state what the caller must supply, and defaults cover common cases.
-    - Turn on format assertion in your validator, or add a `pattern`, because JSON Schema 2020-12 treats `format` as an annotation by default.
+
+    Turn on format assertion in your validator, or add a `pattern`, because JSON Schema 2020-12 treats `format` as an annotation by default.
 
 ## Output schema (optional) {#output-schema-optional}
 
@@ -104,7 +104,7 @@ Prefer a full MCP tool result that places the structured object in `structuredCo
   "content": [
     {
       "type": "text",
-      "text": "{\"ticket_id\":\"12345\",\"status\":\"open\",\"assigned_team\":\"IT\",\"estimated_response_time\":\"2 hours\"}"
+      "text": "{\"ticket_id\":\"12345\",\"status\":\"open\",\"assigned_team\":\"IT\",\"estimated_response_time\":\"2 hours\",\"next_steps\":[\"Customer notified via email\",\"IT team alerted\",\"Agent will follow up if no response in 2 hours\"]}"
     }
   ],
   "structuredContent": {
@@ -263,7 +263,7 @@ Verify these items before exposing tools to agents:
 
 - [ ] Every tool defines a valid JSON Schema 2020-12 `inputSchema` with `"additionalProperties": false`, string bounds, and no automatic network `$ref` dereferencing (MCP-04).
 - [ ] Composition keywords are bounded by depth, subschema count, and time budget (MCP-11).
-- [ ] Tool responses return structured JSON with `resultType` and conform to `outputSchema` when declared (MCP-11).
+- [ ] Tool responses return structured JSON with `resultType` and conform to `outputSchema` when declared.
 - [ ] Error messages state what failed, why, and the next action without leaking internal paths, schemas, or credentials.
 - [ ] Sanitized request IDs link agent errors to server-side logs.
 
