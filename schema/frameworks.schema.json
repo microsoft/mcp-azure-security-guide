@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "frameworks.schema.json",
+  "title": "docs/data/frameworks.yml",
+  "description": "Frameworks the crosswalk maps to. The year in a framework id (llm2025) qualifies every rendered item id (LLM01:2025).",
+  "type": "object",
+  "required": ["frameworks"],
+  "additionalProperties": false,
+  "properties": {
+    "frameworks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "short", "url", "items"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z]+[0-9]{4}$"},
+          "name": {"$ref": "#/$defs/text"},
+          "short": {"$ref": "#/$defs/text"},
+          "url": {"$ref": "#/$defs/url"},
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "url"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Z]+[0-9]+$"},
+                "name": {"$ref": "#/$defs/text"},
+                "url": {"$ref": "#/$defs/url"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"}
+  }
+}

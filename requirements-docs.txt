@@ -6,3 +6,6 @@ mkdocs-glightbox==0.5.2
 mkdocs-redirects==1.2.2
 mkdocs-git-revision-date-localized-plugin==1.7.0
 pymdown-extensions==13.1
+# The guide hook (hooks/guide.py): JSON Schema validation of data files and front matter, and image dimensions.
+jsonschema==4.26.0
+Pillow==13.0.0

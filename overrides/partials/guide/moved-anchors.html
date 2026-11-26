@@ -1,0 +1,4 @@
+{% for anchor in redirects %}
+<span id="{{ anchor }}" hidden></span>
+{% endfor %}
+<script type="application/json" id="guide-moved-anchors">{{ redirects | tojson }}</script>

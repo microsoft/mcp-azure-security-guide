@@ -1,0 +1,18 @@
+<div class="g-table-wrap" tabindex="0" role="region" aria-label="Risk matrix">
+<table class="g-table g-table--matrix">
+<thead>
+<tr><th scope="col">Risk</th><th scope="col">Coverage</th><th scope="col">Azure services</th><th scope="col">Crosswalk</th><th scope="col">Sherpa camps</th></tr>
+</thead>
+<tbody>
+{% for row in rows %}
+<tr>
+<th scope="row">{% with chip = row.risk %}{% include "chip.html" %}{% endwith %}</th>
+<td>{% with badge = row.badge %}{% include "badge.html" %}{% endwith %}</td>
+<td>{% for chip in row.services %}{% include "chip.html" %}{% if not loop.last %} {% endif %}{% endfor %}</td>
+<td>{% for item in row.crosswalk %}{{ item.label }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+<td>{% for camp in row.camps %}{% with chip = camp.chip %}{% include "chip.html" %}{% endwith %}{% if not camp.lab %} (mention only){% endif %}{% if not loop.last %} {% endif %}{% endfor %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>

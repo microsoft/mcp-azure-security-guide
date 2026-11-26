@@ -1,0 +1,10 @@
+<nav class="g-journey" aria-label="Adoption journey">
+<ol>
+{% for step in steps %}
+<li class="g-journey__step{% if step.state %} g-journey__step--{{ step.state }}{% endif %}"><a href="{{ step.href }}"{% if step.state == "current" %} aria-current="step"{% endif %}>{{ step.label }}</a></li>
+{% endfor %}
+</ol>
+{% if position %}
+<div class="g-journey__bar" role="progressbar" aria-label="Adoption journey progress" aria-valuemin="1" aria-valuemax="{{ steps | length }}" aria-valuenow="{{ position.now }}" aria-valuetext="Step {{ position.now }} of {{ steps | length }}: {{ position.label }}"></div>
+{% endif %}
+</nav>

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moved_anchors.schema.json",
+  "title": "docs/data/moved_anchors.yml",
+  "description": "Old page#anchor to new page#anchor (or page) for sections that moved. Example: index.md#owasp-mcp-top-10: mcp/index.md#the-risks",
+  "type": "object",
+  "propertyNames": {"pattern": "^[a-z0-9][a-z0-9_./-]*\\.md#[A-Za-z0-9_-]+$"},
+  "additionalProperties": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_./-]*\\.md(#[A-Za-z0-9_-]+)?$"}
+}

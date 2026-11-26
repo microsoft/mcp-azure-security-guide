@@ -1,0 +1,10 @@
+<section class="g-hero" aria-labelledby="{{ hero.id }}">
+<h1 class="g-hero__title" id="{{ hero.id }}">{{ hero.title }}</h1>
+<p class="g-hero__promise">{{ hero.promise }}</p>
+<div class="g-hero__actions">
+<a class="md-button md-button--primary" href="{{ hero.primary.href }}">{{ hero.primary.label }}</a>
+{% if hero.secondary %}
+<a class="md-button" href="{{ hero.secondary.href }}">{{ hero.secondary.label }}</a>
+{% endif %}
+</div>
+</section>

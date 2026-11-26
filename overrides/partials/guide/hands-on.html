@@ -1,0 +1,17 @@
+<aside class="g-handson g-handson--{{ state }}">
+<p class="g-handson__title"><a href="{{ site_url }}">Sherpa workshop</a></p>
+{% if state == "full" %}
+<p>Practice this risk in these camps:</p>
+{% elif state == "partial" %}
+<p>These camps discuss this risk but have no lab step for it:</p>
+{% else %}
+<p>No Sherpa camp covers this risk yet.</p>
+{% endif %}
+{% if camps %}
+<ul>
+{% for chip in camps %}
+<li>{% include "chip.html" %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+</aside>

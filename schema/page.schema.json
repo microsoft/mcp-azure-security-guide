@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "page.schema.json",
+  "title": "Page front matter",
+  "description": "Front matter of every content page. Risk pages set risk and nothing that risks.yml holds (summary, icon) or that belongs to other page types (journey, hero); hooks/guide_lib/data.py enforces that with a clear message. Every other page sets summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": {"description": "One sentence for the banner, cards, and the meta description.", "$ref": "#/$defs/text"},
+    "eyebrow": {"description": "Banner eyebrow. Defaults to the nav section title.", "$ref": "#/$defs/text"},
+    "icon": {"description": "Material Design Icons name, no prefix, for the banner icon tile.", "$ref": "#/$defs/name"},
+    "risk": {"description": "risks.yml id of the risk this page covers.", "type": "string", "pattern": "^MCP(0[1-9]|10)$"},
+    "journey": {"description": "journey.yml adoption step id this page belongs to.", "$ref": "#/$defs/name"},
+    "hero": {
+      "type": "object",
+      "required": ["title", "promise", "primary"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "promise": {"$ref": "#/$defs/text"},
+        "primary": {"$ref": "#/$defs/action"},
+        "secondary": {"$ref": "#/$defs/action"}
+      }
+    },
+    "hide": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["navigation", "toc", "footer", "path", "tags", "feedback", "edit"]}
+    },
+    "title": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "subtitle": {"$ref": "#/$defs/text"},
+    "status": {"$ref": "#/$defs/text"},
+    "template": {"$ref": "#/$defs/text"},
+    "tags": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"boost": {"type": "number"}, "exclude": {"type": "boolean"}}
+    }
+  },
+  "if": {"required": ["risk"]},
+  "else": {"required": ["summary"]},
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "action": {
+      "type": "object",
+      "required": ["label", "page"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"$ref": "#/$defs/text"},
+        "page": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_./-]*\\.md$"}
+      }
+    }
+  }
+}
