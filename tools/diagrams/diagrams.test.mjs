@@ -120,7 +120,7 @@ test('every edge starts on its source\'s border, ends on its target\'s border or
 
 test('the narrow layout fits 360 units and its smallest text is at least 14 px when drawn 350 px wide', () => {
   const narrow = svgs.filter(([file]) => file.endsWith('.narrow.svg'));
-  assert.equal(narrow.length, 3);
+  assert.equal(narrow.length, svgs.length - narrow.length, 'every diagram has a narrow layout');
   for (const [file, svg] of narrow) {
     const [, , width] = viewBox(svg);
     assert.ok(width <= 360, `${file} is ${width} units wide`);
@@ -216,7 +216,7 @@ test('attack and blocked edges show their step numbers, and the fixture reads in
 });
 
 test('a blocked edge ends in a stop bar across the line, never in an arrowhead', () => {
-  let blocked = 0;
+  let fixtureBlocked = 0;
   for (const [file, svg] of svgs) {
     const ends = new Map(
       [...svg.matchAll(/<marker\s([^>]*)>([\s\S]*?)<\/marker>/g)].map((m) => {
@@ -231,7 +231,7 @@ test('a blocked edge ends in a stop bar across the line, never in an arrowhead',
       const name = `${file}: edge ${edgeName(e)}`;
       const end = ends.get(e['marker-end']?.match(/^url\(#(.+)\)$/)?.[1]);
       if (hasClass(e, 'dg-edge-blocked')) {
-        blocked += 1;
+        if (file.startsWith('attack-flow')) fixtureBlocked += 1;
         assert.equal(end, 'stop bar', `${name} should end in a stop bar`);
         assert.equal(e['marker-start'], undefined, `${name} should have no marker at its start`);
       } else {
@@ -239,7 +239,7 @@ test('a blocked edge ends in a stop bar across the line, never in an arrowhead',
       }
     }
   }
-  assert.equal(blocked, 2, 'the fixture has one blocked edge in each layout');
+  assert.equal(fixtureBlocked, 2, 'the fixture has one blocked edge in each layout');
 });
 
 test('the build rejects a step on an edge that is not an attack step, and a two-way blocked edge', () => {
