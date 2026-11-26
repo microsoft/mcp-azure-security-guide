@@ -1937,6 +1937,16 @@ body {
   font-size: 0.75rem;
 }
 
+.md-typeset .g-incident__controls {
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.md-typeset .g-incident__label {
+  color: var(--guide-muted);
+  font-weight: 550;
+}
+
 .md-typeset ul.g-incident__sources {
   display: flex;
   flex-wrap: wrap;
