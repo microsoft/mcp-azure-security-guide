@@ -308,6 +308,13 @@ body {
   box-shadow: inset 0 -1px 0 var(--guide-border);
 }
 
+/* Material shows the tabs only from 1220px; the five sections fit in a 768px tablet header too. */
+@media screen and (min-width: 48em) {
+  .md-tabs {
+    display: block;
+  }
+}
+
 .md-tabs__item {
   height: 2.3rem;
   padding: 0 0.7rem;
