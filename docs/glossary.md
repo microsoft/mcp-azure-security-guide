@@ -9,11 +9,11 @@ Use this reference to look up protocol, OAuth, OWASP, and Azure terms used acros
 
 ## Agent identity blueprint
 
-A template in [[cap:entra-agent-id-platform]] that stores credentials and settings for one or more agent identities. A Conditional Access policy assigned to a blueprint applies to every agent identity created from it. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+A template in Microsoft Entra Agent ID that stores credentials and settings for one or more agent identities. A Conditional Access policy assigned to a blueprint applies to every agent identity created from it. Status: [[cap:entra-agent-id-platform]]. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Agent-to-Agent (A2A) protocol
 
-A protocol for delegating tasks between autonomous agents, distinct from MCP's model-to-tool integration. Inter-agent communication risks map to OWASP `ASI07`, and Microsoft Foundry supports protocol 1.0 through [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
+A protocol for delegating tasks between autonomous agents, distinct from Model Context Protocol (MCP) model-to-tool integration. Inter-agent communication risks map to OWASP `ASI07`, and Microsoft Foundry supports protocol 1.0. Status: [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
 
 ## Agentic Security Initiative (ASI)
 
@@ -21,7 +21,7 @@ The OWASP initiative and item prefix (`ASI01` through `ASI10`) for the OWASP Top
 
 ## Audience (`aud`) claim validation
 
-The server check that verifies an incoming OAuth access token's `aud` claim matches the specific MCP server receiving the request. Model Context Protocol (MCP) specification 2026-07-28 requires audience validation alongside RFC 8707 resource indicators so tokens issued for one server cannot be replayed at another. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+The server check that verifies an incoming OAuth access token's `aud` claim matches the specific MCP server receiving the request. MCP specification 2026-07-28 requires audience validation alongside RFC 8707 resource indicators so tokens issued for one server cannot be replayed at another. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Client ID Metadata Documents (CIMD)
 
@@ -29,7 +29,7 @@ An OAuth client registration method where the client uses an HTTPS URL as its `c
 
 ## Confused deputy
 
-An attack in which a privileged MCP server or proxy is tricked into using its own authority or a forwarded token to act for an unauthorized caller. Reject token passthrough and validate every incoming token's audience to block this class of attack. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
+An attack in which a privileged MCP server or proxy is tricked into using its own authority or a forwarded token to act for an unauthorized caller. Reject token passthrough and validate every incoming token's audience to block this class of attack. An MCP proxy server that uses a static client ID must get user consent for each dynamically registered client. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
 
 ## Cryptographic Bill of Materials (CBOM)
 
@@ -37,7 +37,7 @@ An inventory of the cryptographic algorithms, keys, certificates, and libraries 
 
 ## Data Security Posture Management (DSPM)
 
-The Microsoft Purview capability ([[cap:purview-dspm]]) that monitors data security posture across AI applications and agents. It supersedes DSPM for AI (classic). See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
+The Microsoft Purview capability that monitors data security posture across AI applications and agents. It supersedes DSPM for AI (classic). Status: [[cap:purview-dspm]]. See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
 
 ## Dynamic Client Registration (DCR)
 
@@ -45,23 +45,39 @@ An OAuth 2.0 mechanism that lets an MCP client register with an authorization se
 
 ## Elicitation
 
-An MCP pattern that lets a server request additional input or confirmation from a user during a call through Multi Round-Trip Requests. Form-mode elicitation must never collect secrets, so sensitive flows use URL mode with `requestState`. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md).
+A client feature that lets a server request input from the user. In MCP specification 2026-07-28, the server asks through Multi Round-Trip Requests. Servers must use URL mode, not form mode, to collect secrets. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md).
 
 ## Enterprise-Managed Authorization (EMA)
 
-A Stable MCP extension that connects an enterprise identity provider to an MCP server's authorization server through an Identity Assertion Authorization Grant (ID-JAG). Native Microsoft Entra ID support is tracked under [[cap:entra-ema-id-jag]]. See [Enterprise patterns](adoption/enterprise-patterns.md) and [Extensions governance](adoption/extensions-governance.md).
+A Stable MCP extension that connects an enterprise identity provider to an MCP server's authorization server through an Identity Assertion JWT Authorization Grant (ID-JAG). Microsoft Entra ID support for issuing ID-JAGs is not yet verified [[status:entra-ema-id-jag]]. No Microsoft documentation confirms it. See [Identity and governance](adoption/enterprise/identity-and-governance.md) and [Extensions governance](adoption/extensions-governance.md).
 
 ## Extension stages
 
-Three lifecycle maturity levels for optional MCP extensions advertised in the `extensions` capability field: Experimental, Beta, and Stable. Specification Enhancement Proposal `SEP-3392` (merged 2026-10-29, after the 2026-07-28 release) defines these stages, where Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
+Three lifecycle maturity levels for optional MCP extensions advertised in the `extensions` capability field: Experimental, Beta, and Stable. `SEP-3392` (merged 2026-10-29, after the 2026-07-28 release) defines these stages, where Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
 
-## Identity Assertion Authorization Grant (ID-JAG)
+## Identity Assertion JWT Authorization Grant (ID-JAG)
 
-An IETF Internet-Draft OAuth token-exchange grant used by Enterprise-Managed Authorization so an enterprise identity provider can assert user identity to a downstream MCP authorization server. Native Microsoft Entra ID issuance is tracked under [[cap:entra-ema-id-jag]]. See [Enterprise patterns](adoption/enterprise-patterns.md).
+A JWT that the enterprise identity provider issues through RFC 8693 token exchange. The MCP client presents it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. ID-JAG is an IETF Internet-Draft. Microsoft Entra ID support for issuing ID-JAGs is not yet verified [[status:entra-ema-id-jag]]. No Microsoft documentation confirms it. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
+
+## MCP client
+
+The protocol client inside an MCP host that maintains a connection to an MCP server, runs OAuth flows, and forwards tool calls and results. See [When to use MCP](adoption/when-to-use-mcp.md).
+
+## MCP host
+
+The AI application or IDE that runs the language model, manages one or more MCP clients, and enforces user consent and tool risk gating. See [When to use MCP](adoption/when-to-use-mcp.md).
 
 ## MCP Secure (MCPS)
 
 An open-source cryptographic envelope around JSON-RPC listed as an OWASP recommended control. It is a single-vendor contribution, is not part of the MCP specification, and does not address MCP05 or MCP10. See [OWASP framework crosswalk](mcp/crosswalk.md).
+
+## MCP server
+
+The service or local process that exposes tools, resources, and prompts over MCP and enforces per-request authentication, authorization, and input validation. See [Deployment architecture](adoption/deployment-architecture.md).
+
+## Mix-up attack
+
+An OAuth attack in which a compromised or malicious authorization server tricks an MCP client into sending an authorization code issued by an honest authorization server to the wrong token endpoint. MCP specification 2026-07-28 mitigates mix-up attacks with RFC 9207 issuer (`iss`) validation and issuer-bound client credentials. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Multi Round-Trip Requests (MRTR)
 
@@ -69,11 +85,11 @@ The stateless request pattern introduced in MCP specification 2026-07-28 (`SEP-2
 
 ## On-Behalf-Of (OBO) flow
 
-The Microsoft Entra ID OAuth 2.0 flow (`urn:ietf:params:oauth:grant-type:jwt-bearer`, [[cap:entra-obo]]) that lets a middle-tier MCP server exchange a validated incoming user token for a new token scoped to a downstream API. Use OBO instead of token passthrough whenever an MCP server calls downstream services for a signed-in user. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
+The Microsoft Entra ID OAuth 2.0 flow (`urn:ietf:params:oauth:grant-type:jwt-bearer`) that lets a middle-tier MCP server exchange a validated incoming user token for a new token scoped to a downstream API. Use OBO instead of token passthrough whenever an MCP server calls downstream services for a signed-in user. Status: [[cap:entra-obo]]. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
 
 ## Proof Key for Code Exchange (PKCE)
 
-An OAuth 2.1 extension required by the MCP specification that binds an authorization code to the client that requested it using the `S256` code challenge method. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth mechanism (RFC 7636) that binds an authorization code to the client that requested it. MCP clients must implement PKCE and use the `S256` method when technically capable. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Protected Resource Metadata (PRM)
 
@@ -85,7 +101,7 @@ An OAuth parameter (`resource`) that MCP clients must send in authorization and 
 
 ## Sampling
 
-An MCP capability that lets a server ask the client for a language model completion. MCP specification 2026-07-28 deprecated sampling (`SEP-2577`), with earliest removal from the first revision released on or after 2027-07-28. See [Migration guidance](adoption/migration-guidance.md).
+An MCP capability that lets a server ask the client for a language model completion. MCP specification 2026-07-28 deprecated Sampling (`SEP-2577`), with earliest removal from the first revision released on or after 2027-07-28. Migrate by calling LLM provider APIs directly. See [Migration guidance](adoption/migration-guidance.md).
 
 ## Software Bill of Materials (SBOM)
 
@@ -97,7 +113,7 @@ A numbered design proposal (`SEP-NNNN`) that the Model Context Protocol project 
 
 ## State handle
 
-An opaque, application-managed token that an MCP server mints to track state across requests because MCP specification 2026-07-28 has no protocol-level sessions. Servers must not treat possession of a state handle as authentication and should bind each handle to the authenticated principal. See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
+An opaque identifier that an MCP server mints to track state across requests because MCP specification 2026-07-28 has no protocol-level sessions. Servers must not treat possession of an opaque state handle as authentication and should bind each handle to the authenticated principal. See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
 
 ## stdio
 
@@ -105,7 +121,7 @@ The local MCP transport where an MCP host starts an MCP server as a child proces
 
 ## Streamable HTTP
 
-The stateless HTTP transport for remote MCP servers in MCP specification 2026-07-28 that replaces the deprecated HTTP plus Server-Sent Events transport. Clients send JSON-RPC requests over HTTP POST with `MCP-Protocol-Version` and `Mcp-Method` headers. See [Deployment architecture](adoption/deployment-architecture.md).
+The HTTP transport for remote MCP servers. It replaced HTTP plus Server-Sent Events in MCP specification 2025-03-26 and is stateless from 2026-07-28. Clients send JSON-RPC requests over HTTP POST with `MCP-Protocol-Version` and `Mcp-Method` headers. See [Deployment architecture](adoption/deployment-architecture.md).
 
 ## Token passthrough
 

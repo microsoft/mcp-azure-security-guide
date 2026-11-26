@@ -1,15 +1,15 @@
 ---
-summary: "Pair the OWASP MCP Top 10 guidance with hands-on Azure labs in the open-source Sherpa MCP Security Workshop."
+summary: "Pair the OWASP MCP Top 10 guidance with hands-on Azure labs in the open-source MCP Security Summit Workshop."
 eyebrow: "Workshop"
 icon: "school-outline"
 ---
 
-# MCP Security Summit workshop {#mcp-security-summit-workshop}
+# MCP Security Summit Workshop {#mcp-security-summit-workshop}
 
-[Launch the MCP Security Workshop](https://azure-samples.github.io/sherpa/) to practice securing MCP servers on Azure through guided labs. The workshop lives in the open-source [Azure-Samples/sherpa GitHub repository](https://github.com/Azure-Samples/sherpa) and supports both individual study and team training sessions.
+[Launch the Sherpa workshop](https://azure-samples.github.io/sherpa/) to practice securing Model Context Protocol (MCP) servers on Azure through guided labs. The workshop lives in the open-source [Azure-Samples/sherpa GitHub repository](https://github.com/Azure-Samples/sherpa) and supports both individual study and team training sessions.
 
 !!! spec "Changed in 2026-07-28"
-    Sherpa documentation states alignment with MCP specification 2025-11-25, while lab scripts send `protocolVersion` `2024-11-05` (`2025-03-26` in one Camp 2 sample) and rely on `initialize` and `Mcp-Session-Id`. The Camp 2 Azure API Management policy also rate-limits by `Mcp-Session-Id`. Model Context Protocol (MCP) specification 2026-07-28 removed `initialize` and protocol-level sessions. Read [What's new](../whats-new.md) before adapting lab patterns to new 2026-07-28 deployments.
+    The Camp 2 Azure API Management policy rate-limits by `Mcp-Session-Id`, which MCP specification 2026-07-28 removed along with `initialize` and protocol-level sessions. Read [What's new](../whats-new.md) before adapting lab patterns to new 2026-07-28 deployments.
 
 ## Workshop overview
 
@@ -53,7 +53,7 @@ Read the theory in this guide before running each lab. Reviewing the risk page f
 
 1. Read the [OWASP MCP Top 10](../mcp/index.md) pages that match the camp you plan to complete.
 2. Check [What's new](../whats-new.md) to see where MCP specification 2026-07-28 differs from the workshop scripts.
-3. Open the [MCP Security Workshop](https://azure-samples.github.io/sherpa/) and follow the labs at your own pace.
+3. Open the [Sherpa workshop](https://azure-samples.github.io/sherpa/) and follow the labs at your own pace.
 4. Audit your own MCP server code with the [MCP implementation security review skill](../tools/security-review-skill.md) before deploying to production.
 
 ## Feedback and contributions
