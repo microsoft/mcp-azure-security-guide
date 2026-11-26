@@ -34,7 +34,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: |
+      - name: Install requirements-docs.txt, or the versions deploys installed before that file existed
+        run: |
           if [ -f requirements-docs.txt ]; then
             pip install -r requirements-docs.txt
           else
