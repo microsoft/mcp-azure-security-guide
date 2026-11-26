@@ -1,4 +1,28 @@
 {
+  "mcp03-attack": {
+    "title": "Tool poisoning attack flow and egress containment",
+    "description": "Step 1: An attacker embeds hidden instructions in an MCP server tool description. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: An attempt to send extracted data to an external host is blocked when Azure Firewall enforces an FQDN egress allowlist.",
+    "wide": {
+      "width": 916,
+      "height": 652
+    },
+    "narrow": {
+      "width": 360,
+      "height": 969
+    }
+  },
+  "mcp03-solution": {
+    "title": "Defense-in-depth Azure controls for MCP03 tool poisoning",
+    "description": "A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Azure API Center feeds approved tool lists to Azure AI Gateway, which enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights and Microsoft Defender for Cloud collect runtime telemetry and alerts, while Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.",
+    "wide": {
+      "width": 974,
+      "height": 497
+    },
+    "narrow": {
+      "width": 360,
+      "height": 1072
+    }
+  },
   "mcp07-solution": {
     "title": "Token audience validation at the MCP gateway",
     "description": "",
