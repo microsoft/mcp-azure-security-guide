@@ -109,7 +109,7 @@ export function renderSvg(spec, scene) {
 
   for (const e of scene.edges) {
     const blocked = e.kind === 'blocked';
-    const points = blocked ? trimEnd(e.points, L.stopGap) : e.points;
+    const points = blocked ? trimEnd(e.points, L.stopBarGap) : e.points;
     const { d, length } = roundedPath(points, L.radius, L.arrow, e.twoWay ? L.arrow : 0);
     let tag = `<path class="dg-edge dg-edge-${e.kind}" data-from="${e.from}" data-to="${e.to}" d="${d}"`;
     if (DASHES[e.kind]) tag = dashed(tag, length, DASHES[e.kind]);
@@ -147,7 +147,7 @@ export function renderSvg(spec, scene) {
       out.push(`<rect class="dg-pill-${e.kind}" x="${num(r.x0)}" y="${num(r.y0)}" width="${num(r.x1 - r.x0)}" height="${num(h)}" rx="${num(Math.min(h / 2, 11))}"/>`);
       e.pill.lines.forEach((line, k) => {
         const y = r.y0 + L.pillPadY + k * L.lh.body + L.lh.body / 2 + L.fs.body * 0.35;
-        out.push(`<text class="dg-pill-text" x="${num(e.pill.textX)}" y="${num(y)}" font-size="${L.fs.body}" font-weight="400" text-anchor="middle">${esc(line)}</text>`);
+        out.push(`<text class="dg-pill-text" x="${num(e.pill.textCentreX)}" y="${num(y)}" font-size="${L.fs.body}" font-weight="400" text-anchor="middle">${esc(line)}</text>`);
       });
       out.push('</g>');
     }

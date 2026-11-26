@@ -11,7 +11,7 @@ const STEP_KINDS = ['attack', 'blocked'];
 const SHARED = {
   padX: 12, minH: 48, lid: 8, zonePad: 12, lane: 10,
   tabPadX: 7, tabPadY: 3, tabGap: 10, tabClear: 10, pillPadX: 8, pillPadY: 3,
-  stepGap: 6, stopGap: 6,
+  badgeTextGap: 6, stopBarGap: 6,
   stub: 14, radius: 10, inset: 14, pitch: 28, crowdingGap: 10, rightOfTab: { at: 0.75, minWidth: 200 },
   detour: { bend: 60, tightBend: 30, crossing: 60, zoneBorder: 40, wrongSide: 80, overlapPerPx: 8 },
 };
@@ -84,8 +84,8 @@ function balance(text, width, size, weight) {
     else lo = mid;
   }
   const even = wrap(text, hi, size, weight);
-  const clean = (ls) => ls.slice(0, -1).filter((line) => /[,;:)/&\u2013\u2014-]$/.test(line)).length;
-  return clean(lines) > clean(even) ? lines : even;
+  const breaksAfterPunctuation = (ls) => ls.slice(0, -1).filter((line) => /[,;:)/&\u2013\u2014-]$/.test(line)).length;
+  return breaksAfterPunctuation(lines) > breaksAfterPunctuation(even) ? lines : even;
 }
 
 const SPEC_KEYS = ['title', 'description', 'grid', 'narrow', 'nodes', 'zones', 'edges'];
@@ -198,7 +198,7 @@ function readCells(rows, nodes, which, fail) {
 export function layoutDiagram(spec, mode) {
   const L = LAYOUTS[mode];
   const where = `${spec.name}, ${mode} layout`;
-  const state = { colExtra: [], rowExtra: [], tabLines: [], tabFixed: [] };
+  const state = { colExtra: [], rowExtra: [], tabLines: [], routeAroundTab: [] };
   let stuck = [];
   for (let pass = 0; pass < 16; pass++) {
     const geom = place(spec, mode, L, state, where);
@@ -209,9 +209,10 @@ export function layoutDiagram(spec, mode) {
       throw new DiagramError(`${where}: no route for edge "${e.from}" -> "${e.to}". Leave an empty grid cell between the nodes, or move them.`);
     }
     const tabs = placeTabs(geom, paths, L, state);
-    if (tabs.request) {
-      state.tabLines[tabs.request.zi] = tabs.request.lines;
-      if (tabs.request.fixed) state.tabFixed[tabs.request.zi] = true;
+    if (tabs.relayout) {
+      const { zi, lines, routeAround } = tabs.relayout;
+      state.tabLines[zi] = lines;
+      state.routeAroundTab[zi] = routeAround;
       continue;
     }
     const pills = placePills(spec, geom, paths, tabs.list, L, where);
@@ -361,7 +362,7 @@ function place(spec, mode, L, state, where) {
     { id: 'frame', x0: -far, y0: H - L.margin, x1: far, y1: far },
   ];
   for (const z of placedZones) {
-    if (state.tabFixed[z.zi]) obstacles.push({ id: `tab-${z.zi}`, ...grown(fixedTab(z, L).rect, 4) });
+    if (state.routeAroundTab[z.zi]) obstacles.push({ id: `tab-${z.zi}`, ...grown(cornerTab(z, L).rect, 4) });
   }
   return {
     W, H, nodes, nodeList, zones: placedZones, xLanes, yLanes, colGaps, rowGaps, obstacles,
@@ -406,7 +407,7 @@ function nodeBlock(node, width, L, where) {
   return { rows, text: y, lid, height: y + 2 * L.padY + lid, align: node.items.length ? 'start' : 'middle' };
 }
 
-function fixedTab(z, L) {
+function cornerTab(z, L) {
   const room = z.rect.x1 - z.rect.x0 - 2 * L.tabInset - 2 * L.tabPadX;
   return tabAt(z, z.rect.x0 + L.tabInset, balance(z.label, room, L.fs.tab, '600'), L);
 }
@@ -422,16 +423,16 @@ function placeTabs(geom, paths, L, state) {
   const segs = paths.flatMap((path) => segments(path.points));
   const list = [];
   for (const z of geom.zones) {
-    if (state.tabFixed[z.zi]) {
-      const tab = fixedTab(z, L);
-      if (tab.lines.length > state.tabLines[z.zi]) return { request: { zi: z.zi, lines: tab.lines.length } };
+    if (state.routeAroundTab[z.zi]) {
+      const tab = cornerTab(z, L);
+      if (tab.lines.length > state.tabLines[z.zi]) return { relayout: { zi: z.zi, lines: tab.lines.length, routeAround: true } };
       list.push(tab);
       continue;
     }
     const x0 = z.rect.x0 + L.tabInset;
     const x1 = z.rect.x1 - L.tabInset;
     const y0 = z.rect.y0 + L.tabInset;
-    const most = Math.min(3, fixedTab(z, L).lines.length + 1);
+    const most = Math.min(3, cornerTab(z, L).lines.length + 1);
     let tab = null;
     for (let n = 1; n <= most && !tab; n++) {
       const y1 = y0 + n * L.lh.tab + 2 * L.tabPadY;
@@ -450,8 +451,8 @@ function placeTabs(geom, paths, L, state) {
         from = Math.max(from, b);
       }
     }
-    if (!tab) return { request: { zi: z.zi, lines: fixedTab(z, L).lines.length, fixed: true } };
-    if (tab.lines.length > (state.tabLines[z.zi] ?? 1)) return { request: { zi: z.zi, lines: tab.lines.length } };
+    if (!tab) return { relayout: { zi: z.zi, lines: cornerTab(z, L).lines.length, routeAround: true } };
+    if (tab.lines.length > (state.tabLines[z.zi] ?? 1)) return { relayout: { zi: z.zi, lines: tab.lines.length, routeAround: false } };
     list.push(tab);
   }
   return { list };
@@ -467,10 +468,10 @@ function stepBadge(step, L) {
 }
 
 function pillShapes(label, L, badge) {
-  const left = badge ? badge.inset + badge.w + L.stepGap : L.pillPadX;
+  const textLeft = badge ? badge.inset + badge.w + L.badgeTextGap : L.pillPadX;
   const shape = (lines) => {
-    const w = Math.ceil(left + Math.max(...lines.map((line) => textWidth(line, L.fs.body, '400'))) + L.pillPadX);
-    return { lines, w, h: lines.length * L.lh.body + 2 * L.pillPadY, textX: left + (w - left - L.pillPadX) / 2 };
+    const w = Math.ceil(textLeft + Math.max(...lines.map((line) => textWidth(line, L.fs.body, '400'))) + L.pillPadX);
+    return { lines, w, h: lines.length * L.lh.body + 2 * L.pillPadY, textCentreOffset: textLeft + (w - textLeft - L.pillPadX) / 2 };
   };
   const shapes = [shape([label])];
   const tokens = words(label);
@@ -499,11 +500,11 @@ function placePills(spec, geom, paths, tabs, L, where) {
   for (const e of spec.edges) {
     if (!e.label && !e.step) continue;
     const badge = e.step ? stepBadge(e.step, L) : null;
-    const near = !e.label;
+    const badgeOnly = !e.label;
     const own = segs[e.i];
     const points = paths[e.i].points;
     const others = segs.flatMap((s, j) => (j === e.i ? [] : s));
-    const shapes = near ? [{ lines: [], w: badge.w, h: badge.h }] : pillShapes(e.label, L, badge);
+    const shapes = badgeOnly ? [{ lines: [], w: badge.w, h: badge.h }] : pillShapes(e.label, L, badge);
     const free = (r, host) =>
       r.x0 >= 2 && r.y0 >= 2 && r.x1 <= geom.W - 2 && r.y1 <= geom.H - 2 &&
       !blocks.some((b) => overlaps(b, r)) &&
@@ -517,17 +518,17 @@ function placePills(spec, geom, paths, tabs, L, where) {
       const head = s.k === 0 ? (e.twoWay ? L.arrow : 0) + 12 : L.radius + 6;
       const tail = s.k === own.length - 1 ? L.arrow + 12 : L.radius + 6;
       return { s, forward, u0: s.lo + (forward ? head : tail), u1: s.hi - (forward ? tail : head) };
-    }).sort((a, b) => (near ? a.s.k - b.s.k : b.s.hi - b.s.lo - (a.s.hi - a.s.lo) || a.s.k - b.s.k));
+    }).sort((a, b) => (badgeOnly ? a.s.k - b.s.k : b.s.hi - b.s.lo - (a.s.hi - a.s.lo) || a.s.k - b.s.k));
     let found = null;
     search: for (const shape of shapes) {
-      for (const mode of near ? ['on'] : ['on', 'right', 'left']) {
+      for (const mode of badgeOnly ? ['on'] : ['on', 'right', 'left']) {
         for (const { s, forward, u0, u1 } of ranges) {
           if (mode !== 'on' && !s.vertical) continue;
           const extent = s.vertical ? shape.h : shape.w;
           if (u1 - u0 < extent) continue;
-          for (const f of near ? FROM_SOURCE : FRACTIONS) {
+          for (const f of badgeOnly ? FROM_SOURCE : FRACTIONS) {
             const t = f * (u1 - u0 - extent);
-            const c = near && !forward ? u1 - extent / 2 - t : u0 + extent / 2 + t;
+            const c = badgeOnly && !forward ? u1 - extent / 2 - t : u0 + extent / 2 + t;
             const x0 = s.vertical ? (mode === 'on' ? s.at - shape.w / 2 : mode === 'right' ? s.at + 6 : s.at - 6 - shape.w) : c - shape.w / 2;
             const y0 = s.vertical ? c - shape.h / 2 : s.at - shape.h / 2;
             const r = { x0: Math.round(x0), y0: Math.round(y0), x1: Math.round(x0) + shape.w, y1: Math.round(y0) + shape.h };
@@ -541,10 +542,10 @@ function placePills(spec, geom, paths, tabs, L, where) {
     }
     if (found) {
       const r = found.rect;
-      if (near) {
+      if (badgeOnly) {
         badges[e.i] = { rect: r };
       } else {
-        list[e.i] = { lines: found.shape.lines, rect: r, textX: r.x0 + found.shape.textX };
+        list[e.i] = { lines: found.shape.lines, rect: r, textCentreX: r.x0 + found.shape.textCentreOffset };
         if (badge) {
           const y0 = (r.y0 + r.y1 - badge.h) / 2;
           badges[e.i] = { rect: { x0: r.x0 + badge.inset, y0, x1: r.x0 + badge.inset + badge.w, y1: y0 + badge.h } };
