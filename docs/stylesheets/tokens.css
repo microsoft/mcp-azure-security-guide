@@ -1,0 +1,246 @@
+/*
+ * Design tokens for the MCP Azure Security Guide.
+ *
+ * One source for color, type, and shape. guide.css and print.css read only these tokens, and
+ * tools/verify/check_contrast.py reads the color values from this file, so a color change is one edit
+ * here plus a passing contrast check.
+ *
+ * Fonts: Geist and Geist Mono 1.9.2, variable woff2 from the npm package "geist"
+ * (https://github.com/vercel/geist-font), files unchanged. SIL Open Font License 1.1: ../assets/fonts/OFL.txt.
+ */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/Geist-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/GeistMono-Variable.woff2") format("woff2");
+}
+
+/* Scheme-independent tokens. Material sets the root font size to 20px (125%), so 1rem = 20px here. */
+:root {
+  --md-text-font: "Geist";
+  --md-code-font: "Geist Mono";
+  --g-font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --g-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale, with px at the 20px root. */
+  --g-text-xs: 0.6rem;     /* 12: badge labels, dates */
+  --g-text-sm: 0.7rem;     /* 14: chips, captions, navigation, eyebrows */
+  --g-text-base: 0.8rem;   /* 16: body */
+  --g-text-lg: 0.9rem;     /* 18: banner summary, hero promise */
+  --g-text-xl: 1rem;       /* 20: h3, card titles */
+  --g-text-2xl: 1.2rem;    /* 24: h2 */
+  --g-text-3xl: 1.6rem;    /* 32: banner title */
+  --g-text-4xl: 2.1rem;    /* 42: hero title */
+  --g-leading: 1.65;
+  --g-leading-tight: 1.2;
+  --g-tracking-tight: -0.015em;
+  --g-tracking-caps: 0.08em;
+
+  --g-radius-sm: 0.3rem;   /* 6 */
+  --g-radius: 0.4rem;      /* 8 */
+  --g-radius-lg: 0.6rem;   /* 12 */
+  --g-radius-pill: 999px;
+  --g-focus-width: 2px;
+  --g-measure: 34rem;      /* 680px of prose, applied only when the column is wider */
+
+  --guide-banner-from: #0f1b3d;
+  --guide-banner-to: #3949ab;
+  --guide-banner-fg: #ffffff;
+  --guide-sherpa: #5eead4;
+}
+
+/* Light scheme. */
+:root,
+[data-md-color-scheme="default"] {
+  color-scheme: light;
+  --guide-bg: #ffffff;
+  --guide-fg: #18181b;
+  --guide-muted: #5b5b66;
+  --guide-border: #e4e4e7;
+  --guide-border-strong: #c4c4cc;
+  --guide-surface: #f4f4f5;
+  --guide-surface-2: #fafafa;
+  --guide-accent: #3949ab;
+  --guide-accent-strong: #283593;
+  --guide-accent-fg: #ffffff;
+  --guide-accent-surface: #eef0fb;
+  --guide-risk: #cf222e;
+  --guide-risk-surface: #ffebe9;
+  --guide-cov-full: #116329;
+  --guide-cov-partial: #7d4e00;
+  --guide-cov-new: #6639ba;
+  --guide-status-ga: #116329;
+  --guide-status-preview: #0550ae;
+  --guide-status-unverified: #59636e;
+  --guide-sherpa-ink: #0f766e;
+  --guide-focus: #3949ab;
+
+  --g-code-bg: #f6f6f8;
+  --g-code-keyword: #6639ba;
+  --g-code-string: #116329;
+  --g-code-function: #0550ae;
+  --g-code-number: #953800;
+  --g-code-special: #a40e26;
+  --g-shadow-sm: 0 1px 2px rgb(9 9 11 / 0.05);
+  --g-shadow-md: 0 10px 28px -12px rgb(15 27 61 / 0.22);
+
+  /* Admonition accents, one per type. Card text stays --guide-fg; the accent marks the edge and icon. */
+  --g-adm-note: #3b5bdb;
+  --g-adm-abstract: #0e7490;
+  --g-adm-info: #0369a1;
+  --g-adm-tip: #0f766e;
+  --g-adm-success: #15803d;
+  --g-adm-question: #7c3aed;
+  --g-adm-warning: #b45309;
+  --g-adm-failure: #be123c;
+  --g-adm-danger: #b91c1c;
+  --g-adm-bug: #be185d;
+  --g-adm-example: #6d28d9;
+  --g-adm-quote: #52525b;
+}
+
+/* Dark scheme. */
+[data-md-color-scheme="slate"] {
+  color-scheme: dark;
+  --guide-bg: #0c0c10;
+  --guide-fg: #e8e8ec;
+  --guide-muted: #a1a1aa;
+  --guide-border: #27272d;
+  --guide-border-strong: #3f3f48;
+  --guide-surface: #16161b;
+  --guide-surface-2: #111115;
+  --guide-accent: #8c9eff;
+  --guide-accent-strong: #b3c0ff;
+  --guide-accent-fg: #0c0c10;
+  --guide-accent-surface: #1a1f3d;
+  --guide-risk: #ff7b72;
+  --guide-risk-surface: #3a1a1d;
+  --guide-cov-full: #3fb950;
+  --guide-cov-partial: #d29922;
+  --guide-cov-new: #bc8cff;
+  --guide-status-ga: #3fb950;
+  --guide-status-preview: #79c0ff;
+  --guide-status-unverified: #9198a1;
+  --guide-sherpa-ink: #5eead4;
+  --guide-focus: #8c9eff;
+
+  --g-code-bg: #141418;
+  --g-code-keyword: #d2a8ff;
+  --g-code-string: #7ee787;
+  --g-code-function: #79c0ff;
+  --g-code-number: #ffa657;
+  --g-code-special: #ff7b72;
+  --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+
+  --g-adm-note: #7c93ff;
+  --g-adm-abstract: #22d3ee;
+  --g-adm-info: #38bdf8;
+  --g-adm-tip: #2dd4bf;
+  --g-adm-success: #4ade80;
+  --g-adm-question: #a78bfa;
+  --g-adm-warning: #fbbf24;
+  --g-adm-failure: #fb7185;
+  --g-adm-danger: #f87171;
+  --g-adm-bug: #f472b6;
+  --g-adm-example: #c4b5fd;
+  --g-adm-quote: #a1a1aa;
+}
+
+/* Material's variables, mapped onto the guide tokens in both schemes (primary and accent are custom). */
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-default-fg-color: var(--guide-fg);
+  --md-default-fg-color--light: var(--guide-muted);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--guide-muted) 70%, var(--guide-bg));
+  --md-default-fg-color--lightest: var(--guide-border);
+  --md-default-bg-color: var(--guide-bg);
+  --md-default-bg-color--light: color-mix(in srgb, var(--guide-bg) 70%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--guide-bg) 30%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--guide-bg) 12%, transparent);
+
+  --md-primary-fg-color: var(--guide-accent);
+  --md-primary-fg-color--light: color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg));
+  --md-primary-fg-color--dark: var(--guide-accent-strong);
+  --md-primary-bg-color: var(--guide-accent-fg);
+  --md-primary-bg-color--light: color-mix(in srgb, var(--guide-accent-fg) 75%, transparent);
+  --md-accent-fg-color: var(--guide-accent-strong);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--guide-accent) 12%, transparent);
+  --md-accent-bg-color: var(--guide-accent-fg);
+  --md-accent-bg-color--light: color-mix(in srgb, var(--guide-accent-fg) 75%, transparent);
+
+  --md-typeset-color: var(--guide-fg);
+  --md-typeset-a-color: var(--guide-accent);
+  --md-typeset-mark-color: color-mix(in srgb, #facc15 45%, transparent);
+  --md-typeset-table-color: var(--guide-border);
+  --md-typeset-table-color--light: var(--guide-surface-2);
+  --md-typeset-kbd-color: var(--guide-surface);
+  --md-typeset-kbd-accent-color: var(--guide-border);
+  --md-typeset-kbd-border-color: var(--guide-border-strong);
+
+  --md-code-fg-color: var(--guide-fg);
+  --md-code-bg-color: var(--g-code-bg);
+  --md-code-bg-color--light: color-mix(in srgb, var(--g-code-bg) 90%, transparent);
+  --md-code-bg-color--lighter: color-mix(in srgb, var(--g-code-bg) 54%, transparent);
+  --md-code-hl-color: var(--guide-accent);
+  --md-code-hl-color--light: color-mix(in srgb, var(--guide-accent) 12%, transparent);
+  --md-code-hl-number-color: var(--g-code-number);
+  --md-code-hl-special-color: var(--g-code-special);
+  --md-code-hl-function-color: var(--g-code-function);
+  --md-code-hl-constant-color: var(--g-code-number);
+  --md-code-hl-keyword-color: var(--g-code-keyword);
+  --md-code-hl-string-color: var(--g-code-string);
+  --md-code-hl-name-color: var(--guide-fg);
+  --md-code-hl-operator-color: var(--guide-muted);
+  --md-code-hl-punctuation-color: var(--guide-muted);
+  --md-code-hl-comment-color: var(--guide-muted);
+  --md-code-hl-generic-color: var(--guide-muted);
+  --md-code-hl-variable-color: var(--guide-fg);
+
+  --md-admonition-fg-color: var(--guide-fg);
+  --md-admonition-bg-color: var(--guide-bg);
+  --md-warning-fg-color: var(--guide-fg);
+  --md-warning-bg-color: color-mix(in srgb, var(--g-adm-warning) 14%, var(--guide-bg));
+
+  --md-footer-fg-color: var(--guide-fg);
+  --md-footer-fg-color--light: var(--guide-muted);
+  --md-footer-fg-color--lighter: var(--guide-muted);
+  --md-footer-bg-color: var(--guide-bg);
+  --md-footer-bg-color--dark: var(--guide-bg);
+
+  --md-shadow-z1: var(--g-shadow-sm);
+  --md-shadow-z2: var(--g-shadow-md);
+  --md-shadow-z3: var(--g-shadow-md);
+
+  /* Diagram variables (tools/diagrams/README.md), set from the tokens so inline SVGs follow the scheme. */
+  --dg-font: var(--g-font-sans);
+  --dg-fg: var(--guide-fg);
+  --dg-muted: var(--guide-muted);
+  --dg-line: color-mix(in srgb, var(--guide-fg) 52%, var(--guide-bg));
+  --dg-surface: var(--guide-bg);
+  --dg-chip: var(--guide-surface);
+  --dg-zone: color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg));
+  --dg-zone-line: color-mix(in srgb, var(--guide-fg) 50%, var(--guide-bg));
+  --dg-accent: var(--guide-accent);
+  --dg-accent-surface: var(--guide-accent-surface);
+  --dg-risk: var(--guide-risk);
+  --dg-risk-surface: var(--guide-risk-surface);
+  --dg-risk-strong: var(--guide-risk);
+  --dg-on-risk: #ffffff;
+}
+
+/* A dark-scheme risk color is too light under a white step numeral, so step circles use a deeper red. */
+[data-md-color-scheme="slate"] {
+  --dg-risk-strong: #da3633;
+}
