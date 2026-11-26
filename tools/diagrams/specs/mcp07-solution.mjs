@@ -23,9 +23,9 @@ export default {
   zones: [{ label: 'Private network', nodes: ['hr', 'finance'] }],
   edges: [
     { from: 'client', to: 'entra', label: 'Request HR token' },
-    { from: 'entra', to: 'client', label: 'JWT with HR audience' },
+    { from: 'entra', to: 'client', label: 'Token with HR audience' },
     { from: 'client', to: 'apim', label: 'Call with HR token' },
     { from: 'apim', to: 'hr', label: 'Audience validated' },
-    { from: 'apim', to: 'finance', label: 'Audience mismatch', kind: 'control' },
+    { from: 'apim', to: 'finance', label: 'Audience mismatch', kind: 'blocked' },
   ],
 };

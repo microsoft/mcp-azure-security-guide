@@ -1,6 +1,6 @@
 export default {
   title: 'Undetected data exfiltration from an unmonitored MCP server',
-  description: 'Step 1: an attacker with compromised credentials invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot scope the breach.',
+  description: 'Step 1: an attacker with a compromised token invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot measure the scope of the breach.',
   grid: `
     attacker  mcp    data
     sec       blind  exfil

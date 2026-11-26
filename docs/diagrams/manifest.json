@@ -157,21 +157,21 @@
   },
   "mcp07-attack": {
     "title": "Cross-server token replay without audience validation",
-    "description": "Microsoft Entra ID issues a valid token for the HR MCP server. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
+    "description": "Microsoft Entra ID issues a valid token for the HR MCP server to an HR user. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
     "wide": {
-      "width": 808,
-      "height": 313
+      "width": 799,
+      "height": 434
     },
     "narrow": {
       "width": 360,
-      "height": 577
+      "height": 760
     }
   },
   "mcp07-solution": {
     "title": "Token audience validation at the MCP gateway",
     "description": "An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the request with that token to Azure API Management. Azure API Management validates the audience claim and forwards the call to the HR MCP server inside a private network. When a caller sends the HR token to the Finance MCP server, Azure API Management blocks the request because the audience claim does not match.",
     "wide": {
-      "width": 686,
+      "width": 697,
       "height": 301
     },
     "narrow": {
@@ -181,7 +181,7 @@
   },
   "mcp08-attack": {
     "title": "Undetected data exfiltration from an unmonitored MCP server",
-    "description": "Step 1: an attacker with compromised credentials invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot scope the breach.",
+    "description": "Step 1: an attacker with a compromised token invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot measure the scope of the breach.",
     "wide": {
       "width": 798,
       "height": 283
@@ -193,14 +193,14 @@
   },
   "mcp08-solution": {
     "title": "Correlated MCP telemetry, immutable storage, and SIEM detection on Azure",
-    "description": "An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage WORM and feeds alerts and Kusto queries to Microsoft Sentinel and Microsoft Defender XDR.",
+    "description": "An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, Azure API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Defender for Cloud alerts reach Microsoft Defender XDR.",
     "wide": {
       "width": 800,
-      "height": 536
+      "height": 629
     },
     "narrow": {
       "width": 360,
-      "height": 907
+      "height": 939
     }
   },
   "mcp09-attack": {
