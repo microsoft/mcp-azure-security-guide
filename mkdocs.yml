@@ -77,6 +77,15 @@ nav:
 plugins:
   - search
   - glightbox
+  - redirects
+  - git-revision-date-localized:
+      type: date
+      # Plugin 1.7.0 aborts a strict build on a page with no commits when creation dates
+      # are on (fixed in 1.7.2, which the package feed does not serve yet). CI builds
+      # only committed pages, so creation dates run there and not in local builds.
+      enable_creation_date: !ENV [CI, false]
+      fallback_to_build_date: true
+      strict: false
 
 extra:
   analytics:
