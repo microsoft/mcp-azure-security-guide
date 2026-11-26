@@ -49,7 +49,7 @@ A client feature that lets a server request input from the user. In MCP specific
 
 ## Enterprise-Managed Authorization (EMA)
 
-A Stable MCP extension that connects an enterprise identity provider to an MCP server's authorization server through an Identity Assertion JWT Authorization Grant (ID-JAG). Microsoft Entra ID support for issuing ID-JAGs is not yet verified [[status:entra-ema-id-jag]]. No Microsoft documentation confirms it. See [Identity and governance](adoption/enterprise/identity-and-governance.md) and [Extensions governance](adoption/extensions-governance.md).
+A Stable MCP extension that connects an enterprise identity provider to an MCP server's authorization server through an Identity Assertion JWT Authorization Grant (ID-JAG). No Microsoft documentation confirms that Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md) and [Extensions governance](adoption/extensions-governance.md).
 
 ## Extension stages
 
@@ -57,15 +57,15 @@ Three lifecycle maturity levels for optional MCP extensions advertised in the `e
 
 ## Identity Assertion JWT Authorization Grant (ID-JAG)
 
-A JWT that the enterprise identity provider issues through RFC 8693 token exchange. The MCP client presents it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. ID-JAG is an IETF Internet-Draft. Microsoft Entra ID support for issuing ID-JAGs is not yet verified [[status:entra-ema-id-jag]]. No Microsoft documentation confirms it. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
+A JWT that the enterprise identity provider issues through RFC 8693 token exchange. The MCP client presents it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. ID-JAG is an IETF Internet-Draft, and no Microsoft documentation confirms that Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
 
 ## MCP client
 
-The protocol client inside an MCP host that maintains a connection to an MCP server, runs OAuth flows, and forwards tool calls and results. See [When to use MCP](adoption/when-to-use-mcp.md).
+The protocol client inside an MCP host that maintains a connection to an MCP server, runs OAuth flows, and forwards tool calls and results. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## MCP host
 
-The AI application or IDE that runs the language model, manages one or more MCP clients, and enforces user consent and tool risk gating. See [When to use MCP](adoption/when-to-use-mcp.md).
+The AI application or IDE that coordinates the language model, manages one or more MCP clients, and enforces user consent. See [MCP03: Tool Poisoning](mcp/mcp03-tool-poisoning.md).
 
 ## MCP Secure (MCPS)
 
@@ -73,11 +73,11 @@ An open-source cryptographic envelope around JSON-RPC listed as an OWASP recomme
 
 ## MCP server
 
-The service or local process that exposes tools, resources, and prompts over MCP and enforces per-request authentication, authorization, and input validation. See [Deployment architecture](adoption/deployment-architecture.md).
+The local process or remote service that exposes tools, resources, and prompts over MCP. Remote MCP servers authenticate and authorize every request. See [Deployment architecture](adoption/deployment-architecture.md).
 
 ## Mix-up attack
 
-An OAuth attack in which a compromised or malicious authorization server tricks an MCP client into sending an authorization code issued by an honest authorization server to the wrong token endpoint. MCP specification 2026-07-28 mitigates mix-up attacks with RFC 9207 issuer (`iss`) validation and issuer-bound client credentials. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth attack in which a compromised or malicious authorization server tricks an MCP client into sending an authorization code issued by an honest authorization server to the wrong token endpoint. MCP specification 2026-07-28 mitigates mix-up attacks with RFC 9207 issuer (`iss`) validation and issuer-bound client credentials. Clients must validate any `iss` parameter present in the response and reject responses missing `iss` when the authorization server advertises `authorization_response_iss_parameter_supported: true`. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Multi Round-Trip Requests (MRTR)
 
@@ -137,7 +137,7 @@ Immutable storage that prevents audit logs from being modified or deleted after 
 
 ## Azure service abbreviations
 
-This guide uses full Azure product names in prose instead of informal abbreviations. Use this table to match common shorthand to the canonical names in the [OWASP MCP Top 10 service catalog](mcp/index.md):
+This guide uses full Azure product names in prose instead of informal abbreviations. Use this table to match common shorthand to the canonical names in [Azure services](mcp/azure-services.md):
 
 | Abbreviation | Canonical name in this guide |
 |---|---|
