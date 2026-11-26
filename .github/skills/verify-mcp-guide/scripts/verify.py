@@ -33,13 +33,14 @@ from playwright.sync_api import Error as PlaywrightError  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 import journeys  # noqa: E402
+import siteserver  # noqa: E402
 from conftest import new_tab  # noqa: E402
 
 EVIDENCE = REPO / "test-results" / "verify"
 INSTANCES = REPO / "test-results" / "verify-instances"
 # Everything the build reads from the checkout. A change to any of them after launch makes the instance stale.
 SOURCES = ("mkdocs.yml", "requirements-docs.txt", "docs", "overrides", "hooks", "schema")
-READY = re.compile(r"ready on (http://\S+)")
+READY = re.compile(re.escape(siteserver.LIGHTHOUSE_READY_TEXT) + r" (http://\S+)")
 BREAKAWAY_FROM_JOB = 0x01000000
 
 
