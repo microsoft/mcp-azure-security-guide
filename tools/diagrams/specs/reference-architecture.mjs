@@ -1,8 +1,8 @@
-// Redraw of the original reference architecture image in docs/diagrams.
-// Every label matches that image word for word.
+// Reference architecture for Model Context Protocol (MCP) servers on Microsoft Azure.
 export default {
   title: 'Reference architecture for MCP servers on Azure',
-  description: '',
+  description:
+    'Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents authenticate with Microsoft Entra ID using OAuth 2.1 and RFC 8707 resource indicators to obtain an access token, then send requests to Azure API Management. API Management validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.',
   grid: `
     entra   .       .       kv
     users   apim    mcp     data
@@ -20,25 +20,26 @@ export default {
     .   telem   telem
   `,
   nodes: [
-    { id: 'entra', label: 'Azure Entra ID', sublabel: ['OAuth 2.1', 'Resource Indicators'], role: 'control' },
-    { id: 'users', label: 'Users / Agents', sublabel: '(Humans, IDEs, AI Agents)', role: 'actor' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: ['OAuth 2.1', 'RFC 8707 resource indicators'], role: 'control' },
+    { id: 'users', label: 'Users and agents', sublabel: 'Humans, IDEs, AI agents', role: 'actor' },
     {
       id: 'apim',
-      label: 'API Management (MCP Gateway)',
-      items: ['JWT validation', 'Audience enforcement', 'Rate limiting', 'Policy enforcement'],
+      label: 'Azure API Management',
+      sublabel: 'MCP gateway',
+      items: ['JWT validation', 'Audience validation', 'Rate limiting', 'Policy enforcement'],
       role: 'control',
     },
-    { id: 'mcp', label: 'MCP Servers', items: ['Managed Identity', 'Tool execution', 'Context handling'] },
+    { id: 'mcp', label: 'MCP servers', items: ['Managed identities', 'Tool execution', 'Context handling'] },
     { id: 'kv', label: 'Azure Key Vault', role: 'data' },
-    { id: 'data', label: 'Data & Dependencies', sublabel: '(Cosmos DB, Redis, Storage, Internal APIs)', role: 'data' },
-    { id: 'egress', label: 'Egress Controls', sublabel: ['(Firewall / NAT', 'Allow-listed destinations)'], role: 'control' },
-    { id: 'telem', label: 'Centralized Telemetry', sublabel: '(Log Analytics, App Insights, Sentinel)' },
+    { id: 'data', label: 'Data and dependencies', sublabel: 'Cosmos DB, Redis, Storage, internal APIs', role: 'data' },
+    { id: 'egress', label: 'Egress controls', sublabel: ['Azure Firewall and NAT', 'Allowlisted destinations'], role: 'control' },
+    { id: 'telem', label: 'Centralized telemetry', sublabel: 'Log Analytics, Application Insights, Microsoft Sentinel' },
   ],
   zones: [
-    { label: 'Identity Plane (Cross-cutting)', nodes: ['entra'] },
-    { label: 'Client & Access Plane', nodes: ['apim'] },
-    { label: 'Private Execution Plane (VNET / Private Endpoints)', nodes: ['mcp', 'kv', 'data', 'egress'] },
-    { label: 'Observability & Detection Plane (Cross-cutting)', nodes: ['telem'] },
+    { label: 'Identity plane', nodes: ['entra'] },
+    { label: 'Client and access plane', nodes: ['apim'] },
+    { label: 'Private execution plane (virtual network and private endpoints)', nodes: ['mcp', 'kv', 'data', 'egress'] },
+    { label: 'Observability and detection plane', nodes: ['telem'] },
   ],
   edges: [
     { from: 'users', to: 'apim' },
@@ -47,7 +48,7 @@ export default {
     { from: 'mcp', to: 'data' },
     { from: 'mcp', to: 'egress' },
     { from: 'entra', to: 'apim', label: 'Authorization', kind: 'control' },
-    { from: 'users', to: 'entra', label: 'Auth Token', kind: 'control', twoWay: true },
+    { from: 'users', to: 'entra', label: 'Access token', kind: 'control', twoWay: true },
     { from: 'apim', to: 'telem', kind: 'telemetry' },
     { from: 'mcp', to: 'telem', kind: 'telemetry' },
   ],

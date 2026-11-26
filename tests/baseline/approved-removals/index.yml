@@ -2,3 +2,225 @@
 - page: /
   sentence: "Aligned with the MCP Specification 2025-11-25 | OWASP MCP Top 10"
   reason: "outdated: the guide now aligns with MCP specification 2026-07-28 and names the OWASP MCP Top 10 2025 edition (spec.md rows 15-16, owasp.md row 1.1)"
+
+# Home page rehaul (UX plan 5.2, voice.md, architecture.md)
+- page: /
+  sentence: "This guide provides comprehensive security and adoption guidance for implementing the Model Context Protocol (MCP) on Microsoft Azure."
+  reason: "rewritten: condensed into the hero promise on docs/index.md per voice.md Section 8"
+- page: /
+  sentence: "It combines the OWASP MCP Top 10 security framework with practical Azure implementation patterns, migration strategies, and lessons learned from enterprise deployments."
+  reason: "rewritten: condensed into the hero promise and band intros on docs/index.md"
+- page: /
+  sentence: "Whether you're evaluating MCP, migrating existing APIs, or scaling to production, you'll find actionable guidance for building secure, governed MCP systems on Azure."
+  reason: "cut: promotional opener replaced by role-based path cards on docs/index.md (UX plan 5.2)"
+- page: /
+  sentence: "What is the Model Context Protocol (MCP)?"
+  reason: "rewritten: removed from home page to meet length budget; anchor redirects to adoption/when-to-use-mcp.md via moved_anchors.yml"
+- page: /
+  sentence: "Before diving into security, let's understand what we're protecting."
+  reason: "cut: filler transition removed during home page five-band rehaul (UX plan 5.2)"
+- page: /
+  sentence: "The Model Context Protocol (MCP) is a standardized way for AI assistants (like VS Code, Claude, ChatGPT, or custom AI agents) to connect to tools and data sources."
+  reason: "rewritten: introductory MCP overview moved out of home page; anchor redirects to adoption/when-to-use-mcp.md"
+- page: /
+  sentence: "Think of MCP as a translator that lets AI systems and applications talk to databases, APIs, file systems, and other services in a consistent, predictable way."
+  reason: "cut: folksy analogy removed per voice.md Section 1 and unslop rule 32"
+- page: /
+  sentence: "A Simple Example"
+  reason: "cut: introductory analogy box removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "Imagine you ask an assistant: \"Create a customer-ready summary of this incident.\""
+  reason: "cut: introductory example removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "With MCP, the assistant doesn't need built-in knowledge of your systems."
+  reason: "cut: introductory example removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "Instead, it discovers and invokes a set of MCP servers: one to retrieve incident logs, another to pull the related ticket, and a third to generate a formatted summary."
+  reason: "cut: introductory example removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "Each capability is exposed as a discrete, governed tool with a clear contract."
+  reason: "cut: introductory example removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "The assistant decides when to use a tool, but the tool strictly controls what it can do."
+  reason: "cut: introductory example removed from home page to meet five-band length budget (UX plan 5.2)"
+- page: /
+  sentence: "Think of it like: MCP is like a professional interpreter at a business meeting."
+  reason: "cut: Think-of-it-like analogy prohibited by voice.md Section 7"
+- page: /
+  sentence: "The interpreter (MCP) knows exactly how to translate requests between the executive (AI) and the various department heads (databases, APIs, tools), ensuring everyone communicates clearly and securely."
+  reason: "cut: Think-of-it-like analogy prohibited by voice.md Section 7"
+- page: /
+  sentence: "Why Security Matters"
+  reason: "rewritten: removed from home page to meet length budget; anchor redirects to mcp/index.md via moved_anchors.yml"
+- page: /
+  sentence: "MCP servers often have access to sensitive resources: customer data, internal documents, financial systems, and more."
+  reason: "cut: generic motivation removed from home page; concrete risks are linked directly via the Top 10 grid"
+- page: /
+  sentence: "A compromised MCP server could leak confidential information, execute unauthorized commands, or provide attackers with a backdoor into your organization."
+  reason: "cut: generic motivation removed from home page; concrete risks are linked directly via the Top 10 grid"
+- page: /
+  sentence: "This guide covers the OWASP MCP Top 10 - the ten most critical security risks for MCP implementations and shows how to address each one using Azure services."
+  reason: "rewritten: replaced by the hero promise and Top 10 band intro on docs/index.md"
+- page: /
+  sentence: "Minimum Safe Baseline for New MCP Deployments"
+  reason: "rewritten: converted to sentence-case heading 'Minimum safe baseline for new MCP deployments' on docs/index.md (same slug) per voice.md Section 6"
+- page: /
+  sentence: "If you're new to MCP, start with these defaults before exposing any high-impact tools:"
+  reason: "rewritten: baseline checklist moved to docs/start/baseline.md"
+- page: /
+  sentence: "Start read-only: Prove the design with retrieval and reporting scenarios before enabling write, delete, or execution paths."
+  reason: "rewritten: moved as an imperative checklist item under '1. Start read-only' on docs/start/baseline.md"
+- page: /
+  sentence: "Treat tool outputs and retrieved resources as untrusted input: MCP resources, tool descriptions, and tool outputs should inform the model, not silently override the user's original goal."
+  reason: "rewritten: moved as an imperative checklist item under '3. Treat tool metadata and outputs as untrusted' on docs/start/baseline.md"
+- page: /
+  sentence: "Use strong identity with least privilege: Prefer Microsoft Entra ID, managed identities, short-lived scoped tokens, and per-server audience validation over shared secrets or long-lived credentials."
+  reason: "rewritten: moved as imperative checklist items under '2. Enforce identity and least privilege' on docs/start/baseline.md"
+- page: /
+  sentence: "Allow only approved servers and destinations: Pin approved server versions, maintain an internal allowlist, and restrict egress to known destinations."
+  reason: "rewritten: moved as imperative checklist items under '4. Restrict servers, network paths, and egress' on docs/start/baseline.md"
+- page: /
+  sentence: "Require approval for high-impact actions: Route destructive, privileged, or externally visible operations through policy checks and, where appropriate, human approval."
+  reason: "rewritten: moved as imperative checklist items under '5. Require approval for high-impact actions' on docs/start/baseline.md"
+- page: /
+  sentence: "Log the full decision path: Capture authentication decisions, tool invocations, context access, and approval outcomes so incidents can be investigated quickly."
+  reason: "rewritten: moved as imperative checklist items under '6. Log the full decision path' on docs/start/baseline.md"
+- page: /
+  sentence: "Reference Architecture"
+  reason: "rewritten: removed from home page to meet length budget; diagram spec updated in tools/diagrams/specs/reference-architecture.mjs and anchor redirects to mcp/index.md"
+- page: /
+  sentence: "The diagram above illustrates a high-level reference architecture for deploying MCP servers securely on Azure."
+  reason: "rewritten: replaced by the diagram text description in tools/diagrams/specs/reference-architecture.mjs"
+- page: /
+  sentence: "It highlights the primary trust boundaries and security layers involved in an MCP system, from identity and gateway enforcement to private execution, data access, and centralized telemetry."
+  reason: "rewritten: replaced by the diagram text description in tools/diagrams/specs/reference-architecture.mjs"
+- page: /
+  sentence: "This architecture is intentionally layered."
+  reason: "rewritten: captured in the diagram text description in tools/diagrams/specs/reference-architecture.mjs"
+- page: /
+  sentence: "No single control is assumed to be sufficient on its own."
+  reason: "cut: generic defense-in-depth filler removed during home page five-band rehaul"
+- page: /
+  sentence: "Instead, security is achieved through defense-in-depth by combining strong identity and authorization, network isolation, controlled execution environments, and continuous monitoring and governance."
+  reason: "rewritten: replaced by the concrete planes in tools/diagrams/specs/reference-architecture.mjs and docs/start/baseline.md"
+- page: /
+  sentence: "Each risk described in the following sections maps to one or more components of this architecture."
+  reason: "cut: transitional sentence removed when Reference Architecture moved off the home page"
+- page: /
+  sentence: "Azure Implementation Coverage"
+  reason: "rewritten: converted to sentence-case heading 'Azure implementation coverage' on docs/index.md (same slug) per voice.md Section 6"
+- page: /
+  sentence: "This guide provides Azure implementation guidance across three areas:"
+  reason: "rewritten: replaced by link to the data-driven coverage method on mcp/index.md"
+- page: /
+  sentence: "Coverage"
+  reason: "rewritten: static coverage table replaced by data-driven risk grid on docs/index.md and coverage legend on mcp/index.md"
+- page: /
+  sentence: "Meaning"
+  reason: "rewritten: static coverage table replaced by data-driven risk grid on docs/index.md and coverage legend on mcp/index.md"
+- page: /
+  sentence: "Which Risks"
+  reason: "rewritten: static coverage table replaced by data-driven risk grid on docs/index.md and coverage legend on mcp/index.md"
+- page: /
+  sentence: "FULL"
+  reason: "outdated: hardcoded uppercase coverage labels are prohibited by voice.md Section 7 and rendered from docs/data/risks.yml"
+- page: /
+  sentence: "Production-ready Azure services available"
+  reason: "rewritten: coverage definitions now live in docs/data/risks.yml"
+- page: /
+  sentence: "MCP01 (Token Mismanagement and Secret Exposure), MCP05 (Command Injection & Execution), MCP06 (Intent Flow Subversion), MCP07 (Insufficient Authentication & Authorization), MCP08 (Lack of Audit & Telemetry)"
+  reason: "rewritten: risk coverage assignments now render from docs/data/risks.yml in the risk grid and matrix"
+- page: /
+  sentence: "PARTIAL"
+  reason: "outdated: hardcoded uppercase coverage labels are prohibited by voice.md Section 7 and rendered from docs/data/risks.yml"
+- page: /
+  sentence: "Core services available with custom work needed"
+  reason: "rewritten: coverage definitions now live in docs/data/risks.yml"
+- page: /
+  sentence: "MCP02 (Privilege Escalation via Scope Creep), MCP10 (Context Injection & Over-Sharing)"
+  reason: "rewritten: risk coverage assignments now render from docs/data/risks.yml in the risk grid and matrix"
+- page: /
+  sentence: "NEW"
+  reason: "outdated: hardcoded uppercase coverage labels are prohibited by voice.md Section 7 and rendered from docs/data/risks.yml"
+- page: /
+  sentence: "Emerging patterns and custom solutions needed"
+  reason: "rewritten: coverage definitions now live in docs/data/risks.yml"
+- page: /
+  sentence: "MCP03 (Tool Poisoning), MCP04 (Software Supply Chain Attacks & Dependency Tampering), MCP09 (Shadow MCP Servers)"
+  reason: "rewritten: risk coverage assignments now render from docs/data/risks.yml in the risk grid and matrix"
+- page: /
+  sentence: "MCP Adoption Strategy"
+  reason: "rewritten: converted to sentence-case heading 'MCP adoption strategy' on docs/index.md (same slug) per voice.md Section 6"
+- page: /
+  sentence: "Understanding when and how to adopt MCP helps you make informed architectural decisions before implementing security controls:"
+  reason: "rewritten: replaced by concise intro above the journey strip on docs/index.md"
+- page: /
+  sentence: "When to Use MCP: Decision framework for determining when MCP adds value vs. when traditional APIs are more appropriate"
+  reason: "rewritten: replaced by the data-driven journey strip on docs/index.md and adoption/index.md"
+- page: /
+  sentence: "Migration Guidance: Practical patterns for wrapping existing APIs and transitioning to MCP"
+  reason: "rewritten: replaced by the data-driven journey strip on docs/index.md and adoption/index.md"
+- page: /
+  sentence: "Development Best Practices: Practical design, schema, and testing guidance for building MCP servers that agents can use safely"
+  reason: "rewritten: replaced by the data-driven journey strip on docs/index.md and adoption/index.md"
+- page: /
+  sentence: "Deployment Patterns: Recommended Azure deployment patterns for remote MCP servers, gateways, and production controls"
+  reason: "rewritten: replaced by the data-driven journey strip on docs/index.md and adoption/index.md"
+- page: /
+  sentence: "Enterprise Patterns & Lessons Learned: Real-world adoption patterns, common mistakes, and proven strategies from organizations deploying MCP at scale"
+  reason: "rewritten: replaced by the data-driven journey strip on docs/index.md and adoption/index.md"
+- page: /
+  sentence: "The ten most critical security risks for MCP implementations, with Azure-specific mitigation guidance for each:"
+  reason: "rewritten: replaced by the Top 10 band intro above the risk grid on docs/index.md"
+- page: /
+  sentence: "MCP01: Token Mismanagement and Secret Exposure"
+  reason: "rewritten: rendered as a data-driven card in <!-- guide:risk-grid --> from docs/data/risks.yml"
+- page: /
+  sentence: "MCP08: Lack of Audit & Telemetry"
+  reason: "rewritten: rendered as a data-driven card in <!-- guide:risk-grid --> from docs/data/risks.yml without ampersand per voice.md Section 5"
+- page: /
+  sentence: "Putting It All Together"
+  reason: "rewritten: removed from home page to meet five-band length budget; anchor redirects to start/baseline.md via moved_anchors.yml"
+- page: /
+  sentence: "Securing MCP deployments is not a one-time task; it's an ongoing engineering practice."
+  reason: "cut: generic conclusion removed per unslop rule 25 and UX plan 5.2 home page length budget"
+- page: /
+  sentence: "As the MCP specification evolves and new attack patterns emerge, these controls should be revisited and reinforced regularly."
+  reason: "cut: generic conclusion removed per unslop rule 25; specification changes are tracked on docs/whats-new.md"
+- page: /
+  sentence: "Effective MCP security is built on defense in depth: overlapping layers of protection designed so that when one control fails, others limit impact and preserve trust."
+  reason: "cut: generic conclusion removed per unslop rule 25; concrete controls live in docs/start/baseline.md"
+- page: /
+  sentence: "Network isolation plays a foundational role in this model."
+  reason: "rewritten: concrete network isolation steps live in section 4 of docs/start/baseline.md"
+- page: /
+  sentence: "It is the security layer that continues to work even when assumptions break, especially when authentication is bypassed, tokens are stolen, prompts are compromised, or bugs slip into production."
+  reason: "cut: generic closing prose removed during home page five-band rehaul"
+- page: /
+  sentence: "Properly segmented VNets, Private Endpoints, and strict network policies ensure that compromised components remain unreachable from outside the trusted boundary."
+  reason: "rewritten: replaced by concrete virtual network, private endpoint, and Azure Firewall steps in docs/start/baseline.md (voice.md Section 4)"
+- page: /
+  sentence: "Security and usability are not opposing goals."
+  reason: "cut: generic closing aphorism removed per unslop rule 25"
+- page: /
+  sentence: "Well-designed MCP security with clear identity boundaries, strong isolation, comprehensive telemetry, and automated guardrails, results in systems that are easier to operate, easier to audit, and easier to evolve safely."
+  reason: "cut: generic closing prose removed per unslop rule 25 and UX plan 5.2"
+- page: /
+  sentence: "The same controls that protect against attackers also reduce operational risk and improve reliability."
+  reason: "cut: generic closing prose removed per unslop rule 25 and UX plan 5.2"
+- page: /
+  sentence: "In MCP systems, trust is built through architecture."
+  reason: "cut: generic closing aphorism removed per unslop rule 25"
+- page: /
+  sentence: "When security is treated as a first-class design constraint rather than an afterthought, MCP deployments can scale with confidence across teams, tenants, and time."
+  reason: "cut: generic closing prose removed per unslop rule 25 and UX plan 5.2"
+- page: /
+  sentence: "This guide was created and maintained by:"
+  reason: "rewritten: tightened to 'This guide is maintained by:' on docs/index.md"
+- page: /
+  sentence: "David Barkol - Author"
+  reason: "rewritten: reformatted to 'David Barkol, author' on docs/index.md without hyphen-as-dash per unslop rule 13"
+- page: /
+  sentence: "Jitesh Thakur - Co-author"
+  reason: "rewritten: reformatted to 'Jitesh Thakur, co-author' on docs/index.md without hyphen-as-dash per unslop rule 13"
+
