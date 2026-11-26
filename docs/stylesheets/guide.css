@@ -203,7 +203,7 @@ body {
 /* ---------------------------------------------------------------- Layout */
 
 .md-grid {
-  max-width: 64rem;
+  max-width: 76rem;
 }
 
 .md-main__inner {
@@ -226,14 +226,14 @@ body {
   }
 }
 
-/* Prose keeps a readable measure when the column is wide (pages without a table of contents, large
-   screens). Figures, tables, grids, banners, and code use the full column. */
+/* Prose keeps a reading measure of about 72 characters once the column is wider than that. Headings,
+   figures, tables, code, cards, and grids use the whole column, so diagrams get more width than text. */
 .md-content__inner {
   container: g-content / inline-size;
 }
 
-@container g-content (min-width: 46rem) {
-  .md-typeset > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, dl, blockquote, h2, h3, h4, h5, h6, .admonition, details, .tabbed-set, .g-journey, .g-handson, .g-next) {
+@container g-content (min-width: 38rem) {
+  .md-typeset > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, blockquote, .admonition, details, .g-journey, .g-handson, .g-next) {
     max-width: var(--g-measure);
   }
 }
@@ -2213,14 +2213,27 @@ body {
   mask: var(--g-icon-external) center / contain no-repeat;
 }
 
-/* Below this figure width the wide layout's smallest text drops under about 11px for a typical
-   800-unit diagram, so the narrow layout takes over (measured in site_check.py diagrams). */
-@container g-figure (max-width: 34rem) {
+/* The figure switches to the narrow SVG below 35rem (700px) of drawing width. Measured: an 800-unit wide
+   layout keeps its smallest text (13 units) at 11.4px or more above that width, and the narrow layout
+   draws 15-unit text at 15px from 360px up. */
+@container g-figure (max-width: 35rem) {
   .md-typeset .g-diagram__art--wide {
     display: none;
   }
 
   .md-typeset .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+/* Wide layouts of 900 to 1299 units (matched on the width attribute) need 42rem before their smallest
+   text reaches about 11px, so they switch earlier; at 1280 they would otherwise draw 9 to 10px text. */
+@container g-figure (max-width: 42rem) {
+  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) {
+    display: none;
+  }
+
+  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow {
     display: block;
   }
 }
