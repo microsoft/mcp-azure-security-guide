@@ -410,7 +410,11 @@ body {
   font-size: var(--g-text-xs);
 }
 
+/* The bar's clip-path makes it a stacking context painted above Material's floated close button, so the
+   button needs its own layer to receive clicks. */
 .md-banner__button {
+  position: relative;
+  z-index: 1;
   color: #ffffff;
 }
 
