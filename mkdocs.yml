@@ -126,6 +126,9 @@ plugins:
 hooks:
   - hooks/guide.py
 
+extra_css:
+  - stylesheets/tokens.css
+
 extra:
   guide_site:
     # The specification bar at the top of every page shows these.
