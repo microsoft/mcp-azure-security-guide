@@ -298,7 +298,7 @@ AppTraces
 
 When an alert indicates intent flow subversion, run these containment steps in order:
 
-1. Pause the affected workflow, invalidate opaque state handles, and revoke active sessions or credentials for the impacted user or agent identity.
+1. Pause the affected workflow and invalidate opaque state handles. For a compromised user, revoke sign-in sessions with Microsoft Graph `revokeSignInSessions` or PowerShell `Revoke-MgUserSignInSession`. For a compromised service principal or agent identity, disable it (`accountEnabled=false`) and rotate or remove its credentials. Revocation stops new tokens, while already issued access tokens keep working until they expire, about an hour by default. Because Continuous Access Evaluation revocation events are not documented for custom APIs, assume an issued access token still works at your MCP server until expiry.
 2. Add the misused tool to the [[svc:ai-gateway]] `blockList` and block any unauthorized external destination in [[svc:azure-firewall]].
 3. Correlate [[svc:app-insights]] and [[svc:sentinel]] tool-call logs by W3C `traceparent`, and match [[svc:defender-xdr]] alerts to them by time window, user, and resource to list every tool call executed after the poisoned read.
 4. Remove or sanitize the poisoned source content, rotate any credentials exposed to the model context, and verify [[risk:MCP08]] audit logs before resuming normal operations.
