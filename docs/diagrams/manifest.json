@@ -241,14 +241,14 @@
   },
   "reference-architecture": {
     "title": "Reference architecture for MCP servers on Azure",
-    "description": "Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents authenticate with Microsoft Entra ID using OAuth 2.1 and RFC 8707 resource indicators to obtain an access token, then send requests to Azure API Management. API Management validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.",
+    "description": "Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents send the RFC 8707 resource parameter when requesting access tokens from Microsoft Entra ID, then send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.",
     "wide": {
       "width": 800,
       "height": 771
     },
     "narrow": {
       "width": 360,
-      "height": 1333
+      "height": 1314
     }
   }
 }

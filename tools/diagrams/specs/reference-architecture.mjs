@@ -2,7 +2,7 @@
 export default {
   title: 'Reference architecture for MCP servers on Azure',
   description:
-    'Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents authenticate with Microsoft Entra ID using OAuth 2.1 and RFC 8707 resource indicators to obtain an access token, then send requests to Azure API Management. API Management validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.',
+    'Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents send the RFC 8707 resource parameter when requesting access tokens from Microsoft Entra ID, then send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.',
   grid: `
     entra   .       .       kv
     users   apim    mcp     data
@@ -20,7 +20,7 @@ export default {
     .   telem   telem
   `,
   nodes: [
-    { id: 'entra', label: 'Microsoft Entra ID', sublabel: ['OAuth 2.1', 'RFC 8707 resource indicators'], role: 'control' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Issues access tokens for the MCP server audience', role: 'control' },
     { id: 'users', label: 'Users and agents', sublabel: 'Humans, IDEs, AI agents', role: 'actor' },
     {
       id: 'apim',
@@ -32,7 +32,7 @@ export default {
     { id: 'mcp', label: 'MCP servers', items: ['Managed identities', 'Tool execution', 'Context handling'] },
     { id: 'kv', label: 'Azure Key Vault', role: 'data' },
     { id: 'data', label: 'Data and dependencies', sublabel: 'Cosmos DB, Redis, Storage, internal APIs', role: 'data' },
-    { id: 'egress', label: 'Egress controls', sublabel: ['Azure Firewall and NAT', 'Allowlisted destinations'], role: 'control' },
+    { id: 'egress', label: 'Egress controls', sublabel: ['Azure Firewall', 'Allowlisted destinations'], role: 'control' },
     { id: 'telem', label: 'Centralized telemetry', sublabel: 'Log Analytics, Application Insights, Microsoft Sentinel' },
   ],
   zones: [
@@ -47,7 +47,7 @@ export default {
     { from: 'mcp', to: 'kv' },
     { from: 'mcp', to: 'data' },
     { from: 'mcp', to: 'egress' },
-    { from: 'entra', to: 'apim', label: 'Authorization', kind: 'control' },
+    { from: 'entra', to: 'apim', label: 'Signing keys and issuer metadata', kind: 'control' },
     { from: 'users', to: 'entra', label: 'Access token', kind: 'control', twoWay: true },
     { from: 'apim', to: 'telem', kind: 'telemetry' },
     { from: 'mcp', to: 'telem', kind: 'telemetry' },
