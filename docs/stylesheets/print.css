@@ -85,12 +85,20 @@
     text-decoration: underline;
   }
 
-  .md-typeset a[href^="http"]:not(.g-banner a, .g-risk-card a)::after {
+  .md-typeset a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service)::after {
     content: " (" attr(href) ")";
+    display: inline;
+    width: auto;
+    height: auto;
+    margin: 0;
     color: #3f3f46;
     font-size: 0.85em;
     font-weight: 400;
+    vertical-align: baseline;
     overflow-wrap: anywhere;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* The banner prints as a plain title block. */
@@ -185,7 +193,8 @@
     print-color-adjust: exact;
   }
 
-  .md-typeset details > summary::after {
+  .md-typeset details > summary::after,
+  .md-typeset details.g-diagram__desc > summary::before {
     display: none;
   }
 
@@ -229,17 +238,11 @@
     box-shadow: inset 0 0 0 1pt #b4b4bc;
   }
 
-  /* Every tab of a tab set prints, one after another. */
-  .md-typeset .tabbed-content {
-    display: block;
-  }
-
-  .md-typeset .tabbed-block {
-    display: block !important;
-  }
-
-  .md-typeset .tabbed-block + .tabbed-block {
-    margin-top: 0.6rem;
+  /* Material prints every tab, each label before its block; the label reads as a small heading. */
+  .md-typeset .tabbed-labels > label {
+    padding: 0.6rem 0 0.2rem;
+    color: #000000;
+    font-weight: 700;
   }
 
   /* Paper has room for the wide diagram layout. */
