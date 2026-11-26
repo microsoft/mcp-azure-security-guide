@@ -1,7 +1,7 @@
 export default {
   title: 'Supply chain attack through a compromised MCP dependency',
   description:
-    'An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious install or runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.',
+    'An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.',
   grid: `
     attacker  registry  build  host
     .         .         .      exfil
