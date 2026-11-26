@@ -30,7 +30,7 @@ Each risk page pairs the attack mechanism with Azure controls, checked configura
 
 ### Azure implementation coverage
 
-Coverage badges show where generally available Azure services enforce a risk's core controls. Read the [risk matrix and coverage method](mcp/index.md#coverage-method) for scoring criteria and service statuses.
+Coverage badges show where generally available Azure services enforce a risk's core controls. Read the [risk matrix and coverage method](mcp/index.md#coverage-method) for scoring criteria, and [Azure services](mcp/azure-services.md) for capability statuses.
 
 ## MCP adoption strategy
 
