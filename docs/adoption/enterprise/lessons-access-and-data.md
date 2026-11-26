@@ -21,7 +21,7 @@ journey: operate
 
 1. **Gateway:** [[svc:apim]] or [[svc:ai-gateway]] validates tokens, checks subscriptions, and enforces rate limits.
 2. **MCP server:** Your server code validates the Microsoft Entra ID token `aud` claim and checks tool-level scopes such as `read:customers`.
-3. **Data store:** The database enforces per-item authorization scoped to the caller's identity or region.
+3. **Data store:** Your data access code enforces per-item authorization scoped to the caller's identity or region.
 4. **Monitoring:** [[svc:app-insights]] records authorization outcomes at each layer.
 
 ## Apply least privilege from day one
@@ -53,8 +53,8 @@ Review permissions every 90 days:
 
 **Azure approach:** Choose the pattern that matches your workload:
 
-- **On-Behalf-Of (OBO) flow:** For user-facing agents, the MCP server uses [[cap:entra-obo]] to exchange the user's token for a downstream token that preserves user identity end to end.
-- **Per-agent identity with token-verified user claims:** Assign each agent its own [[svc:entra-agent-id]] identity. Derive user claims (`oid`, `upn`, `roles`) only from a validated access token obtained through Entra ID On-Behalf-Of or the Entra Agent ID on-behalf-of flow, never from caller-supplied request parameters (MCP-01).
+- **On-Behalf-Of (OBO) flow:** For user-facing agents calling downstream APIs directly, the MCP server uses [[cap:entra-obo]] to exchange the user's token for a downstream token that preserves user identity end to end.
+- **Per-agent identity with token-verified user claims:** For multi-agent platforms that need per-agent attribution alongside the calling user's identity, assign each agent its own [[svc:entra-agent-id]] identity. Derive user claims (`oid`, `upn`, `roles`) only from a validated access token obtained through Entra ID On-Behalf-Of or the Entra Agent ID on-behalf-of flow, never from caller-supplied request parameters (MCP-01).
 
 The server builds its audit record from those verified token claims:
 
@@ -100,7 +100,9 @@ Preserving user context lets [[svc:log-analytics]] attribute every call to a spe
 **Azure approach:** Deploy separate reader and writer MCP servers with distinct identities, scopes, and approval paths:
 
 - **Reader server (`crm-reader-mcp`):** Hosted on [[svc:functions]] with a read-only managed identity and no human approval gate.
-- **Writer server (`crm-writer-mcp`):** Hosted on [[svc:container-apps]] with elevated Entra ID scopes and human-in-the-loop approval via Multi Round-Trip Requests (MRTR).
+- **Writer server (`crm-writer-mcp`):** Hosted on [[svc:container-apps]] with elevated Entra ID scopes, human-in-the-loop confirmation via Multi Round-Trip Requests (MRTR), and `require_approval` when invoked through [[cap:foundry-mcp-tool]].
+
+Both MRTR elicitation and Foundry `require_approval` prompt the calling user. Second-approver workflows (such as manager sign-off for high-value actions) require an external workflow system and are out of scope for this guide.
 
 ## Validate inputs and filter outputs
 
@@ -120,7 +122,7 @@ Preserving user context lets [[svc:log-analytics]] attribute every call to a spe
 
 !!! warning "Purview data loss prevention is not automatic for arbitrary MCP parameters"
 
-    [[cap:purview-dspm]] and [[cap:purview-agent-365]] provide posture and audit visibility for AI agents, while [[cap:purview-mcp-dlp]] has no documented automatic data loss prevention (DLP) coverage. Do not rely on Microsoft Purview alone to redact sensitive fields inside MCP tool arguments or responses. Enforce deterministic redaction in your MCP server code.
+    [[cap:purview-dspm]] and [[cap:purview-agent-365]] provide posture and audit visibility for AI agents. No Microsoft documentation shows automatic data loss prevention (DLP) for MCP tool arguments: [[cap:purview-mcp-dlp]]. Do not rely on Microsoft Purview alone to redact sensitive fields inside MCP tool arguments or responses. Enforce deterministic redaction in your MCP server code.
 
 ## Classify and control by sensitivity
 
