@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import json
 import re
 import subprocess
 import sys
@@ -18,6 +19,8 @@ from urllib.parse import unquote, urlsplit
 REPO = Path(__file__).resolve().parents[2]
 SITE_URL = re.search(r"^site_url:\s*(\S+)", (REPO / "mkdocs.yml").read_text(encoding="utf-8"), re.M)[1]
 BASE_PATH = urlsplit(SITE_URL).path
+LIGHTHOUSE_COLLECT = json.loads((REPO / "lighthouserc.json").read_text(encoding="utf-8"))["ci"]["collect"]
+LIGHTHOUSE_READY_TEXT = LIGHTHOUSE_COLLECT["startServerReadyPattern"]
 # The Windows registry can map .js to text/plain, so content types do not come from mimetypes.
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -109,7 +112,7 @@ def main() -> None:
     if not (args.site / "index.html").is_file():
         sys.exit(f"{args.site} has no index.html. Build the site first.")
     server = serve(args.site, args.port)
-    print(f"ready on http://127.0.0.1:{server.server_port}{BASE_PATH}", flush=True)
+    print(f"{LIGHTHOUSE_READY_TEXT} http://127.0.0.1:{server.server_port}{BASE_PATH}", flush=True)
     server.serve_forever()
 
 
