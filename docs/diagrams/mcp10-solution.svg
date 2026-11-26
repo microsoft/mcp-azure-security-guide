@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 799 351" width="799" height="351" role="img" aria-labelledby="dg-mcp10-solution-w-title dg-mcp10-solution-w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 799 421" width="799" height="421" role="img" aria-labelledby="dg-mcp10-solution-w-title dg-mcp10-solution-w-desc">
 <title id="dg-mcp10-solution-w-title">Multi-tenant MCP context isolation across Azure layers</title>
-<desc id="dg-mcp10-solution-w-desc">An MCP client authenticates with Microsoft Entra ID to obtain a token with tenant and user claims, then sends MCP POST requests to Azure API Management. API Management validates the token and forwards verified tenant and user claims to the MCP server inside a private virtual network without caching private responses. The MCP server inspects untrusted context and outputs with Prompt Shields and PII detection, stores ephemeral state handles in Azure Cache for Redis keyed by tenant, user, and handle with short expiry, persists data in Azure Cosmos DB with hierarchical partition keys, and emits read and purge telemetry to Azure Monitor and Microsoft Purview.</desc>
+<desc id="dg-mcp10-solution-w-desc">An MCP client authenticates with Microsoft Entra ID to obtain a token with tenant and user claims, then sends MCP POST requests to Azure API Management. API Management validates the token and forwards verified tenant and user claims to the MCP server inside a private virtual network without caching private responses. The MCP server inspects untrusted context and outputs with Prompt Shields, stores ephemeral state handles in Azure Managed Redis keyed by tenant, user, and handle with short expiry, persists data in Azure Cosmos DB with hierarchical partition keys and Entra ID data-plane access control, and emits read and purge telemetry to Azure Monitor. Microsoft Purview monitors data security posture separately.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp10-solution-w-arrow-control" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp10-solution-w-arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp10-solution-w-arrow-telemetry" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M310 95H773A12 12 0 0 1 785 107V325A12 12 0 0 1 773 337H310A12 12 0 0 1 298 325V107A12 12 0 0 1 310 95Z" pathLength="1436" stroke-dasharray="6 5"/>
+<path class="dg-zone" d="M310 95H773A12 12 0 0 1 785 107V314A12 12 0 0 1 773 326H310A12 12 0 0 1 298 314V107A12 12 0 0 1 310 95Z" pathLength="1414" stroke-dasharray="6 5"/>
 <rect class="dg-tab" x="305" y="102" width="169" height="22" rx="5"/>
 <text class="dg-tab-text" x="312" y="117.6" font-size="13" font-weight="600">Private virtual network</text>
 </g>
@@ -13,8 +13,8 @@
 <path class="dg-edge dg-edge-control" data-from="apim" data-to="server" d="M191 174L310 174" pathLength="115" stroke-dasharray="7 5" marker-end="url(#dg-mcp10-solution-w-arrow-control)"/>
 <path class="dg-edge dg-edge-control" data-from="server" data-to="safety" d="M487 150L532 150A10 10 0 0 0 542 140L542 55A10 10 0 0 1 552 45L596 45" pathLength="211" stroke-dasharray="7 5" marker-end="url(#dg-mcp10-solution-w-arrow-control)"/>
 <path class="dg-edge dg-edge-flow" data-from="server" data-to="redis" d="M487 174L596 174" marker-end="url(#dg-mcp10-solution-w-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="server" data-to="cosmos" d="M487 285L596 285" marker-end="url(#dg-mcp10-solution-w-arrow-flow)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="server" data-to="audit" d="M310 285L191 285" pathLength="121" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp10-solution-w-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-flow" data-from="server" data-to="cosmos" d="M487 280L596 280" marker-end="url(#dg-mcp10-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="server" data-to="monitor" d="M310 280L191 280" pathLength="121" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp10-solution-w-arrow-telemetry)"/>
 <g class="dg-node dg-role-actor" data-node="caller">
 <rect class="dg-box" data-node="caller" x="14" y="14" width="177" height="61" rx="18"/>
 <text class="dg-label" x="102.5" y="39.8" font-size="15" font-weight="600" text-anchor="middle">MCP client</text>
@@ -34,31 +34,35 @@
 <g class="dg-node dg-role-control" data-node="safety">
 <rect class="dg-box" data-node="safety" x="596" y="14" width="177" height="61" rx="10"/>
 <text class="dg-label" x="684.5" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Prompt Shields</text>
-<text class="dg-sub" x="684.5" y="59.9" font-size="14" font-weight="400" text-anchor="middle">PII and attack scan</text>
+<text class="dg-sub" x="684.5" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Prompt attack scan</text>
 </g>
 <g class="dg-node dg-role-component" data-node="server">
-<rect class="dg-box" data-node="server" x="310" y="134" width="177" height="191" rx="10"/>
-<text class="dg-label" x="398.5" y="215.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="398.5" y="235.9" font-size="14" font-weight="400" text-anchor="middle">Scoped handles,</text>
-<text class="dg-sub" x="398.5" y="253.9" font-size="14" font-weight="400" text-anchor="middle">private cache</text>
+<rect class="dg-box" data-node="server" x="310" y="134" width="177" height="180" rx="10"/>
+<text class="dg-label" x="398.5" y="210.3" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="398.5" y="230.4" font-size="14" font-weight="400" text-anchor="middle">Scoped handles,</text>
+<text class="dg-sub" x="398.5" y="248.4" font-size="14" font-weight="400" text-anchor="middle">private cache</text>
 </g>
 <g class="dg-node dg-role-data" data-node="redis">
 <rect class="dg-box" data-node="redis" x="596" y="134" width="177" height="79" rx="10"/>
 <path class="dg-lid" d="M597 139Q684.5 147 772 139"/>
-<text class="dg-label" x="684.5" y="172.8" font-size="15" font-weight="600" text-anchor="middle">Cache for Redis</text>
+<text class="dg-label" x="684.5" y="172.8" font-size="15" font-weight="600" text-anchor="middle">Managed Redis</text>
 <text class="dg-sub" x="684.5" y="192.9" font-size="14" font-weight="400" text-anchor="middle">Scoped keys and TTL</text>
 </g>
 <g class="dg-node dg-role-data" data-node="cosmos">
-<rect class="dg-box" data-node="cosmos" x="596" y="245" width="177" height="80" rx="10"/>
+<rect class="dg-box" data-node="cosmos" x="596" y="245" width="177" height="69" rx="10"/>
 <path class="dg-lid" d="M597 250Q684.5 258 772 250"/>
-<text class="dg-label" x="684.5" y="284.3" font-size="15" font-weight="600" text-anchor="middle">Cosmos DB</text>
-<text class="dg-sub" x="684.5" y="304.4" font-size="14" font-weight="400" text-anchor="middle">Tenant partition keys</text>
+<text class="dg-label" x="684.5" y="278.8" font-size="15" font-weight="600" text-anchor="middle">Cosmos DB</text>
+<text class="dg-sub" x="684.5" y="298.9" font-size="14" font-weight="400" text-anchor="middle">Tenant partition keys</text>
 </g>
-<g class="dg-node dg-role-control" data-node="audit">
-<rect class="dg-box" data-node="audit" x="14" y="245" width="177" height="80" rx="10"/>
-<text class="dg-label" x="102.5" y="270.8" font-size="15" font-weight="600" text-anchor="middle">Monitor and</text>
-<text class="dg-label" x="102.5" y="289.8" font-size="15" font-weight="600" text-anchor="middle">Purview</text>
-<text class="dg-sub" x="102.5" y="309.9" font-size="14" font-weight="400" text-anchor="middle">Audit logs and DSPM</text>
+<g class="dg-node dg-role-control" data-node="monitor">
+<rect class="dg-box" data-node="monitor" x="14" y="245" width="177" height="69" rx="10"/>
+<text class="dg-label" x="102.5" y="274.8" font-size="15" font-weight="600" text-anchor="middle">Azure Monitor</text>
+<text class="dg-sub" x="102.5" y="294.9" font-size="14" font-weight="400" text-anchor="middle">Audit logs and alerts</text>
+</g>
+<g class="dg-node dg-role-control" data-node="purview">
+<rect class="dg-box" data-node="purview" x="14" y="346" width="177" height="61" rx="10"/>
+<text class="dg-label" x="102.5" y="371.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft Purview</text>
+<text class="dg-sub" x="102.5" y="391.9" font-size="14" font-weight="400" text-anchor="middle">DSPM posture</text>
 </g>
 <g class="dg-pill" data-from="caller" data-to="entra">
 <rect class="dg-pill-control" x="221" y="33" width="49" height="24" rx="11"/>
@@ -81,11 +85,11 @@
 <text class="dg-pill-text" x="537" y="178.9" font-size="14" font-weight="400" text-anchor="middle">Handles</text>
 </g>
 <g class="dg-pill" data-from="server" data-to="cosmos">
-<rect class="dg-pill-flow" x="499" y="273" width="75" height="24" rx="11"/>
-<text class="dg-pill-text" x="536.5" y="289.9" font-size="14" font-weight="400" text-anchor="middle">Partition</text>
+<rect class="dg-pill-flow" x="499" y="268" width="75" height="24" rx="11"/>
+<text class="dg-pill-text" x="536.5" y="284.9" font-size="14" font-weight="400" text-anchor="middle">Partition</text>
 </g>
-<g class="dg-pill" data-from="server" data-to="audit">
-<rect class="dg-pill-telemetry" x="213" y="273" width="85" height="24" rx="11"/>
-<text class="dg-pill-text" x="255.5" y="289.9" font-size="14" font-weight="400" text-anchor="middle">Audit logs</text>
+<g class="dg-pill" data-from="server" data-to="monitor">
+<rect class="dg-pill-telemetry" x="213" y="268" width="85" height="24" rx="11"/>
+<text class="dg-pill-text" x="255.5" y="284.9" font-size="14" font-weight="400" text-anchor="middle">Audit logs</text>
 </g>
 </svg>

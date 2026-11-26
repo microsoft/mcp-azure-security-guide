@@ -1,7 +1,7 @@
 export default {
   title: 'Cross-tenant context leakage through state handles and shared caches',
   description:
-    'Company A sends a valid pipeline request to a multi-tenant MCP server. In Step 1, the server writes Company A context to a shared store under an unbound state handle. In Step 2, untrusted input injects persistent instructions into the shared store. In Step 3, a state-handle mix-up or a public cacheScope response places Company A data into a shared intermediary cache. In Step 4, the shared cache serves Company A confidential data to Company B.',
+    'Company A sends a valid pipeline request to a multi-tenant MCP server. In Step 1, the server writes Company A context to a shared store under an unbound state handle. In Step 2, untrusted input injects persistent instructions into the shared store. Two leak paths follow. In Step 3, the server reads Company A context or injected instructions from the shared store under a mixed-up handle, and in Step 4 returns that data to Company B. In Step 5, a public cacheScope result lands in a shared intermediary cache, and in Step 6 the shared cache serves Company A data to Company B.',
   grid: `
     tenantA   server    store
     .         cache     attacker
@@ -25,9 +25,11 @@ export default {
   ],
   edges: [
     { from: 'tenantA', to: 'server', label: 'Valid request' },
-    { from: 'server', to: 'store', label: 'Unbound handle write', kind: 'attack', step: 1 },
-    { from: 'attacker', to: 'store', label: 'Injects shared memory', kind: 'attack', step: 2 },
-    { from: 'server', to: 'cache', label: 'Mix-up or public cache', kind: 'attack', step: 3 },
-    { from: 'cache', to: 'tenantB', label: 'Leaks Tenant A data', kind: 'attack', step: 4 },
+    { from: 'server', to: 'store', label: 'Unbound write', kind: 'attack', step: 1 },
+    { from: 'attacker', to: 'store', label: 'Injects memory', kind: 'attack', step: 2 },
+    { from: 'store', to: 'server', label: 'Mixed or poisoned state', kind: 'attack', step: 3 },
+    { from: 'server', to: 'tenantB', label: 'Handle mix-up', kind: 'attack', step: 4 },
+    { from: 'server', to: 'cache', label: 'Public cacheScope', kind: 'attack', step: 5 },
+    { from: 'cache', to: 'tenantB', label: 'Serves Tenant A', kind: 'attack', step: 6 },
   ],
 };
