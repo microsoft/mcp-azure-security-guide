@@ -28,7 +28,7 @@ The journey runs these steps in order:
 1. **Reach from the menu.** Open `/mcp/` at 1280 by 800. Choose the link named `Azure services` in the navigation named `Navigation`. `/mcp/azure-services/` opens with the h1 `Azure services`.
 2. **Catalog.** Check the ids of the `section.g-service h3` headings. They equal the 34 service ids in `azure_services.yml`.
 3. **Deep link.** Open `/mcp/azure-services/#key-vault`. The heading `h3#key-vault` reads `Azure Key Vault` and sits inside the viewport.
-4. **Service details.** Inspect the `section.g-service` that holds `h3#key-vault`. The link named `Product documentation` points to the service `url`. The `.g-service__pages .g-chip__id` chips match `journeys.covering_risks("key-vault")`, which returns `MCP01`, `MCP06`, and `MCP07`. The `.g-service__capabilities li` items list each key-vault capability name with its status label, such as `RBAC secret management` with `Generally available`.
+4. **Service details.** Inspect the `section.g-service` that holds `h3#key-vault`. The link named `Microsoft documentation` points to the service `url`. The `.g-service__pages .g-chip__id` chips match `journeys.covering_risks("key-vault")`, which returns `MCP01`, `MCP06`, and `MCP07`. The `.g-service__capabilities li` items list each key-vault capability name with its status label, such as `RBAC secret management` with `Generally available`.
 5. **Open a covering risk.** Choose the first chip after `Covered in:`. The MCP01 page opens, and its h1 starts with `MCP01`.
 
 ## Gotchas

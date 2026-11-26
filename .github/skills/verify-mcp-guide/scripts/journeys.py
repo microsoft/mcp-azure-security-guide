@@ -379,7 +379,7 @@ def azure_services(journey: Journey) -> None:
     )
 
     section = page.locator("section.g-service", has=heading)
-    docs = section.get_by_role("link", name="Product documentation").get_attribute("href")
+    docs = section.get_by_role("link", name="Microsoft documentation").get_attribute("href")
     covered = section.locator(".g-service__pages .g-chip__id").all_inner_texts()
     capabilities = section.locator(".g-service__capabilities li").all()
     shown_caps = [
