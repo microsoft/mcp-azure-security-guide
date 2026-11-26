@@ -1,11 +1,11 @@
 ---
-summary: "Definitions of Model Context Protocol, OWASP, OAuth, and Azure security terms used across this guide."
+summary: "Definitions of Model Context Protocol (MCP), OWASP, OAuth, and Azure security terms used in this guide."
 icon: book-open-variant
 ---
 
 # Glossary
 
-Use this reference to look up protocol, OAuth, OWASP, and Azure terms used across the guide. Each entry links to the primary page that covers the topic.
+Look up protocol, OAuth, OWASP, and Azure security terms. Each entry links to the primary page that covers that topic.
 
 ## Agent identity blueprint
 
@@ -13,7 +13,7 @@ A template in Microsoft Entra Agent ID that stores credentials and settings for 
 
 ## Agent-to-Agent (A2A) protocol
 
-A protocol for delegating tasks between autonomous agents, distinct from Model Context Protocol (MCP) model-to-tool integration. Inter-agent communication risks map to OWASP `ASI07`, and Microsoft Foundry supports protocol 1.0. Status: [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
+A protocol for delegating tasks between autonomous agents rather than connecting a model to tools as Model Context Protocol (MCP) does. Inter-agent communication risks map to OWASP `ASI07`, and Microsoft Foundry supports A2A protocol 1.0. Status: [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
 
 ## Agentic Security Initiative (ASI)
 
@@ -21,19 +21,19 @@ The OWASP initiative and item prefix (`ASI01` through `ASI10`) for the OWASP Top
 
 ## Audience (`aud`) claim validation
 
-The server check that verifies an incoming OAuth access token's `aud` claim matches the specific MCP server receiving the request. MCP specification 2026-07-28 requires audience validation alongside RFC 8707 resource indicators so tokens issued for one server cannot be replayed at another. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+The check an MCP server runs to verify that an incoming OAuth access token's `aud` claim matches that server. MCP specification 2026-07-28 requires audience validation alongside RFC 8707 resource indicators so a token issued for one server cannot be replayed at another. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Client ID Metadata Documents (CIMD)
 
-An OAuth client registration method where the client uses an HTTPS URL as its `client_id`, and that URL hosts a JSON metadata document. MCP specification 2025-11-25 recommended CIMD, and specification 2026-07-28 deprecated Dynamic Client Registration in its favor. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth client registration method in which the client uses an HTTPS URL as its `client_id` and hosts a JSON metadata document at that URL. MCP specification 2025-11-25 recommended CIMD, and specification 2026-07-28 deprecated Dynamic Client Registration in its favor. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Confused deputy
 
-An attack in which a privileged MCP server or proxy is tricked into using its own authority or a forwarded token to act for an unauthorized caller. Reject token passthrough and validate every incoming token's audience to block this class of attack. An MCP proxy server that uses a static client ID must get user consent for each dynamically registered client. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
+An attack that tricks a privileged MCP server or proxy into using its own authority or a forwarded token for an unauthorized caller. Reject token passthrough and validate every incoming token's audience to block this attack. An MCP proxy server that uses a static client ID must get user consent for each dynamically registered client. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
 
 ## Cryptographic Bill of Materials (CBOM)
 
-An inventory of the cryptographic algorithms, keys, certificates, and libraries an MCP server and its dependencies use. OWASP MCP04 recommends maintaining both a Software Bill of Materials (SBOM) and a CBOM for supply chain visibility. See [MCP04: Software Supply Chain Attacks and Dependency Tampering](mcp/mcp04-supply-chain.md).
+An inventory of the cryptographic algorithms, keys, certificates, and libraries that an MCP server and its dependencies use. OWASP MCP04 recommends maintaining both a Software Bill of Materials (SBOM) and a CBOM for supply chain visibility. See [MCP04: Software Supply Chain Attacks and Dependency Tampering](mcp/mcp04-supply-chain.md).
 
 ## Data Security Posture Management (DSPM)
 
@@ -41,11 +41,11 @@ The Microsoft Purview capability that monitors data security posture across AI a
 
 ## Dynamic Client Registration (DCR)
 
-An OAuth 2.0 mechanism that lets an MCP client register with an authorization server at runtime through a `registration_endpoint`. MCP specification 2026-07-28 deprecated DCR in favor of Client ID Metadata Documents, with earliest removal from the first revision released on or after 2027-07-28. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth 2.0 mechanism that lets an MCP client register with an authorization server at runtime through a `registration_endpoint`. MCP specification 2026-07-28 deprecated DCR in favor of Client ID Metadata Documents. The earliest removal is the first revision released on or after 2027-07-28. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Elicitation
 
-A client feature that lets a server request input from the user. In MCP specification 2026-07-28, the server asks through Multi Round-Trip Requests. Servers must use URL mode, not form mode, to collect secrets. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md).
+An MCP client feature that lets an MCP server request input from the user. In MCP specification 2026-07-28, the MCP server requests input through Multi Round-Trip Requests. MCP servers must use URL mode, not form mode, to collect secrets. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md).
 
 ## Enterprise-Managed Authorization (EMA)
 
@@ -53,11 +53,11 @@ A Stable MCP extension that connects an enterprise identity provider to an MCP s
 
 ## Extension stages
 
-Three lifecycle maturity levels for optional MCP extensions advertised in the `extensions` capability field: Experimental, Beta, and Stable. `SEP-3392` (merged 2026-10-29, after the 2026-07-28 release) defines these stages, where Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
+Three lifecycle stages for optional MCP extensions advertised in the `extensions` capability field: Experimental, Beta, and Stable. `SEP-3392`, merged on 2026-10-29 after the 2026-07-28 release, defines these stages. Under them, Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
 
 ## Identity Assertion JWT Authorization Grant (ID-JAG)
 
-A JWT that the enterprise identity provider issues through RFC 8693 token exchange. The MCP client presents it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. ID-JAG is an IETF Internet-Draft, and no Microsoft documentation confirms that Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
+A JWT that an enterprise identity provider issues through RFC 8693 token exchange. The MCP client presents it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. ID-JAG is an IETF Internet-Draft, and no Microsoft documentation confirms that Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
 
 ## MCP client
 
@@ -73,15 +73,15 @@ An open-source cryptographic envelope around JSON-RPC listed as an OWASP recomme
 
 ## MCP server
 
-The local process or remote service that exposes tools, resources, and prompts over MCP. Remote MCP servers authenticate and authorize every request. See [Deployment architecture](adoption/deployment-architecture.md).
+The local process or remote service that exposes tools, resources, and prompts over MCP. This guide requires remote MCP servers to authenticate and authorize every request (`MCP-01`). See [Deployment architecture](adoption/deployment-architecture.md).
 
 ## Mix-up attack
 
-An OAuth attack in which a compromised or malicious authorization server tricks an MCP client into sending an authorization code issued by an honest authorization server to the wrong token endpoint. MCP specification 2026-07-28 mitigates mix-up attacks with RFC 9207 issuer (`iss`) validation and issuer-bound client credentials. Clients must validate any `iss` parameter present in the response and reject responses missing `iss` when the authorization server advertises `authorization_response_iss_parameter_supported: true`. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth attack in which a compromised or malicious authorization server tricks an MCP client into sending an authorization code from an honest authorization server to the wrong token endpoint. MCP specification 2026-07-28 mitigates mix-up attacks with RFC 9207 issuer (`iss`) validation and issuer-bound client credentials. MCP clients must validate any `iss` parameter present in the response and reject responses missing `iss` when the authorization server advertises `authorization_response_iss_parameter_supported: true`. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Multi Round-Trip Requests (MRTR)
 
-The stateless request pattern introduced in MCP specification 2026-07-28 (`SEP-2322`) that replaces server-initiated requests. A server returns an `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and the client retries the call with `inputResponses`. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md) and [What's new](whats-new.md).
+The stateless request pattern in MCP specification 2026-07-28 (`SEP-2322`) that replaces server-initiated requests. An MCP server returns an `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and the MCP client retries the call with `inputResponses`. See [MCP06: Intent Flow Subversion](mcp/mcp06-prompt-injection.md) and [What's new](whats-new.md).
 
 ## On-Behalf-Of (OBO) flow
 
@@ -89,19 +89,19 @@ The Microsoft Entra ID OAuth 2.0 flow (`urn:ietf:params:oauth:grant-type:jwt-bea
 
 ## Proof Key for Code Exchange (PKCE)
 
-An OAuth mechanism (RFC 7636) that binds an authorization code to the client that requested it. MCP clients must implement PKCE and use the `S256` method when technically capable. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An OAuth mechanism defined in RFC 7636 that binds an authorization code to the client that requested it. MCP clients must implement PKCE and use the `S256` method when technically capable. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Protected Resource Metadata (PRM)
 
-An RFC 9728 metadata document published by an MCP server acting as an OAuth resource server. It tells MCP clients which authorization servers issue valid access tokens for that resource. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+An RFC 9728 metadata document that an MCP server publishes as an OAuth resource server. It tells MCP clients which authorization servers issue valid access tokens for that resource. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Resource Indicators (RFC 8707)
 
-An OAuth parameter (`resource`) that MCP clients must send in authorization and token requests so the authorization server binds the access token to the target MCP server's audience. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
+The OAuth `resource` parameter that MCP clients must send in authorization and token requests so the authorization server binds the access token to the target MCP server's audience. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
 
 ## Sampling
 
-An MCP capability that lets a server ask the client for a language model completion. MCP specification 2026-07-28 deprecated Sampling (`SEP-2577`), with earliest removal from the first revision released on or after 2027-07-28. Migrate by calling LLM provider APIs directly. See [Migration guidance](adoption/migration-guidance.md).
+An MCP capability that lets an MCP server ask the MCP client for a language model completion. MCP specification 2026-07-28 deprecated sampling under `SEP-2577`. The earliest removal is the first revision released on or after 2027-07-28, so migrate by calling LLM provider APIs directly. See [Migration guidance](adoption/migration-guidance.md).
 
 ## Software Bill of Materials (SBOM)
 
@@ -113,19 +113,19 @@ A numbered design proposal (`SEP-NNNN`) that the Model Context Protocol project 
 
 ## State handle
 
-An opaque identifier that an MCP server mints to track state across requests because MCP specification 2026-07-28 has no protocol-level sessions. Servers must not treat possession of an opaque state handle as authentication and should bind each handle to the authenticated principal. See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
+An opaque identifier that an MCP server mints to track state across requests because MCP specification 2026-07-28 has no protocol-level sessions. MCP servers must not treat possession of an opaque state handle as authentication and should bind each handle to the authenticated principal. See [MCP10: Context Injection and Over-Sharing](mcp/mcp10-context-oversharing.md).
 
 ## stdio
 
-The local MCP transport where an MCP host starts an MCP server as a child process and exchanges JSON-RPC messages over standard input and standard output. See [Deployment architecture](adoption/deployment-architecture.md).
+The local MCP transport in which an MCP host starts an MCP server as a child process and exchanges JSON-RPC messages over standard input and standard output. See [Deployment architecture](adoption/deployment-architecture.md).
 
 ## Streamable HTTP
 
-The HTTP transport for remote MCP servers. It replaced HTTP plus Server-Sent Events in MCP specification 2025-03-26 and is stateless from 2026-07-28. Clients send JSON-RPC requests over HTTP POST with `MCP-Protocol-Version` and `Mcp-Method` headers. See [Deployment architecture](adoption/deployment-architecture.md).
+The HTTP transport for remote MCP servers. It replaced HTTP plus Server-Sent Events in MCP specification 2025-03-26 and is stateless starting in specification 2026-07-28. MCP clients send JSON-RPC requests over HTTP POST with `MCP-Protocol-Version` and `Mcp-Method` headers. See [Deployment architecture](adoption/deployment-architecture.md).
 
 ## Token passthrough
 
-Forwarding a client's incoming access token unchanged from an MCP server to a downstream API. The MCP specification prohibits token passthrough because it breaks audience validation and enables confused deputy attacks. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
+Forwarding an MCP client's incoming access token unchanged from an MCP server to a downstream API. The MCP specification prohibits token passthrough because it breaks audience validation and enables confused deputy attacks. See [MCP01: Token Mismanagement and Secret Exposure](mcp/mcp01-token-mismanagement.md).
 
 ## Tool poisoning
 
@@ -133,7 +133,7 @@ Embedding hidden instructions in a tool's description, schema, or metadata so a 
 
 ## Write-Once, Read-Many (WORM) storage
 
-Immutable storage that prevents audit logs from being modified or deleted after they are written. OWASP MCP08 pairs append-only or WORM storage with HMAC or SHA-256 hashing for tamper-evident logging. See [MCP08: Lack of Audit and Telemetry](mcp/mcp08-telemetry.md).
+Immutable storage that prevents modifying or deleting audit logs once written. OWASP MCP08 pairs append-only or WORM storage with HMAC or SHA-256 hashing for tamper-evident logging. See [MCP08: Lack of Audit and Telemetry](mcp/mcp08-telemetry.md).
 
 ## Azure service abbreviations
 
