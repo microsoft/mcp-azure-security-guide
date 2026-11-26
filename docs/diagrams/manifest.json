@@ -23,6 +23,30 @@
       "height": 916
     }
   },
+  "mcp05-attack": {
+    "title": "Command injection attack path through an unsanitized MCP tool",
+    "description": "Step 1: An attacker submits a crafted prompt or malicious URL to the AI agent. Step 2: The agent sends tool arguments containing shell metacharacters to the MCP server inside the server host. Step 3: The MCP server concatenates the arguments into a shell command string and passes it to the operating system shell. Step 4: The shell executes the injected command and reads sensitive host files or environment secrets.",
+    "wide": {
+      "width": 800,
+      "height": 267
+    },
+    "narrow": {
+      "width": 360,
+      "height": 609
+    }
+  },
+  "mcp05-solution": {
+    "title": "Layered Azure controls for MCP command injection prevention",
+    "description": "An MCP client sends requests through Azure API Management, which validates authentication and request schemas and optionally checks inputs with Azure AI Content Safety Prompt Shields as a supporting signal. Inside a private virtual network, the MCP server validates arguments against an allowlist and invokes tools with parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall blocks unauthorized outbound traffic from the runtime, while API Management and the MCP server send audit logs to Azure Monitor Log Analytics.",
+    "wide": {
+      "width": 800,
+      "height": 418
+    },
+    "narrow": {
+      "width": 360,
+      "height": 742
+    }
+  },
   "mcp07-attack": {
     "title": "Cross-server token replay without audience validation",
     "description": "Microsoft Entra ID issues a valid token for the HR MCP server. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
