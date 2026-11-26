@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 577" width="360" height="577" role="img" aria-labelledby="dg-mcp09-solution-n-title dg-mcp09-solution-n-desc">
+<title id="dg-mcp09-solution-n-title">Governing, discovering, and containing MCP servers on Azure</title>
+<desc id="dg-mcp09-solution-n-desc">Governance controls prevent and detect shadow MCP servers on Azure. Step 1: Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Compliant deployments register in Azure API Center, run inside a private virtual network with Microsoft Entra ID authentication, and report inventory and posture signals to Microsoft Defender for Cloud and Azure Resource Graph.</desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp09-solution-n-stop" viewBox="0 0 3 15" refX="1.5" refY="7.5" markerWidth="3" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><rect class="dg-stop" width="3" height="15" rx="1"/></marker><marker id="dg-mcp09-solution-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp09-solution-n-arrow-telemetry" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M20 312H340A12 12 0 0 1 352 324V430A12 12 0 0 1 340 442H20A12 12 0 0 1 8 430V324A12 12 0 0 1 20 312Z" pathLength="930" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="104" y="318" width="124" height="42" rx="5"/>
+<text class="dg-tab-text" x="111" y="335.3" font-size="15" font-weight="600">Private virtual</text>
+<text class="dg-tab-text" x="111" y="353.3" font-size="15" font-weight="600">network</text>
+</g>
+<path class="dg-edge dg-edge-blocked" data-from="unapproved" data-to="policy" d="M94 68L94 122" pathLength="50" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp09-solution-n-stop)"/>
+<path class="dg-edge dg-edge-control" data-from="policy" data-to="mcp" d="M94 226L94 370" pathLength="139" stroke-dasharray="7 5" marker-end="url(#dg-mcp09-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-control" data-from="apicenter" data-to="mcp" d="M266 226L266 370" pathLength="139" stroke-dasharray="7 5" marker-end="url(#dg-mcp09-solution-n-arrow-control)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="discovery" d="M180 430L180 490" pathLength="60.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp09-solution-n-arrow-telemetry)"/>
+<g class="dg-node dg-role-attacker" data-node="unapproved">
+<rect class="dg-box" data-node="unapproved" x="20" y="8" width="320" height="60" rx="18"/>
+<text class="dg-label" x="180" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Unapproved deployment</text>
+<text class="dg-sub" x="180" y="53.8" font-size="15" font-weight="400" text-anchor="middle">No review or tags</text>
+</g>
+<g class="dg-node dg-role-control" data-node="policy">
+<rect class="dg-box" data-node="policy" x="20" y="128" width="148" height="98" rx="10"/>
+<text class="dg-label" x="94" y="162.3" font-size="15" font-weight="600" text-anchor="middle">Azure Policy</text>
+<text class="dg-sub" x="94" y="183.3" font-size="15" font-weight="400" text-anchor="middle">Deny rules</text>
+<text class="dg-sub" x="94" y="202.3" font-size="15" font-weight="400" text-anchor="middle">and tags</text>
+</g>
+<g class="dg-node dg-role-control" data-node="apicenter">
+<rect class="dg-box" data-node="apicenter" x="192" y="128" width="148" height="98" rx="10"/>
+<text class="dg-label" x="266" y="152.8" font-size="15" font-weight="600" text-anchor="middle">Azure API</text>
+<text class="dg-label" x="266" y="171.8" font-size="15" font-weight="600" text-anchor="middle">Center</text>
+<text class="dg-sub" x="266" y="192.8" font-size="15" font-weight="400" text-anchor="middle">Private MCP</text>
+<text class="dg-sub" x="266" y="211.8" font-size="15" font-weight="400" text-anchor="middle">registry</text>
+</g>
+<g class="dg-node dg-role-component" data-node="mcp">
+<rect class="dg-box" data-node="mcp" x="20" y="370" width="320" height="60" rx="10"/>
+<text class="dg-label" x="180" y="394.8" font-size="15" font-weight="600" text-anchor="middle">Approved MCP server</text>
+<text class="dg-sub" x="180" y="415.8" font-size="15" font-weight="400" text-anchor="middle">Private endpoint, Entra ID</text>
+</g>
+<g class="dg-node dg-role-control" data-node="discovery">
+<rect class="dg-box" data-node="discovery" x="20" y="490" width="320" height="79" rx="10"/>
+<text class="dg-label" x="180" y="514.8" font-size="15" font-weight="600" text-anchor="middle">Continuous discovery</text>
+<text class="dg-sub" x="180" y="535.8" font-size="15" font-weight="400" text-anchor="middle">Defender for Cloud</text>
+<text class="dg-sub" x="180" y="554.8" font-size="15" font-weight="400" text-anchor="middle">Resource Graph</text>
+</g>
+<g class="dg-pill" data-from="unapproved" data-to="policy">
+<rect class="dg-pill-blocked" x="100" y="80" width="212" height="25" rx="11"/>
+<text class="dg-pill-text" x="216.5" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Blocked with HTTP 403</text>
+</g>
+<g class="dg-step" data-from="unapproved" data-to="policy">
+<rect class="dg-step-dot" x="102" y="82" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="112.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
+</g>
+<g class="dg-pill" data-from="policy" data-to="mcp">
+<rect class="dg-pill-control" x="23" y="261" width="142" height="44" rx="11"/>
+<text class="dg-pill-text" x="94" y="278.8" font-size="15" font-weight="400" text-anchor="middle">Allows compliant</text>
+<text class="dg-pill-text" x="94" y="297.8" font-size="15" font-weight="400" text-anchor="middle">deploy</text>
+</g>
+<g class="dg-pill" data-from="apicenter" data-to="mcp">
+<rect class="dg-pill-control" x="209" y="261" width="114" height="44" rx="11"/>
+<text class="dg-pill-text" x="266" y="278.8" font-size="15" font-weight="400" text-anchor="middle">Approved</text>
+<text class="dg-pill-text" x="266" y="297.8" font-size="15" font-weight="400" text-anchor="middle">catalog entry</text>
+</g>
+<g class="dg-pill" data-from="mcp" data-to="discovery">
+<rect class="dg-pill-telemetry" x="91" y="442" width="178" height="25" rx="11"/>
+<text class="dg-pill-text" x="180" y="459.8" font-size="15" font-weight="400" text-anchor="middle">Inventory and posture</text>
+</g>
+</svg>
