@@ -167,6 +167,18 @@ def test_risk_grid_cards_hold_unlinked_chips_inside_one_stretched_link(site):
     assert cards[1].css_first(".g-risk-card__lab") is not None
 
 
+def test_risk_grid_cards_show_three_services_and_count_the_rest(site):
+    services = site.data["azure_services"]["services"]
+    for name in ("one", "two", "three", "four"):
+        services.append({**services[0], "id": f"svc-{name}", "name": f"Service {name}", "short": name.title()})
+    site.data["risks"]["risks"][0]["services"] = ["apim", "svc-one", "svc-two", "svc-three", "svc-four"]
+
+    card = site.page("<!-- guide:risk-grid -->\n", src_uri="index.md").css_first("li.g-risk-card")
+
+    chips = [text(chip) for chip in card.css(".g-risk-card__services .g-chip")]
+    assert chips == ["API Management", "One", "Two", "+2 more"]
+
+
 def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):
     rows = site.page("<!-- guide:crosswalk -->\n", src_uri="mcp/crosswalk.md").css("table.g-table--crosswalk tbody tr")
 
