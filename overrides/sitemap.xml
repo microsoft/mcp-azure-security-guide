@@ -1,0 +1,15 @@
+{#- MkDocs' sitemap.xml, minus pages whose front matter sets search: {exclude: true} or sitemap: false. -#}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for file in pages -%}
+    {%- set doc = file.page -%}
+    {%- set meta = doc.meta or {} -%}
+    {%- set hidden = meta.sitemap is sameas false or (meta.search or {}).exclude is sameas true -%}
+    {% if not hidden and not doc.is_link and (doc.abs_url or doc.canonical_url) %}
+    <url>
+         <loc>{% if doc.canonical_url %}{{ doc.canonical_url|e }}{% else %}{{ doc.abs_url|e }}{% endif %}</loc>
+         {% if doc.update_date %}<lastmod>{{doc.update_date}}</lastmod>{% endif %}
+    </url>
+    {%- endif -%}
+{% endfor %}
+</urlset>

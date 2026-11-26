@@ -1,0 +1,384 @@
+// Site behaviour for the MCP Azure Security Guide. No dependencies.
+// Runs once per document load; per-page work runs on Material's document$, so instant navigation works too.
+(function () {
+  "use strict";
+
+  // Page data is JSON in an element's data-json attribute or text. Material's instant navigation re-creates inline
+  // scripts without their id, so data in page content needs an attribute on another element.
+  function readJson(id) {
+    var element = document.getElementById(id);
+    if (!element) return null;
+    try {
+      return JSON.parse(element.getAttribute("data-json") || element.textContent);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  var config = readJson("guide-config") || {};
+  var property = config.analytics || "";
+
+  // Microsoft cookie consent (WCP). site stays null until the library answers, so analytics stays off
+  // when the library is blocked, fails to load, or reports an error.
+  var site = null;
+
+  function consentRequired() {
+    return site !== null && site.isConsentRequired;
+  }
+
+  function analyticsAllowed() {
+    return site !== null && (!site.isConsentRequired || site.getConsentFor(WcpConsent.consentCategories.Analytics) === true);
+  }
+
+  function loadAnalytics() {
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag("js", new Date());
+    window.gtag("config", property);
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(property);
+    document.head.appendChild(script);
+  }
+
+  function clearAnalyticsCookies() {
+    var domains = location.hostname.split(".").map(function (_, index, parts) {
+      return parts.slice(index).join(".");
+    });
+    document.cookie.split(";").forEach(function (cookie) {
+      var name = cookie.split("=")[0].trim();
+      if (name.indexOf("_ga") !== 0) return;
+      document.cookie = name + "=; Max-Age=0; path=/";
+      domains.forEach(function (domain) {
+        document.cookie = name + "=; Max-Age=0; path=/; domain=" + domain;
+      });
+    });
+  }
+
+  function track() {
+    if (window.gtag && analyticsAllowed()) window.gtag.apply(null, arguments);
+  }
+
+  // Controls that depend on consent; instant navigation replaces them with hidden copies on every page.
+  function render() {
+    document.querySelectorAll(".g-footer-links__cookies").forEach(function (button) {
+      button.hidden = !consentRequired();
+    });
+    document.querySelectorAll(".g-feedback").forEach(function (form) {
+      form.hidden = !analyticsAllowed();
+    });
+  }
+
+  function applyConsent() {
+    if (property) {
+      var allowed = analyticsAllowed();
+      window["ga-disable-" + property] = !allowed;
+      if (allowed) loadAnalytics();
+      else clearAnalyticsCookies();
+    }
+    render();
+  }
+
+  function initConsent() {
+    if (!window.WcpConsent) return;
+    var banner = document.getElementById("cookie-banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "cookie-banner";
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+    var themes = WcpConsent.themes || {};
+    var dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+    try {
+      WcpConsent.init(
+        "en-US",
+        banner,
+        function (error, consent) {
+          if (error) return;
+          site = consent;
+          applyConsent();
+        },
+        applyConsent,
+        dark ? themes.dark : themes.light
+      );
+    } catch (error) {
+      site = null;
+    }
+  }
+
+  function manageCookies() {
+    if (site === null) return;
+    site.manageConsent();
+    window.scrollTo(0, 0);
+  }
+
+  function sendFeedback(button) {
+    var form = button.closest(".g-feedback");
+    track("event", "feedback", { page: location.pathname, data: Number(button.getAttribute("data-value")) });
+    form.querySelectorAll(".g-feedback__button").forEach(function (each) {
+      each.hidden = true;
+    });
+    var thanks = form.querySelector(".g-feedback__thanks");
+    thanks.hidden = false;
+    thanks.tabIndex = -1;
+    thanks.focus();
+  }
+
+  function currentAnchor() {
+    try {
+      return decodeURIComponent(location.hash.slice(1));
+    } catch (error) {
+      return location.hash.slice(1);
+    }
+  }
+
+  // The hook writes a map of anchors that moved off this page; follow it when the URL names one.
+  function followMovedAnchor() {
+    var moved = readJson("guide-moved-anchors");
+    var anchor = currentAnchor();
+    if (moved && anchor && Object.prototype.hasOwnProperty.call(moved, anchor)) {
+      location.replace(new URL(moved[anchor], location.href).href);
+    }
+  }
+
+  // Copy page converts the rendered article, not the source, so tokens and markers read as the reader sees them.
+  var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
+  var SKIP =
+    "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
+    "[aria-hidden='true'], .headerlink, .md-source-file, .md-annotation, .tabbed-control, .footnote-backref, " +
+    ".g-copy-page__status, .g-banner__eyebrow";
+
+  function tidy(text) {
+    return text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim();
+  }
+
+  function backticks(text, minimum) {
+    var longest = (text.match(/`+/g) || []).reduce(function (most, run) {
+      return Math.max(most, run.length);
+    }, 0);
+    return "`".repeat(Math.max(minimum, longest + 1));
+  }
+
+  // Wraps the text but keeps its outer spaces outside the Markdown syntax.
+  function surround(text, before, after) {
+    var parts = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    return parts[2] ? parts[1] + before + parts[2] + after + parts[3] : text;
+  }
+
+  function quote(text) {
+    return text
+      .split("\n")
+      .map(function (line) {
+        return line ? "> " + line : ">";
+      })
+      .join("\n");
+  }
+
+  function inline(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data.replace(/\s+/g, " ");
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches(SKIP)) return "";
+    if (BLOCK.test(node.tagName)) return " " + blocks(node).join(" ") + " ";
+    if (node.tagName === "BR") return "\n";
+    if (node.tagName === "IMG") return node.alt ? "![" + node.alt + "](" + node.src + ")" : "";
+    if (node.tagName === "CODE") {
+      var code = node.textContent.replace(/\s+/g, " ");
+      var ticks = backticks(code, 1);
+      var pad = /^`|`$/.test(code) ? " " : "";
+      return ticks + pad + code + pad + ticks;
+    }
+    var text = Array.prototype.map.call(node.childNodes, inline).join("");
+    if (/^(STRONG|B)$/.test(node.tagName)) return surround(text, "**", "**");
+    if (/^(EM|I)$/.test(node.tagName)) return surround(text, "*", "*");
+    if (/^(DEL|S)$/.test(node.tagName)) return surround(text, "~~", "~~");
+    if (node.tagName === "A" && node.getAttribute("href") && !node.classList.contains("glightbox")) {
+      return surround(text, "[", "](" + node.href + ")");
+    }
+    return text;
+  }
+
+  function blocks(node, except) {
+    var out = [];
+    var run = "";
+    function flush() {
+      if (tidy(run)) out.push(tidy(run));
+      run = "";
+    }
+    node.childNodes.forEach(function (child) {
+      if (child === except) return;
+      if (child.nodeType === Node.ELEMENT_NODE && BLOCK.test(child.tagName)) {
+        flush();
+        if (!child.matches(SKIP)) {
+          block(child).forEach(function (text) {
+            if (text) out.push(text);
+          });
+        }
+      } else {
+        run += inline(child);
+      }
+    });
+    flush();
+    return out;
+  }
+
+  function block(element) {
+    var tag = element.tagName;
+    if (/^H[1-6]$/.test(tag)) return ["#".repeat(Number(tag[1])) + " " + tidy(blocks(element).join(" "))];
+    if (tag === "PRE") return [codeBlock(element)];
+    if (tag === "UL" || tag === "OL") return [list(element)];
+    if (tag === "TABLE" && element.classList.contains("highlighttable")) return [codeBlock(element.querySelector("td.code pre"))];
+    if (tag === "TABLE") return [table(element)];
+    if (tag === "HR") return ["---"];
+    if (tag === "BLOCKQUOTE") return [quote(blocks(element).join("\n\n"))];
+    if (tag === "DL") return [definitions(element)];
+    if (tag === "DETAILS") return [callout(element, element.querySelector(":scope > summary"))];
+    if (element.classList.contains("admonition")) return [callout(element, element.querySelector(":scope > .admonition-title"))];
+    if (element.classList.contains("tabbed-set")) return tabs(element);
+    return blocks(element);
+  }
+
+  function codeBlock(pre) {
+    var code = (pre.querySelector("code") || pre).cloneNode(true);
+    code.querySelectorAll(".md-annotation, .linenos, button").forEach(function (node) {
+      node.remove();
+    });
+    var text = code.textContent.replace(/\n$/, "");
+    var holder = pre.closest("[class*='language-']");
+    var language = holder ? (holder.className.match(/language-([\w#+-]+)/) || ["", ""])[1] : "";
+    var ticks = backticks(text, 3);
+    return ticks + language + "\n" + text + "\n" + ticks;
+  }
+
+  function list(element) {
+    var number = element.tagName === "OL" ? element.start : null;
+    return Array.prototype.filter
+      .call(element.children, function (item) {
+        return item.tagName === "LI";
+      })
+      .map(function (item) {
+        var marker = number === null ? "- " : number++ + ". ";
+        var box = item.querySelector(":scope > input[type=checkbox], :scope > label > input[type=checkbox]");
+        var text = blocks(item).reduce(function (all, part) {
+          return all ? all + (/^(\d+\. |- )/.test(part) ? "\n" : "\n\n") + part : part;
+        }, "");
+        if (box) text = (box.checked ? "[x] " : "[ ] ") + text;
+        return marker + text.replace(/\n(?=.)/g, "\n" + " ".repeat(marker.length));
+      })
+      .join("\n");
+  }
+
+  function table(element) {
+    var rows = Array.from(element.rows);
+    if (!rows.length) return "";
+    var width = Math.max.apply(null, rows.map(function (row) {
+      return row.cells.length;
+    }));
+    function line(values) {
+      return "| " + Array.from({ length: width }, function (_, index) {
+        return values[index] || "";
+      }).join(" | ") + " |";
+    }
+    function cells(row) {
+      return Array.from(row.cells, function (cell) {
+        return blocks(cell).join(" ").replace(/\n+/g, " ").replace(/\|/g, "\\|");
+      });
+    }
+    var lines = [line(cells(rows[0])), line(Array(width).fill("---"))];
+    return lines.concat(rows.slice(1).map(function (row) {
+      return line(cells(row));
+    })).join("\n");
+  }
+
+  function definitions(element) {
+    return Array.from(element.children, function (child) {
+      var text = blocks(child).join("\n\n");
+      return child.tagName === "DD" ? ":   " + text.replace(/\n(?=.)/g, "\n    ") : text;
+    }).join("\n");
+  }
+
+  function callout(element, title) {
+    var heading = title ? tidy(blocks(title).join(" ")) : "";
+    return quote((heading ? "**" + heading + "**\n\n" : "") + blocks(element, title).join("\n\n"));
+  }
+
+  function tabs(element) {
+    var panels = element.querySelectorAll(":scope > .tabbed-content > .tabbed-block");
+    var out = [];
+    element.querySelectorAll(":scope > .tabbed-labels > label").forEach(function (label, index) {
+      out.push("**" + tidy(label.textContent) + "**");
+      if (panels[index]) out.push.apply(out, blocks(panels[index]));
+    });
+    return out;
+  }
+
+  function pageMarkdown() {
+    var markdown = blocks(document.querySelector("article.md-content__inner")).join("\n\n");
+    var source = "Source: " + location.href.split("#")[0];
+    var title = markdown.match(/^# .*$/m);
+    if (!title) return source + "\n\n" + markdown + "\n";
+    return markdown.replace(title[0], function (heading) {
+      return heading + "\n\n" + source;
+    }) + "\n";
+  }
+
+  var statusTimer = 0;
+
+  function announce(message) {
+    var status = document.querySelector(".g-copy-page__status");
+    if (!status) return;
+    status.textContent = message;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () {
+      status.textContent = "";
+    }, 4000);
+  }
+
+  function copyPage() {
+    navigator.clipboard.writeText(pageMarkdown()).then(
+      function () {
+        announce("Page copied as Markdown");
+      },
+      function () {
+        announce("Could not copy the page");
+      }
+    );
+  }
+
+  var firstPage = true;
+
+  function onPage() {
+    // The first page view goes out with the config call in loadAnalytics.
+    if (!firstPage) track("config", property, { page_path: location.pathname });
+    firstPage = false;
+    render();
+    document.querySelectorAll(".g-copy-page").forEach(function (button) {
+      button.hidden = !navigator.clipboard;
+    });
+    followMovedAnchor();
+  }
+
+  document.addEventListener("click", function (event) {
+    var target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest(".g-footer-links__cookies")) manageCookies();
+    if (target.closest(".g-copy-page")) copyPage();
+    var vote = target.closest(".g-feedback__button");
+    if (vote) sendFeedback(vote);
+  });
+
+  document.addEventListener("focusout", function (event) {
+    var input = event.target;
+    if (input instanceof HTMLInputElement && input.classList.contains("md-search__input") && input.value) {
+      track("event", "search", { search_term: input.value });
+    }
+  });
+
+  window.addEventListener("hashchange", followMovedAnchor);
+
+  initConsent();
+  if (window.document$) window.document$.subscribe(onPage);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
+  else onPage();
+})();

@@ -1,0 +1,10 @@
+{#- Replaces Material's feedback form. guide.js shows it only while analytics consent allows sending the vote. -#}
+{% set hidden = page.meta and page.meta.hide and "feedback" in page.meta.hide %}
+{% if not page.is_homepage and not hidden %}
+<form class="g-feedback" aria-labelledby="g-feedback-title" hidden>
+  <p class="g-feedback__title" id="g-feedback-title">Was this page helpful?</p>
+  <button type="button" class="g-feedback__button" data-value="1">Yes</button>
+  <button type="button" class="g-feedback__button" data-value="0">No</button>
+  <p class="g-feedback__thanks" hidden>Thanks for your feedback. <a href="{{ config.repo_url }}/issues/new?title={{ page.title | striptags | urlencode }}">Open an issue</a></p>
+</form>
+{% endif %}

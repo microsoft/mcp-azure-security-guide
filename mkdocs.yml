@@ -127,12 +127,23 @@ hooks:
   - hooks/guide.py
 
 extra:
-  analytics:
-    provider: google
-    property: G-830273XQ9E
+  guide_site:
+    # The specification bar at the top of every page shows these.
+    spec_version: "2026-07-28"
+    owasp_edition: "2025"
+    reviewed: "2026-11-26"
+    # Google Analytics 4 property. docs/javascripts/guide.js loads it only after cookie consent.
+    analytics_property: G-830273XQ9E
   social:
     - icon: fontawesome/solid/globe
       link: https://microsoft.github.io/mcp-azure-security-guide/
+
+extra_javascript:
+  # Microsoft cookie consent (WCP). Deferred scripts run in order, so guide.js finds WcpConsent.
+  - path: https://wcpstatic.microsoft.com/mscc/lib/v2/wcp-consent.js
+    defer: true
+  - path: javascripts/guide.js
+    defer: true
 
 markdown_extensions:
   - abbr

@@ -1,0 +1,21 @@
+{#- Material's partials/copyright.html, followed by the guide's legal and site links. -#}
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">
+      {{ config.copyright }}
+    </div>
+  {% endif %}
+  {% if not config.extra.generator == false %}
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  {% endif %}
+</div>
+<nav class="g-footer-links" aria-label="Legal and site">
+  <a href="https://go.microsoft.com/fwlink/?LinkId=521839">Privacy and Cookies</a>
+  <a href="https://go.microsoft.com/fwlink/?LinkID=206977">Terms of use</a>
+  <a href="https://www.microsoft.com/trademarks">Trademarks</a>
+  <a href="{{ config.repo_url }}/blob/main/CONTRIBUTING.md">Contributing</a>
+  <button type="button" class="g-footer-links__cookies" hidden>Manage cookies</button>
+</nav>
