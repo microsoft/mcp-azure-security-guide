@@ -61,6 +61,12 @@ body {
   outline-offset: 2px !important;
 }
 
+/* The light theme's focus color is the banner indigo itself, so focus turns white on the dark gradients. */
+.md-typeset :is(.g-hero, .g-banner),
+.md-banner {
+  --guide-focus: #ffffff;
+}
+
 .md-typeset {
   font-size: var(--g-text-base);
   line-height: var(--g-leading);
