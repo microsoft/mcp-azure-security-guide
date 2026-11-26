@@ -1,7 +1,7 @@
 export default {
   title: 'Governing, discovering, and containing MCP servers on Azure',
   description:
-    'Governance controls prevent and detect shadow MCP servers on Azure. Step 1: Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Compliant deployments register in Azure API Center, run inside a private virtual network with Microsoft Entra ID authentication, and report inventory and posture signals to Microsoft Defender for Cloud and Azure Resource Graph.',
+    'Governance controls prevent and detect shadow MCP servers on Azure. Step 1: Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Compliant deployments run inside a private virtual network with Microsoft Entra ID authentication and are registered in Azure API Center. Microsoft Defender for Cloud and Azure Resource Graph scan Azure Resource Manager inventory and posture for deployed MCP servers.',
   grid: `
     unapproved  policy     mcp
     .           apicenter  discovery
@@ -23,7 +23,7 @@ export default {
   edges: [
     { from: 'unapproved', to: 'policy', label: 'Blocked with HTTP 403', kind: 'blocked', step: 1 },
     { from: 'policy', to: 'mcp', label: 'Allows compliant deploy', kind: 'control' },
-    { from: 'apicenter', to: 'mcp', label: 'Approved catalog entry', kind: 'control' },
-    { from: 'mcp', to: 'discovery', label: 'Inventory and posture', kind: 'telemetry' },
+    { from: 'mcp', to: 'apicenter', label: 'Registered in catalog', kind: 'control' },
+    { from: 'discovery', to: 'mcp', label: 'Scans inventory and posture', kind: 'control' },
   ],
 };
