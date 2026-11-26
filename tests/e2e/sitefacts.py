@@ -102,8 +102,12 @@ def risk_page(risk_id: str) -> str:
 
 
 def risk_queries() -> list[tuple[str, set[str]]]:
-    """(risk id, its page) for every risk in risks.yml."""
-    return [(risk["id"], {page_path(risk["page"])}) for risk in data("risks")["risks"]]
+    """(query, the risk's page) for every risk in risks.yml: its id, its title, and each name it is also known by."""
+    return [
+        (query, {page_path(risk["page"])})
+        for risk in data("risks")["risks"]
+        for query in (risk["id"], risk["title"], *risk.get("also_known_as", []))
+    ]
 
 
 def service_queries() -> list[tuple[str, set[str]]]:
