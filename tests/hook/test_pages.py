@@ -1,0 +1,230 @@
+"""Page-level components and HTML decoration: banner, images, journey, reader paths, and risk-page blocks."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from PIL import Image
+
+from guide_lib import GuideError
+
+
+def text(node) -> str:
+    return " ".join(node.text().split())
+
+
+def test_risk_banner_wraps_the_h1_keeps_its_id_and_carries_the_legacy_coverage_id(site):
+    page = site.page("# MCP03: Tool Poisoning\n\nBody.\n", meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md", section="OWASP MCP Top 10")
+
+    banner = page.css_first("header.g-banner.g-banner--risk")
+    assert banner.css_first("h1").attributes["id"] == "mcp03-tool-poisoning"
+    assert len(page.css("h1")) == 1
+    assert text(banner.css_first(".g-banner__eyebrow")) == "OWASP MCP Top 10"
+    assert text(banner.css_first(".g-banner__summary")) == "Hidden instructions in tool descriptions steer the assistant."
+    coverage = banner.css_first(".g-banner__meta #azure-implementation-partial")
+    assert "g-badge--partial" in coverage.attributes["class"]
+    assert text(coverage) == "Partial"
+    assert "MCP03:2025" in [text(item) for item in banner.css(".g-banner__meta li")]
+    assert banner.css_first(".g-banner__icon").attributes["aria-hidden"] == "true"
+    assert banner.css_first(".g-banner__icon svg") is not None
+
+
+def test_risk_page_that_still_has_the_old_coverage_heading_fails(site):
+    body = "# MCP03: Tool Poisoning\n\n### Azure Implementation: PARTIAL\n"
+
+    with pytest.raises(GuideError, match="azure-implementation-partial"):
+        site.page(body, meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md")
+
+
+def test_page_without_front_matter_keeps_its_plain_h1(site):
+    page = site.page("# Old page\n\nBody.\n")
+
+    assert page.css_first("header.g-banner") is None
+    assert page.css_first("h1").attributes["id"] == "old-page"
+
+
+def test_adoption_banner_uses_the_front_matter_summary(site):
+    page = site.page("# Build\n", meta={"summary": "Build servers that hold up.", "journey": "build"}, src_uri="adoption/build.md")
+
+    banner = page.css_first("header.g-banner.g-banner--adoption")
+    assert text(banner.css_first(".g-banner__summary")) == "Build servers that hold up."
+    assert banner.css_first(".g-banner__meta") is None
+
+
+def test_images_get_lazy_loading_and_their_real_dimensions(site, tmp_path):
+    Image.new("RGB", (30, 20)).save(tmp_path / "photo.png")
+    (tmp_path / "chart.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"/>', encoding="utf-8")
+    files = {"photo.png": tmp_path / "photo.png", "chart.svg": tmp_path / "chart.svg"}
+
+    page = site.page("![A photo](photo.png)\n\n![A chart](chart.svg)\n", asset=files.get)
+
+    photo, chart = page.css("img")
+    assert (photo.attributes["width"], photo.attributes["height"]) == ("30", "20")
+    assert (chart.attributes["width"], chart.attributes["height"]) == ("120", "80")
+    assert photo.attributes["loading"] == "lazy"
+    assert photo.attributes["decoding"] == "async"
+
+
+def test_journey_marks_the_current_step_and_the_steps_before_it(site):
+    page = site.page("# Build\n\n<!-- guide:journey -->\n", meta={"summary": "Build.", "journey": "build"}, src_uri="adoption/build.md")
+
+    nav = page.css_first("nav.g-journey")
+    assert nav.attributes["aria-label"] == "Adoption journey"
+    steps = nav.css("ol > li")
+    assert [step.attributes["class"] for step in steps] == [
+        "g-journey__step g-journey__step--done",
+        "g-journey__step g-journey__step--current",
+        "g-journey__step",
+    ]
+    assert [step.css_first("a").attributes.get("aria-current") for step in steps] == [None, "step", None]
+    bar = nav.css_first(".g-journey__bar")
+    assert (bar.attributes["aria-valuenow"], bar.attributes["aria-valuemax"]) == ("2", "3")
+    assert bar.attributes["aria-valuetext"] == "Step 2 of 3: Build"
+
+
+def test_journey_without_a_current_step_marks_none(site):
+    nav = site.page("<!-- guide:journey -->\n").css_first("nav.g-journey")
+
+    assert not nav.css("[aria-current]")
+    assert nav.css_first(".g-journey__bar") is None
+
+
+def test_reader_paths_list_each_step_with_its_computed_reading_time(site):
+    page = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
+
+    steps = [text(item) for item in page.css(".tabbed-block li")]
+    # 454 words of prose at 200 words per minute; the 1000 words of code on the Build page do not count.
+    assert steps[0] == "When to use MCP · 3 min read"
+    assert steps[1] == "Build · 1 min read"
+    assert page.css_first(".tabbed-block li a").attributes["href"] == "../adoption/when.md"
+    assert page.css_first(".tabbed-block a.md-button").attributes["href"] == "../mcp/index.md"
+
+
+def test_path_cards_link_to_the_reader_path_tabs(site):
+    start = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
+    tab_ids = {node.attributes["id"] for node in start.css(".tabbed-set > input")}
+
+    cards = site.page("<!-- guide:path-cards -->\n", src_uri="index.md").css("li.g-path-card")
+
+    hrefs = [card.css_first("a.g-path-card__link").attributes["href"] for card in cards]
+    assert hrefs == ["/start/#security-reviewer"]
+    assert hrefs[0].partition("#")[2] in tab_ids
+
+
+@pytest.mark.parametrize(
+    ("risk", "state", "camps"),
+    [("MCP04", "full", ["Camp 4: Monitoring"]), ("MCP03", "partial", ["Camp 3: Input and Output Security"])],
+)
+def test_hands_on_callout_reflects_lab_coverage(site, risk, state, camps):
+    page = site.page(f"# {risk}\n\n<!-- guide:hands-on -->\n", meta={"risk": risk}, src_uri=f"mcp/{risk.lower()}.md")
+
+    aside = page.css_first("aside.g-handson")
+    assert f"g-handson--{state}" in aside.attributes["class"]
+    assert [text(chip) for chip in aside.css("a.g-chip--camp")] == camps
+
+
+def test_hands_on_callout_without_any_camp(site):
+    site.data["sherpa"]["camps"][1]["covers"] = []
+
+    page = site.page("# MCP04\n\n<!-- guide:hands-on -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md")
+    aside = page.css_first("aside.g-handson")
+
+    assert "g-handson--none" in aside.attributes["class"]
+    assert not aside.css(".g-chip")
+
+
+def test_next_steps_link_related_risks_crosswalk_ids_incidents_and_the_hub(site):
+    page = site.page("# MCP03\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md")
+    nav = page.css_first("nav.g-next")
+
+    assert nav.attributes["aria-label"] == "Related"
+    assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp04/"]
+    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM01:2025"]
+    assert [link.attributes["href"] for link in nav.css(".g-next__incidents a")] == [
+        "/mcp/incidents/#inspector-rce",
+        "/mcp/incidents/#poisoning-poc",
+    ]
+    assert text(nav.css("p")[-1]) == "Back to The risks"
+
+
+def test_risk_only_markers_fail_on_other_pages(site):
+    with pytest.raises(GuideError, match="risk page"):
+        site.page("<!-- guide:next-steps -->\n")
+
+
+def test_risk_grid_cards_hold_unlinked_chips_inside_one_stretched_link(site):
+    cards = site.page("<!-- guide:risk-grid -->\n", src_uri="index.md").css("li.g-risk-card")
+
+    first = cards[0]
+    assert "g-risk-card--partial" in first.attributes["class"]
+    assert [link.attributes["href"] for link in first.css("a")] == ["/mcp/mcp03/"]
+    assert text(first.css_first(".g-risk-card__services")) == "API Management"
+    assert first.css_first(".g-risk-card__lab") is None
+    assert cards[1].css_first(".g-risk-card__lab") is not None
+
+
+def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):
+    rows = site.page("<!-- guide:crosswalk -->\n", src_uri="mcp/crosswalk.md").css("table.g-table--crosswalk tbody tr")
+
+    cells = rows[0].css("td")
+    assert text(cells[0]) == "LLM01:2025 Prompt Injection"
+    assert text(cells[1]) == "No direct match Secondary: ASI01:2026 Agent Goal Hijack"
+
+
+def test_camp_map_separates_labs_from_mentions_and_ends_with_the_protocol_note(site):
+    page = site.page("<!-- guide:camp-map -->\n")
+
+    camp3, camp4 = (row.css("td") for row in page.css("table.g-table--camps tbody tr"))
+    assert [text(cell) for cell in camp3] == ["", "MCP03 Tool Poisoning"]
+    assert [text(cell) for cell in camp4] == ["MCP04 Software Supply Chain Attacks", ""]
+    assert text(page.css_first(".g-table-wrap + p")) == "Lab scripts send an older protocol version."
+
+
+def test_moved_anchor_keeps_the_old_id_and_maps_it_to_the_new_page(site):
+    page = site.page("# Home\n", meta={"summary": "Home."}, src_uri="index.md")
+
+    assert "hidden" in page.css_first("#owasp-mcp-top-10").attributes
+    redirects = json.loads(page.css_first("script#guide-moved-anchors").text())
+    assert redirects == {"owasp-mcp-top-10": "/mcp/#the-risks"}
+
+
+def test_diagram_inlines_both_layouts_with_a_text_description(site, tmp_path):
+    folder = tmp_path / "diagrams"
+    folder.mkdir()
+    for name in ("flow.svg", "flow.narrow.svg"):
+        (folder / name).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>{name}</title></svg>', encoding="utf-8")
+    manifest = {"flow": {"title": "Request flow", "description": "The client calls the gateway."}}
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    figure = site.page("<!-- guide:diagram flow -->\n").css_first("figure#diagram-flow.g-diagram")
+
+    assert text(figure.css_first(".g-diagram__art--wide svg title")) == "flow.svg"
+    assert text(figure.css_first(".g-diagram__art--narrow svg title")) == "flow.narrow.svg"
+    assert text(figure.css_first("figcaption.g-diagram__caption")) == "Request flow"
+    assert text(figure.css_first("details.g-diagram__desc summary")) == "Text description"
+    assert text(figure.css_first("details.g-diagram__desc p")) == "The client calls the gateway."
+    assert figure.css_first("a.g-diagram__open").attributes["href"] == "/diagrams/flow.svg"
+
+    manifest["flow"]["description"] = ""
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(GuideError, match="empty description"):
+        site.page("<!-- guide:diagram flow -->\n")
+
+
+def test_hero_renders_the_home_page_h1_and_actions_without_a_banner(site):
+    meta = {
+        "summary": "Home.",
+        "hero": {
+            "title": "Secure MCP on Azure",
+            "promise": "Ten risks, mapped to controls.",
+            "primary": {"label": "Start here", "page": "start/index.md"},
+        },
+    }
+
+    page = site.page("<!-- guide:hero -->\n", meta=meta, src_uri="index.md")
+
+    hero = page.css_first("section.g-hero")
+    assert hero.attributes["aria-labelledby"] == hero.css_first("h1.g-hero__title").attributes["id"]
+    assert page.css_first("header.g-banner") is None
+    assert page.css_first(".g-hero__actions a.md-button--primary").attributes["href"] == "/start/"
