@@ -66,9 +66,19 @@ nav:
       - adoption/index.md
       - adoption/when-to-use-mcp.md
       - adoption/migration-guidance.md
-      - adoption/development-best-practices.md
+      - Development best practices:
+          - adoption/development-best-practices.md
+          - adoption/build/tool-design.md
+          - adoption/build/schema-and-errors.md
+          - adoption/build/tasks-security.md
+          - adoption/build/testing.md
       - adoption/deployment-architecture.md
-      - adoption/enterprise-patterns.md
+      - Enterprise patterns:
+          - adoption/enterprise-patterns.md
+          - adoption/enterprise/architecture-patterns.md
+          - adoption/enterprise/identity-and-governance.md
+          - adoption/enterprise/lessons-access-and-data.md
+          - adoption/enterprise/lessons-operations.md
       - adoption/extensions-governance.md
   - OWASP MCP Top 10:
       - mcp/index.md
