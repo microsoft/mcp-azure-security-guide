@@ -1,0 +1,81 @@
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Real-World Scenario: The Feature That Never Left"
+  reason: "rewritten: sentence-case attack admonition title in Real-world scenario per voice.md Section 6"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Think of it like: Giving a house-sitter the keys to every room, the safe, and your car even though they only need access to the kitchen to feed your cat, Spike."
+  reason: "cut: folksy Think of it like analogy removed per voice.md Section 7 and writer brief"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Over time, you forget what access you've granted."
+  reason: "cut: part of removed Think of it like analogy per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "If someone steals those keys, they have access to everything, not just what was necessary."
+  reason: "cut: part of removed Think of it like analogy per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "This creates scope creep: a condition where an MCP server accumulates more authority than it actively uses."
+  reason: "rewritten: mid-sentence colon removed in Understanding the risk per unslop rule 14"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Because MCP servers often operate as shared services on behalf of many users, excess permissions dramatically increase blast radius."
+  reason: "rewritten: adverb removed in Understanding the risk per unslop rule 30"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Reducing privilege creep requires intentional permission design, expiration, and enforcement."
+  reason: "rewritten: expanded in The Azure solution to include per-tool enforcement and continuous review"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Define explicit, capability-based roles"
+  reason: "rewritten: bold pseudo-heading replaced by H3 Identity and least-privilege roles per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Azure Entra ID App Roles allow you to define fine-grained permissions aligned to specific MCP capabilities (for example, mcp.repos.read or mcp.docs.update)."
+  reason: "rewritten: corrected product name to Microsoft Entra ID in Identity and least-privilege roles per voice.md Section 4"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Enforce time-bound access"
+  reason: "rewritten: bold pseudo-heading merged into H3 Identity and least-privilege roles per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Time-bound role assignments ensure elevated permissions automatically expire."
+  reason: "rewritten: active phrasing in Identity and least-privilege roles"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "This forces periodic review and prevents powerful access from lingering long after it's needed."
+  reason: "rewritten: covered by time-bound PIM elevation and recurring Entra ID access reviews in The Azure solution"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Validate scopes at the gateway"
+  reason: "rewritten: bold pseudo-heading replaced by H3 Gateway tool controls and API Management limits per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Azure API Management can validate that incoming requests present the expected audience, claims, and scopes for the operation being performed."
+  reason: "outdated: API Management policies apply server-wide to all tools rather than per operation, and per-tool header routing is unverified (azure-platform.md rows 1f, 2b, 3h)"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Requests that do not meet those expectations can be rejected, even if the token itself is otherwise valid."
+  reason: "rewritten: covered by server-wide validate-azure-ad-token policy in Implement and per-tool controls in Azure AI Gateway"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Protect administrative access"
+  reason: "rewritten: bold pseudo-heading merged into H3 Identity and least-privilege roles per voice.md Section 7"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Privileged Identity Management (PIM) requires administrators to explicitly activate elevated permissions for a limited time, creating audit trails and reducing standing privilege."
+  reason: "rewritten: trailing -ing clause removed in Identity and least-privilege roles per unslop rule 3"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Warning"
+  reason: "rewritten: explicit admonition title Azure does not reduce permissions automatically per voice.md Section 6"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "You'll need to implement recurring access reviews and manually audit which permissions are being used versus which are just sitting unused."
+  reason: "rewritten: linked to entra-access-reviews capability token in Policy-as-code, change management, and access reviews"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: 'Define specific App Roles for each MCP tool capability and avoid broad "admin" roles'
+  reason: "rewritten: updated with Entra ID service token in Key takeaways"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Set maximum expiration periods on elevated role assignments"
+  reason: "rewritten: combined with PIM and Entra ID access reviews in Key takeaways"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Use APIM to validate token scopes and claims match the specific operation being performed"
+  reason: "outdated: API Management policies apply server-wide rather than per operation; replaced by Azure AI Gateway per-server tool allowlists in Key takeaways (azure-platform.md rows 1f, 1h, 2b)"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Conduct routine access reviews using Entra ID access reviews"
+  reason: "rewritten: merged into Key takeaways expiration and access-review bullet"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Enable PIM for any administrative operations requiring elevated access"
+  reason: "rewritten: merged into Key takeaways expiration and access-review bullet"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Related risks: MCP07: Insufficient Authentication & Authorization | MCP01: Token Mismanagement"
+  reason: "rewritten: rendered by guide:next-steps marker from docs/data/risks.yml"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Monitoring: MCP08: Lack of Audit & Telemetry to detect privilege escalation attempts"
+  reason: "rewritten: rendered by guide:next-steps marker and linked in Detect and respond"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for separating read/write operations"
+  reason: "rewritten: replaced by guide:next-steps template marker and Network security subsection"
