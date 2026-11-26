@@ -1,12 +1,12 @@
 ---
-summary: "Apply these six baseline controls before you expose a Model Context Protocol (MCP) server on Microsoft Azure."
+summary: "Apply these six baseline controls before you expose write, delete, or execution tools on a Model Context Protocol (MCP) server on Microsoft Azure."
 eyebrow: "Start here"
 icon: clipboard-check-outline
 ---
 
 # Minimum safe baseline
 
-Complete these six baseline controls before adding write, delete, or execution tools to a Model Context Protocol (MCP) server. Print this page to use it as a pre-release review checklist.
+Print this page and use it as a pre-release review checklist.
 
 ## 1. Start read-only
 
@@ -16,11 +16,11 @@ Complete these six baseline controls before adding write, delete, or execution t
 
 ## 2. Enforce identity and least privilege
 
-- [ ] Authenticate callers with Microsoft Entra ID and use managed identities for Azure resources for downstream Azure access instead of shared secrets or long-lived keys. Services: [[svc:entra-id]], [[svc:managed-identities]].
+- [ ] Authenticate callers with Microsoft Entra ID and use managed identities for Azure resources to call downstream Azure services instead of shared secrets or long-lived keys. Services: [[svc:entra-id]], [[svc:managed-identities]].
 - [ ] Validate the token audience (`aud`) claim in both Azure API Management and your MCP server code, and require clients to send the RFC 8707 `resource` parameter. Service: [[svc:apim]].
 - [ ] Store any required third-party credentials in Azure Key Vault with role-based access control. Service: [[svc:key-vault]].
 - [ ] Never pass raw caller tokens to downstream services. See [[risk:MCP01]].
-- [ ] Keep secrets out of form-mode elicitation payloads and tool arguments. See [[risk:MCP01]] and [[risk:MCP07]].
+- [ ] Keep secrets out of form-mode elicitation payloads and tool arguments. See [[risk:MCP01]].
 - [ ] Bind each opaque state handle to the authenticated caller using a key pattern such as `{tenantId}:{userId}:{handleId}`. Never treat possession of a handle as authentication. See [[risk:MCP10]].
 
 ## 3. Treat tool metadata and outputs as untrusted
