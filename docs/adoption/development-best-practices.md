@@ -20,11 +20,11 @@ Azure offers multiple hosting and gateway paths for custom MCP servers:
 - [[cap:apim-mcp-passthrough]]
 - [[cap:ai-gateway-mcp]]
 
-The Functions MCP extension does not yet confirm stateless 2026-07-28 support: [[cap:functions-mcp-2026-07-28]]. Review the per-service readiness table in [Stateless MCP 2026-07-28 impact on gateways and hosts](deployment-architecture.md#stateless-mcp-2026-07-28-impact-on-gateways-and-hosts) before choosing a host.
+Of these paths, only Azure AI Gateway documents MCP specification 2026-07-28 support. API Management and the Functions MCP extension do not: [[cap:functions-mcp-2026-07-28]]. Review the per-service readiness table in [Stateless MCP 2026-07-28 impact on gateways and hosts](deployment-architecture.md#stateless-mcp-2026-07-28-impact-on-gateways-and-hosts) before choosing a host.
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes protocol sessions and `initialize`, requires `server/discover`, `MCP-Protocol-Version` and `Mcp-Method` on every request, and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. It adds `$ref` and composition security rules for JSON Schema 2020-12 under SEP-2106, a Specification Enhancement Proposal (SEP), and moves Tasks into the `io.modelcontextprotocol/tasks` extension (SEP-2663). Review [What's new](../whats-new.md) for the full list of changes.
+    MCP specification 2026-07-28 removes protocol sessions and `initialize`. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. It adds `$ref` and composition security rules for JSON Schema 2020-12 under SEP-2106 and moves Tasks into the `io.modelcontextprotocol/tasks` extension (SEP-2663). Review [What's new](../whats-new.md) for the full list of changes.
 
 !!! tip "Quick-start checklist"
 
