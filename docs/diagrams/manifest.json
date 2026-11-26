@@ -11,6 +11,30 @@
       "height": 488
     }
   },
+  "mcp09-attack": {
+    "title": "How a forgotten demo MCP server exposes internal data",
+    "description": "An engineering team deploys an unauthenticated demo MCP server to a public Container App with internal database credentials, bypassing review. Step 1: an external attacker scans public endpoints and invokes tools on the exposed MCP server without authentication. Step 2: the MCP server queries the internal database using its stored credentials. Step 3: sensitive records from the internal database are exposed back to the attacker through the tool response.",
+    "wide": {
+      "width": 829,
+      "height": 339
+    },
+    "narrow": {
+      "width": 360,
+      "height": 699
+    }
+  },
+  "mcp09-solution": {
+    "title": "Governing, discovering, and containing MCP servers on Azure",
+    "description": "Governance controls prevent and detect shadow MCP servers on Azure. Step 1: Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Compliant deployments register in Azure API Center, run inside a private virtual network with Microsoft Entra ID authentication, and report inventory and posture signals to Microsoft Defender for Cloud and Azure Resource Graph.",
+    "wide": {
+      "width": 852,
+      "height": 429
+    },
+    "narrow": {
+      "width": 360,
+      "height": 577
+    }
+  },
   "reference-architecture": {
     "title": "Reference architecture for MCP servers on Azure",
     "description": "",
