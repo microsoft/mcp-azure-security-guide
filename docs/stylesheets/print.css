@@ -1,0 +1,256 @@
+/*
+ * Print rules for the MCP Azure Security Guide. Checklists, the minimum safe baseline, and risk pages print
+ * as clean pages: no header, tabs, navigation, footer, or buttons, and every external link shows its URL.
+ */
+
+@media print {
+  @page {
+    margin: 16mm 14mm 18mm;
+  }
+
+  :root,
+  [data-md-color-scheme] {
+    color-scheme: light;
+    --guide-bg: #ffffff;
+    --guide-fg: #000000;
+    --guide-muted: #3f3f46;
+    --guide-border: #b4b4bc;
+    --guide-surface: #ffffff;
+    --guide-surface-2: #ffffff;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .md-header,
+  .md-tabs,
+  .md-banner,
+  .md-sidebar,
+  .md-footer,
+  .md-top,
+  .md-dialog,
+  .md-search,
+  .md-content__button,
+  .md-clipboard,
+  .md-code__nav,
+  #cookie-banner,
+  .g-copy-page,
+  .g-copy-page__status,
+  .g-feedback,
+  .g-footer-links,
+  .g-journey,
+  .g-diagram__open,
+  .g-banner__icon,
+  .md-typeset .headerlink,
+  .md-typeset .g-next > p:last-child,
+  .md-typeset .md-button {
+    display: none !important;
+  }
+
+  .md-main__inner,
+  .md-content__inner {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .md-content {
+    max-width: none;
+  }
+
+  .md-typeset {
+    color: #000000;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  .md-typeset > :is(p, ul, ol, dl, blockquote, h2, h3, h4, .admonition, details, .tabbed-set) {
+    max-width: none !important;
+  }
+
+  .md-typeset :is(h2, h3, h4) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .md-typeset h2 {
+    margin-top: 1.6rem;
+    padding-top: 0.6rem;
+    border-top: 1pt solid #000000;
+  }
+
+  .md-typeset a {
+    color: #000000;
+    text-decoration: underline;
+  }
+
+  .md-typeset a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service)::after {
+    content: " (" attr(href) ")";
+    display: inline;
+    width: auto;
+    height: auto;
+    margin: 0;
+    color: #3f3f46;
+    font-size: 0.85em;
+    font-weight: 400;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  /* The banner prints as a plain title block. */
+  .md-typeset .g-banner,
+  .md-typeset .g-hero {
+    display: block;
+    margin: 0 0 1.2rem;
+    padding: 0 0 0.6rem;
+    color: #000000;
+    border-bottom: 2pt solid #000000;
+    border-radius: 0;
+    background: none;
+  }
+
+  .md-typeset :is(.g-banner, .g-hero)::before,
+  .md-typeset :is(.g-banner, .g-hero)::after {
+    display: none;
+  }
+
+  .md-typeset .g-banner__eyebrow {
+    display: block;
+    margin: 0 0 0.3rem;
+    padding: 0;
+    color: #3f3f46;
+    border: 0;
+  }
+
+  .md-typeset :is(.g-banner > h1, .g-hero__title),
+  .md-typeset :is(.g-banner__summary, .g-hero__promise, .g-banner__meta) {
+    color: #000000;
+  }
+
+  .md-typeset .g-banner__meta {
+    border-top: 0;
+  }
+
+  .md-typeset .g-banner :is(.g-chip, .g-badge) {
+    color: #000000;
+    border-color: #52525b;
+    background: none;
+  }
+
+  /* A capability's caveat prints inline after its badge instead of behind the info button. */
+  .md-typeset .g-cap__info {
+    display: none !important;
+  }
+
+  .md-typeset .g-cap__note[popover] {
+    position: static;
+    display: inline !important;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    color: #3f3f46;
+    font-size: 0.9em;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .md-typeset .g-cap__note[popover]::before {
+    content: " (";
+  }
+
+  .md-typeset .g-cap__note[popover]::after {
+    content: ")";
+  }
+
+  /* Cards, chips, and badges keep their borders; large tints drop to save ink. */
+  .md-typeset :is(.admonition, details, .g-diagram, .g-incident, .g-handson, .g-risk-card, .g-path-card, figure, img, tr, .highlight) {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .md-typeset :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
+    border: 1pt solid #8b8b94;
+    background: #ffffff;
+    box-shadow: none;
+  }
+
+  .md-typeset :is(.admonition, details) > :is(.admonition-title, summary) {
+    background: none;
+    box-shadow: none;
+  }
+
+  .md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::before,
+  .md-typeset :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-indicator::before) {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .md-typeset details > summary::after,
+  .md-typeset details.g-diagram__desc > summary::before {
+    display: none;
+  }
+
+  .md-typeset details::details-content {
+    content-visibility: visible;
+  }
+
+  /* Empty boxes a reviewer can tick with a pen. */
+  .md-typeset .task-list-control .task-list-indicator::before {
+    border: 1.2pt solid #000000;
+    background: #ffffff;
+  }
+
+  .md-typeset .task-list-item {
+    break-inside: avoid;
+    margin-bottom: 0.3rem;
+  }
+
+  /* Tables and code fit the page instead of scrolling. */
+  .g-table-wrap,
+  .md-typeset__scrollwrap {
+    overflow: visible !important;
+  }
+
+  .md-typeset :is(.g-table, table:not([class])) {
+    min-width: 0 !important;
+    font-size: 9pt;
+  }
+
+  .md-typeset thead {
+    display: table-header-group;
+  }
+
+  .md-typeset pre > code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #ffffff;
+  }
+
+  .md-typeset .highlight {
+    box-shadow: inset 0 0 0 1pt #b4b4bc;
+  }
+
+  /* Material prints every tab, each label before its block; the label reads as a small heading. */
+  .md-typeset .tabbed-labels > label {
+    padding: 0.6rem 0 0.2rem;
+    color: #000000;
+    font-weight: 700;
+  }
+
+  /* Paper has room for the wide diagram layout. */
+  .md-typeset .g-diagram__art--wide {
+    display: block !important;
+  }
+
+  .md-typeset .g-diagram__art--narrow {
+    display: none !important;
+  }
+}

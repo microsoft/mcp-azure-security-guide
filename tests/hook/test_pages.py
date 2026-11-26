@@ -164,6 +164,18 @@ def test_risk_grid_cards_hold_unlinked_chips_inside_one_stretched_link(site):
     assert cards[1].css_first(".g-risk-card__lab") is not None
 
 
+def test_risk_grid_cards_show_three_services_and_count_the_rest(site):
+    services = site.data["azure_services"]["services"]
+    for name in ("one", "two", "three", "four"):
+        services.append({**services[0], "id": f"svc-{name}", "name": f"Service {name}", "short": name.title()})
+    site.data["risks"]["risks"][0]["services"] = ["apim", "svc-one", "svc-two", "svc-three", "svc-four"]
+
+    card = site.page("<!-- guide:risk-grid -->\n", src_uri="index.md").css_first("li.g-risk-card")
+
+    chips = [text(chip) for chip in card.css(".g-risk-card__services .g-chip")]
+    assert chips == ["API Management", "One", "Two", "+2 more"]
+
+
 def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):
     rows = site.page("<!-- guide:crosswalk -->\n", src_uri="mcp/crosswalk.md").css("table.g-table--crosswalk tbody tr")
 
@@ -232,7 +244,7 @@ def test_incident_cards_show_kind_and_evidence(site):
 
     meta = [text(card.css_first(".g-incident__meta")) for card in page.css("article.g-incident")]
     assert meta[0].startswith("2025-06-13 · Client bug · Disclosed vulnerability")
-    assert meta[1].startswith("2025-04-01 · Research · Research proof of concept")
+    assert meta[1].startswith("2025-04-01 · Research proof of concept")
 
 
 def test_incident_titles_are_headings_that_other_pages_can_link_to(site):
@@ -304,3 +316,32 @@ def test_checklist_checkboxes_are_named_after_their_items(site):
 
     names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
     assert names == ["Verify the aud claim on every request & log it", "Nested step"]
+
+def test_markdown_partials_print_data_text_as_text(site):
+    site.data["incidents"]["incidents"][0]["summary"] = "A <b>proxy</b> ran `code` & *more*."
+    site.data["azure_services"]["services"][0]["name"] = "Azure <i>API</i> *Management*"
+
+    incidents = site.page("<!-- guide:incidents -->\n", src_uri="mcp/incidents.md")
+    services = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md")
+
+    assert text(incidents.css_first(".g-incident__summary")) == "A <b>proxy</b> ran `code` & *more*."
+    assert not incidents.css(".g-incident__summary :is(b, code, em)")
+    assert text(services.css_first("h3.g-service__title")).removesuffix("¶") == "Azure <i>API</i> *Management*"
+    assert not services.css("h3.g-service__title :is(i, em)")
+
+def test_capability_names_link_to_the_source_of_their_status(site):
+    source = site.data["azure_services"]["capabilities"][0]["source"]
+
+    chip = site.page("Use [[cap:apim-mcp]].\n").css_first(".g-cap a.g-cap__name")
+    listed = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md").css_first(".g-service__capabilities a.g-cap__name")
+
+    assert chip.attributes["href"] == source
+    assert listed.attributes["href"] == source
+
+
+def test_service_headings_start_with_a_capital_letter(site):
+    site.data["azure_services"]["services"][0]["name"] = "managed identities for Azure resources"
+
+    heading = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md").css_first("h3.g-service__title")
+
+    assert text(heading).removesuffix("¶") == "Managed identities for Azure resources"

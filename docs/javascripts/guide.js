@@ -1,10 +1,6 @@
-// Site behaviour for the MCP Azure Security Guide. No dependencies.
-// Runs once per document load; per-page work runs on Material's document$, so instant navigation works too.
 (function () {
   "use strict";
 
-  // Page data is JSON in an element's data-json attribute or text. Material's instant navigation re-creates inline
-  // scripts without their id, so data in page content needs an attribute on another element.
   function readJson(id) {
     var element = document.getElementById(id);
     if (!element) return null;
@@ -18,8 +14,6 @@
   var config = readJson("guide-config") || {};
   var property = config.analytics || "";
 
-  // Microsoft cookie consent (WCP). site stays null until the library answers, so analytics stays off
-  // when the library is blocked, fails to load, or reports an error.
   var site = null;
 
   function consentRequired() {
@@ -62,7 +56,6 @@
     if (window.gtag && analyticsAllowed()) window.gtag.apply(null, arguments);
   }
 
-  // Controls that depend on consent; instant navigation replaces them with hidden copies on every page.
   function render() {
     document.querySelectorAll(".g-footer-links__cookies").forEach(function (button) {
       button.hidden = !consentRequired();
@@ -135,7 +128,6 @@
     }
   }
 
-  // The hook writes a map of anchors that moved off this page; follow it when the URL names one.
   function followMovedAnchor() {
     var moved = readJson("guide-moved-anchors");
     var anchor = currentAnchor();
@@ -144,7 +136,6 @@
     }
   }
 
-  // Copy page converts the rendered article, not the source, so tokens and markers read as the reader sees them.
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
     "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
@@ -162,7 +153,6 @@
     return "`".repeat(Math.max(minimum, longest + 1));
   }
 
-  // Wraps the text but keeps its outer spaces outside the Markdown syntax.
   function surround(text, before, after) {
     var parts = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     return parts[2] ? parts[1] + before + parts[2] + after + parts[3] : text;

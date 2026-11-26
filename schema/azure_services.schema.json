@@ -15,7 +15,7 @@
         "required": ["id", "label"],
         "additionalProperties": false,
         "properties": {
-          "id": {"enum": ["ga", "preview", "unverified"]},
+          "id": {"enum": ["ga", "preview", "unverified", "unavailable"]},
           "label": {"$ref": "#/$defs/text"}
         }
       }
@@ -49,7 +49,7 @@
           "id": {"$ref": "#/$defs/slug"},
           "service": {"$ref": "#/$defs/slug"},
           "name": {"$ref": "#/$defs/text"},
-          "status": {"enum": ["ga", "preview", "unverified"]},
+          "status": {"enum": ["ga", "preview", "unverified", "unavailable"]},
           "checked": {"$ref": "#/$defs/date"},
           "source": {"$ref": "#/$defs/url"},
           "note": {"$ref": "#/$defs/text"}

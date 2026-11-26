@@ -1,4 +1,3 @@
-{#- Replaces Material's feedback form. guide.js shows it only while analytics consent allows sending the vote. -#}
 {% set hidden = page.meta and page.meta.hide and "feedback" in page.meta.hide %}
 {% if not page.is_homepage and not hidden %}
 <form class="g-feedback" aria-labelledby="g-feedback-title" hidden>

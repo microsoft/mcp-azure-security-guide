@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import ICONS, PAGES, SCHEMAS
+from mkdocs.config import load_config
+
+from conftest import ICONS, PAGES, ROOT, SCHEMAS
 from guide_lib import GuideError
-from guide_lib.data import front_matter_errors
+from guide_lib.data import front_matter_errors, slug
 
 
 def problems(site) -> str:
@@ -121,3 +123,9 @@ def test_other_pages_need_a_summary_and_known_references(site):
     assert check_front_matter(site, {"summary": "Build.", "journey": "shipping"}, "adoption/build.md") == [
         "adoption/build.md: front matter: journey: no adoption step 'shipping' in journey.yml"
     ]
+
+def test_reader_path_ids_use_the_slug_the_start_page_tabs_use():
+    tab_slug = load_config(str(ROOT / "mkdocs.yml")).mdx_configs["pymdownx.tabbed"]["slugify"]
+
+    for label in ("Security reviewer", "Ops & SRE: on-call", "Workshop attendee (Camp 3)"):
+        assert slug(label, "-") == tab_slug(label, "-")
