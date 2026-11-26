@@ -99,6 +99,7 @@ BADGES = {
     "ga": "--guide-status-ga",
     "preview": "--guide-status-preview",
     "unverified": "--guide-status-unverified",
+    "unavailable": "--guide-status-unavailable",
 }
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {

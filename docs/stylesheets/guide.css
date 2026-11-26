@@ -1358,10 +1358,19 @@ body {
 .md-typeset .g-badge--ga { --g-badge: var(--guide-status-ga); --g-badge-on-dark: #56d364; }
 .md-typeset .g-badge--preview { --g-badge: var(--guide-status-preview); --g-badge-on-dark: #a5d6ff; }
 .md-typeset .g-badge--unverified { --g-badge: var(--guide-status-unverified); border-style: dashed; }
+.md-typeset .g-badge--unavailable { --g-badge: var(--guide-status-unavailable); --g-badge-on-dark: #e4e4e7; }
 
 .md-typeset .g-badge--unverified::before {
   background: none;
   box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* A documented absence is a settled fact: solid ink and a dash, where an open question is a dashed, paler
+   badge with an empty ring. The label carries the meaning; color and shape only repeat it. */
+.md-typeset .g-badge--unavailable::before {
+  width: 0.6em;
+  height: max(1.5px, 0.15em);
+  border-radius: 1px;
 }
 
 .md-typeset .g-badge__date {

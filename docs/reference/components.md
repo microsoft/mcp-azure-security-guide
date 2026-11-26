@@ -17,6 +17,9 @@ search:
 | Generally available | [[status:apim-mcp-content-safety]] |
 | Preview | [[status:app-gateway-containers-mcp]] |
 | Not yet verified | [[status:apim-mcp-2026-07-28]] |
+| Not available | <span class="g-badge g-badge--unavailable">Not available</span> |
+
+<!-- The Not available badge is written out until a capability in docs/data/azure_services.yml has that status; then use its [[status:...]] token. -->
 
 ## Chips
 
