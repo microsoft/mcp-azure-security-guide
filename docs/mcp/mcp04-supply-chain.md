@@ -2,7 +2,7 @@
 
 ### Azure Implementation: NEW GUIDANCE
 
-![MCP04 Scenario](../images/mcp04-scenario.png)
+![MCP04 Scenario](../images/mcp04-scenario.webp)
 
 !!! tip "Real-World Scenario: The Compromised Dependency"
 

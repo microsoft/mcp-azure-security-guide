@@ -2,7 +2,7 @@
 
 ### Azure Implementation: FULL
 
-![MCP07 Scenario](../images/mcp07-scenario.png)
+![MCP07 Scenario](../images/mcp07-scenario.webp)
 
 !!! tip "Real-World Scenario: The Wrong Audience"
 
@@ -16,7 +16,7 @@ For remote MCP deployments, use OAuth 2.1 with Resource Indicators (RFC 8707) so
 
 ## The Azure Solution
 
-![MCP07 Authz](../diagrams/mcp07.png)
+![MCP07 Authz](../diagrams/mcp07.webp)
 
 **Strong identity boundaries per MCP server**  
 Each MCP server must have its own Entra ID App Registration with a unique Application ID URI. Clients must explicitly request tokens for the specific MCP server they intend to call.

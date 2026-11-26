@@ -2,7 +2,7 @@
 
 Aligned with the MCP Specification [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25) | [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/)
 
-![MCP05 Scenario](./images/owasp-mcp-guide.png)
+![MCP05 Scenario](./images/owasp-mcp-guide.webp)
 
 This guide provides comprehensive security and adoption guidance for implementing the Model Context Protocol (MCP) on Microsoft Azure. It combines the OWASP MCP Top 10 security framework with practical Azure implementation patterns, migration strategies, and lessons learned from enterprise deployments. Whether you're evaluating MCP, migrating existing APIs, or scaling to production, you'll find actionable guidance for building secure, governed MCP systems on Azure.
 
@@ -37,7 +37,7 @@ If you're new to MCP, start with these defaults before exposing any high-impact 
 
 ## Reference Architecture
 
-![Reference Architecture](diagrams/reference-architecture.png)
+![Reference Architecture](diagrams/reference-architecture.webp)
 
 The diagram above illustrates a high-level reference architecture for deploying MCP servers securely on Azure. It highlights the primary trust boundaries and security layers involved in an MCP system, from identity and gateway enforcement to private execution, data access, and centralized telemetry.
 

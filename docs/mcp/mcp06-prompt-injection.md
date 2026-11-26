@@ -2,7 +2,7 @@
 
 ### Azure Implementation: FULL
 
-![MCP06 Scenario](../images/mcp06-scenario.png)
+![MCP06 Scenario](../images/mcp06-scenario.webp)
 
 !!! tip "Real-World Scenario: The Malicious Documentation Page"
 
@@ -29,7 +29,7 @@ Unlike classic prompt injection at the user boundary, this subversion happens in
 
 Intent Flow Subversion cannot be eliminated at the model layer alone. Azure mitigates it through layered controls that anchor user intent, validate proposed actions, sanitize retrieved context, and detect drift.
 
-![MCP06 Intent Flow Subversion](../diagrams/mcp06.png)
+![MCP06 Intent Flow Subversion](../diagrams/mcp06.webp)
 
 **Intent anchoring and policy-based action validation**  
 Anchor the user's original goal in trusted system context and check every planned tool call against it. Azure API Management acts as an MCP gateway to enforce request schemas, authentication, and per-operation authorization, and can apply policy-as-code that restricts tool calls to a whitelist of goal-aligned actions. A read-oriented intent, for example, should never reach ```delete_*``` or ```export_*``` tools.

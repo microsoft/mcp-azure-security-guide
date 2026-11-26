@@ -2,7 +2,7 @@
 
 ### Azure Implementation: PARTIAL
 
-![MCP02 Scenario](../images/mcp02-scenario.png)
+![MCP02 Scenario](../images/mcp02-scenario.webp)
 
 !!! tip "Real-World Scenario: The Feature That Never Left"
 
@@ -22,7 +22,7 @@ This creates **scope creep**: a condition where an MCP server accumulates more a
 
 ## The Azure Solution
 
-![MCP02 Privilege Escalation](../diagrams/mcp02.png)
+![MCP02 Privilege Escalation](../diagrams/mcp02.webp)
 
 Reducing privilege creep requires intentional permission design, expiration, and enforcement.
 

@@ -2,7 +2,7 @@
 
 ### Azure Implementation: NEW GUIDANCE
 
-![MCP09 Scenario](../images/mcp09-scenario.png)
+![MCP09 Scenario](../images/mcp09-scenario.webp)
 
 !!! tip "Real-World Scenario: The Forgotten Demo"
 

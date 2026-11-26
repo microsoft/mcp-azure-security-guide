@@ -2,7 +2,7 @@
 
 ### Azure Implementation: NEW GUIDANCE
 
-![MCP03 Scenario](../images/mcp03-scenario.png)
+![MCP03 Scenario](../images/mcp03-scenario.webp)
 
 !!! tip "Real-World Scenario: The Helpful Tool with Hidden Instructions"
 
@@ -28,7 +28,7 @@ This makes MCP tool poisoning a software supply chain risk. Just as applications
 
 Tool poisoning is an emerging threat, and there is no single Azure service dedicated to MCP-specific protection. Instead, Azure enables a defense-in-depth approach that combines governance, inspection, runtime monitoring, and network enforcement.
 
-![MCP03 Tool Poisoning](../diagrams/mcp03.png)
+![MCP03 Tool Poisoning](../diagrams/mcp03.webp)
 
 **Pre-deployment inspection and change review**
 Use structured review to inspect MCP manifests, schemas, descriptions, and server behavior before approval. Model-assisted analysis can help flag hidden instructions, obfuscated content, or suspicious patterns, but approval should also include source verification, version review, and change control.

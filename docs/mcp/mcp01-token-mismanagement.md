@@ -2,7 +2,7 @@
 
 ### Azure Implementation: FULL
 
-![MCP01 Token Management Scenario](../images/mcp01-scenario.png)
+![MCP01 Token Management Scenario](../images/mcp01-scenario.webp)
 
 !!! tip "Real-World Scenario: The Accidental GitHub Leak"
 
@@ -51,7 +51,7 @@ Prevent credentials from persisting in model memory or context stores. Use ephem
 **Response inspection as a safety net**  
 Azure AI Content Safety can be used as a last-resort signal to detect accidental exposure of credentials in responses or logs. It should not be relied on as a primary protection mechanism.
 
-![MCP01 Token Management](../diagrams/mcp01.png)
+![MCP01 Token Management](../diagrams/mcp01.webp)
 
 **Network Security Layer Considerations**:
 

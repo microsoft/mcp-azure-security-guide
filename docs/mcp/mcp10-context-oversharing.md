@@ -2,7 +2,7 @@
 
 ### Azure Implementation: PARTIAL
 
-![MCP10 Scenario](../images/mcp10-scenario.png)
+![MCP10 Scenario](../images/mcp10-scenario.webp)
 
 !!! tip "Real-World Scenario: The Cross-Tenant Leak"
 

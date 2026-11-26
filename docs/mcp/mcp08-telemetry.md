@@ -2,7 +2,7 @@
 
 ### Azure Implementation: FULL
 
-![MCP08 Scenario](../images/mcp08-scenario.png)
+![MCP08 Scenario](../images/mcp08-scenario.webp)
 
 !!! tip "Real-World Scenario: The Invisible Breach"
 

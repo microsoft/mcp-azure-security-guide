@@ -2,7 +2,7 @@
 
 ### Azure Implementation: FULL
 
-![MCP05 Scenario](../images/mcp05-scenario.png)
+![MCP05 Scenario](../images/mcp05-scenario.webp)
 
 !!! tip "Real-World Scenario: The Innocent Search Request"
 
@@ -24,7 +24,7 @@ Command injection happens when user input is incorporated into system commands w
 
 Command injection cannot be reliably prevented by inspection alone. Azure mitigates this risk through secure execution boundaries, isolation, and layered detection, with input inspection used only as a supporting signal.
 
-![MCP05 Command Injection](../diagrams/mcp05.png)
+![MCP05 Command Injection](../diagrams/mcp05.webp)
 
 **Secure execution in MCP servers (primary control)**  
 MCP servers must never construct shell commands by concatenating user input. Always use parameterized execution (for example, ```subprocess.run(\[...\]```) without ```shell=True```), validate inputs against strict allowlists, and avoid exposing general-purpose command execution altogether.
