@@ -195,6 +195,7 @@ def incidents(ctx: Context, _: str | None) -> str:
         {
             "id": incident["id"],
             "kind": incident["kind"],
+            "evidence": incident["evidence"],
             "title": incident["title"],
             "date": incident["date"],
             "summary": incident["summary"],
@@ -328,13 +329,11 @@ def seen_in_production(ctx: Context, _: str | None) -> str:
         raise GuideError(f"<!-- guide:seen-in-production -->: {risk['id']} lists no incidents in risks.yml")
     page = ctx.site.page_with("incidents")
     found = [ctx.guide.incidents[incident_id] for incident_id in risk["incidents"]]
-    links = [{"href": ctx.page.link(page, incident["id"]), "title": incident["title"]} for incident in found]
-    is_research = [incident["kind"] == "research" for incident in found]
-    return ctx.render(
-        "seen.html",
-        production=[link for link, research in zip(links, is_research) if not research],
-        research=[link for link, research in zip(links, is_research) if research],
-    )
+    links = [
+        {"href": ctx.page.link(page, incident["id"]), "title": incident["title"], "evidence": incident["evidence"]}
+        for incident in found
+    ]
+    return ctx.render("seen.html", links=links)
 
 
 def diagram(ctx: Context, name: str | None) -> str:

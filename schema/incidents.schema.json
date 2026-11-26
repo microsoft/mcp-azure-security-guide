@@ -11,13 +11,17 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "date", "kind", "summary", "risks", "sources"],
+        "required": ["id", "title", "date", "kind", "evidence", "summary", "risks", "sources"],
         "additionalProperties": false,
         "properties": {
           "id": {"$ref": "#/$defs/slug"},
           "title": {"$ref": "#/$defs/text"},
           "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
           "kind": {"enum": ["protocol", "server-bug", "client-bug", "supply-chain", "misconfiguration", "research"]},
+          "evidence": {
+            "description": "exploited: malicious activity observed in the wild. disclosed: a vulnerability published through an advisory or CVE with no confirmed exploitation. demonstrated: researchers demonstrated an attack against a real product. research: a technique proof of concept.",
+            "enum": ["exploited", "disclosed", "demonstrated", "research"]
+          },
           "summary": {"$ref": "#/$defs/text"},
           "risks": {
             "type": "array",

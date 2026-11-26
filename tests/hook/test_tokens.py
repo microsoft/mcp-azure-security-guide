@@ -134,8 +134,10 @@ def test_marker_inside_an_admonition_renders_inside_it(site):
         "/mcp/incidents/#inspector-rce",
         "/mcp/incidents/#poisoning-poc",
     ]
-    assert "Seen in production: Inspector proxy RCE" in text(seen)
-    assert "Shown in research: Tool poisoning proof of concept" in text(seen)
+    assert text(seen) == (
+        "Documented cases: Inspector proxy RCE (disclosed vulnerability); "
+        "Tool poisoning proof of concept (research proof of concept)"
+    )
 
 
 def test_marker_must_be_alone_on_its_line(site):

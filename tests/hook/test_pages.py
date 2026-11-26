@@ -212,6 +212,13 @@ def test_moved_anchor_map_survives_quotes_and_ampersands_in_its_attribute():
     assert json.loads(holder.attributes["data-json"]) == redirects
 
 
+def test_incident_cards_show_kind_and_evidence(site):
+    page = site.page("<!-- guide:incidents -->\n", src_uri="mcp/incidents.md")
+
+    meta = [text(card.css_first(".g-incident__meta")) for card in page.css("article.g-incident")]
+    assert meta[0].startswith("2025-06-13 · Client bug · Disclosed vulnerability")
+    assert meta[1].startswith("2025-04-01 · Research · Research proof of concept")
+
 
 def test_diagram_inlines_both_layouts_with_a_text_description(site, tmp_path):
     folder = tmp_path / "diagrams"

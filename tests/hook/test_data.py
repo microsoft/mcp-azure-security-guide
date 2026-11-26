@@ -64,6 +64,12 @@ def test_reader_path_id_must_be_the_slug_of_its_label(site):
     assert "reader path reviewer: id must be 'security-reviewer', the slug of its label 'Security reviewer'" in problems(site)
 
 
+def test_incident_evidence_must_be_a_known_level(site):
+    site.data["incidents"]["incidents"][0]["evidence"] = "rumour"
+
+    assert "incidents.yml: incidents[inspector-rce].evidence: 'rumour' is not one of" in problems(site)
+
+
 def test_unknown_icon_fails(site):
     site.data["risks"]["risks"][1]["icon"] = "not-an-mdi-icon"
 
