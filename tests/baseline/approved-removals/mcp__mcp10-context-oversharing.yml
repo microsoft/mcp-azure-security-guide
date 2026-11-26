@@ -70,7 +70,16 @@
   reason: "rewritten: updated product names to Azure Private Link private endpoints, Cosmos DB, and Cache for Redis in Network security per voice.md Section 4"
 - page: /mcp/mcp10-context-oversharing/
   sentence: "Consider Azure Dedicated Host for regulated industries requiring physical isolation"
-  reason: "rewritten: tightened in Network security under The Azure solution"
+  reason: "cut: no ledger row covers Azure Dedicated Host (review-r4)"
+- page: /mcp/mcp10-context-oversharing/
+  sentence: "MCP servers maintain context as working memory that includes conversation history, retrieved data, tool outputs, and intermediate results."
+  reason: "outdated: 2026-07-28 removes protocol sessions and the MCP host keeps conversation history; rewritten in Understanding the risk (spec.md rows 1, 24)"
+- page: /mcp/mcp10-context-oversharing/
+  sentence: "Azure does not provide built-in semantic understanding of who data belongs to."
+  reason: "rewritten: tightened in Architecture responsibility admonition under The Azure solution per unslop rule 27"
+- page: /mcp/mcp10-context-oversharing/
+  sentence: "Preventing cross-tenant leakage is primarily an architecture responsibility."
+  reason: "rewritten: folded into active-voice sentence in Architecture responsibility admonition under The Azure solution"
 - page: /mcp/mcp10-context-oversharing/
   sentence: "Design for strict context isolation across tenants, users, and sessions"
   reason: "outdated: 2026-07-28 removes protocol sessions (SEP-2567); rewritten as state-handle principal binding in Key takeaways (spec.md rows 1, 24)"
