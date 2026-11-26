@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Browser, Page, Route, sync_playwright
@@ -92,50 +93,62 @@ def browser() -> Iterator[Browser]:
         browser.close()
 
 
+def new_tab(
+    browser: Browser,
+    base_url: str,
+    path: str | None = "/",
+    *,
+    width: int = 1280,
+    height: int = 800,
+    scheme: str = "light",
+    stubs: Stubs | None = None,
+    wait: str = "load",
+) -> Tab:
+    """Open a page of the site in a fresh browser context. Requests to other hosts are recorded and
+    blocked, except those a stub answers. A path of None opens a blank tab. The caller closes
+    tab.page.context. The verify-mcp-guide skill opens its tabs with this function too."""
+    origin = base_url.removesuffix(siteserver.BASE_PATH)
+    viewport = {"width": width, "height": height}
+    context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
+    context.set_default_timeout(10_000)
+    outside: list[str] = []
+
+    def handle(route: Route) -> None:
+        url = route.request.url
+        local = url.startswith(origin + "/")
+        if not local:
+            outside.append(url)
+        stub = next((answer for pattern, answer in (stubs or {}).items() if re.search(pattern, url)), None)
+        if stub:
+            route.fulfill(content_type=stub[0], body=stub[1])
+        elif local:
+            route.continue_()
+        else:
+            route.abort()
+
+    context.route("**/*", handle)
+    tab = Tab(context.new_page(), outside)
+    if path is not None:
+        try:
+            tab.page.goto(base_url + path.removeprefix("/"), wait_until=wait)
+        except Exception:
+            context.close()
+            raise
+    return tab
+
+
 @pytest.fixture
 def open_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
-    """Open a page of the site in a fresh browser context. Requests to other hosts are recorded and
-    blocked, except those a stub answers. A path of None opens a blank tab."""
-    origin = base_url.removesuffix(siteserver.BASE_PATH)
-    contexts = []
+    """new_tab for one test. Its browser contexts close when the test ends."""
+    tabs: list[Tab] = []
 
-    def open_tab(
-        path: str | None = "/",
-        *,
-        width: int = 1280,
-        height: int = 800,
-        scheme: str = "light",
-        stubs: Stubs | None = None,
-        wait: str = "load",
-    ) -> Tab:
-        viewport = {"width": width, "height": height}
-        context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
-        context.set_default_timeout(10_000)
-        contexts.append(context)
-        outside: list[str] = []
-
-        def handle(route: Route) -> None:
-            url = route.request.url
-            local = url.startswith(origin + "/")
-            if not local:
-                outside.append(url)
-            stub = next((answer for pattern, answer in (stubs or {}).items() if re.search(pattern, url)), None)
-            if stub:
-                route.fulfill(content_type=stub[0], body=stub[1])
-            elif local:
-                route.continue_()
-            else:
-                route.abort()
-
-        context.route("**/*", handle)
-        page = context.new_page()
-        if path is not None:
-            page.goto(base_url + path.removeprefix("/"), wait_until=wait)
-        return Tab(page, outside)
+    def open_tab(path: str | None = "/", **options: Any) -> Tab:
+        tabs.append(new_tab(browser, base_url, path, **options))
+        return tabs[-1]
 
     yield open_tab
-    for context in contexts:
-        context.close()
+    for tab in tabs:
+        tab.page.context.close()
 
 
 @pytest.fixture(scope="session")
