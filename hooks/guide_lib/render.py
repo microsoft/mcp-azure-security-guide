@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,14 @@ def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
     return icon
 
 
+MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#|])")
+
+
+def md_escape(text: str) -> str:
+    """Data text placed in a Markdown partial, with every character Markdown would act on escaped."""
+    return MARKDOWN_SPECIAL.sub(r"\\\1", str(text))
+
+
 def renderer(partials_dir: Path, icon: Callable[[str], str]) -> Callable[..., str]:
     """render(partial, **variables) for the partials in partials_dir.
 
@@ -38,6 +47,7 @@ def renderer(partials_dir: Path, icon: Callable[[str], str]) -> Callable[..., st
         lstrip_blocks=True,
     )
     env.globals["icon_svg"] = lambda name: Markup(icon(name))
+    env.filters["md_escape"] = md_escape
 
     def render(partial: str, **variables: Any) -> str:
         return env.get_template(partial).render(**variables)
