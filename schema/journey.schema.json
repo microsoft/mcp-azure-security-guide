@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "journey.schema.json",
+  "title": "docs/data/journey.yml",
+  "description": "The adoption journey strip, in order, and the Start here reader paths.",
+  "type": "object",
+  "required": ["adoption", "reader_paths"],
+  "additionalProperties": false,
+  "properties": {
+    "adoption": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "page"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/slug"},
+          "label": {"$ref": "#/$defs/text"},
+          "page": {"$ref": "#/$defs/page"}
+        }
+      }
+    },
+    "reader_paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "question", "steps", "end"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/slug"},
+          "label": {"$ref": "#/$defs/text"},
+          "icon": {
+            "description": "Optional Material Design Icons name for the home page path card.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "question": {"$ref": "#/$defs/text"},
+          "steps": {"type": "array", "minItems": 5, "maxItems": 7, "uniqueItems": true, "items": {"$ref": "#/$defs/page"}},
+          "end": {
+            "type": "object",
+            "required": ["label", "page"],
+            "additionalProperties": false,
+            "properties": {
+              "label": {"$ref": "#/$defs/text"},
+              "page": {"$ref": "#/$defs/page"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "page": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_./-]*\\.md$"}
+  }
+}

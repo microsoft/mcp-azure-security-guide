@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risks.schema.json",
+  "title": "docs/data/risks.yml",
+  "description": "The OWASP MCP Top 10 risks, their coverage levels, and their links to services, frameworks, and incidents.",
+  "type": "object",
+  "required": ["edition", "coverage_levels", "risks"],
+  "additionalProperties": false,
+  "properties": {
+    "edition": {"type": "string", "pattern": "^[0-9]{4}$"},
+    "spec_version": {
+      "description": "Optional. MCP specification version the risk pages were reviewed against, shown on every risk banner.",
+      "$ref": "#/$defs/date"
+    },
+    "coverage_levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "definition"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"enum": ["full", "partial", "new"]},
+          "label": {"$ref": "#/$defs/text"},
+          "definition": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "owasp_id", "title", "page", "icon", "coverage", "summary", "services",
+          "related", "crosswalk", "crosswalk_rationale", "incidents", "legacy_coverage_slug"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/risk_id"},
+          "owasp_id": {"type": "string", "pattern": "^MCP(0[1-9]|10):[0-9]{4}$"},
+          "title": {"$ref": "#/$defs/text"},
+          "page": {"$ref": "#/$defs/page"},
+          "icon": {"$ref": "#/$defs/icon"},
+          "also_known_as": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+          "coverage": {"enum": ["full", "partial", "new"]},
+          "summary": {"$ref": "#/$defs/text"},
+          "services": {"$ref": "#/$defs/ids"},
+          "related": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/risk_id"}},
+          "crosswalk": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "required": ["primary"],
+              "additionalProperties": false,
+              "properties": {
+                "primary": {"$ref": "#/$defs/item_ids"},
+                "secondary": {"$ref": "#/$defs/item_ids"}
+              }
+            }
+          },
+          "crosswalk_rationale": {"$ref": "#/$defs/text"},
+          "incidents": {"$ref": "#/$defs/ids"},
+          "legacy_coverage_slug": {"$ref": "#/$defs/slug"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "risk_id": {"type": "string", "pattern": "^MCP(0[1-9]|10)$"},
+    "page": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_./-]*\\.md$"},
+    "icon": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+    "item_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z]+[0-9]+$"}}
+  }
+}
