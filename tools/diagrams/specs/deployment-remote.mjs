@@ -1,15 +1,15 @@
 export default {
   title: 'Remote MCP server deployment architecture on Azure',
   description:
-    'Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID, enforces rate limits and tool controls, and fronts endpoints cataloged in Azure API Center. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.',
+    'Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces rate limits and tool controls. MCP clients discover approved servers in the Azure API Center registry. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.',
   grid: `
-    entra    .        apic     .
-    client   gateway  host     backend
-    telem    telem    telem    telem
+    apic     entra    .        .        .
+    client   .        gateway  host     backend
+    .        .        telem    telem    telem
   `,
   narrow: `
-    .        client   client
     .        entra    apic
+    .        client   client
     .        gateway  gateway
     .        host     host
     .        backend  backend
@@ -43,7 +43,7 @@ export default {
     { from: 'client', to: 'entra', label: 'Token', kind: 'control', twoWay: true },
     { from: 'client', to: 'gateway', label: 'Streamable HTTP' },
     { from: 'entra', to: 'gateway', label: 'Validate', kind: 'control' },
-    { from: 'apic', to: 'gateway', label: 'Catalog', kind: 'control' },
+    { from: 'client', to: 'apic', label: 'Discover' },
     { from: 'gateway', to: 'host', label: 'Authorized call' },
     { from: 'host', to: 'backend', label: 'Managed identity' },
     { from: 'gateway', to: 'telem', kind: 'telemetry' },
