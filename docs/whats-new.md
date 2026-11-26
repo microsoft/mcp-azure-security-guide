@@ -26,7 +26,7 @@ Covered in: [[risk:MCP01]], [[risk:MCP10]], [Migration guidance](adoption/migrat
 
 ### Request metadata headers
 
-Required `Mcp-Method` on all requests, `MCP-Protocol-Version` matching `_meta["io.modelcontextprotocol/protocolVersion"]`, and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, and carrying the task ID on `tasks/get`, `tasks/update`, and `tasks/cancel` when the Tasks extension is enabled. Primitive `inputSchema` properties may map to `Mcp-Param-*` headers with `x-mcp-header` (no secrets or personal data). Servers must reject header and body mismatches with HTTP 400 and `-32020` (`HeaderMismatch`).
+Required `Mcp-Method` on all requests, `MCP-Protocol-Version` matching `_meta["io.modelcontextprotocol/protocolVersion"]`, and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. With the Tasks extension, `Mcp-Name` carries the task ID on `tasks/get`, `tasks/update`, and `tasks/cancel`. Primitive `inputSchema` properties may map to `Mcp-Param-*` headers with `x-mcp-header`. Those headers should not carry secrets or personal data. Servers must reject header and body mismatches with HTTP 400 and `-32020` (`HeaderMismatch`).
 
 Reference: SEP-2243.
 
@@ -92,7 +92,7 @@ Covered in: [Migration guidance](adoption/migration-guidance.md), [Deployment ar
 
 Replaced Session Hijacking with State Handle Hijacking in [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices). Added guidance on server-side request forgery (SSRF), OAuth URL validation (rejecting `javascript:`, `data:`, and `file:` schemes and never opening URLs through a shell), stdio proxies, mix-up attacks, localhost redirect impersonation, and Client ID Metadata Documents (CIMD) trust. Added [Local Server Security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security) on 2026-07-29.
 
-Reference: Docs update.
+Reference: the Security Best Practices and Local Server Security pages (no SEP).
 
 Covered in: [[risk:MCP05]], [[risk:MCP07]], [[risk:MCP10]], [Deployment architecture](adoption/deployment-architecture.md).
 
@@ -105,11 +105,13 @@ The table below lists post-release extension updates and draft changes checked o
 
 | Date | Change | Reference | Guide pages |
 |---|---|---|---|
-| 2026-10-23 | Published the dated 2026-07-28 revision of the Stable `io.modelcontextprotocol/enterprise-managed-authorization` extension, where the enterprise identity provider issues an Identity Assertion JWT Authorization Grant (ID-JAG) through RFC 8693 token exchange. The client then presents the ID-JAG to the MCP server's authorization server as an RFC 7523 JWT bearer grant. | [Enterprise-Managed Authorization](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization) | [Enterprise patterns](adoption/enterprise-patterns.md), [Extensions governance](adoption/extensions-governance.md) |
-| 2026-10-29 | Defined three MCP extension lifecycle stages (Experimental, Beta, and Stable). Extensions stay disabled by default at every stage. As of 2026-11-26, Stable extensions are OAuth Client Credentials, Enterprise-Managed Authorization, and MCP Apps. Beta extensions are Tasks (`Beta, to Core`), Skills, Server Cards, and Events. | [SEP-3392](https://modelcontextprotocol.io/seps/3392-extension-lifecycle) | [Extensions governance](adoption/extensions-governance.md) |
-| 2026-11-06 | Restored the optional `_meta` field on `CreateMessageRequestParams`, `ElicitRequestFormParams`, `ElicitRequestURLParams`, `ElicitResult`, and `ListRootsResult` in the draft specification. | PR #3469 | [Development best practices](adoption/development-best-practices.md) |
+| 2026-10-23 | Published the dated 2026-07-28 revision of the Stable `io.modelcontextprotocol/enterprise-managed-authorization` extension using Identity Assertion JWT Authorization Grants (ID-JAG). | [Enterprise-Managed Authorization](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization) | [Enterprise patterns](adoption/enterprise-patterns.md), [Extensions governance](adoption/extensions-governance.md) |
+| 2026-10-29 | Defined three MCP extension lifecycle stages (Experimental, Beta, and Stable), with extensions disabled by default at every stage. | [SEP-3392](https://modelcontextprotocol.io/seps/3392-extension-lifecycle) | [Extensions governance](adoption/extensions-governance.md) |
+| 2026-11-06 | Restored the optional `_meta` field on `CreateMessageRequestParams`, `ElicitRequestFormParams`, `ElicitRequestURLParams`, `ElicitResult`, and `ListRootsResult` in the draft specification. | PR #3469 | None yet (draft only) |
 | 2026-11-09 | Updated the draft CIMD reference from draft `-00` to draft `-03` as mandatory for implementations supporting CIMD. Released 2026-07-28 text still cites `-00`. | [Draft changelog](https://modelcontextprotocol.io/specification/draft/changelog) | [[risk:MCP07]] |
 | 2026-11-19 | Added the Beta Events extension. | SEP-3415 | [Extensions governance](adoption/extensions-governance.md) |
+
+As of 2026-11-26, Stable extensions are OAuth Client Credentials, Enterprise-Managed Authorization, and MCP Apps. Beta extensions are Tasks (`Beta, to Core`), Skills, Server Cards, and Events.
 
 ## MCP specification 2025-11-25
 
@@ -156,6 +158,6 @@ The list below summarizes what changed for readers:
 - **OWASP MCP Top 10 and crosswalk updates.** Compared each risk page with the upstream prevention lists and added the missing mitigations, added the five static tool-poisoning indicators and client-side tool risk gating in [[risk:MCP03]], documented the [[risk:MCP06]] title history (`Intent Flow Subversion` and `Prompt Injection via Contextual Payloads`), and published a maintainer [OWASP framework crosswalk](mcp/crosswalk.md) that maps MCP01 through MCP10 to OWASP Top 10 for LLM Applications 2025, OWASP Top 10 for LLM Applications 2026, and OWASP Top 10 for Agentic Applications 2026.
 - **Coverage and structure changes.** Updated coverage levels from the prior home table (MCP05 and MCP06 moved from Full to Partial, and MCP03 and MCP09 moved from New guidance to Partial), split [Development best practices](adoption/development-best-practices.md) and [Enterprise patterns](adoption/enterprise-patterns.md) into subpages, added the [Adoption overview](adoption/index.md), and moved the reference architecture diagram to the [OWASP MCP Top 10 hub](mcp/index.md).
 - **Verified Azure service guidance and status badges.** Replaced static status labels with dated status badges sourced from shared data files. Added guidance for Azure AI Gateway, Microsoft Entra Agent ID, Microsoft Foundry Toolboxes and Browser Automation, Azure MCP Server 3.0.0 tool scoping, built-in Azure Policy definitions for Foundry MCP endpoints, Windows on-device MCP containment, and documented platform limits for Azure API Management, Azure Functions, Azure Container Apps, and Azure App Service.
-- **New reference and onboarding pages.** Added [Start here](start/index.md), [Minimum safe baseline](start/baseline.md), [Glossary](glossary.md), [MCP security incidents](mcp/incidents.md), [Extensions governance](adoption/extensions-governance.md), [Security review skill](tools/security-review-skill.md), and this What's new page.
-- **Checked implementation samples and diagrams.** Added checked Bicep, API Management policy, Python, Kusto Query Language, and Azure Policy snippets on all ten risk pages. Replaced static diagrams with responsive inline SVG attack and solution diagrams, and updated [Workshop](workshop/index.md) with camp-to-risk mappings and the protocol version note for the Sherpa labs.
+- **New reference and onboarding pages.** Added [Start here](start/index.md), [Minimum safe baseline](start/baseline.md), [Glossary](glossary.md), [Azure services](mcp/azure-services.md), [MCP security incidents](mcp/incidents.md), [Extensions governance](adoption/extensions-governance.md), [Security review skill](tools/security-review-skill.md), and this What's new page.
+- **Checked implementation samples and diagrams.** Added checked snippets to all ten risk pages: Kusto queries on every page, and Bicep, API Management policy, Python, and Azure Policy samples where they apply. Replaced static diagrams with responsive inline SVG attack and solution diagrams, and updated [Workshop](workshop/index.md) with camp-to-risk mappings and the protocol version note for the Sherpa labs.
 
