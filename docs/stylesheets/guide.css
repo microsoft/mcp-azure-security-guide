@@ -834,41 +834,12 @@ body {
   color: var(--guide-muted);
 }
 
-.md-typeset .g-table--catalog {
-  min-width: 30rem;
-}
-
-.md-typeset .g-table--catalog th[scope="row"],
-.md-typeset .g-table--matrix th[scope="row"] .g-chip,
-.md-typeset .g-table--catalog th[scope="row"] .g-chip {
+.md-typeset .g-table--matrix th[scope="row"] .g-chip {
   white-space: nowrap;
-}
-
-.md-typeset .g-table--catalog th[scope="rowgroup"] {
-  padding-top: 0.8rem;
-  color: var(--guide-muted);
-  font-size: var(--g-text-xs);
-  font-weight: 650;
-  letter-spacing: var(--g-tracking-caps);
-  text-transform: uppercase;
-  background: var(--guide-surface-2);
-}
-
-.md-typeset .g-table--catalog tbody tr:first-child th[scope="rowgroup"] {
-  border-top: 1px solid var(--guide-border);
 }
 
 .md-typeset .g-table--camps {
   min-width: 34rem;
-}
-
-.md-typeset .g-table small {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--guide-muted);
-  font-size: var(--g-text-xs);
-  line-height: 1.45;
-  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
@@ -1398,8 +1369,8 @@ body {
   font-weight: 450;
 }
 
-/* In running text the date stays for screen readers but leaves the line; tables and the catalog show it. */
-.md-typeset :is(p, li, dd) .g-badge__date {
+/* In running text the date stays for screen readers but leaves the line; tables and the service catalog show it. */
+.md-typeset :is(p, li, dd):not(.g-service__capabilities > li) .g-badge__date {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2023,6 +1994,12 @@ body {
   font-weight: 650;
 }
 
+/* A card's heading is the link target, so it scrolls a little lower and the card's top edge stays in view
+   below the header. */
+.md-typeset :is(.g-incident__title, .g-service__title):target {
+  --md-scroll-offset: -1.1rem;
+}
+
 .md-typeset .g-incident__meta {
   display: flex;
   flex-wrap: wrap;
@@ -2066,6 +2043,83 @@ body {
 
 .md-typeset .g-incident__sources > li {
   margin: 0;
+}
+
+/* ---------------------------------------------------------------- Azure service catalog */
+
+/* One card per service on the incident card recipe. Each capability is a row: its name and caveat on the
+   left and, once the card is wide enough, its status badge on the right, so the badges line up down the
+   card. The catalog is where readers check statuses, so its badges keep the checked date. */
+.md-typeset .g-service {
+  container: g-service / inline-size;
+  margin: 0.8rem 0;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.md-typeset .g-service__title {
+  margin: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+.md-typeset .g-service__meta {
+  margin: 0.2rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.md-typeset .g-service__pages {
+  margin: 0.6rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.md-typeset ul.g-service__capabilities {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset ul.g-service__capabilities > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-items: baseline;
+  gap: 0.3rem 1.2rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--guide-border);
+}
+
+.md-typeset ul.g-service__capabilities > li:last-child {
+  padding-bottom: 0;
+}
+
+.md-typeset .g-service__note {
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  opacity: 1;
+}
+
+@container g-service (min-width: 30rem) {
+  .md-typeset ul.g-service__capabilities > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .md-typeset .g-service__capabilities .g-badge {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .md-typeset .g-service__note {
+    grid-column: 1;
+  }
 }
 
 /* ---------------------------------------------------------------- Hands-on callout (Sherpa) */
