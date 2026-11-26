@@ -63,7 +63,7 @@ Multi-tenant SaaS providers and organizations with strict data residency require
 Choose one of two isolation models:
 
 1. **Separate Azure subscriptions per tenant:** Provides complete resource, network, and billing isolation. This model increases cost and operational overhead.
-2. **Shared infrastructure with data isolation:** Runs a shared MCP server farm while enforcing tenant boundaries in application and data tiers. Validate the tenant claim (`tid`) on every request, enforce per-item authorization in your database, and scope managed identities to tenant resources.
+2. **Shared infrastructure with data isolation:** Runs a shared MCP server farm while enforcing tenant boundaries in application and data tiers. Validate the tenant claim (`tid`) on every request, enforce per-item authorization in your data access code, and scope managed identities to tenant resources.
 
 ## Internal MCP catalog
 
@@ -72,7 +72,7 @@ An internal catalog acts as a vetted directory of approved MCP servers so develo
 - **Azure API Center:** Store metadata, ownership, versioning, and lifecycle status for both remote and local MCP servers with [[cap:api-center-mcp-registry]]. Connect Microsoft Foundry developers to approved servers with [[cap:foundry-private-tool-catalog]].
 - **Custom catalog:** Useful only when you require bespoke metadata schemas or custom approval workflows that API Center does not cover, at the cost of ongoing engineering maintenance.
 
-Pair the catalog with enforcement controls such as [[cap:azure-policy-foundry-mcp-tools]] and [[cap:azure-policy-deny]] to block unapproved MCP endpoints in Foundry agents and selected hosting types, and pair the policies with inventory checks for Functions and API Management, which policy aliases and Resource Graph cannot see.
+Pair the catalog with enforcement controls such as [[cap:azure-policy-foundry-mcp-tools]] and [[cap:azure-policy-deny]] to block unapproved MCP endpoints in Foundry agents and selected hosting types, and pair the policies with inventory checks for Functions MCP bindings, which neither policy aliases nor Resource Graph can see, and for API Management MCP APIs, which Resource Graph cannot list.
 
 ## Azure managed MCP building blocks
 
