@@ -93,7 +93,22 @@
   reason: "rewritten: replaced by <!-- guide:next-steps --> hook marker which links MCP08 from risks.yml."
 - page: /mcp/mcp07-authz/
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for identity architecture patterns"
-  reason: "rewritten: replaced by <!-- guide:next-steps --> hook marker per risk page template."
+  reason: "rewritten: replaced by direct link to Identity and governance for enterprise MCP under Microsoft Entra Agent ID and Conditional Access."
+- page: /mcp/mcp07-authz/
+  sentence: "A company runs two MCP servers: one for HR (with access to employee data) and one for Finance (with access to accounting systems)."
+  reason: "rewritten: split into two short paragraphs without parenthetical asides per voice.md Section 2 and review-r3."
+- page: /mcp/mcp07-authz/
+  sentence: "Both use OAuth tokens from the same identity provider."
+  reason: "rewritten: uses canonical term 'MCP servers' in ## Real-world scenario per voice.md Section 3."
+- page: /mcp/mcp07-authz/
+  sentence: "An attacker obtains a valid token intended for the HR server through social engineering."
+  reason: "rewritten: uses canonical term 'HR MCP server' in ## Real-world scenario per voice.md Section 3."
+- page: /mcp/mcp07-authz/
+  sentence: "They then present this token to the Finance server."
+  reason: "rewritten: uses canonical term 'Finance MCP server' and combined with setup sentence in ## Real-world scenario."
+- page: /mcp/mcp07-authz/
+  sentence: "Because the Finance server only checks that the token is valid, and not that it was issued specifically for Finance, the attacker gains unauthorized access to financial data using an HR credential."
+  reason: "rewritten: split 32-word sentence and fixed 'only' placement in ## Real-world scenario per review-r3 and technical-writing."
 
 # Integration: sentences shared across pages that disappeared once every page was rewritten
 - page: /mcp/mcp07-authz/
