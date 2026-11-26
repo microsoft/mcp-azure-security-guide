@@ -48,6 +48,11 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
 
+exclude_docs: |
+  /data/
+  /includes/
+  /diagrams/manifest.json
+
 nav:
   - Home: index.md
   - MCP Adoption Strategy:
@@ -82,13 +87,35 @@ extra:
       link: https://microsoft.github.io/mcp-azure-security-guide/
 
 markdown_extensions:
+  - abbr
   - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+      combine_header_slug: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
-  - toc:
-      permalink: true
-  - tables
-  - fenced_code
+  - pymdownx.snippets:
+      base_path: [docs]
+      auto_append:
+        - includes/abbreviations.md
+      check_paths: true

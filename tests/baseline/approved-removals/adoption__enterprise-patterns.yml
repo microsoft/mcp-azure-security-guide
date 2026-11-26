@@ -1,0 +1,13 @@
+# Foundation (UX06): pymdownx.tasklist renders each literal "[ ]" as a checkbox.
+- page: /adoption/enterprise-patterns/
+  sentence: "[ ] Remove permissions that haven't been used in 90 days"
+  reason: "rewritten: the task list now shows a checkbox instead of the literal [ ]; the item text is unchanged on this page"
+- page: /adoption/enterprise-patterns/
+  sentence: "[ ] Replace service principals with Managed Identity where possible"
+  reason: "rewritten: the task list now shows a checkbox instead of the literal [ ]; the item text is unchanged on this page"
+- page: /adoption/enterprise-patterns/
+  sentence: "[ ] Verify app registrations don't have admin consent to Graph APIs they don't need"
+  reason: "rewritten: the task list now shows a checkbox instead of the literal [ ]; the item text is unchanged on this page"
+- page: /adoption/enterprise-patterns/
+  sentence: "[ ] Audit who can grant permissions to app registrations"
+  reason: "rewritten: the task list now shows a checkbox instead of the literal [ ]; the item text is unchanged on this page"
