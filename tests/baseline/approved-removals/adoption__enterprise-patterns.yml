@@ -1755,3 +1755,23 @@
 - page: /adoption/enterprise-patterns/
   sentence: '"security": {'
   reason: 'rewritten: updated audit record to flat MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-operations.md'
+
+# Final review and high-effort pass fixes
+- page: /adoption/enterprise-patterns/
+  sentence: '"identity": "mcp-service-principal",'
+  reason: 'rewritten: aligned audit record fields with MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"tool": "get_customer",'
+  reason: 'rewritten: aligned audit record fields with MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"identity": "sales-copilot-agent-01",'
+  reason: 'rewritten: aligned audit record fields with MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"user": {'
+  reason: 'rewritten: flattened user claims to match MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"upn": "alice@contoso.com",'
+  reason: 'rewritten: flattened user claims to match MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
+- page: /adoption/enterprise-patterns/
+  sentence: '"roles": ["sales.read"]'
+  reason: 'rewritten: flattened user claims to match MCP08 AppTraces custom dimensions in docs/adoption/enterprise/lessons-access-and-data.md'
