@@ -1,27 +1,34 @@
 # Contributing to the MCP Azure Security Guide
 
-This guide explains how to set up a local build, edit shared data and documentation pages, generate diagrams, run every verification check, and understand releases and theme upgrades.
+Use this guide to build the site locally, edit shared data and pages, generate diagrams, run the verification checks, and manage releases and theme upgrades.
 
 ## What lives where
 
-The repository separates prose, structured facts, templates, diagrams, and checks into dedicated folders:
+Prose, structured facts, templates, diagrams, and checks live in separate folders:
 
 | Folder | Purpose |
 |---|---|
 | `docs/` | Markdown pages, stylesheets (`stylesheets/`), client script (`javascripts/guide.js`), images, and generated diagram SVGs (`diagrams/`). |
-| `docs/data/` | Shared YAML files that hold risk metadata, Azure services and capabilities, OWASP frameworks, incidents, Sherpa camps, adoption steps, and moved anchors. |
-| `hooks/` | MkDocs hook adapter (`guide.py`) and pure-Python guide logic (`guide_lib/`) that validates data, expands tokens and markers, and decorates HTML. |
+| `docs/data/` | Shared YAML files for risk metadata, Azure services and capabilities, OWASP frameworks, incidents, Sherpa camps, adoption steps, and moved anchors. |
+| `hooks/` | MkDocs hook adapter (`guide.py`) and pure-Python modules (`guide_lib/`) that validate data, expand tokens and markers, and decorate HTML. |
 | `overrides/` | Material for MkDocs template overrides (`main.html`, `sitemap.xml`, `partials/`) and Jinja partials (`partials/guide/`) rendered by the hook. |
-| `schema/` | JSON Schema (Draft 2020-12) files that validate every file in `docs/data/` and page front matter. |
+| `schema/` | JSON Schema Draft 2020-12 files that validate `docs/data/` files and page front matter. |
 | `tools/diagrams/` | Zero-dependency Node 22 ESM diagram engine (`build.mjs`, `layout.mjs`, `route.mjs`, `svg.mjs`), specs (`specs/`), fixtures, and tests. |
 | `tools/verify/` | Static verification scripts, the `run_all.py` runner, verification Python requirements, and the Node Kusto syntax checker (`kusto/`). |
-| `tests/` | Pre-rehaul baseline files and approved sentence removals (`baseline/`), hook unit tests (`hook/`), and Playwright browser tests (`e2e/`). |
-| `skills/` | Agent skills shipped by this repository, including `mcp-implementation-security-review/`. |
-| `.github/workflows/` | GitHub Actions workflows for CI, Pages deployment, weekly external link checks, and manual rollback. |
+| `tests/` | Pre-rehaul baseline files and approved sentence removals (`baseline/`), hook unit tests (`hook/`), and Playwright browser tests and visual baselines (`e2e/`). |
+| `skills/` | Agent skills shipped in this repository, including `mcp-implementation-security-review/`. |
+| `.github/workflows/` | GitHub Actions workflows for CI, GitHub Pages deployment, weekly external link checks, and manual rollback. |
 
 ## Set up and preview
 
-You need Python 3.12 to build the site and run verification scripts, and Node 22 to build diagrams, check Kusto queries, and run Lighthouse.
+Install these tools before you start:
+
+- **Python 3.12** to build the site and run verification scripts.
+- **Node 22** to build diagrams, check Kusto queries, and run Lighthouse.
+- **Bicep CLI (`bicep`) or Azure CLI (`az` with `az bicep`)** on `PATH` so `tools/verify/check_snippets.py` compiles Bicep blocks. Without either CLI, `check_snippets.py` skips Bicep blocks instead of compiling them.
+- **Docker** to run the Playwright container (`tests/e2e/container.py`) for visual baseline checks.
+
+If your network reaches PyPI only through a mirror, export `PIP_INDEX_URL` in your shell before you run `tests/e2e/container.py`. The script forwards `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_TRUSTED_HOST`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` into the container.
 
 1. Create and activate a Python 3.12 virtual environment:
 
@@ -43,21 +50,21 @@ You need Python 3.12 to build the site and run verification scripts, and Node 22
    pip install -r requirements-docs.txt
    ```
 
-3. Preview the site locally with live reload, or run a strict static build:
+3. Preview the site with live reload, or run a strict static build:
 
    ```bash
    python -m mkdocs serve
    python -m mkdocs build --strict
    ```
 
-4. Install verification dependencies to run static checks and the Kusto syntax checker:
+4. Install the verification dependencies to run static checks and the Kusto syntax checker:
 
    ```bash
    pip install -r tools/verify/requirements.txt
    npm ci --prefix tools/verify/kusto
    ```
 
-5. Install browser and Lighthouse test dependencies when you change CSS, templates, `guide.js`, or layout:
+5. If you change CSS, templates, `guide.js`, or layout, install the browser and Lighthouse test dependencies:
 
    ```bash
    npm ci --prefix tests/e2e
@@ -83,13 +90,13 @@ Each shared fact lives in one YAML file under `docs/data/`. The hook loads every
 Never type a capability release status by hand in Markdown prose. Add the capability to `capabilities` in `docs/data/azure_services.yml` and reference it with `[[cap:ID]]` or `[[status:ID]]`:
 
 ```yaml
-- id: apim-mcp-server
-  service: apim
-  name: "MCP server support"
-  status: preview
+- id: container-apps-traffic-splitting
+  service: container-apps
+  name: "Multiple-revision traffic splitting"
+  status: ga
   checked: 2026-11-26
-  source: https://learn.microsoft.com/en-us/azure/api-management/export-rest-mcp-server
-  note: "Supports Streamable HTTP and SSE backends in supported tiers."
+  source: https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting
+  note: "Requires multiple revision mode with combined traffic weights totaling 100%. Deployment labels remain in preview."
 ```
 
 Capability fields follow these rules:
@@ -97,42 +104,42 @@ Capability fields follow these rules:
 - `id` is a lowercase hyphenated slug, unique across `capabilities`.
 - `service` must match an existing `id` in `services`.
 - `status` must be one of `ga` (Generally available), `preview` (Preview), `unverified` (Not yet verified), or `unavailable` (Not available).
-- `checked` is the ISO 8601 date (`YYYY-MM-DD`) you verified the status against the source.
+- `checked` is the ISO 8601 date (`YYYY-MM-DD`) when you verified the status against `source`.
 - `source` is an `https://` primary documentation URL.
-- `note` is optional. When present, `[[cap:ID]]` renders an info button popover with the note, and `[[capnote:ID]]` prints it as plain text.
+- `note` is optional. When you include it, `[[cap:ID]]` renders an info button popover with the note, and `[[capnote:ID]]` outputs the note as escaped plain text.
 
 ## Page front matter
 
-`schema/page.schema.json` validates front matter on every Markdown page during `on_nav`. Risk pages set `risk:` and cannot repeat `summary`, `icon`, `journey`, or `hero`. Every non-risk page requires `summary`. Adoption pages and split adoption subpages set `journey:`.
+During `on_nav`, the hook validates every Markdown page's front matter against `schema/page.schema.json`. Risk pages set `risk:` and cannot also set `summary`, `icon`, `journey`, or `hero`. Every other page requires `summary`. Adoption pages and split adoption subpages set `journey:`.
 
 | Key | Type | Purpose |
 |---|---|---|
 | `summary` | string | Required on non-risk pages. Shown in the page banner, cards, and HTML meta description. Forbidden on risk pages. |
 | `eyebrow` | string | Banner eyebrow label. Defaults to the page's navigation section title. |
-| `icon` | string | Material Design Icons name with no prefix (for example `shield-lock`) for the banner icon tile. Forbidden on risk pages. |
+| `icon` | string | Material Design Icons name with no prefix, such as `shield-lock`, for the banner icon tile. Forbidden on risk pages. |
 | `risk` | string | Risk ID (`MCP01` through `MCP10`) from `docs/data/risks.yml`. Must match the risk's `page` path. |
 | `journey` | string | Adoption step ID from `docs/data/journey.yml` (`when`, `migrate`, `build`, `deploy`, `operate`, `govern`). Forbidden on risk pages. |
 | `hero` | object | Home page hero configuration (`title`, `promise`, `primary: {label, page}`, optional `secondary: {label, page}`). Forbidden on risk pages. |
 | `hide` | array | Material UI parts to hide. Allowed values are `navigation`, `toc`, `footer`, `path`, `tags`, `feedback`, and `edit`. |
 | `title` | string | Optional page title override for navigation and page metadata. |
-| `description` | string | Optional meta description override. Defaults to `summary` (or the risk summary). |
+| `description` | string | Optional meta description override. Defaults to `summary`, or to the risk summary on risk pages. |
 | `subtitle` | string | Optional Material subtitle metadata. |
 | `status` | string | Optional Material page status tag. |
 | `template` | string | Optional Jinja template override name. |
 | `tags` | array | Optional list of Material page tags. |
-| `search` | object | Optional search settings: `boost` (number) or `exclude` (boolean). |
+| `search` | object | Optional search settings with `boost` (number) or `exclude` (boolean). |
 | `sitemap` | boolean | Set to `false` to exclude the page from `sitemap.xml` (`overrides/sitemap.xml`). |
 | `glightbox` | boolean | Set to `false` to disable the image lightbox on the page. |
 
 ## Tokens and markers
 
-The hook skips fenced code blocks and inline code spans, then expands inline tokens and block markers in `on_page_markdown`.
+During `on_page_markdown`, the hook skips fenced code blocks and inline code spans, then expands inline tokens and block markers.
 
 ### Inline tokens
 
 | Token | Example | Renders |
 |---|---|---|
-| `[[cap:ID]]` | `[[cap:entra-obo]]` | Capability chip with service link, capability name, status badge, checked date, and an info popover button when the capability has a `note`. |
+| `[[cap:ID]]` | `[[cap:entra-obo]]` | Capability chip with a service link, capability name, status badge, checked date, and an info popover button when the capability has a `note`. |
 | `[[capnote:ID]]` | `[[capnote:entra-obo]]` | The capability's `note` as escaped plain text, for table notes columns. |
 | `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status badge and checked date alone, for table status cells. |
 | `[[svc:ID]]` | `[[svc:apim]]` | Service chip linking to the service's Microsoft Learn URL. |
@@ -153,7 +160,7 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | `<!-- guide:crosswalk -->` | `<!-- guide:crosswalk -->` | Full OWASP crosswalk table with primary and secondary mappings and rationale. |
 | `<!-- guide:incidents -->` | `<!-- guide:incidents -->` | Incident cards with date, kind, evidence level, risk chips, capability controls, and sources. |
 | `<!-- guide:camp-map -->` | `<!-- guide:camp-map -->` | Table mapping Sherpa camps to lab-covered and mentioned risks, plus the protocol note. |
-| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Adoption journey stepper with progress bar; marks the current step from `journey:` front matter. |
+| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Adoption journey stepper with a progress bar. Marks the current step from `journey:` front matter. |
 | `<!-- guide:reader-paths -->` | `<!-- guide:reader-paths -->` | Content tabs for each reader path with ordered steps and computed reading times. |
 | `<!-- guide:hands-on -->` | `<!-- guide:hands-on -->` | Sherpa camp callout on a risk page (`full`, `partial`, or `none` state). |
 | `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips, crosswalk summary, incident links, and hub back link on a risk page. |
@@ -167,43 +174,46 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 `mkdocs build --strict` fails if the hook encounters any of these conditions:
 
 - Invalid YAML, schema violations, duplicate IDs, broken cross-references, missing pages, or unknown Material icon names in `docs/data/*.yml` or page front matter.
-- An unknown token kind, an unknown ID in any token, a token inside a Markdown heading, or `[[capnote:ID]]` for a capability without a `note`.
+- An unknown token kind, an unknown ID in any token, or `[[capnote:ID]]` for a capability without a `note`.
+- A token placed outside plain text, lists, tables, and admonitions. Tokens inside Markdown headings fail during expansion (`hooks/guide_lib/source.py`), and any token whose placeholder Markdown drops or duplicates fails during HTML decoration (`fill` in `hooks/guide_lib/decorate.py`).
 - A `<!-- guide:... -->` comment that is not alone on its line, an unknown marker name, or an argument on a marker other than `diagram`.
+- Zero or more than one page containing `<!-- guide:reader-paths -->`, `<!-- guide:risk-matrix -->`, `<!-- guide:crosswalk -->`, or `<!-- guide:incidents -->`. Link generation (`Site.page_with` in `hooks/guide_lib/context.py`) requires each of those markers on exactly one page.
 - Risk-only markers (`hands-on`, `next-steps`, `seen-in-production`) on a page without `risk:` front matter, `seen-in-production` on a risk with no incidents, or `hero` without `hero:` front matter.
-- A diagram missing from `docs/diagrams/manifest.json`, missing its `.svg` or `.narrow.svg` file, or having an empty `description`.
-- A page with front matter and no `# H1` heading, a risk page that duplicates its `legacy_coverage_slug` ID, or a page that still contains an anchor moved away in `docs/data/moved_anchors.yml`.
+- A diagram missing from `docs/diagrams/manifest.json`, missing its `.svg` or `.narrow.svg` file, or carrying an empty `description`.
+- A content SVG referenced in an `<img>` tag without explicit `width` and `height` attributes when its root `<svg>` element lacks both a `viewBox` and pixel `width` and `height` attributes (`image_size` in `hooks/guide_lib/decorate.py`).
+- A page with front matter and no `# H1` heading, a risk page that duplicates its `legacy_coverage_slug` ID, or a page that still has an anchor moved away in `docs/data/moved_anchors.yml`.
 
 ## Components
 
-The components reference page lives at [docs/reference/components.md](docs/reference/components.md) (built URL `/reference/components/`). It stays out of `mkdocs.yml` navigation, sets `search: {exclude: true}`, and is excluded from the sitemap. Open it during local previews to inspect every badge, chip, capability popover, risk card, admonition, and table style on one page when editing CSS or upgrading the theme.
+The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `mkdocs.yml` navigation, sets `search: {exclude: true}`, and sets `sitemap: false`. Open it during local previews to inspect badges, chips, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
 
 ## Page templates
 
 ### Risk pages
 
-Every risk page starts with `# MCPNN: <Exact OWASP Title>` (rendered inside the banner by the hook), followed by these 9 `##` sections in exact order as enforced by `tools/verify/check_conformance.py`:
+Start every risk page with `# MCPNN: <Exact OWASP Title>`. The hook renders that heading inside the banner. Follow it with these 9 `##` sections in exact order, which `tools/verify/check_conformance.py` checks:
 
 1. `## Key takeaways` (4 to 6 factual bullets)
 2. `## Real-world scenario` (`!!! attack` admonition, ending with `<!-- guide:seen-in-production -->` when the risk has incidents)
 3. `## Understanding the risk` (keeps slug `#understanding-the-risk`)
-4. `## The Azure solution` (keeps slug `#the-azure-solution`; includes control table, solution diagram, and `### Network security`)
-5. `## Implement` (verified snippets in content tabs)
+4. `## The Azure solution` (keeps slug `#the-azure-solution`, includes the control table, solution diagram, and `### Network security`)
+5. `## Implement` (checked snippets in content tabs)
 6. `## Detect and respond` (Kusto detection queries and containment steps)
 7. `## Review checklist` (task list mirroring `skills/mcp-implementation-security-review/SKILL.md`)
 8. `## Try it hands-on` (`<!-- guide:hands-on -->`)
-9. `## Next steps` (`<!-- guide:next-steps -->`; keeps slug `#next-steps`)
+9. `## Next steps` (`<!-- guide:next-steps -->`, keeps slug `#next-steps`)
 
-Every section must be non-empty.
+Every section must contain content.
 
 ### Adoption pages
 
-Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with three outcomes, platform options as `[[cap:]]` chips, platform limits in `!!! warning` admonitions, specification changes in `!!! spec "Changed in 2026-07-28"` notes linked to `docs/whats-new.md`, a closing checklist, and related `[[risk:]]` chips.
+Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` chips, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` chips.
 
-Keep every adoption page at or under 300 lines. When an adoption page grows past 300 lines, move the section to a subpage (with the parent's `journey:` value in front matter) and leave a summary section on the parent page whose heading keeps the original slug.
+Keep every adoption page at or under 300 lines. When a page grows past 300 lines, move the section to a subpage with the parent's `journey:` value in front matter, and leave a summary section on the parent page whose heading keeps the original slug.
 
 ## Diagrams and the diagram style guide
 
-Diagrams are generated from JavaScript data specs in `tools/diagrams/specs/`. See [tools/diagrams/README.md](tools/diagrams/README.md) for the spec schema and grid routing rules.
+The diagram engine generates SVGs from JavaScript data specs in `tools/diagrams/specs/`. Read [tools/diagrams/README.md](tools/diagrams/README.md) for the spec schema and grid routing rules.
 
 To add or update a diagram:
 
@@ -222,8 +232,8 @@ To add or update a diagram:
 
 All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`, and `docs/stylesheets/tokens.css`:
 
-- **Strokes.** `2px` on node boxes and edges; `1.5px` on zones and `data` node lids.
-- **Corner radius.** `10px` on `component`, `control`, `data`, and `boundary-note` boxes; `18px` on `actor` and `attacker` boxes; `12px` on zones; `5px` on zone tabs.
+- **Strokes.** `2px` on node boxes and edges. `1.5px` on zones and `data` node lids.
+- **Corner radius.** `10px` on `component`, `control`, `data`, and `boundary-note` boxes. `18px` on `actor` and `attacker` boxes. `12px` on zones. `5px` on zone tabs.
 - **Arrowheads and stop bars.** Solid triangle markers (`10px` in wide layout, `11px` in narrow). `blocked` edges end in a `3px` vertical stop bar (`14px` tall in wide, `15px` in narrow) instead of an arrowhead.
 - **Node roles.** `actor` (neutral rounded box), `attacker` (risk-colored rounded box), `component` (neutral box), `control` (accent-colored box), `data` (neutral box with curved lid line), `boundary-note` (borderless chip).
 - **Edge kinds.** `flow` (solid, `--dg-line`), `attack` (solid, `--dg-risk`, step number circle), `blocked` (dash-dot `10 4 2 4`, `--dg-risk`, step number circle, stop bar), `control` (dashed `7 5`, `--dg-accent`), `telemetry` (dotted `0 5.5` with round caps, `--dg-muted`).
@@ -255,17 +265,17 @@ All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`
 
 ## Writing rules
 
-Follow these house rules on every page, data summary, diagram label, and alt text:
+Follow these house rules on every page, and in every data summary, diagram label, and alt text:
 
 - **Sentence case.** Capitalize only the first word, proper nouns, acronyms, and exact upstream OWASP titles in risk H1s. Never skip heading levels.
-- **One name per thing.** Use `MCP server`, `MCP client`, `Streamable HTTP`, `stdio`, `opaque state handle`, and `MCP specification 2026-07-28`. Use full Azure product names on first mention on a page (`Azure API Management`, `Microsoft Entra ID`, `Azure Virtual Network`), then the short form (`API Management`, `Entra ID`, `virtual network`). Avoid informal abbreviations like `APIM`, `VNet`, or `NSG` in prose.
+- **One name per thing.** Use `MCP server`, `MCP client`, `Streamable HTTP`, `stdio`, `opaque state handle`, and `MCP specification 2026-07-28`. Use full Azure product names on first mention on a page (`Azure API Management`, `Microsoft Entra ID`, `Azure Virtual Network`), then the short form (`API Management`, `Entra ID`, `virtual network`). Do not use informal abbreviations such as `APIM`, `VNet`, or `NSG` in prose.
 - **Dated status claims with sources.** Never type "GA" or "Preview" in prose. Reference capabilities in `docs/data/azure_services.yml` with `[[cap:ID]]` or `[[status:ID]]`, each backed by a primary `source` URL and ISO 8601 `checked` date.
 - **Punctuation and voice.** Address the reader as "you" in active voice and present tense. Use straight quotes and standard periods or commas. Never use em dashes, en dashes, or decorative emojis.
 - **Specification changes.** Call out changes from earlier MCP versions in a `!!! spec "Changed in 2026-07-28"` admonition that links to `docs/whats-new.md`.
 
 ## Checks
 
-Run the full static verification suite before opening a pull request:
+Run the full static verification suite before you open a pull request:
 
 ```bash
 python tools/verify/run_all.py
@@ -281,20 +291,25 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 | Content parity | `python tools/verify/check_parity.py DIR` | No baseline sentence in `tests/baseline/sentences.jsonl` disappeared without an approval entry. |
 | Images | `python tools/verify/check_images.py DIR` | Every image under `docs/` is at most 200 KiB (3 MiB total) and built `<img>` tags have real alt text, `loading="lazy"`, `width`, and `height`. |
 | Conformance | `python tools/verify/check_conformance.py DIR` | All 10 risk pages match the 9-section template, keep legacy IDs, pass front matter validation, and no page has `<!-- guide:stub -->`. |
-| Code snippets | `python tools/verify/check_snippets.py` | Fenced Python, JSON, JSONC, YAML, XML (including API Management policy), Bicep, and Kusto blocks parse cleanly. |
+| Code snippets | `python tools/verify/check_snippets.py` | Fenced Python, JSON, JSONC, YAML, XML (including API Management policy), and Kusto blocks parse cleanly, and Bicep blocks compile when `bicep` or `az` is on `PATH`. |
 | Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/tokens.css` meets WCAG AA contrast. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
 | Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. |
-| Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container so visual screenshots match CI pixels. |
+| Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container and compares lossless WebP captures against `tests/e2e/baselines/`. |
 | Lighthouse CI | `tests/e2e/node_modules/.bin/lhci autorun` | Checks performance and accessibility thresholds from `lighthouserc.json` against `site/`. |
 | Interactive guide check | `python .github/skills/verify-mcp-guide/scripts/verify.py launch` | Drives real reader journeys (`drive <feature> --run <id>`, then `cleanup --run <id>`) and saves evidence under `test-results/verify/`. |
 
 ### Keeping anchors, parity, and diagrams green
 
 - **Anchors.** Never remove a heading ID that existed before the rehaul. Pin the old ID with `{#old-slug}`, map it in `docs/data/moved_anchors.yml` when a section moves to another page, or add a redirect in `mkdocs.yml`.
-- **Parity.** When you intentionally remove or rewrite a sentence from a baseline page, add an entry (`page`, `sentence`, `reason`) to `tests/baseline/approved-removals/<page-key>.yml`. See [tests/baseline/approved-removals/README.md](tests/baseline/approved-removals/README.md) for the file naming rule.
-- **Diagrams.** Re-run `node tools/diagrams/build.mjs` after any change to `tools/diagrams/specs/` or the engine, and commit the updated SVGs and `manifest.json`.
+- **Parity.** When you intentionally remove or rewrite a sentence from a baseline page, add an entry (`page`, `sentence`, `reason`) to `tests/baseline/approved-removals/<page-key>.yml`. Read [tests/baseline/approved-removals/README.md](tests/baseline/approved-removals/README.md) for the file naming rule.
+- **Diagrams.** Rerun `node tools/diagrams/build.mjs` after any change to `tools/diagrams/specs/` or the engine, and commit the updated SVGs and `manifest.json`.
+- **Visual baselines.** Lossless WebP captures live in `tests/e2e/baselines/` for 5 pages (`/`, `/mcp/mcp03-tool-poisoning/`, `/adoption/deployment-architecture/`, `/mcp/`, and `/reference/components/`) at 3 viewport sizes (`390x844`, `768x1024`, and `1280x800`) in both light and dark schemes. Each baseline captures the first screen from the top of the page, except `/reference/components/`, which captures 3 screens. Whenever a pull request changes a compared page's first screen (or the first 3 screens of `/reference/components/`), regenerate and commit the baselines inside the Playwright container:
+
+  ```bash
+  python tests/e2e/container.py --site site -m visual --update-baselines
+  ```
 
 ## CI and releases
 
@@ -307,19 +322,19 @@ Four workflows in `.github/workflows/` and one Dependabot configuration automate
 | `.github/workflows/links.yml` | Mondays at 06:17 UTC and manual `workflow_dispatch` | Builds the site, checks external `http` and `https` links with lychee, and opens or updates a single `Broken external links` GitHub issue on failures. |
 | `.github/workflows/rollback.yml` | Manual `workflow_dispatch` | Checks out the requested `ref` input (default `pre-rehaul`), builds with `mkdocs build --strict`, and deploys to GitHub Pages under the same `pages` concurrency group as `deploy-docs.yml`. |
 
-`.github/dependabot.yml` proposes weekly grouped updates (with a 7-day cooldown) for GitHub Actions, `requirements-docs.txt` (excluding major bumps of `mkdocs` and `mkdocs-material`), `tools/verify/requirements.txt`, and npm packages in `tests/e2e` and `tools/verify/kusto`.
+`.github/dependabot.yml` opens weekly grouped pull requests with a 7-day cooldown for GitHub Actions, `requirements-docs.txt`, `tools/verify/requirements.txt`, and npm packages in `tests/e2e` and `tools/verify/kusto`. It excludes major version updates for `mkdocs` and `mkdocs-material`.
 
 ### Rollback
 
-To roll back GitHub Pages to a previous commit or tag, run the **Roll back docs** workflow (`.github/workflows/rollback.yml`) from the GitHub Actions tab and supply the `ref` input (default `pre-rehaul`).
+To roll back GitHub Pages to an earlier commit or tag, run the **Roll back docs** workflow (`.github/workflows/rollback.yml`) from the **Actions** tab and set the `ref` input. The default value is `pre-rehaul`.
 
-The `pre-rehaul` tag currently exists only in the maintainer's local clone. Push `pre-rehaul` to GitHub before relying on the default rollback target.
+The `pre-rehaul` tag currently exists only in the maintainer's local clone. Push `pre-rehaul` to GitHub before you rely on the default rollback target.
 
 ## Theme upgrades
 
 `mkdocs-material` is pinned at `9.8.1` in `requirements-docs.txt`. Dependabot opens weekly pull requests for non-major updates, and one maintainer owns theme upgrades.
 
-Before merging a Material upgrade, diff each overridden template against the new upstream Material template it replaces:
+Before you merge a Material upgrade, diff each overridden template against the new upstream Material template it replaces:
 
 - `overrides/main.html`
 - `overrides/partials/actions.html`
@@ -334,14 +349,14 @@ Material for MkDocs is in maintenance mode until `2027-05-05`, and its successor
 
 | Area | Scope | Owner |
 |---|---|---|
-| Theme upgrades | Reviewing Dependabot PRs for `mkdocs-material`, diffing `overrides/`, and planning the Zensical migration. | Not assigned |
+| Theme upgrades | Reviewing Dependabot pull requests for `mkdocs-material`, diffing `overrides/`, and planning the Zensical migration. | Not assigned |
 | Sherpa coordination | Maintaining `docs/data/sherpa.yml` camp-to-risk mappings and cross-links with `Azure-Samples/sherpa`. | Not assigned |
 | Privacy and consent review | Reviewing WCP cookie consent behavior, `docs/javascripts/guide.js` analytics gating, and legal footer links. | Not assigned |
 | Security review skill | Maintaining `skills/mcp-implementation-security-review/` and keeping the site documentation aligned. | Not assigned |
 
 ## The security review skill
 
-The MCP implementation security review skill lives in [skills/mcp-implementation-security-review/](skills/mcp-implementation-security-review/SKILL.md). Readers install it with:
+The MCP implementation security review skill lives in [skills/mcp-implementation-security-review/](skills/mcp-implementation-security-review/SKILL.md). Readers install it with this command:
 
 ```bash
 npx skills add microsoft/mcp-azure-security-guide --skill mcp-implementation-security-review
