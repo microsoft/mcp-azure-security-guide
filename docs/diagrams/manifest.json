@@ -1,14 +1,26 @@
 {
-  "mcp07-solution": {
-    "title": "Token audience validation at the MCP gateway",
-    "description": "",
+  "mcp07-attack": {
+    "title": "Cross-server token replay without audience validation",
+    "description": "Microsoft Entra ID issues a valid token for the HR MCP server. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
     "wide": {
-      "width": 680,
-      "height": 300
+      "width": 808,
+      "height": 313
     },
     "narrow": {
       "width": 360,
-      "height": 488
+      "height": 577
+    }
+  },
+  "mcp07-solution": {
+    "title": "Token audience validation at the MCP gateway",
+    "description": "An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the request with that token to Azure API Management. Azure API Management validates the audience claim and forwards the call to the HR MCP server inside a private network. When a caller sends the HR token to the Finance MCP server, Azure API Management blocks the request because the audience claim does not match.",
+    "wide": {
+      "width": 686,
+      "height": 301
+    },
+    "narrow": {
+      "width": 360,
+      "height": 500
     }
   },
   "reference-architecture": {
