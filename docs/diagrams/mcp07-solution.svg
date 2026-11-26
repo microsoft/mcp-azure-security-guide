@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="dg-mcp07-solution-w-title dg-mcp07-solution-w-desc">
+<title id="dg-mcp07-solution-w-title">Token audience validation at the MCP gateway</title>
+<desc id="dg-mcp07-solution-w-desc"></desc>
+<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp07-solution-w-arrow-control" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp07-solution-w-arrow-flow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
+<g class="dg-zone-group">
+<path class="dg-zone" d="M434 95H654A12 12 0 0 1 666 107V274A12 12 0 0 1 654 286H434A12 12 0 0 1 422 274V107A12 12 0 0 1 434 95Z" pathLength="853" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="429" y="102" width="124" height="22" rx="5"/>
+<text class="dg-tab-text" x="436" y="117.6" font-size="13" font-weight="600">Private Network</text>
+</g>
+<path class="dg-edge dg-edge-flow" data-from="client" data-to="entra" d="M234 31L434 31" marker-end="url(#dg-mcp07-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="entra" data-to="client" d="M434 59L234 59" marker-end="url(#dg-mcp07-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="client" data-to="apim" d="M124 75L124 134" marker-end="url(#dg-mcp07-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="apim" data-to="hr" d="M234 164L434 164" marker-end="url(#dg-mcp07-solution-w-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="apim" data-to="finance" d="M234 179L318 179A10 10 0 0 1 328 189L328 240A10 10 0 0 0 338 250L434 250" pathLength="259" stroke-dasharray="7 5" marker-end="url(#dg-mcp07-solution-w-arrow-control)"/>
+<g class="dg-node dg-role-actor" data-node="client">
+<rect class="dg-box" data-node="client" x="14" y="14" width="220" height="61" rx="18"/>
+<text class="dg-label" x="124" y="49.8" font-size="15" font-weight="600" text-anchor="middle">Client / Agent</text>
+</g>
+<g class="dg-node dg-role-control" data-node="entra">
+<rect class="dg-box" data-node="entra" x="434" y="14" width="220" height="61" rx="10"/>
+<text class="dg-label" x="544" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Entra ID</text>
+<text class="dg-sub" x="544" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Identity Provider</text>
+</g>
+<g class="dg-node dg-role-control" data-node="apim">
+<rect class="dg-box" data-node="apim" x="14" y="134" width="220" height="60" rx="10"/>
+<text class="dg-label" x="124" y="159.8" font-size="15" font-weight="600" text-anchor="middle">API Management</text>
+<text class="dg-label" x="124" y="178.8" font-size="15" font-weight="600" text-anchor="middle">(MCP Gateway)</text>
+</g>
+<g class="dg-node dg-role-component" data-node="hr">
+<rect class="dg-box" data-node="hr" x="434" y="134" width="220" height="60" rx="10"/>
+<text class="dg-label" x="544" y="169.3" font-size="15" font-weight="600" text-anchor="middle">MCP Server – HR</text>
+</g>
+<g class="dg-node dg-role-component" data-node="finance">
+<rect class="dg-box" data-node="finance" x="434" y="226" width="220" height="48" rx="10"/>
+<text class="dg-label" x="544" y="255.3" font-size="15" font-weight="600" text-anchor="middle">MCP Server – Finance</text>
+</g>
+<g class="dg-pill" data-from="client" data-to="entra">
+<rect class="dg-pill-flow" x="246" y="19" width="166" height="24" rx="11"/>
+<text class="dg-pill-text" x="329" y="35.9" font-size="14" font-weight="400" text-anchor="middle">Request token for HR</text>
+</g>
+<g class="dg-pill" data-from="entra" data-to="client">
+<rect class="dg-pill-flow" x="280" y="47" width="118" height="24" rx="11"/>
+<text class="dg-pill-text" x="339" y="63.9" font-size="14" font-weight="400" text-anchor="middle">JWT (aud=HR)</text>
+</g>
+<g class="dg-pill" data-from="client" data-to="apim">
+<rect class="dg-pill-flow" x="39" y="88" width="170" height="24" rx="11"/>
+<text class="dg-pill-text" x="124" y="104.9" font-size="14" font-weight="400" text-anchor="middle">API call with HR token</text>
+</g>
+<g class="dg-pill" data-from="apim" data-to="hr">
+<rect class="dg-pill-flow" x="275" y="152" width="108" height="24" rx="11"/>
+<text class="dg-pill-text" x="329" y="168.9" font-size="14" font-weight="400" text-anchor="middle">aud validated</text>
+</g>
+<g class="dg-pill" data-from="apim" data-to="finance">
+<rect class="dg-pill-control" x="272" y="203" width="113" height="24" rx="11"/>
+<text class="dg-pill-text" x="328.5" y="219.9" font-size="14" font-weight="400" text-anchor="middle">aud mismatch</text>
+</g>
+</svg>

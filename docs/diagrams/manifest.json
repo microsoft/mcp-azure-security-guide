@@ -1,0 +1,26 @@
+{
+  "mcp07-solution": {
+    "title": "Token audience validation at the MCP gateway",
+    "description": "",
+    "wide": {
+      "width": 680,
+      "height": 300
+    },
+    "narrow": {
+      "width": 360,
+      "height": 488
+    }
+  },
+  "reference-architecture": {
+    "title": "Reference architecture for MCP servers on Azure",
+    "description": "",
+    "wide": {
+      "width": 800,
+      "height": 714
+    },
+    "narrow": {
+      "width": 360,
+      "height": 1304
+    }
+  }
+}
