@@ -6,6 +6,7 @@ import pytest
 from playwright.sync_api import TimeoutError
 
 import sitefacts
+from conftest import Stub
 
 GOOGLE = re.compile(r"^https?://([^/]+\.)?(google[^/]*|gstatic\.com|doubleclick\.net)(:\d+)?/")
 WCP_STUB = """
@@ -42,13 +43,13 @@ WCP_STUB = """
   };
 })();
 """
-STUBS = {r"/wcp-consent\.js(\?|$)": ("text/javascript", WCP_STUB)}
+STUBS = {r"/wcp-consent\.js(\?|$)": Stub(content_type="text/javascript", body=WCP_STUB)}
 
 
 def test_no_google_request_before_consent(open_tab):
     tab = open_tab("/", stubs=STUBS, wait="networkidle")
 
-    google = [url for url in tab.outside if GOOGLE.match(url)]
+    google = [url for url in tab.off_origin_urls if GOOGLE.match(url)]
     assert not google, f"requests to Google before consent: {google}"
 
 

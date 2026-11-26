@@ -22,8 +22,8 @@ def transferred(request: Request) -> int:
 
 
 @pytest.mark.parametrize("page", BUDGETS)
-def test_first_visit_stays_within_budget(open_tab, base_url, page):
-    tab = open_tab(None)
+def test_first_visit_stays_within_budget(open_blank_tab, base_url, page):
+    tab = open_blank_tab()
     finished: list[Request] = []
     tab.page.on("requestfinished", lambda request: finished.append(request))
     tab.page.goto(base_url + page.removeprefix("/"), wait_until="networkidle")

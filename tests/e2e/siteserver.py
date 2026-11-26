@@ -8,9 +8,11 @@ from __future__ import annotations
 import argparse
 import gzip
 import re
+import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
@@ -84,6 +86,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, format: str, *args: object) -> None:
         pass
+
+
+def build_site_leaving_warnings_to_run_all(site: Path, **run_options: Any) -> subprocess.CompletedProcess:
+    build = [sys.executable, "-m", "mkdocs", "build", "--quiet", "-d", str(site)]
+    return subprocess.run(build, cwd=REPO, **run_options)
 
 
 def serve(site: Path, port: int = 0) -> ThreadingHTTPServer:

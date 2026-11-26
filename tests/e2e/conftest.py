@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import re
 import shutil
-import subprocess
-import sys
 import tempfile
 import threading
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 from playwright.sync_api import Browser, Page, Route, sync_playwright
@@ -21,13 +20,16 @@ RESULTS = siteserver.REPO / "test-results" / "e2e"
 SITE = pytest.StashKey[Path]()
 OUTCOMES: dict[str, str] = {}
 
-Stubs = dict[str, tuple[str, str]]
+
+class Stub(NamedTuple):
+    content_type: str
+    body: str
 
 
 @dataclass
 class Tab:
     page: Page
-    outside: list[str]
+    off_origin_urls: list[str]
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -48,8 +50,9 @@ def built_site(config: pytest.Config) -> Path:
             temp = Path(tempfile.mkdtemp(prefix="e2e-", dir=scratch))
             config.add_cleanup(lambda: shutil.rmtree(temp, ignore_errors=True))
             site = temp / "site"
-            build = [sys.executable, "-m", "mkdocs", "build", "--quiet", "-d", str(site)]
-            result = subprocess.run(build, cwd=siteserver.REPO, capture_output=True, text=True, encoding="utf-8")
+            result = siteserver.build_site_leaving_warnings_to_run_all(
+                site, capture_output=True, text=True, encoding="utf-8"
+            )
             if result.returncode:
                 raise pytest.UsageError(f"mkdocs build failed:\n{result.stderr}")
         elif not (site / "index.html").is_file():
@@ -82,47 +85,52 @@ def browser() -> Iterator[Browser]:
 
 
 @pytest.fixture
-def open_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
+def open_blank_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
     origin = base_url.removesuffix(siteserver.BASE_PATH)
     contexts = []
 
-    def open_tab(
-        path: str | None = "/",
+    def open_blank_tab(
         *,
         width: int = 1280,
         height: int = 800,
         scheme: str = "light",
-        stubs: Stubs | None = None,
-        wait: str = "load",
+        stubs: dict[str, Stub] | None = None,
     ) -> Tab:
         viewport = {"width": width, "height": height}
         context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
         context.set_default_timeout(10_000)
         contexts.append(context)
-        outside: list[str] = []
+        off_origin_urls: list[str] = []
 
         def handle(route: Route) -> None:
             url = route.request.url
             local = url.startswith(origin + "/")
             if not local:
-                outside.append(url)
+                off_origin_urls.append(url)
             stub = next((answer for pattern, answer in (stubs or {}).items() if re.search(pattern, url)), None)
             if stub:
-                route.fulfill(content_type=stub[0], body=stub[1])
+                route.fulfill(content_type=stub.content_type, body=stub.body)
             elif local:
                 route.continue_()
             else:
                 route.abort()
 
         context.route("**/*", handle)
-        page = context.new_page()
-        if path is not None:
-            page.goto(base_url + path.removeprefix("/"), wait_until=wait)
-        return Tab(page, outside)
+        return Tab(context.new_page(), off_origin_urls)
 
-    yield open_tab
+    yield open_blank_tab
     for context in contexts:
         context.close()
+
+
+@pytest.fixture
+def open_tab(open_blank_tab: Callable[..., Tab], base_url: str) -> Callable[..., Tab]:
+    def open_tab(path: str = "/", *, wait: str = "load", **options: object) -> Tab:
+        tab = open_blank_tab(**options)
+        tab.page.goto(base_url + path.removeprefix("/"), wait_until=wait)
+        return tab
+
+    return open_tab
 
 
 @pytest.fixture(scope="session")

@@ -45,9 +45,9 @@ def different_pixels(expected: Image.Image, actual: Image.Image) -> tuple[float,
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("width", VIEWPORTS)
 @pytest.mark.parametrize("path", PAGES)
-def test_page_matches_its_baseline(open_tab, base_url, results_dir, request, path, width, scheme):
+def test_page_matches_its_baseline(open_blank_tab, base_url, results_dir, request, path, width, scheme):
     name = f"{path.strip('/').replace('/', '__') or 'index'}__{width}__{scheme}.png"
-    tab = open_tab(None, width=width, height=VIEWPORTS[width], scheme=scheme)
+    tab = open_blank_tab(width=width, height=VIEWPORTS[width], scheme=scheme)
     response = tab.page.goto(base_url + path.removeprefix("/"), wait_until="networkidle")
     assert response.status == 200, f"{path} answers {response.status}"
     tab.page.evaluate(LOAD_IMAGES)
