@@ -1,4 +1,16 @@
 {
+  "deployment-remote": {
+    "title": "Remote MCP server deployment architecture on Azure",
+    "description": "Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID, enforces rate limits and tool controls, and fronts endpoints cataloged in Azure API Center. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.",
+    "wide": {
+      "width": 1025,
+      "height": 559
+    },
+    "narrow": {
+      "width": 360,
+      "height": 960
+    }
+  },
   "mcp01-attack": {
     "title": "Credential and contextual secret leakage paths in an MCP deployment",
     "description": "An attacker obtains credentials through two exposed secret stores. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.",

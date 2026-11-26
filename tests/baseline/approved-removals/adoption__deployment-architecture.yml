@@ -571,3 +571,6 @@
 - page: /adoption/deployment-architecture/
   sentence: → Migration Guidance for adapter patterns
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /adoption/deployment-architecture/
+  sentence: Complete visibility
+  reason: 'rewritten: replaced overclaim "Complete visibility" with "Centralized visibility" in the Key benefits table (unslop 27)'
