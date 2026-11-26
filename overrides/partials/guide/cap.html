@@ -1,0 +1,1 @@
+<span class="g-cap">{% with chip = cap.service %}{% include "chip.html" %}{% endwith %} <span class="g-cap__name">{{ cap.name }}</span> {% with badge = cap.badge %}{% include "badge.html" %}{% endwith %}{% if cap.note %} <small>{{ cap.note }}</small>{% endif %}</span>

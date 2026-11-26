@@ -1,0 +1,27 @@
+<header class="g-banner g-banner--{{ banner.kind }}">
+{% if banner.eyebrow %}
+<p class="g-banner__eyebrow">{{ banner.eyebrow }}</p>
+{% endif %}
+{{ banner.h1 }}
+{% if banner.summary %}
+<p class="g-banner__summary">{{ banner.summary }}</p>
+{% endif %}
+{% if banner.risk %}
+<ul class="g-banner__meta">
+<li>{% with badge = banner.risk.coverage %}{% include "badge.html" %}{% endwith %}</li>
+<li>{{ banner.risk.owasp_id }}</li>
+{% for name in banner.risk.also_known_as %}
+<li>Also known as {{ name }}</li>
+{% endfor %}
+{% for chip in banner.risk.services %}
+<li>{% include "chip.html" %}</li>
+{% endfor %}
+{% if banner.risk.spec_version %}
+<li>MCP specification {{ banner.risk.spec_version }}</li>
+{% endif %}
+</ul>
+{% endif %}
+{% if banner.icon %}
+<div class="g-banner__icon" aria-hidden="true">{{ icon_svg(banner.icon) }}</div>
+{% endif %}
+</header>

@@ -1,0 +1,20 @@
+{% set kind_labels = {
+  "protocol": "Protocol",
+  "server-bug": "Server bug",
+  "client-bug": "Client bug",
+  "supply-chain": "Supply chain",
+  "misconfiguration": "Misconfiguration",
+  "research": "Research",
+} %}
+{% for incident in incidents %}
+<article class="g-incident g-incident--{{ incident.kind }}" id="{{ incident.id }}">
+<h3 class="g-incident__title">{{ incident.title }}</h3>
+<p class="g-incident__meta"><time datetime="{{ incident.date }}">{{ incident.date }}</time> · <span>{{ kind_labels[incident.kind] }}</span>{% for chip in incident.risks %} {% include "chip.html" %}{% endfor %}</p>
+<p>{{ incident.summary }}</p>
+<ul class="g-incident__sources">
+{% for source in incident.sources %}
+<li><a href="{{ source.url }}">{{ source.label }}</a></li>
+{% endfor %}
+</ul>
+</article>
+{% endfor %}

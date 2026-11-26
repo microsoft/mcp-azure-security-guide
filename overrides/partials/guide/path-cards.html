@@ -1,0 +1,11 @@
+<ul class="g-path-grid">
+{% for card in cards %}
+<li class="g-path-card">
+{% if card.icon %}
+<div class="g-path-card__icon" aria-hidden="true">{{ icon_svg(card.icon) }}</div>
+{% endif %}
+<a class="g-path-card__link" href="{{ card.href }}">{{ card.label }}</a>
+<p class="g-path-card__question">{{ card.question }}</p>
+</li>
+{% endfor %}
+</ul>

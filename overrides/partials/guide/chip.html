@@ -1,0 +1,1 @@
+{% set tag = "a" if chip.href else "span" %}<{{ tag }} class="g-chip g-chip--{{ chip.kind }}"{% if chip.href %} href="{{ chip.href }}"{% endif %}>{% if chip.id %}<span class="g-chip__id">{{ chip.id }}</span> {% endif %}<span class="g-chip__label">{{ chip.label }}</span></{{ tag }}>

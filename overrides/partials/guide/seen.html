@@ -1,0 +1,13 @@
+<p class="g-seen">
+{% if production %}
+Seen in production: {% for link in production %}<a href="{{ link.href }}">{{ link.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+{% if production and research %}
+<br>
+{% endif %}
+{% if research %}
+Shown in research: {% for link in research %}<a href="{{ link.href }}">{{ link.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+</p>
