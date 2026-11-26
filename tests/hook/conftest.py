@@ -133,6 +133,7 @@ DATA = {
                 "title": "Inspector proxy RCE",
                 "date": "2025-06-13",
                 "kind": "client-bug",
+                "evidence": "disclosed",
                 "summary": "A web page could run commands through the local proxy.",
                 "risks": ["MCP03"],
                 "sources": [{"label": "Advisory", "url": "https://github.com/advisories/GHSA-1"}],
@@ -142,6 +143,7 @@ DATA = {
                 "title": "Tool poisoning proof of concept",
                 "date": "2025-04-01",
                 "kind": "research",
+                "evidence": "research",
                 "summary": "Researchers hid instructions in a tool description.",
                 "risks": ["MCP03"],
                 "sources": [{"label": "Report", "url": "https://example.com/report"}],
@@ -174,7 +176,7 @@ DATA = {
         ],
         "reader_paths": [
             {
-                "id": "reviewer",
+                "id": "security-reviewer",
                 "label": "Security reviewer",
                 "question": "What do I check?",
                 "steps": ["adoption/when.md", "adoption/build.md", "adoption/deploy.md", "mcp/mcp03.md", "mcp/mcp04.md"],

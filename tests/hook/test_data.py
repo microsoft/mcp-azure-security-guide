@@ -55,7 +55,19 @@ def test_crosswalk_ids_must_exist_in_their_framework_and_cover_every_framework(s
 def test_pages_in_the_data_must_exist(site):
     site.data["journey"]["reader_paths"][0]["end"]["page"] = "start/missing.md"
 
-    assert "journey.yml: reader path reviewer: end.page: 'start/missing.md' does not exist" in problems(site)
+    assert "journey.yml: reader path security-reviewer: end.page: 'start/missing.md' does not exist" in problems(site)
+
+
+def test_reader_path_id_must_be_the_slug_of_its_label(site):
+    site.data["journey"]["reader_paths"][0]["id"] = "reviewer"
+
+    assert "reader path reviewer: id must be 'security-reviewer', the slug of its label 'Security reviewer'" in problems(site)
+
+
+def test_incident_evidence_must_be_a_known_level(site):
+    site.data["incidents"]["incidents"][0]["evidence"] = "rumour"
+
+    assert "incidents.yml: incidents[inspector-rce].evidence: 'rumour' is not one of" in problems(site)
 
 
 def test_unknown_icon_fails(site):
@@ -86,6 +98,21 @@ def test_risk_page_may_not_repeat_facts_from_risks_yml(site):
     errors = check_front_matter(site, {"risk": "MCP03", "summary": "Again."}, "mcp/mcp03.md")
 
     assert errors == ["mcp/mcp03.md: front matter: summary: not allowed on a risk page; risks.yml holds the summary and icon"]
+
+
+def test_theme_and_plugin_front_matter_keys_are_allowed(site):
+    meta = {
+        "summary": "Search tips.",
+        "hide": ["toc", "navigation"],
+        "search": {"exclude": True},
+        "sitemap": False,
+        "glightbox": False,
+        "title": "Search",
+        "description": "Search tips.",
+        "status": "new",
+    }
+
+    assert check_front_matter(site, meta, "adoption/deploy.md") == []
 
 
 def test_other_pages_need_a_summary_and_known_references(site):

@@ -1,7 +1,9 @@
-"""The hook inside a real MkDocs build: links, banner, meta description, front matter icons, and images."""
+"""The hook inside a real MkDocs build: links, banner, meta description, front matter icons, images, and the
+specification bar in overrides/main.html."""
 
 from __future__ import annotations
 
+import copy
 import subprocess
 import sys
 
@@ -38,16 +40,25 @@ markdown_extensions:
 """
 
 
-def build(tmp_path, pages: dict[str, str]) -> subprocess.CompletedProcess:
+SITE_OVERRIDES = """
+extra:
+  guide_site:
+    spec_version: "2026-07-28"
+    reviewed: "2026-11-26"
+    analytics_property: G-TEST
+"""
+
+
+def build(tmp_path, pages: dict[str, str], data: dict = DATA, config: str = CONFIG) -> subprocess.CompletedProcess:
     docs = tmp_path / "docs"
     for path, text in {**PAGES, **pages}.items():
         (docs / path).parent.mkdir(parents=True, exist_ok=True)
         (docs / path).write_text(text, encoding="utf-8")
     (docs / "data").mkdir()
-    for name, content in DATA.items():
+    for name, content in data.items():
         (docs / "data" / f"{name}.yml").write_text(yaml.safe_dump(content), encoding="utf-8")
     Image.new("RGB", (64, 48)).save(docs / "photo.png")
-    (tmp_path / "mkdocs.yml").write_text(CONFIG, encoding="utf-8")
+    (tmp_path / "mkdocs.yml").write_text(config, encoding="utf-8")
     command = [sys.executable, "-m", "mkdocs", "build", "--strict", "-q", "-f", str(tmp_path / "mkdocs.yml")]
     return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
 
@@ -78,3 +89,18 @@ def test_unknown_id_fails_the_strict_build_naming_page_and_id(tmp_path):
     assert result.returncode != 0
     assert "mcp/mcp03.md" in result.stderr
     assert "no-such-capability" in result.stderr
+
+
+def test_specification_bar_reads_the_owasp_edition_from_risks_yml(tmp_path):
+    data = copy.deepcopy(DATA)
+    data["risks"]["edition"] = "2031"
+    for risk in data["risks"]["risks"]:
+        risk["owasp_id"] = f"{risk['id']}:2031"
+    theme = f'  name: material\n  custom_dir: "{(ROOT / "overrides").as_posix()}"\n'
+    config = CONFIG.replace("  name: material\n", theme) + SITE_OVERRIDES
+
+    result = build(tmp_path, {}, data=data, config=config)
+
+    assert result.returncode == 0, result.stderr
+    page = LexborHTMLParser((tmp_path / "site" / "index.html").read_text(encoding="utf-8"))
+    assert "OWASP MCP Top 10, 2031 edition" in " ".join(page.css_first(".g-specbar").text().split())

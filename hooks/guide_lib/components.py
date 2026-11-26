@@ -15,16 +15,13 @@ from pathlib import Path
 from typing import Any
 
 from markupsafe import Markup, escape
-from pymdownx.slugs import slugify
 
 from guide_lib import GuideError
 from guide_lib.context import Context
-from guide_lib.data import Entry
+from guide_lib.data import Entry, slug
 
 DIAGRAMS = "diagrams"
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Must match the pymdownx.tabbed slugify setting in mkdocs.yml, so path cards link to the right tab.
-slug = slugify(case="lower")
 BANNER_KINDS_BY_FOLDER = {"adoption": "adoption", "start": "start", "reference": "reference"}
 
 
@@ -198,6 +195,7 @@ def incidents(ctx: Context, _: str | None) -> str:
         {
             "id": incident["id"],
             "kind": incident["kind"],
+            "evidence": incident["evidence"],
             "title": incident["title"],
             "date": incident["date"],
             "summary": incident["summary"],
@@ -264,7 +262,7 @@ def path_cards(ctx: Context, _: str | None) -> str:
             "icon": path.get("icon"),
             "label": path["label"],
             "question": path["question"],
-            "href": ctx.page.link(start, slug(path["label"], "-")),
+            "href": ctx.page.link(start, path["id"]),
         }
         for path in ctx.guide.reader_paths.values()
     ]
@@ -331,13 +329,11 @@ def seen_in_production(ctx: Context, _: str | None) -> str:
         raise GuideError(f"<!-- guide:seen-in-production -->: {risk['id']} lists no incidents in risks.yml")
     page = ctx.site.page_with("incidents")
     found = [ctx.guide.incidents[incident_id] for incident_id in risk["incidents"]]
-    links = [{"href": ctx.page.link(page, incident["id"]), "title": incident["title"]} for incident in found]
-    is_research = [incident["kind"] == "research" for incident in found]
-    return ctx.render(
-        "seen.html",
-        production=[link for link, research in zip(links, is_research) if not research],
-        research=[link for link, research in zip(links, is_research) if research],
-    )
+    links = [
+        {"href": ctx.page.link(page, incident["id"]), "title": incident["title"], "evidence": incident["evidence"]}
+        for incident in found
+    ]
+    return ctx.render("seen.html", links=links)
 
 
 def diagram(ctx: Context, name: str | None) -> str:

@@ -1,0 +1,15 @@
+{#- Reader-facing labels for incident data ids, shared by incidents.html and seen.html. -#}
+{% set incident_kinds = {
+  "protocol": "Protocol",
+  "server-bug": "Server bug",
+  "client-bug": "Client bug",
+  "supply-chain": "Supply chain",
+  "misconfiguration": "Misconfiguration",
+  "research": "Research",
+} %}
+{% set evidence_labels = {
+  "exploited": "exploited in the wild",
+  "disclosed": "disclosed vulnerability",
+  "demonstrated": "researcher demonstration",
+  "research": "research proof of concept",
+} %}

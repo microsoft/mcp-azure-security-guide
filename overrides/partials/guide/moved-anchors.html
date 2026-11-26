@@ -1,4 +1,5 @@
 {% for anchor in redirects %}
 <span id="{{ anchor }}" hidden></span>
 {% endfor %}
-<script type="application/json" id="guide-moved-anchors">{{ redirects | tojson }}</script>
+{#- tojson escapes ' < > & as \u escapes, so the JSON is safe inside a single-quoted attribute. -#}
+<div id="guide-moved-anchors" hidden data-json='{{ redirects | tojson }}'></div>
