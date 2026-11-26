@@ -6,7 +6,7 @@ icon: clipboard-check-outline
 
 # Minimum safe baseline
 
-Apply these defaults before you expose write, delete, or execution tools on a Model Context Protocol (MCP) server. Print this page to use it as a pre-release review checklist.
+Complete these six baseline controls before adding write, delete, or execution tools to a Model Context Protocol (MCP) server. Print this page to use it as a pre-release review checklist.
 
 ## 1. Start read-only
 
@@ -16,24 +16,25 @@ Apply these defaults before you expose write, delete, or execution tools on a Mo
 
 ## 2. Enforce identity and least privilege
 
-- [ ] Authenticate callers with [[svc:entra-id]] and use [[svc:managed-identities]] for downstream Azure access instead of shared secrets or long-lived keys.
-- [ ] Validate the token audience (`aud`) claim per RFC 8707 in both [[svc:apim]] and your MCP server code.
-- [ ] Store any required third-party credentials in [[svc:key-vault]] with role-based access control and never pass raw caller tokens to downstream services.
+- [ ] Authenticate callers with Microsoft Entra ID and use managed identities for Azure resources for downstream Azure access instead of shared secrets or long-lived keys. Services: [[svc:entra-id]], [[svc:managed-identities]].
+- [ ] Validate the token audience (`aud`) claim in both Azure API Management and your MCP server code, and require clients to send the RFC 8707 `resource` parameter. Service: [[svc:apim]].
+- [ ] Store any required third-party credentials in Azure Key Vault with role-based access control. Service: [[svc:key-vault]].
+- [ ] Never pass raw caller tokens to downstream services. See [[risk:MCP01]].
 - [ ] Keep secrets out of form-mode elicitation payloads and tool arguments. See [[risk:MCP01]] and [[risk:MCP07]].
+- [ ] Bind each opaque state handle to the authenticated caller using a key pattern such as `{tenantId}:{userId}:{handleId}`. Never treat possession of a handle as authentication. See [[risk:MCP10]].
 
 ## 3. Treat tool metadata and outputs as untrusted
 
 - [ ] Treat tool descriptions, schemas, retrieved resources, and tool outputs as untrusted data that must not override the user's goal.
 - [ ] Pin canonicalized tool definitions and alert on unexpected changes between releases, because deterministic `tools/list` ordering in MCP specification 2026-07-28 is only a `SHOULD`.
 - [ ] Treat server tool annotations as untrusted unless they come from a trusted server.
-- [ ] Enable document attack detection in [[svc:prompt-shields]] to inspect untrusted tool outputs and retrieved documents. See [[risk:MCP03]] and [[risk:MCP06]].
+- [ ] Enable document attack detection in Azure AI Content Safety Prompt Shields to inspect untrusted tool outputs and retrieved documents. Service: [[svc:prompt-shields]]. See [[risk:MCP03]] and [[risk:MCP06]].
 
 ## 4. Restrict servers, network paths, and egress
 
-- [ ] Register approved MCP servers in [[svc:api-center]] and maintain an internal allowlist of approved server versions.
-- [ ] Run MCP servers inside a [[svc:virtual-network]] with [[svc:private-link]] access to databases, storage, and internal APIs.
-- [ ] Restrict outbound network traffic with [[svc:azure-firewall]] to known, allowlisted destinations.
-- [ ] Bind each application state handle to the authenticated caller using a key pattern such as `{tenantId}:{userId}:{handleId}`. Never treat possession of a handle as authentication. See [[risk:MCP04]], [[risk:MCP09]], and [[risk:MCP10]].
+- [ ] Register approved MCP servers in Azure API Center and maintain an internal allowlist of approved server versions. Service: [[svc:api-center]]. See [[risk:MCP04]] and [[risk:MCP09]].
+- [ ] Run MCP servers inside an Azure Virtual Network with Azure Private Link private endpoints to databases, storage, and internal APIs. Services: [[svc:virtual-network]], [[svc:private-link]].
+- [ ] Restrict outbound network traffic with Azure Firewall to known, allowlisted destinations. Service: [[svc:azure-firewall]].
 
 ## 5. Require approval for high-impact actions
 
@@ -42,9 +43,9 @@ Apply these defaults before you expose write, delete, or execution tools on a Mo
 
 ## 6. Log the full decision path
 
-- [ ] Log authentication decisions, tool invocations, resource reads, approval outcomes, and denied requests to [[svc:app-insights]] and [[svc:log-analytics]].
+- [ ] Log authentication decisions, tool invocations, resource reads, approval outcomes, and denied requests to Azure Monitor Application Insights and Azure Monitor Log Analytics. Services: [[svc:app-insights]], [[svc:log-analytics]].
 - [ ] Correlate gateway and server traces with W3C `traceparent` headers and `_meta` trace context when clients send them.
-- [ ] Forward security alerts and audit logs to [[svc:sentinel]] for detection and incident response. See [[risk:MCP08]].
+- [ ] Forward security alerts and audit logs to Microsoft Sentinel for detection and incident response. Service: [[svc:sentinel]]. See [[risk:MCP08]].
 
 ## Next steps
 
