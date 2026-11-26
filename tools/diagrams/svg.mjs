@@ -1,19 +1,19 @@
-const PALETTE = [
-  ['fg', '#1f2328', '#f0f6fc'],
-  ['muted', '#59636e', '#9198a1'],
-  ['line', '#6e7781', '#8b949e'],
-  ['surface', '#ffffff', '#151b23'],
-  ['chip', '#eef1f4', '#262c36'],
-  ['zone', '#f6f8fa', '#10151c'],
-  ['zone-line', '#818b98', '#5d6570'],
-  ['accent', '#3949ab', '#8c9eff'],
-  ['accent-surface', '#eef0fb', '#1c2245'],
-  ['risk', '#cf222e', '#ff7b72'],
-  ['risk-surface', '#ffebe9', '#3a1a1d'],
+const PALETTE = {
+  fg: { light: '#1f2328', dark: '#f0f6fc' },
+  muted: { light: '#59636e', dark: '#9198a1' },
+  line: { light: '#6e7781', dark: '#8b949e' },
+  surface: { light: '#ffffff', dark: '#151b23' },
+  chip: { light: '#eef1f4', dark: '#262c36' },
+  zone: { light: '#f6f8fa', dark: '#10151c' },
+  'zone-line': { light: '#818b98', dark: '#5d6570' },
+  accent: { light: '#3949ab', dark: '#8c9eff' },
+  'accent-surface': { light: '#eef0fb', dark: '#1c2245' },
+  risk: { light: '#cf222e', dark: '#ff7b72' },
+  'risk-surface': { light: '#ffebe9', dark: '#3a1a1d' },
   // step number circles: a deeper red in dark mode keeps the white numeral at 4.5:1
-  ['risk-strong', '#cf222e', '#da3633'],
-  ['on-risk', '#ffffff', '#ffffff'],
-];
+  'risk-strong': { light: '#cf222e', dark: '#da3633' },
+  'on-risk': { light: '#ffffff', dark: '#ffffff' },
+};
 
 const COLOURS = [
   ['.dg-zone', 'fill', 'zone'],
@@ -59,16 +59,16 @@ const SHAPES =
 
 const DASHES = { control: [7, 5], blocked: [10, 4, 2, 4], telemetry: [0, 5.5], zone: [6, 5] };
 
-function colourRules(column) {
+function colourRules(scheme) {
   const bySelector = new Map();
   for (const [selector, property, name] of COLOURS) {
-    const hex = PALETTE.find((p) => p[0] === name)[column];
+    const hex = PALETTE[name][scheme];
     bySelector.set(selector, [...(bySelector.get(selector) ?? []), `${property}:var(--dg-${name},${hex})`]);
   }
   return [...bySelector].map(([selector, decls]) => `${selector}{${decls.join(';')}}`).join('');
 }
 
-const STYLE = `${SHAPES}${colourRules(1)}@media (prefers-color-scheme:dark){${colourRules(2)}}`;
+const STYLE = `${SHAPES}${colourRules('light')}@media (prefers-color-scheme:dark){${colourRules('dark')}}`;
 
 const num = (v) => {
   const r = Math.round(v * 10) / 10;
