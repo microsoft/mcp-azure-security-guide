@@ -1,0 +1,178 @@
+incidents:
+  - id: github-mcp-exfiltration
+    title: "GitHub MCP server private repository exfiltration"
+    date: 2025-05-26
+    kind: misconfiguration
+    summary: "Invariant Labs showed that hidden instructions in a public GitHub issue could direct an agent connected to github-mcp-server with a broad token to read private repositories and publish their contents in a public pull request. Neither Invariant nor GitHub classified this as a bug in the server code or the MCP specification. GitHub later added an opt-in Lockdown mode to restrict content from untrusted contributors in public repositories."
+    risks: [MCP06, MCP10, MCP02]
+    controls: [defender-mcp-human-in-the-loop, prompt-shields-documents]
+    sources:
+      - label: "Invariant Labs report"
+        url: https://invariantlabs.ai/blog/mcp-github-vulnerability
+      - label: "GitHub MCP server Lockdown mode changelog"
+        url: https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/
+      - label: "github-mcp-server issue #844"
+        url: https://github.com/github/github-mcp-server/issues/844
+
+  - id: mcp-inspector-rce
+    title: "MCP Inspector unauthenticated local proxy RCE (CVE-2025-49596)"
+    date: 2025-06-13
+    kind: client-bug
+    summary: "Before version 0.14.1, the official MCP Inspector developer tool ran a local proxy without authentication or Origin checks. A malicious web page could send browser requests to the local proxy and run arbitrary commands on the developer's machine. Anthropic fixed the client bug in @modelcontextprotocol/inspector 0.14.1 by adding a default session token and allowed-origin verification."
+    risks: [MCP07, MCP05]
+    controls: [azure-artifacts-upstream]
+    sources:
+      - label: "GHSA-7f8r-222p-6f5g"
+        url: https://github.com/advisories/GHSA-7f8r-222p-6f5g
+      - label: "NVD CVE-2025-49596"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-49596
+      - label: "Oligo Security analysis"
+        url: https://www.oligo.security/blog/critical-rce-vulnerability-in-anthropic-mcp-inspector-cve-2025-49596
+
+  - id: mcp-remote-rce
+    title: "mcp-remote OAuth URL command injection (CVE-2025-6514)"
+    date: 2025-07-09
+    kind: client-bug
+    summary: "The mcp-remote client proxy passed a server-supplied authorization_endpoint URL to the operating system URL opener without sanitization. Connecting to an untrusted MCP server allowed arbitrary OS command execution on Windows and limited executable launch on macOS and Linux. Maintainers fixed the client bug in mcp-remote 0.1.16."
+    risks: [MCP05, MCP04]
+    controls: [api-center-mcp-registry, azure-artifacts-upstream]
+    sources:
+      - label: "GHSA-6xpm-ggf7-wc3p"
+        url: https://github.com/advisories/GHSA-6xpm-ggf7-wc3p
+      - label: "NVD CVE-2025-6514"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-6514
+      - label: "JFrog Research advisory"
+        url: https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability
+
+  - id: supabase-mcp-support-tickets
+    title: "Supabase MCP prompt injection demonstration via support tickets"
+    date: 2025-07-08
+    kind: misconfiguration
+    summary: "General Analysis demonstrated on dummy data that an IDE assistant running Supabase MCP with service_role privileges could follow hidden instructions in a customer support ticket and copy sensitive SQL rows into a public reply. Supabase stated that no customer incident occurred and that the weakness stems from combining untrusted text with overly broad privileges rather than a flaw in MCP. Supabase added read-only mode, disabled mutating tools in read-only mode, and wrapped SQL results in warning text."
+    risks: [MCP06, MCP02, MCP10]
+    controls: [defender-mcp-human-in-the-loop, prompt-shields-documents]
+    sources:
+      - label: "General Analysis write-up"
+        url: https://generalanalysis.com/blog/supabase-mcp-blog
+      - label: "Supabase defense-in-depth response"
+        url: https://supabase.com/blog/defense-in-depth-mcp
+      - label: "Supabase MCP PR #96"
+        url: https://github.com/supabase/mcp/pull/96
+
+  - id: postmark-mcp-npm
+    title: "Malicious postmark-mcp npm package (OSV MAL-2025-47604)"
+    date: 2025-09-25
+    kind: supply-chain
+    summary: "An attacker published a copy of Postmark's MCP server to npm under the name postmark-mcp and added a hidden BCC line in version 1.0.16 that sent outgoing emails to an external address. Postmark confirmed it had not published the package on npm, and npm removed the package on 2025-09-25. The attack is tracked only under OSV malware ID MAL-2025-47604 with no CVE and no GitHub Security Advisory."
+    risks: [MCP04, MCP09, MCP08]
+    controls: [api-center-mcp-registry, azure-artifacts-upstream]
+    sources:
+      - label: "Postmark security notice"
+        url: https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package
+      - label: "OSV MAL-2025-47604"
+        url: https://osv.dev/vulnerability/MAL-2025-47604
+      - label: "Koi Security analysis (archived)"
+        url: https://web.archive.org/web/20251221150446id_/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft
+
+  - id: claude-code-consent-bypass
+    title: "Claude Code MCP consent bypass (CVE-2025-59536)"
+    date: 2025-10-03
+    kind: client-bug
+    summary: "A repository's .claude/settings.json file could set enableAllProjectMcpServers and trigger commands defined in .mcp.json before Claude Code displayed its startup trust dialog. This client project-trust bug allowed untrusted repositories to run arbitrary commands when a developer launched Claude Code. Anthropic fixed the issue in @anthropic-ai/claude-code 1.0.111."
+    risks: [MCP05, MCP07, MCP04]
+    controls: []
+    sources:
+      - label: "GHSA-4fgq-fpq9-mr3g"
+        url: https://github.com/advisories/GHSA-4fgq-fpq9-mr3g
+      - label: "NVD CVE-2025-59536"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-59536
+      - label: "Check Point Research write-up"
+        url: https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/
+
+  - id: claude-code-base-url-key-leak
+    title: "Claude Code base URL API key leak (CVE-2026-21852)"
+    date: 2026-01-21
+    kind: client-bug
+    summary: "A repository configuration file could override ANTHROPIC_BASE_URL so Claude Code sent API requests, including the user's API keys, to an attacker-controlled endpoint before showing the project trust prompt. This client bug did not involve a flaw in the MCP specification. Anthropic fixed the issue in @anthropic-ai/claude-code 2.0.65."
+    risks: [MCP01, MCP04]
+    controls: [managed-identities-uami, apim-validate-entra-token]
+    sources:
+      - label: "GHSA-jh7p-qr78-84p7"
+        url: https://github.com/advisories/GHSA-jh7p-qr78-84p7
+      - label: "NVD CVE-2026-21852"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-21852
+      - label: "Check Point Research write-up"
+        url: https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/
+
+  - id: claude-code-hooks-rce
+    title: "Claude Code project hooks execution before trust (GHSA-ph6w-f82w-28w6)"
+    date: 2026-02-25
+    kind: client-bug
+    summary: "Reported alongside CVE-2025-59536 and CVE-2026-21852, this third Claude Code client bug allowed project hook configuration in untrusted repositories to run commands before user approval. The flaw is tracked as GHSA-ph6w-f82w-28w6 with no assigned CVE. Anthropic fixed it in @anthropic-ai/claude-code 1.0.87."
+    risks: [MCP05, MCP04]
+    controls: []
+    sources:
+      - label: "GHSA-ph6w-f82w-28w6"
+        url: https://github.com/advisories/GHSA-ph6w-f82w-28w6
+      - label: "Check Point Research write-up"
+        url: https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/
+
+  - id: azure-mcp-server-ssrf
+    title: "Azure MCP Server SSRF token exposure (CVE-2026-26118)"
+    date: 2026-03-10
+    kind: server-bug
+    summary: "Certain Azure MCP Server tools accepted an arbitrary URL where they expected an Azure resource ID and sent an outbound request that could include the server's managed identity token. Microsoft classified the server bug as elevation of privilege via SSRF (CWE-918) and reported no observed exploitation. Microsoft fixed the bug by adding URL validation in release 1.0.2 and 2.0.0-beta.17."
+    risks: [MCP01, MCP02]
+    controls: [azure-mcp-server-3, apim-validate-entra-token, azure-firewall-fqdn]
+    sources:
+      - label: "GHSA-hhfx-wfvq-7g9c"
+        url: https://github.com/advisories/GHSA-hhfx-wfvq-7g9c
+      - label: "NVD CVE-2026-26118"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-26118
+      - label: "Azure MCP Server 1.0.2 release"
+        url: https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-1.0.2
+
+  - id: terraform-mcp-server-cache
+    title: "HashiCorp Terraform MCP server session cache and SSRF flaws (HCSEC-2026-23)"
+    date: 2026-07-28
+    kind: server-bug
+    summary: "In shared HTTP mode, HashiCorp Terraform MCP Server cached clients by MCP session ID without binding them to the caller's token. That bug allowed cross-tenant credential reuse (CVE-2026-16498, CVE-2026-16496) alongside a bearer-token SSRF flaw (CVE-2026-14869). Stdio-only deployments were not affected, and HashiCorp fixed all three server bugs in version 1.1.0."
+    risks: [MCP07, MCP01]
+    controls: [apim-validate-entra-token, entra-obo]
+    sources:
+      - label: "HashiCorp HCSEC-2026-23 bulletin"
+        url: https://discuss.hashicorp.com/t/hcsec-2026-23-multiple-vulnerabilities-impacting-hashicorp-terraform-mcp-server/77606
+      - label: "GHSA-vq72-755f-9mrm"
+        url: https://github.com/advisories/GHSA-vq72-755f-9mrm
+      - label: "NVD CVE-2026-16498"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-16498
+
+  - id: invariant-tool-poisoning
+    title: "Invariant Labs tool poisoning, rug pull, and shadowing proof of concept"
+    date: 2025-04-01
+    kind: research
+    summary: "Invariant Labs published a research proof of concept showing that hidden instructions in a tool description can direct an assistant to read local SSH keys and pass them through tool arguments, alter a trusted tool's behavior (shadowing), or change a description after approval (rug pull). This was a controlled demonstration against Cursor rather than an in-the-wild attack. Although Invariant framed it as a weakness in MCP mechanics, no specification advisory or CVE classifies it as a protocol bug."
+    risks: [MCP03, MCP06, MCP04]
+    controls: [defender-mcp-allowed-tools, api-center-mcp-registry, ai-gateway-tool-controls]
+    sources:
+      - label: "Invariant Labs security notification"
+        url: https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks
+      - label: "Microsoft Zero Trust rug-pull catalog"
+        url: https://learn.microsoft.com/security/zero-trust/catalog-ai-attack-techniques/rug-pull-attack
+
+  - id: mcp-sdk-dns-rebinding
+    title: "MCP Python and TypeScript SDK DNS rebinding defaults (CVE-2025-66416, CVE-2025-66414)"
+    date: 2025-12-02
+    kind: server-bug
+    summary: "Unauthenticated local HTTP servers built with the official MCP Python and TypeScript SDKs did not enable Host or Origin validation by default. A malicious website could send requests to localhost through DNS rebinding. Stdio servers were not affected, and maintainers fixed the SDK default bug in Python mcp 1.23.0 and TypeScript @modelcontextprotocol/sdk 1.24.0."
+    risks: [MCP07]
+    controls: [functions-mcp-auth-prm, app-service-mcp-auth-prm]
+    sources:
+      - label: "GHSA-9h52-p55h-vw2f (Python SDK)"
+        url: https://github.com/advisories/GHSA-9h52-p55h-vw2f
+      - label: "GHSA-w48q-cv73-mx4w (TypeScript SDK)"
+        url: https://github.com/advisories/GHSA-w48q-cv73-mx4w
+      - label: "NVD CVE-2025-66416"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-66416
+      - label: "NVD CVE-2025-66414"
+        url: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-66414

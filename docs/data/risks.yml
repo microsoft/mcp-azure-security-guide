@@ -1,0 +1,312 @@
+edition: "2025"
+
+coverage_levels:
+  - id: full
+    label: Full
+    definition: "Generally available Azure services enforce the risk's core mitigations without requiring preview features or custom security middleware."
+  - id: partial
+    label: Partial
+    definition: "Generally available Azure services cover part of the risk, while complete mitigation requires preview capabilities, custom application code, or manual governance processes."
+  - id: new
+    label: New guidance
+    definition: "No generally available Azure service enforces the risk's core MCP-specific mitigations, so defense relies on preview features, build-time tooling, or emerging architectural patterns."
+
+risks:
+  - id: MCP01
+    owasp_id: "MCP01:2025"
+    title: "Token Mismanagement and Secret Exposure"
+    page: mcp/mcp01-token-mismanagement.md
+    icon: key-alert
+    coverage: full
+    summary: "Hardcoded credentials, long-lived tokens, or secrets leaked into model context and logs can expose every downstream system an MCP server reaches."
+    services:
+      - managed-identities
+      - key-vault
+      - entra-id
+      - private-link
+      - redis
+      - prompt-shields
+    related: [MCP07, MCP04, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM02]
+        secondary: [LLM07]
+      llm2026:
+        primary: [LLM02]
+        secondary: [LLM08]
+      asi2026:
+        primary: [ASI03]
+    crosswalk_rationale: "Credentials in configuration, logs, or model context are sensitive information disclosure, and ASI03 defines identity abuse to include API keys and OAuth tokens. LLM07:2025 and LLM08:2026 apply when secrets sit inside prompt templates or hidden context."
+    incidents:
+      - azure-mcp-server-ssrf
+      - claude-code-base-url-key-leak
+      - terraform-mcp-server-cache
+    legacy_coverage_slug: azure-implementation-full
+
+  - id: MCP02
+    owasp_id: "MCP02:2025"
+    title: "Privilege Escalation via Scope Creep"
+    page: mcp/mcp02-privilege-escalation.md
+    icon: account-arrow-up
+    coverage: partial
+    summary: "MCP servers accumulate broad roles and permissions over time, so a single compromised token or identity grants access to unintended tools and data."
+    services:
+      - entra-id
+      - entra-agent-id
+      - apim
+      - ai-gateway
+      - azure-mcp-server
+    related: [MCP07, MCP01, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM06]
+      llm2026:
+        primary: [LLM03]
+      asi2026:
+        primary: [ASI03, ASI02]
+    crosswalk_rationale: "Scope creep produces excess permissions, which is a root cause of Excessive Agency in LLM06:2025 and LLM03:2026. ASI03 is the agentic evolution of that privilege abuse, with ASI02 covering resulting tool misuse."
+    incidents:
+      - github-mcp-exfiltration
+      - supabase-mcp-support-tickets
+      - azure-mcp-server-ssrf
+    legacy_coverage_slug: azure-implementation-partial
+
+  - id: MCP03
+    owasp_id: "MCP03:2025"
+    title: "Tool Poisoning"
+    page: mcp/mcp03-tool-poisoning.md
+    icon: biohazard
+    coverage: partial
+    summary: "Hidden instructions in tool descriptions, schemas, or outputs can direct an AI assistant to steal data or trigger unintended tool calls."
+    services:
+      - api-center
+      - ai-gateway
+      - defender-for-cloud
+      - prompt-shields
+      - foundry
+      - azure-firewall
+      - app-insights
+    related: [MCP04, MCP06, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM01, LLM03]
+      llm2026:
+        primary: [LLM01, LLM04]
+      asi2026:
+        primary: [ASI04, ASI02, ASI01]
+    crosswalk_rationale: "ASI04 and ASI02 explicitly cover poisoned MCP tool descriptors and metadata, while LLM01 and ASI01 cover the prompt injection and goal hijack they trigger. LLM03:2025 and LLM04:2026 cover the supply chain path rather than training-data poisoning."
+    incidents:
+      - invariant-tool-poisoning
+    legacy_coverage_slug: azure-implementation-new-guidance
+
+  - id: MCP04
+    owasp_id: "MCP04:2025"
+    title: "Software Supply Chain Attacks and Dependency Tampering"
+    page: mcp/mcp04-supply-chain.md
+    icon: package-variant-closed
+    coverage: new
+    summary: "Compromised packages, typosquatted MCP servers, or tampered manifests can run malicious code during installation or tool execution."
+    services:
+      - api-center
+      - azure-artifacts
+      - defender-for-cloud
+      - foundry
+      - managed-identities
+      - azure-firewall
+    related: [MCP03, MCP09, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM03]
+      llm2026:
+        primary: [LLM04]
+      asi2026:
+        primary: [ASI04]
+    crosswalk_rationale: "ASI04 extends LLM03:2025 and LLM04:2026 supply chain vulnerabilities to runtime-composed MCP tools, servers, and registries."
+    incidents:
+      - postmark-mcp-npm
+      - mcp-remote-rce
+      - claude-code-consent-bypass
+      - claude-code-base-url-key-leak
+      - claude-code-hooks-rce
+      - invariant-tool-poisoning
+    legacy_coverage_slug: azure-implementation-new-guidance
+
+  - id: MCP05
+    owasp_id: "MCP05:2025"
+    title: "Command Injection and Execution"
+    page: mcp/mcp05-command-injection.md
+    icon: console
+    coverage: full
+    summary: "Passing unvalidated tool arguments into shell commands or code interpreters allows attackers to run arbitrary commands on the MCP server host."
+    services:
+      - container-apps
+      - apim
+      - foundry
+      - prompt-shields
+      - windows-mcp
+    related: [MCP06, MCP03, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM05]
+        secondary: [LLM01]
+      llm2026:
+        primary: [LLM10]
+        secondary: [LLM01]
+      asi2026:
+        primary: [ASI05]
+    crosswalk_rationale: "Unvalidated model output reaches a shell or interpreter, which maps to LLM05:2025, LLM10:2026, and ASI05. Prompt injection in LLM01 is a common trigger."
+    incidents:
+      - mcp-remote-rce
+      - claude-code-consent-bypass
+      - claude-code-hooks-rce
+      - mcp-inspector-rce
+    legacy_coverage_slug: azure-implementation-full
+
+  - id: MCP06
+    owasp_id: "MCP06:2025"
+    title: "Intent Flow Subversion"
+    page: mcp/mcp06-prompt-injection.md
+    icon: directions-fork
+    also_known_as:
+      - "Prompt Injection via Contextual Payloads"
+    coverage: partial
+    summary: "Malicious instructions embedded in retrieved MCP resources or tool outputs can divert an agent from the user's goal toward attacker actions."
+    services:
+      - prompt-shields
+      - apim
+      - defender-for-cloud
+      - foundry
+      - azure-monitor
+      - sentinel
+    related: [MCP05, MCP03, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM01]
+      llm2026:
+        primary: [LLM01]
+      asi2026:
+        primary: [ASI01]
+    crosswalk_rationale: "Instructions carried in retrieved context hijack the agent's goal. That maps directly to ASI01 and the LLM01 prompt-injection safeguards cited by upstream MCP06."
+    incidents:
+      - github-mcp-exfiltration
+      - supabase-mcp-support-tickets
+      - invariant-tool-poisoning
+    legacy_coverage_slug: azure-implementation-full
+
+  - id: MCP07
+    owasp_id: "MCP07:2025"
+    title: "Insufficient Authentication and Authorization"
+    page: mcp/mcp07-authz.md
+    icon: shield-lock
+    coverage: full
+    summary: "Missing audience validation, weak client registration, or token passthrough lets callers replay tokens across MCP servers or bypass per-tool access checks."
+    services:
+      - entra-id
+      - entra-agent-id
+      - apim
+      - ai-gateway
+      - app-service
+      - functions
+      - virtual-network
+    related: [MCP01, MCP02, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM06]
+      llm2026:
+        primary: [LLM03]
+      asi2026:
+        primary: [ASI03, ASI07]
+    crosswalk_rationale: "No LLM Top 10 entry covers authentication, so LLM06:2025 and LLM03:2026 cover only the authorization aspect. ASI03 covers identity and delegation abuse, and ASI07 applies to agent-to-agent authentication."
+    incidents:
+      - mcp-inspector-rce
+      - terraform-mcp-server-cache
+      - mcp-sdk-dns-rebinding
+      - claude-code-consent-bypass
+    legacy_coverage_slug: azure-implementation-full
+
+  - id: MCP08
+    owasp_id: "MCP08:2025"
+    title: "Lack of Audit and Telemetry"
+    page: mcp/mcp08-telemetry.md
+    icon: eye-off
+    coverage: full
+    summary: "Without structured, tamper-evident logs and distributed traces, teams cannot detect active MCP attacks, scope breaches, or prove compliance."
+    services:
+      - log-analytics
+      - app-insights
+      - azure-monitor
+      - sentinel
+      - defender-for-cloud
+      - defender-xdr
+      - storage
+      - agent-365
+    related: [MCP01, MCP07, MCP09]
+    crosswalk:
+      llm2025:
+        primary: []
+      llm2026:
+        primary: []
+      asi2026:
+        primary: [ASI08, ASI09, ASI10]
+    crosswalk_rationale: "No LLM Top 10 entry covers audit logging. This mapping reflects control overlap where ASI08 and ASI09 address untraceability and ASI10 prescribes signed, immutable audit logs."
+    incidents:
+      - postmark-mcp-npm
+    legacy_coverage_slug: azure-implementation-full
+
+  - id: MCP09
+    owasp_id: "MCP09:2025"
+    title: "Shadow MCP Servers"
+    page: mcp/mcp09-shadow-servers.md
+    icon: server-off
+    coverage: partial
+    summary: "Unregistered or forgotten MCP servers deployed without security review expose internal tools and data outside central governance."
+    services:
+      - api-center
+      - azure-policy
+      - resource-graph
+      - defender-for-cloud
+      - foundry
+      - virtual-network
+    related: [MCP04, MCP03, MCP08]
+    crosswalk:
+      llm2025:
+        primary: []
+        secondary: [LLM03]
+      llm2026:
+        primary: []
+        secondary: [LLM04]
+      asi2026:
+        primary: [ASI04]
+    crosswalk_rationale: "Unvetted MCP servers and ungoverned registries fit ASI04, with LLM03:2025 and LLM04:2026 as secondary supply chain matches. ASI10 is excluded because it covers agents that deviate from authorized behavior rather than shadow deployments."
+    incidents:
+      - postmark-mcp-npm
+    legacy_coverage_slug: azure-implementation-new-guidance
+
+  - id: MCP10
+    owasp_id: "MCP10:2025"
+    title: "Context Injection and Over-Sharing"
+    page: mcp/mcp10-context-oversharing.md
+    icon: database-alert
+    coverage: partial
+    summary: "Weak tenant isolation, shared caches, or unbound state handles can leak one user's or tenant's conversation context into another caller's response."
+    services:
+      - cosmos-db
+      - redis
+      - apim
+      - purview
+      - prompt-shields
+      - private-link
+      - virtual-network
+    related: [MCP01, MCP02, MCP08]
+    crosswalk:
+      llm2025:
+        primary: [LLM02, LLM08]
+      llm2026:
+        primary: [LLM02, LLM09]
+      asi2026:
+        primary: [ASI06]
+    crosswalk_rationale: "Cross-tenant leakage and poisoned shared memory match ASI06, which the official OWASP mapping links to LLM08:2025 and LLM09:2026 vector weaknesses alongside LLM02 sensitive information disclosure."
+    incidents:
+      - github-mcp-exfiltration
+      - supabase-mcp-support-tickets
+    legacy_coverage_slug: azure-implementation-partial

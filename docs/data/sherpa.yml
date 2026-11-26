@@ -1,0 +1,55 @@
+repo_url: https://github.com/Azure-Samples/sherpa
+site_url: https://azure-samples.github.io/sherpa/
+protocol_note: "Sherpa docs state alignment with MCP specification 2025-11-25, while lab scripts send protocolVersion 2024-11-05 (2025-03-26 in one Camp 2 sample) and rely on initialize and Mcp-Session-Id removed in 2026-07-28."
+
+camps:
+  - id: base-camp
+    title: "Base Camp: MCP Fundamentals and First Exploit"
+    url: https://azure-samples.github.io/sherpa/camps/base-camp/
+    covers:
+      - {risk: MCP01, lab: true}
+      - {risk: MCP07, lab: true}
+    protocol_note: "Targets MCP specification 2025-11-25 in docs and sends 2024-11-05 initialize and Mcp-Session-Id requests in lab scripts."
+
+  - id: camp-1
+    title: "Camp 1: Identity and Access for MCP Servers on Azure"
+    url: https://azure-samples.github.io/sherpa/camps/camp1-identity/
+    covers:
+      - {risk: MCP01, lab: true}
+      - {risk: MCP02, lab: true}
+      - {risk: MCP07, lab: true}
+    protocol_note: "Targets MCP specification 2025-11-25 in docs; demo client and OAuth walkthroughs use initialize and Mcp-Session-Id."
+
+  - id: camp-2
+    title: "Camp 2: API Management Gateway for MCP Servers"
+    url: https://azure-samples.github.io/sherpa/camps/camp2-gateway/
+    covers:
+      - {risk: MCP02, lab: true}
+      - {risk: MCP06, lab: true}
+      - {risk: MCP07, lab: true}
+      - {risk: MCP09, lab: true}
+    protocol_note: "Gateway policy rate-limits by Mcp-Session-Id; scripts send protocolVersion 2024-11-05 or 2025-03-26."
+
+  - id: camp-3
+    title: "Camp 3: Input and Output Security for MCP Servers"
+    url: https://azure-samples.github.io/sherpa/camps/camp3-io-security/
+    covers:
+      - {risk: MCP03, lab: false}
+      - {risk: MCP05, lab: true}
+      - {risk: MCP06, lab: true}
+      - {risk: MCP10, lab: true}
+    protocol_note: "Exploit and validation scripts rely on initialize and Mcp-Session-Id; MCP03 has no hands-on lab step."
+
+  - id: camp-4
+    title: "Camp 4: Monitoring and Telemetry for MCP Security"
+    url: https://azure-samples.github.io/sherpa/camps/camp4-monitoring/
+    covers:
+      - {risk: MCP04, lab: false}
+      - {risk: MCP08, lab: true}
+    protocol_note: "Lab scripts rely on initialize and Mcp-Session-Id; MCP08 is the full focus of Camp 4, while MCP04 has no hands-on lab step."
+
+  - id: summit
+    title: "The Summit: Production-Ready Secure MCP on Azure"
+    url: https://azure-samples.github.io/sherpa/camps/summit/
+    covers: []
+    protocol_note: "Capstone overview page lists no OWASP MCP risk IDs."
