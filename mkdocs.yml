@@ -1,33 +1,49 @@
 site_name: OWASP MCP Top 10 Security Guidance for Azure
+site_url: https://microsoft.github.io/mcp-azure-security-guide/
 site_description: Practical security guidance for MCP-based AI systems
 site_author: David Barkol, Jitesh Thakur
 repo_url: https://github.com/microsoft/mcp-azure-security-guide
-repo_name: GitHub
+repo_name: microsoft/mcp-azure-security-guide
+edit_uri: edit/main/docs/
 
 theme:
   name: material
-  custom_dir: docs/overrides
+  custom_dir: overrides
+  font: false
   icon:
     logo: material/shield-check
     favicon: material/shield-check
   features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.footer
     - navigation.top
+    - navigation.tracking
+    - toc.follow
+    - content.action.edit
     - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - search.suggest
     - search.highlight
+    - search.share
+    - announce.dismiss
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     # Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
