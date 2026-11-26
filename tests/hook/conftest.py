@@ -174,7 +174,7 @@ DATA = {
         ],
         "reader_paths": [
             {
-                "id": "reviewer",
+                "id": "security-reviewer",
                 "label": "Security reviewer",
                 "question": "What do I check?",
                 "steps": ["adoption/when.md", "adoption/build.md", "adoption/deploy.md", "mcp/mcp03.md", "mcp/mcp04.md"],

@@ -15,16 +15,13 @@ from pathlib import Path
 from typing import Any
 
 from markupsafe import Markup, escape
-from pymdownx.slugs import slugify
 
 from guide_lib import GuideError
 from guide_lib.context import Context
-from guide_lib.data import Entry
+from guide_lib.data import Entry, slug
 
 DIAGRAMS = "diagrams"
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Must match the pymdownx.tabbed slugify setting in mkdocs.yml, so path cards link to the right tab.
-slug = slugify(case="lower")
 BANNER_KINDS_BY_FOLDER = {"adoption": "adoption", "start": "start", "reference": "reference"}
 
 
@@ -264,7 +261,7 @@ def path_cards(ctx: Context, _: str | None) -> str:
             "icon": path.get("icon"),
             "label": path["label"],
             "question": path["question"],
-            "href": ctx.page.link(start, slug(path["label"], "-")),
+            "href": ctx.page.link(start, path["id"]),
         }
         for path in ctx.guide.reader_paths.values()
     ]

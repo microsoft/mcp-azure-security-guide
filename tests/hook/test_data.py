@@ -55,7 +55,13 @@ def test_crosswalk_ids_must_exist_in_their_framework_and_cover_every_framework(s
 def test_pages_in_the_data_must_exist(site):
     site.data["journey"]["reader_paths"][0]["end"]["page"] = "start/missing.md"
 
-    assert "journey.yml: reader path reviewer: end.page: 'start/missing.md' does not exist" in problems(site)
+    assert "journey.yml: reader path security-reviewer: end.page: 'start/missing.md' does not exist" in problems(site)
+
+
+def test_reader_path_id_must_be_the_slug_of_its_label(site):
+    site.data["journey"]["reader_paths"][0]["id"] = "reviewer"
+
+    assert "reader path reviewer: id must be 'security-reviewer', the slug of its label 'Security reviewer'" in problems(site)
 
 
 def test_unknown_icon_fails(site):

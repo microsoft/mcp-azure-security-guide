@@ -14,12 +14,15 @@ from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator
+from pymdownx.slugs import slugify
 
 from guide_lib import GuideError
 
 FILES = ("risks", "azure_services", "frameworks", "incidents", "sherpa", "journey")
 OPTIONAL_FILES = ("moved_anchors",)
 PAGE_SCHEMA = "page.schema.json"
+# Must match the pymdownx.tabbed slugify setting in mkdocs.yml, which makes each Start here tab id from its label.
+slug = slugify(case="lower")
 NOT_ON_RISK_PAGES = ("summary", "icon", "journey", "hero")
 
 Entry = dict[str, Any]
@@ -238,6 +241,11 @@ def _reference_errors(guide: Guide, page_exists: Exists, icon_exists: Exists) ->
         page(f"journey.yml: adoption step {step['id']}: page", step["page"])
     for path in guide.reader_paths.values():
         where = f"journey.yml: reader path {path['id']}"
+        if path["id"] != slug(path["label"], "-"):
+            errors.append(
+                f"{where}: id must be {slug(path['label'], '-')!r}, the slug of its label {path['label']!r}, "
+                "because the Start here tab takes its id from the label"
+            )
         for step in path["steps"]:
             page(f"{where}: steps", step)
         page(f"{where}: end.page", path["end"]["page"])
