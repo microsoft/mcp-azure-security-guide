@@ -1462,9 +1462,10 @@ body {
 @supports (position-area: bottom) {
   .md-typeset .g-cap__note[popover] {
     inset: auto;
-    margin: 0.4rem 0;
+    margin: 0.4rem;
     position-area: bottom span-right;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-order: most-width;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
   }
 }
 
