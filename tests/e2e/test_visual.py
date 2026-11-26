@@ -16,9 +16,9 @@ from PIL import Image, ImageChops
 BASELINES = Path(__file__).with_name("baselines")
 PAGES = ["/", "/mcp/mcp03-tool-poisoning/", "/adoption/deployment-architecture/", "/mcp/", "/reference/components/"]
 VIEWPORTS = {390: 844, 768: 1024, 1280: 800}
-MASKED = [".md-source-file"]
+PAGE_DATE_BLOCK = ".md-source-file"
 MAX_DIFFERENT = 0.01
-CHANNEL_TOLERANCE = 24
+ANTIALIASING_NOISE_OUT_OF_255 = 24
 # Lazy images below the fold load at an unpredictable time, so every image loads before the screenshot.
 LOAD_IMAGES = """async () => {
   for (const image of document.images) image.loading = "eager";
@@ -38,7 +38,7 @@ pytestmark = [
 def different_pixels(expected: Image.Image, actual: Image.Image) -> tuple[float, Image.Image]:
     red, green, blue = ImageChops.difference(expected.convert("RGB"), actual.convert("RGB")).split()
     largest = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-    mask = largest.point(lambda value: 255 if value > CHANNEL_TOLERANCE else 0)
+    mask = largest.point(lambda value: 255 if value > ANTIALIASING_NOISE_OUT_OF_255 else 0)
     return mask.histogram()[255] / (mask.width * mask.height), mask
 
 
@@ -51,7 +51,7 @@ def test_page_matches_its_baseline(open_blank_tab, base_url, results_dir, reques
     response = tab.page.goto(base_url + path.removeprefix("/"), wait_until="networkidle")
     assert response.status == 200, f"{path} answers {response.status}"
     tab.page.evaluate(LOAD_IMAGES)
-    mask = [tab.page.locator(selector) for selector in MASKED]
+    mask = [tab.page.locator(PAGE_DATE_BLOCK)]
     png = tab.page.screenshot(full_page=True, animations="disabled", caret="hide", mask=mask)
 
     baseline = BASELINES / name

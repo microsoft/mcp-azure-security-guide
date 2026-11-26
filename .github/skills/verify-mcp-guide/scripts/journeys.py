@@ -22,7 +22,7 @@ import sitefacts
 import siteserver
 from conftest import Tab, new_tab
 from test_consent import GOOGLE, STUBS
-from test_layout import why
+from test_layout import click_failure_reason
 from test_print import CHROME
 
 T = TypeVar("T")
@@ -467,7 +467,7 @@ def navigation(journey: Journey) -> None:
         dismiss.click(timeout=3000)
         clicked = "clicked the X"
     except PlaywrightTimeoutError as error:
-        clicked = f"the X cannot be clicked: {why(error)}"
+        clicked = f"the X cannot be clicked: {click_failure_reason(error)}"
     page.goto(journey.url("/mcp/"))
     journey.step(
         "Dismiss the bar", page, want="clicking the X hides the bar, and it stays hidden on the next page",
