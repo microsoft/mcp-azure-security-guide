@@ -9,15 +9,15 @@ journey: migrate
 
 <!-- guide:journey -->
 
-**Who this is for.** This page is for architects and API owners who wrap existing services for AI agents or upgrade older MCP servers to Model Context Protocol (MCP) specification 2026-07-28. By the end of this page, you can select a migration pattern, account for Azure gateway limits, and schedule protocol deprecation work.
+**Who this is for.** Architects and API owners use this page to wrap existing services for AI agents or upgrade older MCP servers to Model Context Protocol (MCP) specification 2026-07-28. You choose a migration pattern, account for Azure gateway limits, and schedule protocol deprecation work.
 
 ## Overview
 
-Most organizations already run REST APIs, microservices, and integration endpoints. You do not replace those APIs with MCP. You place an MCP server in front of them as a translation layer that maps agent tool calls into backend API requests while existing clients continue to call the backend directly.
+Most organizations already run REST APIs, microservices, and integration endpoints. Do not replace those APIs with MCP. Place an MCP server in front of them to translate agent tool calls into backend API requests. Existing clients continue to call the backend directly.
 
 !!! tip "Smallest safe migration path"
 
-    Start with one or two read-only operations that are already well documented and low risk. Expose them through a remote MCP server behind Azure API Management or Azure AI Gateway, observe how agents call them, and add write operations only after you verify authorization and telemetry.
+    Start with one or two read-only operations that are already well documented and low risk. Expose them through a remote MCP server behind Azure API Management or Azure AI Gateway, and observe how agents call them. Add write operations only after you verify authorization and telemetry.
 
 ## Migration scenarios
 
@@ -32,7 +32,7 @@ Map your current API state to a migration pattern before writing code.
 
 ## Pattern 1: OpenAPI wrapper
 
-Use this pattern when you have a documented REST API with an OpenAPI specification and want to expose a subset of its endpoints to AI agents.
+Use this pattern to expose selected endpoints from a documented REST API that already has an OpenAPI specification.
 
 ### How it works {#architecture}
 
@@ -41,19 +41,19 @@ Parse the OpenAPI specification to extract endpoints, parameters, and response s
 - [[cap:apim-rest-to-mcp]]
 - [[cap:app-service-built-in-mcp]]
 
-Keep these tradeoffs in mind:
+Account for three tradeoffs:
 
 - **Single source of truth.** The OpenAPI specification stays authoritative while you roll out endpoints incrementally.
 - **Mapping limits.** Streaming endpoints, file uploads, and complex cross-parameter dependencies rarely map cleanly to model tools.
-- **Route authorization check.** Azure App Service built-in MCP does not enforce route authorization, so enforce authentication and authorization in your gateway or application layer.
+- **Route authorization.** Azure App Service built-in MCP does not enforce route authorization, so enforce authentication and authorization in your gateway or application layer.
 
 ## Pattern 2: selective exposure
 
-Use this pattern when a backend API has dozens of endpoints, and only a curated subset is safe for AI agents.
+Use this pattern when a backend API has dozens of endpoints and only a curated subset is safe for AI agents.
 
 ### How it works {#architecture_1}
 
-Build a dedicated MCP server that exposes only approved operations, proxy it through a gateway, and register approved servers in Azure API Center. Use these Azure capabilities to enforce selective exposure:
+Build a dedicated MCP server that exposes only approved operations. Proxy it through a gateway and register it in Azure API Center. Combine these Azure capabilities to enforce selective exposure:
 
 - [[cap:apim-mcp-passthrough]]
 - [[cap:ai-gateway-mcp]]
@@ -63,9 +63,9 @@ Build a dedicated MCP server that exposes only approved operations, proxy it thr
 
 Apply three layers of control:
 
-- **Per-tool gateway controls.** Use Azure AI Gateway allowlists and blocklists, where block rules win, to filter exposed tools before requests reach the backend.
-- **Layered authorization.** Define granular Microsoft Entra ID scopes or app roles such as `Orders.Read` and `Orders.Write`. Validate the token audience (`aud`) claim and required scopes at the gateway and again inside your MCP server code.
-- **Approval gates.** Require human confirmation for destructive or high-impact write tools before execution.
+- **Per-tool gateway controls.** Use AI Gateway allowlists and blocklists, where block rules win, to filter exposed tools before requests reach the backend.
+- **Layered authorization.** Define granular Microsoft Entra ID scopes or app roles such as `Orders.Read` and `Orders.Write`. Validate the audience (`aud`) claim and required scopes at the gateway and again in your MCP server code.
+- **Approval gates.** Require human confirmation before executing destructive or high-impact write tools.
 
 ## Pattern 3: MCP-first design
 
@@ -79,13 +79,13 @@ Apply these design rules:
 
 - **Action-oriented tools.** Give each tool one responsibility, a clear verb-noun name, a natural-language description, and a strict JSON Schema.
 - **Gateway enforcement.** Place every production MCP server behind a gateway for token validation, rate limiting, and centralized Azure Monitor Application Insights telemetry.
-- **Backend access.** Authenticate backend data access with separate downstream tokens or managed identities for Azure resources, and never pass the caller's access token straight through to downstream APIs:
+- **Backend access.** Authenticate downstream data calls with separate tokens or managed identities for Azure resources. Never pass the caller's access token straight through to downstream APIs:
     - [[cap:managed-identities-uami]]
     - [[cap:entra-obo]]
 
 ### Considerations {#considerations}
 
-An MCP-first design removes translation overhead, but it requires team agreement on tool design conventions and may still need REST endpoints for traditional integrations.
+An MCP-first design removes translation overhead. It requires team agreement on tool design conventions, and non-agent integrations may still need REST endpoints.
 
 ## Pattern 4: legacy API modernization
 
@@ -95,11 +95,11 @@ Use this pattern when a legacy backend has inconsistent schemas, sparse document
 
 !!! note "Do not wrap a poorly structured legacy API directly"
 
-    MCP does not fix weak API design. An LLM cannot infer undocumented dependencies better than a human developer, and inconsistent endpoints are harder to govern and easier to exploit.
+    MCP does not fix weak API design. A language model cannot infer undocumented dependencies better than a human developer, and inconsistent endpoints are harder to govern and easier to exploit.
 
 Follow one of two paths instead:
 
-- **Modernize the API first.** Standardize schemas with OpenAPI or JSON Schema, document error responses, and simplify multi-step operations, then apply Pattern 1 or Pattern 2.
+- **Modernize the API first.** Standardize schemas with OpenAPI or JSON Schema, document error responses, and simplify multi-step operations. Then apply Pattern 1 or Pattern 2.
 - **Build a facade.** Create an MCP-first facade using Pattern 3 that hides legacy quirks and translates clean tool calls into legacy backend requests.
 
 ## Protocol version and deprecation plan
@@ -108,15 +108,15 @@ If you already run MCP servers on MCP specification 2025-11-25 or earlier, plan 
 
 !!! spec "Changed in 2026-07-28"
 
-    Specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake under SEP-2567 and SEP-2575 (Specification Enhancement Proposals). Servers that still require `initialize` implement an older revision and need migration. See [What's new](../whats-new.md) for the full release breakdown.
+    Specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake under Specification Enhancement Proposals (SEPs) SEP-2567 and SEP-2575. Servers that still require `initialize` implement an older revision and need migration. See [What's new](../whats-new.md) for the full release breakdown.
 
 Complete these protocol migration steps:
 
 1. **Implement `server/discover`.** Every 2026-07-28 server must implement [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) to return `supportedVersions`, `capabilities`, `instructions`, `ttlMs`, and `cacheScope`.
-2. **Test `UnsupportedProtocolVersionError` handling.** Pin the protocol versions your server supports, and verify that an unsupported version returns HTTP `400` with JSON-RPC error `-32022` containing `data.supported` and `data.requested` per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
+2. **Test `UnsupportedProtocolVersionError` handling.** Pin the protocol versions your server supports. Verify that an unsupported version returns HTTP `400` and JSON-RPC error `-32022` with `data.supported` and `data.requested`, per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
 3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 no longer supports server-initiated requests. Return elicitation requests through MRTR. Sampling and Roots also travel through MRTR until they are removed, so plan their replacement in step 7.
-4. **Validate mirrored request headers.** Require `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get` (and on `tasks/*` with the Tasks extension). Reject header and body mismatches with HTTP `400` and JSON-RPC error `-32020`.
-5. **Handle legacy transport requests safely.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint, and ignore `Mcp-Session-Id` and `Last-Event-ID` headers from older clients without minting session IDs.
+4. **Validate mirrored request headers.** Require `Mcp-Method` on every request. Require `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/*` when you use the Tasks extension. Reject header and body mismatches with HTTP `400` and JSON-RPC error `-32020`.
+5. **Handle legacy transport requests safely.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID` headers from older clients and never mint session IDs.
 6. **Migrate off HTTP plus Server-Sent Events immediately.** HTTP plus Server-Sent Events has been deprecated since 2025-03-26 and became eligible for removal three months after SEP-2596 reached Final on 2026-05-18. Move remaining endpoints to Streamable HTTP now.
 7. **Schedule 2027-07-28 deprecation migrations.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Each stays supported for at least 12 months. The first specification revision released on or after 2027-07-28 may remove them, per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). That window can shrink to 90 days for an active security risk. Plan these replacements:
 
@@ -136,7 +136,7 @@ Verify stateless 2026-07-28 gateway support before switching traffic:
 
 Address four integration areas during rollout:
 
-- **Authentication and identity.** Authenticate MCP clients with Entra ID, validate tokens at the gateway and in server code, and obtain separate downstream tokens through Entra ID On-Behalf-Of or managed identities. Never forward a client token upstream.
+- **Authentication and identity.** Authenticate MCP clients with Entra ID and validate tokens at the gateway and in server code. Obtain separate downstream tokens through Entra ID On-Behalf-Of or managed identities, and never forward a client token to downstream APIs.
 - **Rate limiting and quotas.** Apply per-caller rate limits at the gateway to protect backend APIs from high-volume agent loops, and monitor anomalies in Application Insights.
 - **Data transformation.** Flatten verbose or nested backend payloads in the MCP server so tool outputs return only the fields the agent needs.
 - **Versioning and rollout.** Version backend routes such as `/v1/` and `/v2/`, and avoid breaking existing tool schemas without a planned deprecation window.
