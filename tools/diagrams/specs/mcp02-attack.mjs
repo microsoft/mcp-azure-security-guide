@@ -1,16 +1,17 @@
 export default {
   title: 'Scope creep privilege escalation attack flow',
   description:
-    'An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1), calls a mutating tool on a shared MCP server (Step 2), and tries to modify production repositories and build pipelines (Step 3). A tool allowlist and least-privilege RBAC control blocks Step 3 at the production boundary.',
+    'An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).',
   grid: `
-    .         .      .    control
-    attacker  token  mcp  repos
+    .         .      control  .
+    attacker  token  mcp      repos
   `,
   narrow: `
-    attacker  attacker
-    token     token
-    mcp       control
-    repos     repos
+    .  attacker  .
+    .  token     .
+    .  control   .
+    .  mcp       .
+    .  repos     .
   `,
   nodes: [
     {
@@ -32,7 +33,7 @@ export default {
     {
       id: 'control',
       label: 'Tool allowlist',
-      sublabel: 'Revokes stale scope',
+      sublabel: 'Blocks unused write tool',
       role: 'control',
     },
     {
@@ -45,8 +46,8 @@ export default {
   zones: [{ label: 'Production boundary', nodes: ['repos'] }],
   edges: [
     { from: 'attacker', to: 'token', label: 'Reuses stale scope', kind: 'attack' },
-    { from: 'token', to: 'mcp', label: 'Calls mutating tool', kind: 'attack' },
-    { from: 'control', to: 'repos', label: 'Enforces least privilege', kind: 'control' },
-    { from: 'mcp', to: 'repos', label: 'Modifies repo', kind: 'blocked' },
+    { from: 'token', to: 'mcp', label: 'Calls mutating tool', kind: 'blocked' },
+    { from: 'control', to: 'mcp', label: 'Enforces allowlist', kind: 'control' },
+    { from: 'mcp', to: 'repos', label: 'Modifies repo', kind: 'attack' },
   ],
 };

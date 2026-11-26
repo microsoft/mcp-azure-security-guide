@@ -80,6 +80,19 @@
   sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for separating read/write operations"
   reason: "rewritten: replaced by guide:next-steps template marker and Network security subsection"
 
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "The permissions didn't change suddenly."
+  reason: "cut: removed third scenario paragraph (aphorism and generic conclusion) per voice.md Section 2 and unslop rules 25 and 32"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "They quietly grew and were never reduced."
+  reason: "cut: removed third scenario paragraph (aphorism and generic conclusion) per voice.md Section 2 and unslop rules 25 and 32"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Avoid broad or catch-all roles that grant more access than required."
+  reason: "rewritten: expanded to cover both roles and delegated permission scopes in Identity and least-privilege roles"
+- page: /mcp/mcp02-privilege-escalation/
+  sentence: "Azure doesn't automatically reduce permissions based on actual usage."
+  reason: "rewritten: tightened to 'Azure does not reduce permissions based on actual usage.' in Policy-as-code, change management, and access reviews"
+
 # Integration: sentences shared across pages that disappeared once every page was rewritten
 - page: /mcp/mcp02-privilege-escalation/
   sentence: 'Azure Implementation: PARTIAL'
