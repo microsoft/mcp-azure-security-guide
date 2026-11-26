@@ -753,6 +753,7 @@ body {
 
 /* ---------------------------------------------------------------- Tables */
 
+/* Tables are transparent so the scroll cue painted by their scrolling wrapper shows through the rows. */
 .md-typeset table:not([class]),
 .md-typeset .g-table {
   width: 100%;
@@ -763,7 +764,7 @@ body {
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  background: var(--guide-bg);
+  background: transparent;
 }
 
 .md-typeset table:not([class]) {
@@ -785,7 +786,7 @@ body {
 }
 
 .md-typeset :is(table:not([class]), .g-table) tbody tr:hover {
-  background: var(--guide-surface-2);
+  background: color-mix(in srgb, var(--guide-surface-2) 70%, transparent);
   box-shadow: none;
 }
 
@@ -810,12 +811,41 @@ body {
   margin-top: 0.4rem;
 }
 
+/* A badge alone in its cell (a status column) may put its checked date on a second line instead of widening the
+   column. A badge inside a sentence in a cell hides its date, as in running text. */
+.md-typeset td > .g-badge:only-child {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+
+.md-typeset td > .g-badge:only-child::before {
+  align-self: center;
+  margin-right: 0.1em;
+}
+
+.md-typeset td .g-badge__date {
+  white-space: nowrap;
+}
+
+.md-typeset td > .g-badge:not(:only-child) .g-badge__date {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .md-typeset .md-typeset__scrollwrap {
   margin: 1.2rem 0;
 }
 
 .md-typeset__table {
+  margin-bottom: 0;
   padding: 0;
+  vertical-align: top;
 }
 
 .g-table-wrap {
@@ -825,25 +855,74 @@ body {
   scrollbar-width: thin;
 }
 
-.md-typeset .g-table--matrix {
-  min-width: 46rem;
+/* Scroll cue: a shade on each edge that still has table behind it. The shades stay at the scroller's edges,
+   and covers that move with the table hide them once that edge of the table is in view. */
+.g-table-wrap,
+.md-typeset .md-typeset__scrollwrap {
+  --g-scroll-cover: var(--guide-bg);
+  --g-scroll-shade: color-mix(in srgb, var(--guide-fg) 16%, transparent);
+  background:
+    linear-gradient(to right, var(--g-scroll-cover) 35%, transparent) left / 2.4rem 100% no-repeat local,
+    linear-gradient(to left, var(--g-scroll-cover) 35%, transparent) right / 2.4rem 100% no-repeat local,
+    linear-gradient(to right, var(--g-scroll-shade), transparent) left / 0.9rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--g-scroll-shade), transparent) right / 0.9rem 100% no-repeat scroll;
+  background-color: var(--g-scroll-cover);
 }
 
-.md-typeset .g-table--crosswalk {
-  min-width: 52rem;
+/* The OWASP reference tables fit a desktop column and scroll on narrower screens. */
+.g-table-wrap {
+  container: g-table / inline-size;
 }
 
 .md-typeset .g-table--crosswalk td:last-child {
-  min-width: 14rem;
   color: var(--guide-muted);
 }
 
-.md-typeset .g-table--matrix th[scope="row"] .g-chip {
-  white-space: nowrap;
+.md-typeset .g-table--crosswalk th[scope="row"] {
+  width: 8.5rem;
+}
+
+.md-typeset :is(.g-table--matrix, .g-table--crosswalk) :is(th, td) {
+  padding-inline: 0.6rem;
+}
+
+@container g-table (max-width: 38.5rem) {
+  .md-typeset .g-table--matrix {
+    min-width: 40rem;
+  }
+
+  .md-typeset .g-table--crosswalk {
+    min-width: 44rem;
+  }
 }
 
 .md-typeset .g-table--camps {
   min-width: 34rem;
+}
+
+/* On a phone a table with three or more columns scrolls at a readable width instead of squeezing every
+   column to a few words; the scroll cue marks the cut edge. */
+@container g-content (max-width: 30rem) {
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 6rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(3)) {
+    min-width: 28rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(4)) {
+    min-width: 36rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(5)) {
+    min-width: 44rem;
+  }
+
+  .md-typeset td > .g-badge:only-child .g-badge__date {
+    flex-basis: 100%;
+  }
 }
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
@@ -1280,8 +1359,10 @@ body {
   white-space: nowrap;
 }
 
-/* A row header keeps its chip as one box that wraps inside its border, and a service name stays whole. */
-.md-typeset th[scope="row"] .g-chip {
+/* A row header keeps its chip as one box that wraps inside its border, and so does a long camp name in a
+   cell; a service name in a cell stays whole. */
+.md-typeset th[scope="row"] .g-chip,
+.md-typeset td .g-chip--camp {
   display: inline-flex;
   align-items: baseline;
   gap: 0.35em;
@@ -1326,7 +1407,8 @@ body {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
 }
 
-.md-typeset th[scope="row"] .g-chip--camp::before {
+.md-typeset th[scope="row"] .g-chip--camp::before,
+.md-typeset td .g-chip--camp::before {
   flex: none;
   align-self: center;
   margin-right: 0;
@@ -1343,14 +1425,12 @@ body {
 
 /* ---------------------------------------------------------------- Badges */
 
+/* A badge is one unbreakable run of text, so punctuation around it stays on its line. */
 .md-typeset .g-badge {
   --g-badge: var(--guide-status-unverified);
   --g-badge-on-dark: #c9d1d9;
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  gap: 0 0.3em;
-  padding: 0.05em 0.5em 0.05em 0.45em;
+  display: inline;
+  padding: 0.12em 0.5em 0.12em 0.45em;
   color: var(--g-badge);
   font-size: var(--g-text-xs);
   font-weight: 650;
@@ -1365,11 +1445,11 @@ body {
 
 .md-typeset .g-badge::before {
   content: "";
-  flex: none;
-  align-self: center;
+  display: inline-block;
   width: 0.45em;
   height: 0.45em;
-  margin-right: 0.1em;
+  margin-right: 0.4em;
+  vertical-align: 0.1em;
   border-radius: 50%;
   background: currentColor;
 }
@@ -1392,6 +1472,7 @@ body {
 .md-typeset .g-badge--unavailable::before {
   width: 0.6em;
   height: max(1.5px, 0.15em);
+  vertical-align: 0.25em;
   border-radius: 1px;
 }
 
@@ -1411,11 +1492,6 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.md-typeset td .g-badge,
-.md-typeset td .g-badge__date {
-  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- Capability */
