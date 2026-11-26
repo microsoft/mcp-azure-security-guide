@@ -14,6 +14,12 @@ Each risk receives one of three coverage levels based on whether generally avail
 
 <!-- guide:coverage-legend -->
 
+## Reference architecture
+
+A secure MCP deployment on Azure separates controls across four planes: identity, client and access, private execution, and observability and detection. Each row in the risk matrix below maps one OWASP MCP Top 10 risk to the Azure services that enforce controls in those planes.
+
+<!-- guide:diagram reference-architecture -->
+
 ## Risk matrix
 
 Each row links to a risk page, its Azure coverage level, its primary Azure services, its maintainer crosswalk IDs, and matching labs in the [Sherpa workshop](../workshop/index.md). Camps labeled as mention only name the risk in workshop documentation without a hands-on lab step. Review the [crosswalk](crosswalk.md) for framework rationale and the [incidents catalog](incidents.md) for disclosed events.
