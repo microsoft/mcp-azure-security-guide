@@ -141,7 +141,7 @@ def test_next_steps_link_related_risks_crosswalk_ids_incidents_and_the_hub(site)
     page = site.page("# MCP03\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md")
     nav = page.css_first("nav.g-next")
 
-    assert nav.attributes["aria-label"] == "Related"
+    assert nav.attributes["aria-label"] == "Related pages"
     assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp04/"]
     assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM01:2025"]
     assert [link.attributes["href"] for link in nav.css(".g-next__incidents a")] == [
