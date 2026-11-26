@@ -118,6 +118,10 @@ hooks:
 
 extra:
   guide_site:
+    # The specification bar at the top of every page shows these.
+    spec_version: "2026-07-28"
+    owasp_edition: "2025"
+    reviewed: "2026-11-26"
     # Google Analytics 4 property. docs/javascripts/guide.js loads it only after cookie consent.
     analytics_property: G-830273XQ9E
   social:

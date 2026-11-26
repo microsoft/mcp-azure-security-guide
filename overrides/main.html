@@ -28,3 +28,18 @@
     "analytics": config.extra.guide_site.analytics_property
   } | tojson }}</script>
 {% endblock %}
+
+{#- Material hides a dismissed bar by hashing this markup, so it must be the same on every page:
+    the link uses the root-relative abs_url, not a page-relative URL. -#}
+{% block announce %}
+  {%- set site = config.extra.guide_site -%}
+  {%- set whats_new = nav.pages | selectattr("file.src_uri", "equalto", "whats-new.md") | first %}
+  <div class="g-specbar">
+    <span class="g-specbar__item">Aligned with MCP specification {{ site.spec_version }}</span>
+    <span class="g-specbar__item">OWASP MCP Top 10, {{ site.owasp_edition }} edition</span>
+    <span class="g-specbar__item">Reviewed {{ site.reviewed }}</span>
+    {%- if whats_new %}
+    <a class="g-specbar__link" href="{{ whats_new.abs_url }}">What's new</a>
+    {%- endif %}
+  </div>
+{% endblock %}
