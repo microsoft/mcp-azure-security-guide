@@ -1,5 +1,3 @@
-"""Page-level components and HTML decoration: banner, images, journey, reader paths, and risk-page blocks."""
-
 from __future__ import annotations
 
 import json
@@ -97,7 +95,6 @@ def test_reader_paths_list_each_step_with_its_computed_reading_time(site):
     page = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
 
     steps = [text(item) for item in page.css(".tabbed-block li")]
-    # 454 words of prose at 200 words per minute; the 1000 words of code on the Build page do not count.
     assert steps[0] == "When to use MCP · 3 min read"
     assert steps[1] == "Build · 1 min read"
     assert page.css_first(".tabbed-block li a").attributes["href"] == "../adoption/when.md"

@@ -1,6 +1,5 @@
-"""Page weight: the bytes a first visit transfers stay within budget. The home page gets 1.5 MiB and each
-risk page 1 MiB. The count covers every request until the network is idle, with an empty cache and
-gzip as GitHub Pages serves it, and without scrolling, so lazy images below the fold do not count."""
+"""The count covers every request until the network is idle, with an empty cache and gzip as GitHub Pages
+serves it, and without scrolling, so lazy images below the fold do not count."""
 
 from __future__ import annotations
 
@@ -14,8 +13,8 @@ BUDGETS = {"/": 1.5 * MIB} | {sitefacts.page_path(risk["page"]): 1 * MIB for ris
 
 
 def transferred(request: Request) -> int:
-    """Response headers plus the body as sent. Chromium reports a body size of 0 for a worker's script,
-    so the body size comes from Content-Length, which the test server always sends."""
+    """Chromium reports a body size of 0 for a worker's script, so the body size comes from Content-Length,
+    which the test server always sends."""
     sizes = request.sizes()
     response = request.response()
     length = response.headers.get("content-length") if response else None

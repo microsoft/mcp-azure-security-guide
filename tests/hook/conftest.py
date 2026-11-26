@@ -1,6 +1,3 @@
-"""Fixtures for the guide hook tests: small data files checked by the real schemas, the real partials,
-and a page pipeline that runs expand, Python-Markdown, and decorate the way the MkDocs hook does."""
-
 from __future__ import annotations
 
 import copy
@@ -28,7 +25,6 @@ from guide_lib.source import expand, scan_page  # noqa: E402
 SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
 ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
-# The Markdown extensions mkdocs.yml enables, with the same tab slugs.
 EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed", "pymdownx.tasklist"]
 EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tasklist": {"custom_checkbox": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
 
@@ -187,7 +183,6 @@ DATA = {
     "moved_anchors": {"index.md#owasp-mcp-top-10": "mcp/index.md#the-risks"},
 }
 
-# Markdown of every page in the fixture site. Reading times: 450 words is 3 minutes at 200 words per minute.
 PAGES = {
     "index.md": "# Home\n\nWelcome.\n",
     "start/index.md": "# Start here\n\n<!-- guide:reader-paths -->\n",
@@ -203,7 +198,6 @@ PAGES = {
 
 
 def fake_link(path: str, fragment: str = "") -> str:
-    """Stand-in for MkDocs URLs: mcp/mcp03.md becomes /mcp/mcp03/."""
     url = "/" + path.removesuffix(".md").removesuffix("index") + ("/" if path.endswith(".md") else "")
     return url.replace("//", "/") + (f"#{fragment}" if fragment else "")
 
@@ -214,7 +208,6 @@ class GuideSite:
     tmp: Path
 
     def guide(self) -> Guide:
-        """Write the data files and load them through the real schemas and reference checks."""
         folder = self.tmp / "data"
         folder.mkdir(exist_ok=True)
         for name, content in self.data.items():
@@ -232,7 +225,6 @@ class GuideSite:
         asset: Callable[[str], Path | None] = lambda src: None,
         extra_pages: dict[str, str] | None = None,
     ) -> LexborHTMLParser:
-        """Run one page through expand, Python-Markdown, and decorate, and parse the result."""
         guide = self.guide()
         site = Site({path: scan_page({}, text) for path, text in {**PAGES, **(extra_pages or {}), src_uri: body}.items()})
         ctx = Context(

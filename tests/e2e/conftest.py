@@ -1,11 +1,3 @@
-"""Fixtures for the browser tests: a built site served under its production base path, and Chromium tabs
-that reach no other host unless a test stubs the request.
-
---site tests an existing build. Without it, the session builds the site into a temporary directory.
---update-baselines writes the visual baselines instead of comparing against them. Each run writes
-visual diffs and summary.md, a Markdown table of results per test file, to test-results/e2e.
-"""
-
 from __future__ import annotations
 
 import re
@@ -29,14 +21,13 @@ RESULTS = siteserver.REPO / "test-results" / "e2e"
 SITE = pytest.StashKey[Path]()
 OUTCOMES: dict[str, str] = {}
 
-# A URL regular expression and the content type and body that answer it.
 Stubs = dict[str, tuple[str, str]]
 
 
 @dataclass
 class Tab:
     page: Page
-    outside: list[str]  # Every request to another host, blocked or stubbed, in order.
+    outside: list[str]
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -49,8 +40,6 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def built_site(config: pytest.Config) -> Path:
-    """The --site directory, or a site built once per session. The build is not strict, so a warning
-    that run_all.py reports does not stop the browser checks."""
     if SITE not in config.stash:
         site = config.getoption("site")
         if site is None:
@@ -94,8 +83,6 @@ def browser() -> Iterator[Browser]:
 
 @pytest.fixture
 def open_tab(browser: Browser, base_url: str) -> Iterator[Callable[..., Tab]]:
-    """Open a page of the site in a fresh browser context. Requests to other hosts are recorded and
-    blocked, except those a stub answers. A path of None opens a blank tab."""
     origin = base_url.removesuffix(siteserver.BASE_PATH)
     contexts = []
 

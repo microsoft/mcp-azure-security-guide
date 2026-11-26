@@ -2,7 +2,6 @@ name: Links
 
 on:
   schedule:
-    # Mondays at 06:17 UTC.
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
@@ -32,8 +31,7 @@ jobs:
 
       - run: mkdocs build
 
-      # Checks only http and https links. tools/verify/check_links.py checks internal links on
-      # every pull request. Lychee exits with 2 when it finds broken links.
+      # Lychee exits with 2 when it finds broken links.
       - id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

@@ -1,11 +1,6 @@
 """Serve a built site under its production base path, gzipped like GitHub Pages.
 
-The base path comes from site_url in mkdocs.yml, so links and assets resolve as they do on the live
-site. A path outside the base path, or a missing file, gets 404.html with status 404. Text files are
-gzipped when the browser accepts gzip, so transferred bytes match production. The browser tests start
-the server in a thread. Lighthouse CI starts it as a command and waits for the "ready on" line.
-
-Usage: python tests/e2e/siteserver.py SITE_DIR [--port 8700]
+Text files are gzipped when the browser accepts gzip, so transferred bytes match production.
 """
 
 from __future__ import annotations
@@ -92,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(site: Path, port: int = 0) -> ThreadingHTTPServer:
-    """A server for site on 127.0.0.1, not yet started. Port 0 picks a free port."""
+    """Port 0 picks a free port."""
     handler = type("SiteHandler", (Handler,), {"site": site.resolve()})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = True

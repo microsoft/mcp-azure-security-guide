@@ -1,11 +1,3 @@
-"""Consent: with Microsoft's WCP consent library stubbed to require consent, the site makes no request
-to Google before the reader consents, and loads Google Analytics after the reader accepts.
-
-The stub implements the WCP API the site calls: WcpConsent.init(culture, placeholder, onInit,
-onConsentChanged, theme) and the siteConsent object with isConsentRequired, getConsent,
-getConsentFor, and manageConsent. It draws an Accept button into the site's banner placeholder.
-"""
-
 from __future__ import annotations
 
 import re

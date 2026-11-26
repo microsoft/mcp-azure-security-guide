@@ -1,15 +1,5 @@
-"""Run the browser tests inside the official Playwright container for the pinned Playwright version.
-
-The visual tests make and compare their screenshots only there, so a local run and CI render the same
-pixels. The image tag follows the playwright pin in tools/verify/requirements.txt. The repository is
-mounted at /work, so the site must be inside it. Without --site, mkdocs on this machine builds the site
-into test-results/e2e-site first. Every other argument goes to pytest. On a network that reaches PyPI
-only through a mirror, set PIP_INDEX_URL. The container gets it and the proxy variables from this shell.
-
-Usage: python tests/e2e/container.py [--site SITE_DIR] [pytest arguments]
-Examples:
-    python tests/e2e/container.py --site site
-    python tests/e2e/container.py --site site -m visual --update-baselines
+"""On a network that reaches PyPI only through a mirror, set PIP_INDEX_URL. The container gets it and the proxy
+variables from this shell.
 """
 
 from __future__ import annotations
@@ -41,7 +31,6 @@ def main() -> int:
     if not site.is_relative_to(REPO):
         parser.error(f"{site} is outside {REPO}, which is the only folder the container sees")
 
-    # pytest runs the whole suite unless the arguments name test files or tests.
     named = any((REPO / argument.split("::")[0]).exists() for argument in pytest_args)
     targets = [] if named else ["tests/e2e"]
     pytest = ["python", "-m", "pytest", *targets, "--site", site.relative_to(REPO).as_posix(), *pytest_args]

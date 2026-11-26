@@ -1,6 +1,3 @@
-"""The hook inside a real MkDocs build: links, banner, meta description, front matter icons, images, and the
-specification bar in overrides/main.html."""
-
 from __future__ import annotations
 
 import copy

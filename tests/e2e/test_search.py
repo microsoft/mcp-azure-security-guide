@@ -1,8 +1,3 @@
-"""Search: each risk id, risk title, and former risk name, and each Azure service name, finds the right page
-first. A risk's page comes from risks.yml. A service's pages are the pages that cover it, as
-sitefacts.service_queries derives them from risks.yml, the [[svc:]] and [[cap:]] tokens in the Markdown,
-and the service catalog."""
-
 from __future__ import annotations
 
 from urllib.parse import quote

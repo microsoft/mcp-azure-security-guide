@@ -1,5 +1,3 @@
-"""Redirects: every old URL in the redirects plugin of mkdocs.yml lands on its target page."""
-
 from __future__ import annotations
 
 import pytest
