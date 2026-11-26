@@ -58,7 +58,7 @@
 <rect class="dg-box" data-node="worm" x="20" y="761" width="292" height="68" rx="10"/>
 <path class="dg-lid" d="M21 766Q166 774 311 766"/>
 <text class="dg-label" x="166" y="793.8" font-size="15" font-weight="600" text-anchor="middle">Immutable Azure Storage</text>
-<text class="dg-sub" x="166" y="814.8" font-size="15" font-weight="400" text-anchor="middle">Immutable log archive</text>
+<text class="dg-sub" x="166" y="814.8" font-size="15" font-weight="400" text-anchor="middle">Audit log archive</text>
 </g>
 <g class="dg-node dg-role-control" data-node="siem">
 <rect class="dg-box" data-node="siem" x="20" y="859" width="292" height="60" rx="10"/>
@@ -74,7 +74,7 @@
 <text class="dg-pill-text" x="166" y="228.8" font-size="15" font-weight="400" text-anchor="middle">MCP request</text>
 </g>
 <g class="dg-pill" data-from="apim" data-to="mcp">
-<rect class="dg-pill-flow" x="180" y="343" width="119" height="25" rx="11"/>
-<text class="dg-pill-text" x="239.5" y="360.8" font-size="15" font-weight="400" text-anchor="middle">Trace context</text>
+<rect class="dg-pill-flow" x="210" y="343" width="58" height="25" rx="11"/>
+<text class="dg-pill-text" x="239" y="360.8" font-size="15" font-weight="400" text-anchor="middle">Trace</text>
 </g>
 </svg>
