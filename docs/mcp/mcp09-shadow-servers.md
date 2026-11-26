@@ -10,13 +10,13 @@ risk: MCP09
 - Assign [[cap:azure-policy-foundry-mcp-tools]] together with custom deny rules that require approval tags.
 - Deny public network access on MCP hosts by default, and restrict MCP deployments to approved virtual networks.
 - Run weekly [[svc:resource-graph]] discovery queries and pair them with Azure Resource Manager inventory checks for Azure API Management MCP APIs and Azure Functions MCP triggers, which Resource Graph cannot see.
-- Review [[svc:defender-for-cloud]] MCP recommendations and replace allow-all client settings, such as the **Allow all** option in GitHub Copilot, with an enterprise allowlist.
+- Review [[svc:defender-for-cloud]] MCP recommendations, and limit GitHub Copilot users to approved MCP servers with an enterprise allowlist instead of leaving MCP access unrestricted.
 
 ## Real-world scenario
 
 ![Sketch of a developer's patched, monitored official MCP server beside a forgotten, cobwebbed test server with a feature flag left on. A hacker pulls data out through the forgotten shadow server.](../images/mcp09-scenario.webp)
 
-!!! attack "Scenario: The feature that never left"
+!!! attack "Scenario: The demo that never left"
 
     The data science team needs to demo an AI agent at a conference next week. Under time pressure, they deploy an MCP server to Azure Container Apps with minimal configuration: no authentication, public internet access, and an admin password of `conference123`. The demo goes well, everyone moves on to other projects, and the server is forgotten.
 
@@ -63,7 +63,7 @@ API Center catalogs approved servers, but it does not block clients from calling
 
 !!! warning "Tenant allow-all settings live in clients, not Azure"
 
-    No Azure or Microsoft Foundry documentation defines a tenant-wide allow-all setting for MCP servers. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json`, which GitHub recommends as the generally available control. GitHub Copilot also offers a public-preview **Restrict MCP access to registry servers** setting (**Allow all** or **Registry only**), and Visual Studio Code enforces local client restrictions with `chat.mcp.access`. Point client allowlists to your API Center registry rather than allowing arbitrary endpoints.
+    No Azure or Microsoft Foundry documentation defines a tenant-wide allow-all setting for MCP servers. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json`, which GitHub recommends as the generally available control. Use one GitHub method, not both. When you define an allowlist, GitHub recommends setting the public-preview **Restrict MCP access to registry servers** policy to **Allow all** so the allowlist stays the single source of truth. Keep the allowlist entries in step with the servers you approve in API Center. In Visual Studio Code, `chat.mcp.access` supports `all`, `registry`, or `none`, and a policy setting of `none` overrides `allowedMcpServers`.
 
 ### Enforce deployment standards and lifecycle ownership
 
@@ -169,7 +169,7 @@ Use these configurations to enforce approved MCP endpoints, block untagged deplo
     }
     ```
 
-    This rule covers [[cap:container-apps-dynamic-sessions-mcp]]. It denies pools that enable MCP without disabling the default pool API key:
+    The next rule covers [[cap:container-apps-dynamic-sessions-mcp]]. It denies pools that enable MCP without disabling the default pool API key:
 
     ```json
     {
@@ -250,7 +250,7 @@ Use these configurations to enforce approved MCP endpoints, block untagged deplo
         https://<api-center-name>.data.<region>.azure-apicenter.ms/workspaces/default
         ```
 
-    4. Enforce your enterprise allowlist in GitHub Copilot's `managed-settings.json` (and Visual Studio Code `chat.mcp.access`) so developer clients reject unregistered servers. You can also enable GitHub Copilot's public-preview **Restrict MCP access to registry servers** setting in **Registry only** mode pointing to your API Center registry.
+    4. List the servers you approved in API Center under `allowedMcpServers` in your enterprise's `managed-settings.json`, matching by `serverUrl` or `serverCommand`, so GitHub Copilot clients block every other server. Set **Restrict MCP access to registry servers** to **Allow all** when you use an allowlist. If you use GitHub's public-preview **Restrict MCP access to registry servers** policy instead, set it to **Registry only** with the URL from step 3 and define no allowlist. Note that **Registry only** blocks Copilot connectors and is not GitHub's recommended control. In Visual Studio Code, set `chat.mcp.access` to `registry` to allow only connected registry servers, or to `none` to disable MCP support.
 
 ## Detect and respond
 
@@ -289,11 +289,11 @@ Verify these controls before approving an MCP deployment or during periodic shad
 - [ ] Isolate development, demo, and staging MCP servers from production virtual networks with separate credentials (`MCP09:2025`).
 - [ ] Authenticate every remote MCP server request with Microsoft Entra ID and enforce server-side authorization with no anonymous production endpoints (`MCP-01`).
 - [ ] Build remote MCP servers from approved templates using an official MCP SDK (`MCP-05`).
-- [ ] Validate `MCP-Protocol-Version`, `Mcp-Method`, and, on `tools/call`, `resources/read`, and `prompts/get`, `Mcp-Name` headers on 2026-07-28 servers (`MCP-06`).
+- [ ] On 2026-07-28 servers, check that the `MCP-Protocol-Version` and `Mcp-Method` headers on every request, and `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, match the JSON-RPC body (`MCP-06`).
 - [ ] Assign Azure Policy deny rules for approval tags, private networking, and approved Microsoft Foundry MCP endpoints (`MCP09:2025`).
 - [ ] Schedule weekly Resource Graph queries and Azure Resource Manager inventory checks across Container Apps, App Service, session pools, API Management, and Functions (`MCP09:2025`).
-- [ ] Enforce client-side allowlists, such as GitHub Copilot `managed-settings.json` and Visual Studio Code `chat.mcp.access`, to restrict developers to approved registry entries (`MCP09:2025`).
-- [ ] Bind OAuth client credentials per issuer so clients cannot replay credentials across servers (`MCP-08`).
+- [ ] Enforce client-side allowlists, such as GitHub Copilot `managed-settings.json` and Visual Studio Code `chat.mcp.access`, to restrict developers to approved MCP servers (`MCP09:2025`).
+- [ ] Bind OAuth client credentials to the `issuer` of the authorization server that issued them, and never reuse them with another authorization server (`MCP-08`).
 
 ## Try it hands-on
 
