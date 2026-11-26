@@ -19,6 +19,47 @@ def test_capability_token_shows_service_capability_and_status_from_data(site):
     assert cap.css_first("a.g-chip--service").attributes["href"] == "https://learn.microsoft.com/azure/api-management/"
     assert text(cap.css_first(".g-cap__name")) == "MCP server support"
     assert text(cap.css_first(".g-badge")) == "Preview · checked 2026-11-26"
+    assert cap.css_first("button") is None
+
+
+def test_capability_note_appears_only_in_the_popover_its_button_opens(site):
+    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
+
+    page = site.page("Expose it with [[cap:apim-mcp]] today.\n")
+
+    button, popover = page.css_first("button.g-cap__info"), page.css_first(".g-cap__note")
+    assert (button.attributes["type"], button.attributes["aria-label"]) == ("button", "Note on MCP server support")
+    assert button.attributes["popovertarget"] == popover.attributes["id"]
+    assert "popover" in popover.attributes
+    assert text(popover) == "Needs the v2 tiers."
+    popover.decompose()
+    assert text(page.css_first("p")) == "Expose it with API Management MCP server support Preview · checked 2026-11-26 i today."
+
+
+def test_each_note_popover_on_a_page_gets_its_own_id(site):
+    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
+
+    page = site.page("First [[cap:apim-mcp]].\n\n| Control | Capability |\n|---|---|\n| Gateway | [[cap:apim-mcp]] |\n")
+
+    ids = [popover.attributes["id"] for popover in page.css(".g-cap__note")]
+    assert len(ids) == 2
+    assert len(set(ids)) == 2
+    assert [button.attributes["popovertarget"] for button in page.css("button.g-cap__info")] == ids
+
+
+def test_capnote_token_puts_the_note_in_a_table_cell_as_plain_text(site):
+    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers & a VNet."
+
+    page = site.page("| Capability | Note |\n|---|---|\n| [[cap:apim-mcp]] | [[capnote:apim-mcp]] |\n")
+
+    note = page.css("td")[1]
+    assert text(note) == "Needs the v2 tiers & a VNet."
+    assert not list(note.iter())
+
+
+def test_capnote_token_fails_for_a_capability_without_a_note(site):
+    with pytest.raises(GuideError, match="apim-mcp"):
+        site.page("| Capability | Note |\n|---|---|\n| [[cap:apim-mcp]] | [[capnote:apim-mcp]] |\n")
 
 
 def test_changing_a_status_in_data_changes_every_badge(site):
@@ -29,14 +70,6 @@ def test_changing_a_status_in_data_changes_every_badge(site):
     assert "g-badge--preview" in before.attributes["class"]
     assert "g-badge--ga" in after.attributes["class"]
     assert text(after) == "Generally available · checked 2026-12-01"
-
-
-def test_capability_note_shows_next_to_the_badge(site):
-    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
-
-    cap = site.page("[[cap:apim-mcp]]\n").css_first(".g-cap")
-
-    assert text(cap.css_first("small")) == "Needs the v2 tiers."
 
 
 def test_service_and_risk_tokens_link_to_their_pages(site):

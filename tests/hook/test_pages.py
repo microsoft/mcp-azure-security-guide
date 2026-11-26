@@ -172,6 +172,15 @@ def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):
     assert text(cells[1]) == "No direct match Secondary: ASI01:2026 Agent Goal Hijack"
 
 
+def test_service_catalog_shows_capability_notes_as_visible_text(site):
+    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
+
+    table = site.page("<!-- guide:service-catalog -->\n").css_first("table.g-table--catalog")
+
+    assert "Needs the v2 tiers." in text(table)
+    assert not table.css("[popover]")
+
+
 def test_camp_map_separates_labs_from_mentions_and_ends_with_the_protocol_note(site):
     page = site.page("<!-- guide:camp-map -->\n")
 

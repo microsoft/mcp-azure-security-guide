@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from pymdownx.slugs import slugify
 
 from guide_lib import GuideError
@@ -90,7 +90,18 @@ def primary_items(ctx: Context, risk: Entry) -> list[dict[str, Any]]:
 
 
 def cap_token(ctx: Context, capability_id: str) -> str:
-    return ctx.render("cap.html", cap=capability(ctx, capability_id))
+    """Chip, name, and badge. A note sits in a popover, so its sentence never lands inside the reader's sentence."""
+    view = capability(ctx, capability_id)
+    view["note_id"] = f"{capability_id}-note-{next(ctx.page.counter)}" if view["note"] else None
+    return ctx.render("cap.html", cap=view)
+
+
+def capnote_token(ctx: Context, capability_id: str) -> str:
+    """The capability's note as plain text, for a notes column in a table."""
+    entry = _get(ctx.guide.capabilities, capability_id, "capability", "azure_services.yml")
+    if "note" not in entry:
+        raise GuideError(f"capability {capability_id!r} has no note in azure_services.yml")
+    return str(escape(entry["note"]))
 
 
 def status_token(ctx: Context, capability_id: str) -> str:
@@ -108,6 +119,7 @@ def risk_token(ctx: Context, risk_id: str) -> str:
 
 TOKENS: dict[str, Callable[[Context, str], str]] = {
     "cap": cap_token,
+    "capnote": capnote_token,
     "status": status_token,
     "svc": svc_token,
     "risk": risk_token,
