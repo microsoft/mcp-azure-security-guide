@@ -61,6 +61,7 @@ def capability(ctx: Context, capability_id: str) -> dict[str, Any]:
     return {
         "service": service_chip(ctx, entry["service"]),
         "name": entry["name"],
+        "source": entry["source"],
         "badge": status_badge(ctx, entry),
         "note": entry.get("note"),
     }

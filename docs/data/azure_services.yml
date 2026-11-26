@@ -5,6 +5,8 @@ statuses:
     label: Preview
   - id: unverified
     label: Not yet verified
+  - id: unavailable
+    label: Not available
 
 services:
   - id: entra-id
@@ -118,11 +120,6 @@ services:
     short: Azure Artifacts
     url: https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources
     category: governance
-  - id: azure-devops-mcp
-    name: Azure DevOps Remote MCP Server
-    short: Azure DevOps MCP
-    url: https://devblogs.microsoft.com/devops/azure-devops-remote-mcp-server-ga/
-    category: compute
   - id: defender-for-cloud
     name: Microsoft Defender for Cloud
     short: Defender for Cloud
@@ -157,11 +154,6 @@ services:
     url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview
     category: monitoring
     aliases: [ALA, Azure Log Analytics]
-  - id: redis
-    name: Azure Cache for Redis
-    short: Cache for Redis
-    url: https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview
-    category: data
   - id: managed-redis
     name: Azure Managed Redis
     short: Managed Redis
@@ -348,7 +340,7 @@ capabilities:
   - id: container-apps-easyauth-prm
     service: container-apps
     name: "Built-in authentication Protected Resource Metadata"
-    status: unverified
+    status: unavailable
     checked: 2026-11-26
     source: https://github.com/microsoft/azure-container-apps/issues/1736
     note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata (open issue #1736). Workarounds to serve metadata in app code or front with API Management appear only in issue comments, not on Microsoft Learn."
@@ -537,7 +529,7 @@ capabilities:
   - id: prompt-shields-tool-metadata
     service: prompt-shields
     name: "Managed tool-metadata scanning"
-    status: unverified
+    status: unavailable
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security
     note: "No Foundry guardrail scans tool descriptions automatically, so call Prompt Shields from your own agent pipeline."
@@ -693,7 +685,7 @@ capabilities:
   - id: purview-mcp-dlp
     service: purview
     name: "Automatic DLP for arbitrary MCP tool-call parameters"
-    status: unverified
+    status: unavailable
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security
     note: "No Purview page documents MCP-specific controls, and DLP coverage of arbitrary tool-call parameters is not automatic."
@@ -711,19 +703,6 @@ capabilities:
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/windows/ai/mcp/servers/mcp-containment
     note: "Applies only to MSIX-packaged local servers with package identity, while .mcpb bundles and remote servers cannot run contained."
-  - id: azure-devops-remote-mcp
-    service: azure-devops-mcp
-    name: "Remote MCP Server"
-    status: ga
-    checked: 2026-11-26
-    source: https://devblogs.microsoft.com/devops/azure-devops-remote-mcp-server-ga/
-  - id: azure-devops-mcp-cimd
-    service: azure-devops-mcp
-    name: "Client ID Metadata Documents support"
-    status: unverified
-    checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/entra/agent-id/client-id-metadata-documents
-    note: "Microsoft Learn lists CIMD support for Azure DevOps Remote MCP Server as not supported yet."
   - id: azure-artifacts-upstream
     service: azure-artifacts
     name: "Private feeds and upstream package sources"
@@ -785,13 +764,6 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/redis/overview
-  - id: redis-cache
-    service: redis
-    name: "In-memory state cache"
-    status: ga
-    checked: 2026-11-26
-    source: https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview
-    note: "Azure Cache for Redis retires on 2028-09-30. Use Azure Managed Redis for new deployments."
   - id: virtual-network-isolation
     service: virtual-network
     name: "Subnet isolation and peering"
