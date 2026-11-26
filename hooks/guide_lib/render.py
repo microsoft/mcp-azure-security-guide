@@ -1,5 +1,3 @@
-"""The Jinja environment for the component partials, and icon lookup by Material Design Icons name."""
-
 from __future__ import annotations
 
 import re
@@ -11,11 +9,10 @@ import jinja2
 from markupsafe import Markup
 
 from guide_lib import GuideError
+from guide_lib.context import Renderer
 
 
 def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
-    """icon(name) returns the SVG markup of one icon file in icons_dir, such as shield-key for shield-key.svg."""
-
     def icon(name: str) -> str:
         path = icons_dir / f"{name}.svg"
         if not path.is_file():
@@ -25,20 +22,16 @@ def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
     return icon
 
 
-MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#|])")
+MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]#|])")
 
 
 def md_escape(text: str) -> str:
-    """Data text placed in a Markdown partial, with every character Markdown would act on escaped."""
-    return MARKDOWN_SPECIAL.sub(r"\\\1", str(text))
+    """Python-Markdown has no backslash escape for <, so HTML characters become entities first."""
+    html_safe = str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return MARKDOWN_SPECIAL.sub(r"\\\1", html_safe)
 
 
-def renderer(partials_dir: Path, icon: Callable[[str], str]) -> Callable[..., str]:
-    """render(partial, **variables) for the partials in partials_dir.
-
-    HTML partials are autoescaped and Markdown partials are not. Undefined variables fail instead of
-    rendering empty, and every partial can call icon_svg(name).
-    """
+def renderer(partials_dir: Path, icon: Callable[[str], str]) -> Renderer:
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(partials_dir),
         autoescape=jinja2.select_autoescape(enabled_extensions=("html",), default_for_string=False),

@@ -1,9 +1,3 @@
-"""MkDocs adapter for guide_lib: data, tokens and markers, and HTML decoration for every page.
-
-All logic lives in hooks/guide_lib, which has no MkDocs imports. This file maps MkDocs events, files,
-and URLs onto it, so a port to another site generator replaces only this file.
-"""
-
 from __future__ import annotations
 
 import posixpath
@@ -59,7 +53,6 @@ def on_config(config: MkDocsConfig) -> None:
 
 
 def on_nav(nav: Navigation, config: MkDocsConfig, files: Files) -> None:
-    """Read every page's front matter and Markdown before any page renders, for titles, reading times, and links."""
     guide = _build["guide"]
     sections = {page.file.src_uri: page.parent.title for page in nav.pages if page.parent is not None}
     infos, errors = {}, []

@@ -1,11 +1,10 @@
-{#- Markdown, so each title is a heading with the incident id, a permalink, and a table of contents entry. Data text is escaped by hand: Markdown partials are not autoescaped. -#}
 {% from "labels.html" import incident_kinds, evidence_labels %}
 {% for incident in incidents %}
 <article class="g-incident g-incident--{{ incident.kind }}" markdown>
 
 ### {{ incident.title | md_escape }} { #{{ incident.id }} .g-incident__title }
 
-<p class="g-incident__meta"><time datetime="{{ incident.date }}">{{ incident.date }}</time> · <span>{{ incident_kinds[incident.kind] }}</span> · <span>{{ evidence_labels[incident.evidence] | capitalize }}</span>{% for chip in incident.risks %} {% include "chip.html" %}{% endfor %}</p>
+<p class="g-incident__meta"><time datetime="{{ incident.date }}">{{ incident.date }}</time>{% if incident.kind != "research" %} · <span>{{ incident_kinds[incident.kind] }}</span>{% endif %} · <span>{{ evidence_labels[incident.evidence] | capitalize }}</span>{% for chip in incident.risks %} {% include "chip.html" %}{% endfor %}</p>
 
 <p class="g-incident__summary">{{ incident.summary | e }}</p>
 

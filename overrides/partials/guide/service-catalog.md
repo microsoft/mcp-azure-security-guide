@@ -1,4 +1,3 @@
-{#- Markdown, so each service is a heading that search and the table of contents can reach. Data text is escaped by hand: Markdown partials are not autoescaped. -#}
 {% from "labels.html" import service_categories %}
 {% for group in groups %}
 ## {{ service_categories[group.category] }}
@@ -6,7 +5,7 @@
 {% for service in group.services %}
 <section class="g-service" markdown>
 
-### {{ service.name | md_escape }} { #{{ service.id }} .g-service__title }
+### {{ (service.name[:1] | upper ~ service.name[1:]) | md_escape }} { #{{ service.id }} .g-service__title }
 
 <p class="g-service__meta"><a href="{{ service.url | e }}">Product documentation</a>{% if service.aliases %} · Also called {{ service.aliases | join(", ") | e }}{% endif %}</p>
 
@@ -17,7 +16,7 @@
 {% if service.capabilities %}
 <ul class="g-service__capabilities" data-search-exclude>
 {% for cap in service.capabilities %}
-<li><span class="g-cap__name">{{ cap.name | e }}</span> {% with badge = cap.badge %}{% include "badge.html" %}{% endwith %}{% if cap.note %} <small class="g-service__note">{{ cap.note | e }}</small>{% endif %}</li>
+<li><a class="g-cap__name" href="{{ cap.source | e }}">{{ cap.name | e }}</a> {% with badge = cap.badge %}{% include "badge.html" %}{% endwith %}{% if cap.note %} <small class="g-service__note">{{ cap.note | e }}</small>{% endif %}</li>
 {% endfor %}
 </ul>
 

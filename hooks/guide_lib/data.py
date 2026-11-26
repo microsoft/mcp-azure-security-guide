@@ -1,9 +1,3 @@
-"""Load docs/data/*.yml, validate each file against its JSON Schema, and check every cross-reference.
-
-All problems are collected and raised together as one GuideError. Each message names the file, the entry
-id, and the bad value, for example "risks.yml: risk MCP03: services: no service 'apim2' in azure_services.yml".
-"""
-
 from __future__ import annotations
 
 import json
@@ -21,7 +15,6 @@ from guide_lib import GuideError
 FILES = ("risks", "azure_services", "frameworks", "incidents", "sherpa", "journey")
 OPTIONAL_FILES = ("moved_anchors",)
 PAGE_SCHEMA = "page.schema.json"
-# Must match the pymdownx.tabbed slugify setting in mkdocs.yml, which makes each Start here tab id from its label.
 slug = slugify(case="lower")
 NOT_ON_RISK_PAGES = ("summary", "icon", "journey", "hero")
 
@@ -29,11 +22,11 @@ Entry = dict[str, Any]
 Exists = Callable[[str], bool]
 
 
-class _Loader(yaml.SafeLoader):
-    """Safe YAML that keeps dates as ISO strings, so the data stays JSON-shaped for schemas and templates."""
+class _DatesAsTextLoader(yaml.SafeLoader):
+    pass
 
 
-_Loader.yaml_implicit_resolvers = {
+_DatesAsTextLoader.yaml_implicit_resolvers = {
     first: [(tag, regexp) for tag, regexp in resolvers if tag != "tag:yaml.org,2002:timestamp"]
     for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
 }
@@ -41,8 +34,6 @@ _Loader.yaml_implicit_resolvers = {
 
 @dataclass(frozen=True)
 class Guide:
-    """The validated data files, indexed by id. Every index keeps data-file order."""
-
     files: dict[str, Any]
     risks: dict[str, Entry]
     coverage: dict[str, Entry]
@@ -58,7 +49,6 @@ class Guide:
     moved_anchors: dict[str, str]
 
     def camps_for(self, risk_id: str) -> list[tuple[Entry, bool]]:
-        """(camp, has a lab step) for every sherpa.yml camp that covers the risk, in sherpa.yml order."""
         return [
             (camp, cover["lab"]) for camp in self.camps.values() for cover in camp["covers"] if cover["risk"] == risk_id
         ]
@@ -66,13 +56,12 @@ class Guide:
 
 def read_yaml(path: Path) -> Any:
     try:
-        return yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=_DatesAsTextLoader)
     except yaml.YAMLError as error:
         raise GuideError(f"{path.name}: invalid YAML: {error}") from None
 
 
 def load_guide(data_dir: Path, schema_dir: Path, *, page_exists: Exists, icon_exists: Exists) -> Guide:
-    """Every data file, validated. page_exists takes a docs-relative path; icon_exists takes an icon name."""
     files: dict[str, Any] = {name: {} for name in OPTIONAL_FILES}
     errors: list[str] = []
     for name in FILES + OPTIONAL_FILES:
@@ -100,7 +89,6 @@ def load_guide(data_dir: Path, schema_dir: Path, *, page_exists: Exists, icon_ex
 
 
 def schema_errors(instance: Any, schema: Path, source: str) -> list[str]:
-    """One "source: location: message" line per schema violation, or an empty list."""
     validator = Draft202012Validator(
         json.loads(schema.read_text(encoding="utf-8")), format_checker=Draft202012Validator.FORMAT_CHECKER
     )
@@ -111,7 +99,6 @@ def schema_errors(instance: Any, schema: Path, source: str) -> list[str]:
 def front_matter_errors(
     meta: Mapping[str, Any], src_uri: str, guide: Guide, schema_dir: Path, *, page_exists: Exists, icon_exists: Exists
 ) -> list[str]:
-    """Problems in one page's front matter: the page schema first, then its references into the data."""
     where = f"{src_uri}: front matter"
     errors = schema_errors(dict(meta), schema_dir / PAGE_SCHEMA, where)
     if errors:
@@ -138,7 +125,6 @@ def front_matter_errors(
 
 
 def _location(instance: Any, path: Iterable[Any]) -> str:
-    """A path such as risks[MCP03].coverage that names list entries by their id where they have one."""
     text, node = "", instance
     for key in path:
         node = node[key]
