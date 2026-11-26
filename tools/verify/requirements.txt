@@ -1,0 +1,5 @@
+# Packages for tools/verify. CI already gets PyYAML from mkdocs and selectolax from mkdocs-glightbox.
+PyYAML==6.0.3
+selectolax==1.0.2
+# browser_baseline.py only. Also run: python -m playwright install chromium
+playwright==1.65.2
