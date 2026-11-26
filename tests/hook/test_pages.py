@@ -283,3 +283,9 @@ def test_hero_renders_the_home_page_h1_and_actions_without_a_banner(site):
     assert hero.attributes["aria-labelledby"] == hero.css_first("h1.g-hero__title").attributes["id"]
     assert page.css_first("header.g-banner") is None
     assert page.css_first(".g-hero__actions a.md-button--primary").attributes["href"] == "/start/"
+
+def test_checklist_checkboxes_are_named_after_their_items(site):
+    page = site.page("- [ ] Verify the `aud` claim on [every request](x.md) & log it\n    - [x] Nested step\n")
+
+    names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
+    assert names == ["Verify the aud claim on every request & log it", "Nested step"]

@@ -29,8 +29,8 @@ SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
 ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
 # The Markdown extensions mkdocs.yml enables, with the same tab slugs.
-EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed"]
-EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
+EXTENSIONS = ["admonition", "attr_list", "tables", "md_in_html", "pymdownx.superfences", "pymdownx.details", "toc", "pymdownx.tabbed", "pymdownx.tasklist"]
+EXTENSION_CONFIGS = {"toc": {"permalink": True}, "pymdownx.tasklist": {"custom_checkbox": True}, "pymdownx.tabbed": {"alternate_style": True, "slugify": slugify(case="lower")}}
 
 DATA = {
     "risks": {
