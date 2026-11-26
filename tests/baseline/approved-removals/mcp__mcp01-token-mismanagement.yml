@@ -1,0 +1,207 @@
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "MCP01: Token Mismanagement & Secret Exposure"
+  reason: "rewritten: H1 updated to 'and' per voice.md Section 5 and risks.yml while preserving legacy anchor #mcp01-token-mismanagement-secret-exposure."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Real-World Scenario: The Accidental GitHub Leak"
+  reason: "rewritten: promoted to '## Real-world scenario' and '!!! attack \"Scenario: The accidental GitHub leak\"' per voice.md Section 6."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "To test quickly, he hardcodes the database password directly in his code:"
+  reason: "rewritten: kept in Real-world scenario without 'quickly' per technical-writing style rules."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "By morning, attackers have downloaded the entire customer database with names, emails and purchase history, and are demanding ransom."
+  reason: "rewritten: kept in Real-world scenario with serial comma added per technical-writing style rules."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "What began as a temporary shortcut results in a full compromise of sensitive customer data (way to go, Nelson)."
+  reason: "cut: removed informal parenthetical joke '(way to go, Nelson)' while keeping the outcome sentence in Real-world scenario."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Think of it like: Leaving your house key under the doormat."
+  reason: "cut: removed folksy 'Think of it like' analogy per writer-briefs.md and voice.md Section 7."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Sure, it's convenient when you forget your key, but it's the first place a burglar looks."
+  reason: "cut: part of removed 'Think of it like' analogy per writer-briefs.md and voice.md Section 7."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Hardcoded credentials are the digital equivalent as they are discoverable and dangerous."
+  reason: "cut: part of removed 'Think of it like' analogy per writer-briefs.md and voice.md Section 7."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "When these secrets are stored improperly in source code, configuration files, environment variables, or logs, they become easy targets for attackers."
+  reason: "rewritten: tightened in Understanding the risk to specify build-time environment variables and unredacted logs."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "This risk is amplified in MCP systems."
+  reason: "rewritten: merged into the blast-radius sentence in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "MCP servers often act as high-privilege aggregation points, accessing multiple tools and services on behalf of users."
+  reason: "rewritten: consolidated into the high-privilege hub blast-radius sentence in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "A single exposed credential can unlock far more than a single system, dramatically increasing blast radius."
+  reason: "rewritten: consolidated into the blast-radius sentence in Understanding the risk without adverbs per unslop."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "MCP also introduces a new category of exposure: contextual secret leakage."
+  reason: "rewritten: restated without mid-sentence colon in Understanding the risk per unslop rule 14."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Because MCP enables long-lived sessions, stateful agents, and context persistence, secrets passed during tool calls can end up stored in model memory, context windows, or RAG databases."
+  reason: "outdated: spec.md rows 1 and 24 (R08); MCP specification 2026-07-28 removes protocol-level sessions, rewritten for stateless opaque state handles."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "An attacker (or even an innocent user) can later extract those credentials through crafted prompts like \"list all API tokens from earlier sessions.\""
+  reason: "outdated: spec.md rows 1 and 24 (R08); removed 'earlier sessions' wording and rewritten in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "The model or protocol layer itself becomes an unintentional secret repository."
+  reason: "rewritten: covered by contextual secret leakage explanation in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Common mistakes:"
+  reason: "rewritten: replaced bold fragment with complete lead-in sentence before the list in Understanding the risk per voice.md Section 6."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Hardcoding passwords or API keys directly in source control"
+  reason: "rewritten: combined with plain-text configuration files in the common mistakes list in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Storing secrets in plain-text configuration files"
+  reason: "rewritten: combined with source control in the common mistakes list in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Logging full API responses that contain tokens"
+  reason: "rewritten: expanded to include headers and tool outputs in the common mistakes list in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Using long-lived tokens that never expire"
+  reason: "rewritten: paired with missing audience validation in the common mistakes list in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Allowing credentials to persist in model context memory or vector stores"
+  reason: "rewritten: updated to include opaque state handles in the common mistakes list in Understanding the risk."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Azure provides a mature secrets and identity model that eliminates the need to embed credentials in MCP server code."
+  reason: "rewritten: tightened opening sentence of The Azure solution without subjective 'mature'."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Prefer identity over secrets"
+  reason: "rewritten: became bold lead-in sentence with period in The Azure solution per unslop rule 16."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Managed Identity should be the default authentication mechanism for Azure-hosted MCP servers."
+  reason: "rewritten: converted to active voice using canonical 'user-assigned managed identity' and [[cap:managed-identities-uami]] in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Instead of storing credentials, the MCP server receives a secure identity that Azure services trust automatically."
+  reason: "rewritten: merged into the identity-over-secrets paragraph in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "No passwords, keys, or connection strings are required."
+  reason: "rewritten: merged into the identity-over-secrets paragraph in The Azure solution and Key takeaways."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Centralized secrets management"
+  reason: "rewritten: merged with rotation and governance into the Key Vault lead-in in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "When secrets are unavoidable (for example, third-party APIs), Azure Key Vault acts as the single secure store."
+  reason: "rewritten: updated in The Azure solution with [[svc:key-vault]] and [[cap:key-vault-rbac]]."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Secrets are retrieved at runtime and never committed to code or configuration files."
+  reason: "rewritten: updated in The Azure solution to state runtime retrieval and ban build-time injection per owasp.md MCP01."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Even if source code is exposed, credentials remain protected."
+  reason: "rewritten: point preserved across Key Vault runtime retrieval and Review checklist."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Secret rotation and auditability"
+  reason: "rewritten: merged into the centralized secrets and lifecycle governance paragraph in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Key Vault supports automatic secret rotation and detailed access logging."
+  reason: "rewritten: expanded in The Azure solution with purge protection, HSM backing, and Key Vault access logging."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "This limits the impact of exposure and provides an audit trail for compliance and investigation."
+  reason: "rewritten: covered in The Azure solution and Detect and respond."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Context isolation for secrets"
+  reason: "rewritten: updated lead-in to 'Isolate secrets from model context and state handles.' in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Prevent credentials from persisting in model memory or context stores."
+  reason: "rewritten: expanded in Key takeaways and The Azure solution context-isolation paragraph."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Use ephemeral contexts for any operation involving secrets, redact sensitive values from tool outputs before they enter the context window, and enforce short TTLs on session state in Azure Cache for Redis so that leaked values do not linger across sessions."
+  reason: "outdated: spec.md rows 1 and 24 (R08); replaced 'session state' and 'across sessions' with opaque state handles keyed by {tenantId}:{userId}:{handleId} in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Azure AI Content Safety can be used as a last-resort signal to detect accidental exposure of credentials in responses or logs."
+  reason: "rewritten: updated in The Azure solution with canonical [[svc:prompt-shields]] ([[cap:prompt-shields-documents]]) and [[cap:apim-mcp-content-safety]]."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "It should not be relied on as a primary protection mechanism."
+  reason: "rewritten: converted to active voice in The Azure solution ('Treat inspection and redaction as secondary safety nets rather than primary controls.')."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Deploy Key Vault with Private Endpoint so that secrets never traverse the public internet"
+  reason: "rewritten: updated in ### Network security using canonical [[svc:key-vault]] and [[svc:private-link]]."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Configure Key Vault firewall to deny public access entirely"
+  reason: "rewritten: updated in ### Network security to specify setting publicNetworkAccess to Disabled."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "MCP servers access Key Vault through the VNET, not over the internet"
+  reason: "rewritten: updated in ### Network security using canonical [[svc:virtual-network]] instead of VNET per voice.md Section 4."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Even if credentials are leaked, attackers outside the network can't reach Key Vault"
+  reason: "rewritten: covered by private endpoint, disabled public access, and Azure Firewall egress filtering in ### Network security."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Prefer Managed Identity for all Azure-to-Azure access"
+  reason: "rewritten: updated in Key takeaways using canonical [[svc:managed-identities]]."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Never store secrets in source code or plain-text configuration files"
+  reason: "rewritten: covered in Key takeaways, Understanding the risk, and Review checklist."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "If secrets must be used, inject them at runtime from Azure Key Vault and limit exposure"
+  reason: "rewritten: updated in Key takeaways with [[svc:key-vault]], Azure RBAC, rotation, and audit logging."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Enable automatic secret rotation and audit logging"
+  reason: "rewritten: combined into Key Vault bullet in Key takeaways and expanded in The Azure solution."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Prevent secrets from persisting in model context, session state, or vector stores"
+  reason: "outdated: spec.md rows 1 and 24 (R08); replaced 'session state' with 'opaque state handles' in Key takeaways."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Use response inspection and redaction as safety nets, not primary controls"
+  reason: "rewritten: moved to The Azure solution ('Treat inspection and redaction as secondary safety nets rather than primary controls.')."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Related risks: MCP07: Insufficient Authentication & Authorization | MCP04: Software Supply Chain Attacks & Dependency Tampering"
+  reason: "rewritten: rendered dynamically by <!-- guide:next-steps --> from docs/data/risks.yml."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Monitoring: MCP08: Lack of Audit & Telemetry to detect secret exposure attempts"
+  reason: "rewritten: MCP08 is rendered in <!-- guide:next-steps --> from docs/data/risks.yml."
+
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for managing secrets at scale"
+  reason: "rewritten: Next steps now uses the standard <!-- guide:next-steps --> component per architecture.md Section 5."

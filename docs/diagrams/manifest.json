@@ -1,4 +1,28 @@
 {
+  "mcp01-attack": {
+    "title": "Credential and contextual secret leakage paths in an MCP deployment",
+    "description": "An attacker obtains credentials through two exposed secret stores. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.",
+    "wide": {
+      "width": 798,
+      "height": 365
+    },
+    "narrow": {
+      "width": 360,
+      "height": 591
+    }
+  },
+  "mcp01-solution": {
+    "title": "Passwordless identity, private Key Vault access, and scoped tokens for MCP servers",
+    "description": "An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. The MCP server authenticates to Microsoft Entra ID using a user-assigned managed identity or On-Behalf-Of flow instead of storing credentials. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint to Azure Key Vault with RBAC enabled and public access disabled, then calls the downstream service with the runtime credential.",
+    "wide": {
+      "width": 982,
+      "height": 514
+    },
+    "narrow": {
+      "width": 360,
+      "height": 707
+    }
+  },
   "mcp02-attack": {
     "title": "Scope creep privilege escalation attack flow",
     "description": "An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1), calls a mutating tool on a shared MCP server (Step 2), and tries to modify production repositories and build pipelines (Step 3). A tool allowlist and least-privilege RBAC control blocks Step 3 at the production boundary.",
