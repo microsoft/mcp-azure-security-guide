@@ -64,7 +64,7 @@ BICEP_WORKERS = 4
 @dataclass(frozen=True)
 class Block:
     page: Path
-    line: int
+    fence_line: int
     lang: str
     code: str
     closed: bool
@@ -72,13 +72,13 @@ class Block:
 
 @dataclass(frozen=True)
 class Finding:
-    line: int | None
+    code_line: int | None
     message: str
     error: bool = True
 
 
 class Unavailable(Exception):
-    """The tool for a check is not installed, so the blocks it would check are skipped for this reason."""
+    pass
 
 
 def extract(page: Path) -> list[Block]:
@@ -282,12 +282,12 @@ def main() -> int:
         checked[lang] += len(queue)
         for block, findings in zip(queue, results):
             for finding in findings:
-                line = block.line + finding.line if finding.line else None
-                report.append((block, "FAIL" if finding.error else "note", line, finding.message))
+                page_line = block.fence_line + finding.code_line if finding.code_line else None
+                report.append((block, "FAIL" if finding.error else "note", page_line, finding.message))
 
-    for block, kind, line, message in sorted(report, key=lambda entry: (entry[0].page, entry[0].line)):
-        at = f" (line {line})" if line else ""
-        print(f"  {kind} {shown(block.page)}:{block.line} {block.lang}{at}: {message}")
+    for block, kind, page_line, message in sorted(report, key=lambda entry: (entry[0].page, entry[0].fence_line)):
+        at = f" (line {page_line})" if page_line else ""
+        print(f"  {kind} {shown(block.page)}:{block.fence_line} {block.lang}{at}: {message}")
     failures = len({block for block, kind, _, _ in report if kind == "FAIL"})
     print(f"Checked {checked.total()} code blocks: {tally(checked)}")
     print(f"Skipped {skipped.total()} code blocks: {tally(skipped)}")
