@@ -61,7 +61,7 @@ Expose explicit, capability-based delegated permission scopes in Microsoft Entra
 
 Assign each autonomous agent its own identity with [[svc:entra-agent-id]] instead of sharing a traditional service principal across agents. Agent identities are single-tenant service principals with an `agent` subtype. Group related agents under an agent identity blueprint so a single Conditional Access policy covers every identity created from that blueprint. Conditional Access for agents requires Microsoft 365 E7, or Microsoft Agent 365 plus Microsoft Entra ID P1 or Microsoft 365 E3. Agent-identity Conditional Access policies do not cover delegated on-behalf-of user requests, which follow the signed-in user's policies.
 
-Enforce time-bound elevated role assignments so high-privilege access expires automatically instead of persisting as standing privilege. Bind access tokens to the calling workload identity and isolate each MCP server in its own sandboxed compute environment, such as a dedicated container or session pool, so a compromised server cannot reach neighboring workloads.
+Enforce time-bound elevated role assignments so high-privilege access expires automatically instead of persisting as standing privilege. Use [[cap:entra-pim-azure-resources]] to configure eligible assignments for built-in and custom Azure resource roles at resource scope that operators activate just in time. Users with eligible or time-bound assignments, approvers, and reviewers need Microsoft Entra ID P2 or Microsoft Entra ID Governance licenses. Bind access tokens to the calling workload identity and isolate each MCP server in its own sandboxed compute environment, such as a dedicated container or session pool, so a compromised server cannot reach neighboring workloads.
 
 ### Gateway tool controls and API Management limits
 
@@ -89,7 +89,12 @@ Encode MCP role assignments, scope mappings, and tool allowlists as policy-as-co
 
 ### Network security
 
-Place MCP servers and downstream data stores inside a [[svc:virtual-network]] and expose backends through a [[svc:private-link]] so callers cannot bypass gateway token checks or tool allowlists. Attach a network security group to the MCP server subnet that permits inbound traffic only from your [[svc:apim]] instance. Separate read-only MCP servers from write-capable MCP servers across distinct endpoints or subnets so network rules reinforce your scope boundaries.
+Place MCP servers and downstream data stores inside a [[svc:virtual-network]] and expose backends through a [[svc:private-link]] so callers cannot bypass gateway token checks or tool allowlists. Separate read-only MCP servers from write-capable MCP servers across distinct endpoints or subnets so network rules reinforce your scope boundaries.
+
+Restrict inbound traffic to the MCP server subnet according to your gateway service and tier:
+
+- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection with network security groups, Premium v2 supports injection into a delegated subnet, and Standard v2 and Premium v2 support outbound-only virtual network integration. Developer, Basic, Standard, and Premium tiers have static public IP addresses, while Consumption and the v2 tiers have no deterministic IP address.
+- **Azure AI Gateway.** Azure AI Gateway is a separate service from API Management and documents no outbound IP address or service tag to allow-list in a network security group. To route gateway-to-backend traffic through your network security groups and routes, use [[cap:ai-gateway-vnet-integration]] with a dedicated `/27` or larger subnet delegated to `Microsoft.App/environments` in the same subscription and region.
 
 ## Implement
 

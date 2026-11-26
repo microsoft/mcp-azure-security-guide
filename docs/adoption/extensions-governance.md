@@ -55,7 +55,7 @@ Enforce a default-deny posture for MCP extensions across all production environm
 
 ## Inventory extensions in Azure API Center
 
-Use Azure API Center as your private registry of approved remote and local MCP servers. Register each server as the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) shows. Record its owner and the `extensions` its `server/discover` response advertises alongside the entry.
+Use Azure API Center as your private registry of approved remote and local MCP servers. Register each server as the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) shows. You can record each server's owner and the `extensions` its `server/discover` response advertises using [[cap:api-center-custom-metadata]], because API Center registers MCP servers as API entries of type MCP. The MCP registration steps do not list custom metadata fields directly, so define the properties on the API entity type first and keep sensitive text out of property names.
 
 Pair the inventory with catalog discovery and runtime enforcement:
 

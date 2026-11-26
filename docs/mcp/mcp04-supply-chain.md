@@ -142,11 +142,20 @@ Apply these controls in your build pipeline, private package feed, and server re
 
 === "Azure Artifacts"
 
-    Upstream sources cache packages for inventory without scanning them for malware. For Node.js builds, configure `.npmrc` to pull from your internal Azure Artifacts feed instead of public registries (configure Python builds to use your private Azure Artifacts feed as well):
+    Upstream sources cache packages for inventory without scanning them for malware. Reference only one feed with upstream sources enabled in your client configuration.
+
+    For Node.js builds, configure `.npmrc` to pull from your internal Azure Artifacts feed instead of public registries:
 
     ```ini
     registry=https://pkgs.dev.azure.com/<organization>/<project>/_packaging/<feed>/npm/registry/
     always-auth=true
+    ```
+
+    For Python builds, add `pip.ini` on Windows or `pip.conf` on macOS and Linux inside your active virtual environment, omit `<project>/` for an organization-scoped feed, and authenticate with `artifacts-keyring` rather than putting credentials in the URL:
+
+    ```ini
+    [global]
+    index-url=https://pkgs.dev.azure.com/<organization>/<project>/_packaging/<feed>/pypi/simple/
     ```
 
 ## Detect and respond
@@ -181,7 +190,7 @@ dependencies
 
 When a dependency or MCP server package is reported as compromised, contain the impact in this order:
 
-1. Remove or deprecate the affected MCP server in API Center, and stop builds from resolving the compromised package version in Azure Artifacts.
+1. Remove or deprecate the affected MCP server in API Center, and block the compromised package version in Azure Artifacts. For Python packages, have a Feed Owner delete the affected version so it moves to the Recycle Bin for 30 days, becomes unavailable for installation, and keeps its version number reserved. For npm packages, deprecate the affected version, and for NuGet packages, unlist it. Feed Readers can install only versions already saved to the feed by a Collaborator or higher, and whether a deleted Python version can resync from PyPI is not documented.
 2. Query your stored SBOM and CBOM records to identify every MCP server deployment that includes the compromised package, base image, or cryptographic library.
 3. Redeploy affected servers from the last signed, verified artifact built before the compromise.
 4. Rotate every credential, token, and key accessible to the compromised build pipeline or runtime environment.
