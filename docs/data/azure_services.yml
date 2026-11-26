@@ -10,19 +10,19 @@ services:
   - id: entra-id
     name: Microsoft Entra ID
     short: Entra ID
-    url: https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow
+    url: https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra
     category: identity
     aliases: [Azure AD, AAD, Azure Entra ID]
   - id: entra-agent-id
     name: Microsoft Entra Agent ID
     short: Entra Agent ID
-    url: https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id
+    url: https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities
     category: identity
     aliases: [Agent ID, Azure Agent ID]
   - id: managed-identities
     name: managed identities for Azure resources
     short: managed identities
-    url: https://learn.microsoft.com/en-us/azure/templates/microsoft.managedidentity/userassignedidentities
+    url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
     category: identity
     aliases: [MSI, Managed Identity]
   - id: key-vault
@@ -132,7 +132,7 @@ services:
   - id: defender-xdr
     name: Microsoft Defender XDR
     short: Defender XDR
-    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection
+    url: https://learn.microsoft.com/en-us/defender-xdr/microsoft-365-defender
     category: security
     aliases: [Microsoft 365 Defender]
   - id: sentinel
@@ -143,7 +143,7 @@ services:
   - id: azure-monitor
     name: Azure Monitor
     short: Azure Monitor
-    url: https://learn.microsoft.com/en-us/azure/azure-monitor/overview
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview
     category: monitoring
   - id: app-insights
     name: Azure Monitor Application Insights
@@ -162,27 +162,32 @@ services:
     short: Cache for Redis
     url: https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview
     category: data
+  - id: managed-redis
+    name: Azure Managed Redis
+    short: Managed Redis
+    url: https://learn.microsoft.com/en-us/azure/redis/overview
+    category: data
   - id: cosmos-db
     name: Azure Cosmos DB
     short: Cosmos DB
-    url: https://learn.microsoft.com/en-us/azure/cosmos-db/introduction
+    url: https://learn.microsoft.com/en-us/azure/cosmos-db/overview
     category: data
   - id: storage
     name: Azure Storage
     short: Azure Storage
-    url: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview
+    url: https://learn.microsoft.com/en-us/azure/storage/common/storage-introduction
     category: data
   - id: azure-firewall
     name: Azure Firewall
     short: Azure Firewall
-    url: https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules
+    url: https://learn.microsoft.com/en-us/azure/firewall/overview
     category: network
   - id: virtual-network
     name: Azure Virtual Network
     short: virtual network
     url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview
     category: network
-    aliases: [VNet, VNET, NSG]
+    aliases: [VNet, VNET]
   - id: private-link
     name: Azure Private Link private endpoint
     short: private endpoint
@@ -197,7 +202,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=527626
-    note: "Exposes tools only with no resources or prompts, does not support workspaces, applies policies to all tools on a server, and caches HTTP GET requests only."
+    note: "Exposes tools only with no resources or prompts, does not support workspaces, and applies policies to all tools on a server. API Management cache policies cache only GET requests, while MCP calls use POST."
   - id: apim-mcp-passthrough
     service: apim
     name: "Expose existing MCP server"
@@ -318,7 +323,7 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://github.com/Azure/azure-functions-mcp-extension/issues/290
-    note: "Open issue #290 confirms the extension still relies on initialize and Mcp-Session-Id rather than 2026-07-28."
+    note: "Open issue #290 reports that release 1.6.0 still uses initialize and Mcp-Session-Id rather than 2026-07-28."
   - id: container-apps-dynamic-sessions-mcp
     service: container-apps
     name: "Dynamic sessions MCP server"
@@ -332,14 +337,14 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://github.com/microsoft/azure-container-apps/issues/1736
-    note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata (open issue #1736), so front with API Management or serve metadata in app code."
+    note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata (open issue #1736). Workarounds to serve metadata in app code or front with API Management appear only in issue comments, not on Microsoft Learn."
   - id: container-apps-mcp-2026-07-28
     service: container-apps
     name: "Stateless MCP 2026-07-28 support"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/container-apps/mcp-overview
-    note: "Dynamic sessions documentation still reports protocol 2025-03-26 with initialize and Mcp-Session-Id."
+    note: "Dynamic sessions documentation reports protocol 2025-03-26 with initialize, and the Container Apps authentication page lists Mcp-Session-Id for CORS."
   - id: app-service-built-in-mcp
     service: app-service
     name: "Built-in MCP server"
@@ -383,7 +388,7 @@ capabilities:
     note: "Public preview with no SLA and not for production, with no tenant URL allowlist and a requirement to use the /oauth21/2026-08 endpoint."
   - id: entra-rfc9207-iss
     service: entra-id
-    name: "RFC 9207 issuer parameter documentation"
+    name: "RFC 9207 issuer (iss) parameter"
     status: unverified
     checked: 2026-11-26
     source: https://login.microsoftonline.com/organizations/oauth21/2026-08/.well-known/openid-configuration
@@ -535,6 +540,12 @@ capabilities:
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-gb/updates?id=563481
     note: "Skills, Shell tool, MCP tasks, and tool policy inside Toolboxes remain in preview."
+  - id: foundry-toolboxes-preview
+    service: foundry
+    name: "Toolboxes Skills, Shell tool, and tool policy"
+    status: preview
+    checked: 2026-11-26
+    source: https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/
   - id: foundry-mcp-tasks
     service: foundry
     name: "Long-running MCP tasks over Toolboxes"
@@ -568,9 +579,21 @@ capabilities:
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation
     note: "Code execution tools are opt-in and should be enabled only for reviewed scenarios."
+  - id: foundry-browser-session-recordings
+    service: foundry
+    name: "Browser automation session recordings"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation
   - id: foundry-browser-vnet-injection
     service: foundry
-    name: "Browser automation private website access via VNet injection"
+    name: "Browser automation private website access"
+    status: preview
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation
+  - id: foundry-browser-preview-features
+    service: foundry
+    name: "Browser automation bring-your-own proxy, Key Vault secrets, and Web Bot Auth"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/browser-automation
@@ -581,6 +604,19 @@ capabilities:
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent
     note: "Foundry agent targets are text-only without streaming, and AgentOnBehalfOfUser authentication remains in preview."
+  - id: foundry-a2a-preview
+    service: foundry
+    name: "Agent-to-Agent (A2A) preview features"
+    status: preview
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent
+    note: "Covers the a2a_preview tool type, protocol 0.3, A2A endpoints on hosted agents, and AgentOnBehalfOfUser authentication."
+  - id: foundry-openai-managed-identity
+    service: foundry
+    name: "Entra ID keyless authentication for Azure OpenAI"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/managed-identity
   - id: foundry-mcp-server
     service: foundry
     name: "Foundry MCP Server"
@@ -612,7 +648,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies
-    note: "Do not add mcp to approvedToolTypes or every MCP server passes, because approvedToolTypes defaults to empty."
+    note: "Do not add mcp to approvedToolTypes, or every MCP tool passes. approvedToolTypes defaults to empty, so list every non-MCP tool type you use."
   - id: resource-graph-mcp-discovery
     service: resource-graph
     name: "Resource discovery for Container Apps, App Service, and session pools"
@@ -642,7 +678,7 @@ capabilities:
     note: "No Purview page documents MCP-specific controls, and DLP coverage of arbitrary tool-call parameters is not automatic."
   - id: azure-mcp-server-3
     service: azure-mcp-server
-    name: "Azure MCP Server 3.0 with namespace and read-only scoping"
+    name: "3.0 with namespace and read-only scoping"
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=578662
@@ -680,3 +716,70 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules
+  - id: log-analytics-workspace
+    service: log-analytics
+    name: "Workspace storage and Kusto queries"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview
+  - id: app-insights-opentelemetry
+    service: app-insights
+    name: "OpenTelemetry observability"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview
+  - id: azure-monitor-alerts
+    service: azure-monitor
+    name: "Alerts"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview
+  - id: sentinel-siem
+    service: sentinel
+    name: "Security information and event management"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/sentinel/overview
+  - id: storage-immutable-blobs
+    service: storage
+    name: "Immutable blob storage"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview
+  - id: cosmos-db-rbac
+    service: cosmos-db
+    name: "Entra ID data-plane role-based access control"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control
+  - id: managed-redis-cache
+    service: managed-redis
+    name: "In-memory state cache"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/redis/overview
+  - id: redis-cache
+    service: redis
+    name: "In-memory state cache"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview
+    note: "Azure Cache for Redis retires on 2028-09-30. Use Azure Managed Redis for new deployments."
+  - id: virtual-network-isolation
+    service: virtual-network
+    name: "Subnet isolation and peering"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview
+  - id: virtual-network-flow-logs
+    service: virtual-network
+    name: "Flow logs"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  - id: private-link-endpoint
+    service: private-link
+    name: "Private network connectivity"
+    status: ga
+    checked: 2026-11-26
+    source: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
