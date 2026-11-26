@@ -1,6 +1,6 @@
 - page: /mcp/mcp09-shadow-servers/
   sentence: "Real-World Scenario: The Forgotten Demo"
-  reason: "rewritten: renamed to sentence-case 'Scenario: The forgotten demo' in an attack admonition per voice.md Section 6"
+  reason: "rewritten: renamed to sentence-case 'Scenario: The feature that never left' in an attack admonition to match mcp09-scenario.webp per voice.md Section 6"
 - page: /mcp/mcp09-shadow-servers/
   sentence: "The data science team needs to demo an AI Agent at a conference next week."
   reason: "rewritten: sentence-cased 'AI agent' in Real-world scenario"
