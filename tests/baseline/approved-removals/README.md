@@ -1,8 +1,10 @@
 # Approved sentence removals
 
-`tools/verify/check_parity.py` fails when a sentence in `tests/baseline/sentences.jsonl` appears on no page of a new build. To approve a removal, add an entry to the file for the baseline page that lost the sentence.
+`tools/verify/check_parity.py` fails when a sentence from `tests/baseline/sentences.jsonl` is missing from every page of a new build. To approve a removal, add an entry to the YAML file for the baseline page that lost the sentence.
 
-Each baseline page has its own file, so writers who work on different pages never edit the same file. The file name is the page key: the page path without its outer slashes, with each inner `/` replaced by `__`. The home page `/` uses `index`.
+Each baseline page has its own file, so writers working on different pages do not edit the same file. The file name is the page key. Form it by stripping the outer slashes from the page path and replacing each inner `/` with `__`. The home page `/` uses `index`.
+
+These examples map baseline pages to file names:
 
 | Page | File |
 |---|---|
@@ -10,7 +12,7 @@ Each baseline page has its own file, so writers who work on different pages neve
 | `/mcp/mcp03-tool-poisoning/` | `mcp__mcp03-tool-poisoning.yml` |
 | `/adoption/enterprise-patterns/` | `adoption__enterprise-patterns.yml` |
 
-Each file holds a list of entries with three keys:
+Each file holds a YAML list of entries with three required keys:
 
 ```yaml
 - page: /mcp/mcp03-tool-poisoning/
@@ -18,11 +20,13 @@ Each file holds a list of entries with three keys:
   reason: Promoted to a "Key Takeaways" heading in UX32.
 ```
 
-- `page` is the baseline page path. It must match the file name.
-- `sentence` is the text that `check_parity.py` prints. Matching ignores differences in whitespace, quotes, dashes, and ellipses.
-- `reason` says why the sentence is gone, for the reviewer of the pull request.
+Set each key as follows:
 
-To check one page, build the site and pass the page path or the page key to `--page`:
+- `page` is the baseline page path and must match the file name.
+- `sentence` is the text that `check_parity.py` prints. Matching ignores differences in whitespace, quotes, dashes, and ellipses.
+- `reason` explains why the sentence is gone for the pull request reviewer.
+
+To check one page, build the site and pass the page path or page key to `--page`:
 
 ```
 python -m mkdocs build --strict -d .scratch/site
