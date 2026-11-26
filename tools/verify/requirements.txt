@@ -1,7 +1,9 @@
 # Packages for tools/verify. CI already gets PyYAML from mkdocs and selectolax from mkdocs-glightbox.
 PyYAML==6.0.3
 selectolax==1.0.2
-# browser_baseline.py only. Also run: python -m playwright install chromium
+# browser_baseline.py and the browser tests in tests/e2e. Also run: python -m playwright install chromium
+# tests/e2e/container.py runs the Playwright container image that matches this pin.
 playwright==1.65.2
-# Hook tests (tests/hook). Pillow for tools/images/optimize.py comes from requirements-docs.txt.
+# Hook tests (tests/hook) and browser tests (tests/e2e). Pillow, for tools/images/optimize.py and the
+# visual tests, comes from requirements-docs.txt.
 pytest==9.2.0
