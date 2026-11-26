@@ -94,6 +94,21 @@ def test_risk_page_may_not_repeat_facts_from_risks_yml(site):
     assert errors == ["mcp/mcp03.md: front matter: summary: not allowed on a risk page; risks.yml holds the summary and icon"]
 
 
+def test_theme_and_plugin_front_matter_keys_are_allowed(site):
+    meta = {
+        "summary": "Search tips.",
+        "hide": ["toc", "navigation"],
+        "search": {"exclude": True},
+        "sitemap": False,
+        "glightbox": False,
+        "title": "Search",
+        "description": "Search tips.",
+        "status": "new",
+    }
+
+    assert check_front_matter(site, meta, "adoption/deploy.md") == []
+
+
 def test_other_pages_need_a_summary_and_known_references(site):
     assert check_front_matter(site, {"summary": "Build.", "journey": "build"}, "adoption/build.md") == []
     assert check_front_matter(site, {"journey": "build"}, "adoption/build.md") == [

@@ -37,7 +37,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {"boost": {"type": "number"}, "exclude": {"type": "boolean"}}
-    }
+    },
+    "sitemap": {"description": "false leaves the page out of sitemap.xml (overrides/sitemap.xml).", "type": "boolean"},
+    "glightbox": {"description": "false turns off the mkdocs-glightbox image lightbox on the page.", "type": "boolean"}
   },
   "if": {"required": ["risk"]},
   "else": {"required": ["summary"]},
