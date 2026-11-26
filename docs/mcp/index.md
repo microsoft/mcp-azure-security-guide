@@ -30,5 +30,5 @@ Each row shows a risk, its Azure coverage level, its primary Azure services, its
 
 This table groups Azure services by architectural category. Each capability badge shows its release status and the date that status was verified. Verify preview and unverified capabilities against current Microsoft Learn documentation before you rely on them in production.
 
-<!-- guide:service-catalog -->
+<!-- guide:stub -->
 

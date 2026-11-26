@@ -178,10 +178,28 @@ def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):
 def test_service_catalog_shows_capability_notes_as_visible_text(site):
     site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
 
-    table = site.page("<!-- guide:service-catalog -->\n").css_first("table.g-table--catalog")
+    section = site.page("<!-- guide:service-catalog -->\n").css_first("section.g-service")
 
-    assert "Needs the v2 tiers." in text(table)
-    assert not table.css("[popover]")
+    assert "Needs the v2 tiers." in text(section)
+    assert not section.css("[popover]")
+
+
+def test_service_catalog_gives_each_service_a_heading_and_the_pages_that_cover_it(site):
+    page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md")
+
+    assert [text(h2).removesuffix("¶") for h2 in page.css("h2")] == ["Gateway"]
+    heading = page.css_first("section.g-service h3#apim.g-service__title")
+    assert text(heading).removesuffix("¶") == "Azure API Management"
+    covered = page.css_first("section.g-service .g-service__pages")
+    assert [chip.attributes["href"] for chip in covered.css("a.g-chip--risk")] == ["/mcp/mcp03/", "/mcp/mcp04/"]
+    assert text(page.css_first(".g-service__capabilities li .g-cap__name")) == "MCP server support"
+
+
+def test_service_catalog_counts_a_page_that_cites_a_capability_as_covering_its_service(site):
+    page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages={"adoption/deploy.md": "# Deploy\n\nUse [[cap:apim-mcp]].\n"})
+
+    links = page.css(".g-service__pages > a:not(.g-chip)")
+    assert [(text(link), link.attributes["href"]) for link in links] == [("Deploy", "/adoption/deploy/")]
 
 
 def test_camp_map_separates_labs_from_mentions_and_ends_with_the_protocol_note(site):

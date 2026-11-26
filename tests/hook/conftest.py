@@ -230,10 +230,11 @@ class GuideSite:
         src_uri: str = "demo.md",
         section: str | None = None,
         asset: Callable[[str], Path | None] = lambda src: None,
+        extra_pages: dict[str, str] | None = None,
     ) -> LexborHTMLParser:
         """Run one page through expand, Python-Markdown, and decorate, and parse the result."""
         guide = self.guide()
-        site = Site({path: scan_page({}, text) for path, text in {**PAGES, src_uri: body}.items()})
+        site = Site({path: scan_page({}, text) for path, text in {**PAGES, **(extra_pages or {}), src_uri: body}.items()})
         ctx = Context(
             guide=guide,
             site=site,

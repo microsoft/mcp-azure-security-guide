@@ -162,14 +162,45 @@ def coverage_legend(ctx: Context, _: str | None) -> str:
 
 
 def service_catalog(ctx: Context, _: str | None) -> str:
+    """Markdown: one heading per service, grouped by category, so a search for a service name lands on it.
+
+    Each service lists its capabilities and the pages that cover it: risk pages whose risk names the
+    service in risks.yml, and pages that cite it with a token.
+    """
+    covered: dict[str, set[str]] = {service_id: set() for service_id in ctx.guide.services}
+    for risk in ctx.guide.risks.values():
+        for service_id in risk["services"]:
+            covered[service_id].add(risk["page"])
+    for path, info in ctx.site.pages.items():
+        if "service-catalog" in info.markers:
+            continue
+        for kind, ident in info.tokens:
+            if kind == "svc" and ident in covered:
+                covered[ident].add(path)
+            elif kind in ("cap", "status", "capnote") and ident in ctx.guide.capabilities:
+                covered[ctx.guide.capabilities[ident]["service"]].add(path)
+    risk_of_page = {risk["page"]: risk["id"] for risk in ctx.guide.risks.values()}
     groups: dict[str, list[dict[str, Any]]] = {}
     for service in ctx.guide.services.values():
-        capabilities = [
-            capability(ctx, entry["id"]) for entry in ctx.guide.capabilities.values() if entry["service"] == service["id"]
-        ]
-        row = {"chip": service_chip(ctx, service["id"]), "capabilities": capabilities}
-        groups.setdefault(service["category"], []).append(row)
-    return ctx.render("service-catalog.html", groups=[{"category": key, "services": rows} for key, rows in groups.items()])
+        pages = covered[service["id"]]
+        view = {
+            "id": service["id"],
+            "name": service["name"],
+            "url": service["url"],
+            "aliases": service.get("aliases", []),
+            "risks": [risk_chip(ctx, risk_id) for risk_id in sorted(risk_of_page[page] for page in pages if page in risk_of_page)],
+            "pages": sorted(
+                ({"href": ctx.page.link(page), "title": ctx.site.title(page)} for page in pages if page not in risk_of_page),
+                key=lambda page: page["title"],
+            ),
+            "capabilities": [
+                capability(ctx, entry["id"])
+                for entry in ctx.guide.capabilities.values()
+                if entry["service"] == service["id"]
+            ],
+        }
+        groups.setdefault(service["category"], []).append(view)
+    return ctx.render("service-catalog.md", groups=[{"category": key, "services": rows} for key, rows in groups.items()])
 
 
 def crosswalk(ctx: Context, _: str | None) -> str:
@@ -385,7 +416,7 @@ MARKERS: dict[str, Marker] = {
     "risk-grid": Marker(risk_grid),
     "risk-matrix": Marker(risk_matrix),
     "coverage-legend": Marker(coverage_legend),
-    "service-catalog": Marker(service_catalog),
+    "service-catalog": Marker(service_catalog, markdown=True),
     "crosswalk": Marker(crosswalk),
     "incidents": Marker(incidents, markdown=True),
     "camp-map": Marker(camp_map),

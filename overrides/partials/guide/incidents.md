@@ -10,7 +10,7 @@
 <p class="g-incident__summary">{{ incident.summary | e }}</p>
 
 {% if incident.controls %}
-<p class="g-incident__controls"><span class="g-incident__label">Azure controls:</span> {% for cap in incident.controls %}{% include "cap.html" %}{% if not loop.last %} {% endif %}{% endfor %}</p>
+<p class="g-incident__controls" data-search-exclude><span class="g-incident__label">Azure controls:</span> {% for cap in incident.controls %}{% include "cap.html" %}{% if not loop.last %} {% endif %}{% endfor %}</p>
 
 {% endif %}
 <ul class="g-incident__sources">

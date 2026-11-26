@@ -76,7 +76,20 @@ def scan_page(meta: Mapping[str, Any], body: str) -> PageInfo:
     hero = meta.get("hero")
     title = meta.get("title") or _first_h1(body) or (hero["title"] if isinstance(hero, dict) else None)
     markers = frozenset(MARKER.match(text)["name"] for text, _, kind in lines(body) if kind == "marker")
-    return PageInfo(title=title, minutes=reading_minutes(body), markers=markers)
+    return PageInfo(title=title, minutes=reading_minutes(body), markers=markers, tokens=page_tokens(body))
+
+
+def page_tokens(body: str) -> frozenset[tuple[str, str]]:
+    """(kind, id) of every [[kind:id]] token outside fenced code, inline code, and HTML comments."""
+    found = set()
+    for text, _, kind in lines(body):
+        if kind in ("code", "marker"):
+            continue
+        pieces, _ = _segments(text, kind == "comment")
+        for piece, protected in pieces:
+            if not protected:
+                found.update((match["kind"], match["id"]) for match in TOKEN.finditer(piece))
+    return frozenset(found)
 
 
 def reading_minutes(body: str) -> int:

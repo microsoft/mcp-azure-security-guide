@@ -94,6 +94,7 @@ nav:
       - mcp/mcp10-context-oversharing.md
       - mcp/crosswalk.md
       - mcp/incidents.md
+      - mcp/azure-services.md
       - tools/security-review-skill.md
   - Workshop:
       - workshop/index.md
