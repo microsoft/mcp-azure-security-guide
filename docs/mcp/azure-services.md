@@ -9,6 +9,6 @@ search:
 
 # Azure services
 
-This page lists each Azure service the guide cites, grouped by category, with its checked capabilities and the guide pages that cover it. Every capability badge shows its release status and the date that status was checked. Verify preview and unverified capabilities on Microsoft Learn before you rely on them in production.
+Every capability links to its Microsoft Learn or Azure Updates source and carries a badge with its release status and checked date. Verify capabilities marked Preview or Not yet verified on Microsoft Learn before you rely on them in production.
 
 <!-- guide:service-catalog -->
