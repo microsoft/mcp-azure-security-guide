@@ -41,7 +41,7 @@ MCP and Agent-to-Agent (A2A) solve different integration problems. MCP connects 
 | Pattern | Integration boundary | When to choose | Azure options | Primary risks |
 |---|---|---|---|---|
 | MCP | Model-to-tool and data | An agent discovers and invokes tools dynamically across AI clients | [[svc:apim]], [[svc:ai-gateway]], [[svc:foundry]] | [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP07]], [[risk:MCP09]] |
-| Agent-to-Agent (A2A) | Agent-to-agent delegation | One agent delegates a goal or multi-step task to another agent | [[svc:foundry]] A2A protocol 1.0 ([[status:foundry-a2a-v1]]) | [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) |
+| Agent-to-Agent (A2A) | Agent-to-agent delegation | One agent delegates a goal or multi-step task to another agent | [[svc:foundry]] A2A protocol 1.0 [[status:foundry-a2a-v1]] | [ASI07:2026 Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/) |
 | REST or gRPC | Application-to-service | Callers require deterministic contracts, low latency, or internal backend automation | [[svc:apim]] and standard Azure compute | Standard API authentication and network controls |
 
 Microsoft Foundry supports A2A through [[cap:foundry-a2a-v1]]. Use the `a2a` tool type for new integrations, and test [[cap:foundry-a2a-preview]] outside production first.
