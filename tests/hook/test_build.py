@@ -129,6 +129,22 @@ def test_search_index_leaves_out_excluded_pages_and_elements(tmp_path):
     assert not [doc["location"] for doc in docs if "Quokka" in doc["text"] or "Platypus" in doc["text"]]
 
 
+def test_search_weights_titles_whole_pages_and_front_matter_boost(tmp_path):
+    boosted = "---\nsummary: Boosted.\nsearch:\n  boost: 1.5\n---\n\n# Boosted\n\n## Part\n\nText.\n"
+
+    result = build(tmp_path, {"boosted.md": boosted})
+
+    assert result.returncode == 0, result.stderr
+    search = tmp_path / "site" / "search"
+    docs = {doc["location"]: doc for doc in json.loads((search / "search_index.json").read_text(encoding="utf-8"))["docs"]}
+    assert (docs["boosted/"]["boost"], docs["boosted/#boosted"]["boost"], docs["boosted/#part"]["boost"]) == (3, 1.5, 1.5)
+    assert docs["mcp/mcp03/"]["boost"] == 2
+    assert "boost" not in docs["mcp/mcp03/#mcp03-tool-poisoning"]
+    worker = (search / "worker.js").read_text(encoding="utf-8")
+    assert "this.field('title', {boost: 10});" in worker
+    assert "this.add(doc, {boost: doc.boost || 1});" in worker
+
+
 def test_check_links_fails_a_relative_link_that_climbs_out_of_the_site(tmp_path):
     result = check_links(tmp_path, {"index.md": "# Home\n\nSee [Sherpa](../sherpa/).\n"})
 

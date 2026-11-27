@@ -1,13 +1,18 @@
-"""Search exclusions on ProperDocs search, which has neither of Material's: a page whose front matter sets
-search: exclude: true, and an element that carries data-search-exclude, stay out of search/search_index.json.
+"""Material's search behavior on ProperDocs search, which shadcn's search dialog uses.
+
+ProperDocs indexes every page and every element and ranks a title word like any other word. Material left out a page
+whose front matter sets search: exclude: true and an element that carries data-search-exclude, ranked a title match
+and a whole-page match above a section match, and applied a page's search: boost. After the build, SearchPlan
+rewrites search/search_index.json and the search worker to do the same.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Collection, Iterable
+from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from properdocs.contrib.search.search_index import SearchIndex
@@ -15,10 +20,12 @@ from properdocs.contrib.search.search_index import SearchIndex
 from guide_lib import GuideError
 
 EXCLUDED_START = re.compile(r"<([a-zA-Z][\w-]*)\b[^>]*?\sdata-search-exclude\b[^>]*>")
-
-
-def excluded_by_front_matter(meta: dict[str, Any]) -> bool:
-    return (meta.get("search") or {}).get("exclude") is True
+# Measured on the search tests' 53 queries: with these weights 52 find the right page first, as with Material,
+# and the miss is the one Material had. Any title weight from 5 to 20 and page weight from 2 to 3 gives the same.
+TITLE_BOOST = 10
+PAGE_BOOST = 2
+WORKER_FIELD = "this.field('title');"
+WORKER_ADD = "this.add(doc);"
 
 
 def without_excluded_elements(html: str) -> str:
@@ -37,24 +44,54 @@ def without_excluded_elements(html: str) -> str:
     return "".join(kept) + html[position:]
 
 
-def rewrite_index(path: Path, excluded_urls: Collection[str], reindexed: Iterable[Any]) -> None:
-    """Drop the entries of excluded pages, and replace each reindexed page's entries, in place, with entries built
-    the way the search plugin builds them. A reindexed page has the url, title, toc, and content of a Page."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    fresh: dict[str, list[dict]] = {}
-    for page in reindexed:
-        index = SearchIndex(**data["config"])
-        index.add_entry_from_context(page)
-        fresh[page.url] = json.loads(index.generate_search_index())["docs"]
-    replaced = set(fresh)
-    docs = []
-    for doc in data["docs"]:
-        url = doc["location"].partition("#")[0]
-        if url in excluded_urls:
-            continue
-        if url in replaced:
-            docs += fresh.pop(url, [])
-            continue
-        docs.append(doc)
-    data["docs"] = docs
-    path.write_text(json.dumps(data, sort_keys=True, separators=(",", ":"), default=str), encoding="utf-8")
+@dataclass
+class SearchPlan:
+    """What the build learns about each page, by page URL, for the search index."""
+
+    excluded: set[str] = field(default_factory=set)
+    boosts: dict[str, float] = field(default_factory=dict)
+    reindexed: dict[str, Any] = field(default_factory=dict)
+
+    def add(self, page: Any) -> None:
+        """Takes a page after the search plugin indexed it, with its final content."""
+        search = page.meta.get("search") or {}
+        if search.get("exclude") is True:
+            self.excluded.add(page.url)
+            return
+        if "boost" in search:
+            self.boosts[page.url] = float(search["boost"])
+        if "data-search-exclude" in page.content:
+            content = without_excluded_elements(page.content)
+            self.reindexed[page.url] = SimpleNamespace(url=page.url, title=page.title, toc=page.toc, content=content)
+
+    def apply(self, site_dir: Path) -> None:
+        index, worker = site_dir / "search" / "search_index.json", site_dir / "search" / "worker.js"
+        if not index.is_file():
+            return
+        data = json.loads(index.read_text(encoding="utf-8"))
+        data["docs"] = self.docs(data)
+        index.write_text(json.dumps(data, sort_keys=True, separators=(",", ":"), default=str), encoding="utf-8")
+        text = worker.read_text(encoding="utf-8")
+        if WORKER_FIELD not in text or WORKER_ADD not in text:
+            raise GuideError(f"{worker} no longer has {WORKER_FIELD} and {WORKER_ADD}, so search cannot weight titles")
+        text = text.replace(WORKER_FIELD, f"this.field('title', {{boost: {TITLE_BOOST}}});")
+        worker.write_text(text.replace(WORKER_ADD, "this.add(doc, {boost: doc.boost || 1});"), encoding="utf-8")
+
+    def docs(self, data: dict) -> list[dict]:
+        """The index entries without excluded pages, with each reindexed page's entries rebuilt in place the way
+        the search plugin builds them, and with each entry's weight."""
+        fresh = {}
+        for url, page in self.reindexed.items():
+            index = SearchIndex(**data["config"])
+            index.add_entry_from_context(page)
+            fresh[url] = json.loads(index.generate_search_index())["docs"]
+        docs = []
+        for doc in data["docs"]:
+            url = doc["location"].partition("#")[0]
+            if url in self.excluded:
+                continue
+            entries = fresh.pop(url, []) if url in self.reindexed else [doc]
+            for entry in entries:
+                boost = self.boosts.get(url, 1) * (1 if "#" in entry["location"] else PAGE_BOOST)
+                docs.append({**entry, "boost": boost} if boost != 1 else entry)
+        return docs
