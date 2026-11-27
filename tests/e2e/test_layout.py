@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 import pytest
 from playwright.sync_api import Error, Locator, Page
@@ -58,6 +59,10 @@ TOC_ENTRIES = """toc => [...toc.querySelectorAll("a[href^='#']")].map((link) => 
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
 # Widths where the header shows the Menu button: a phone, and a tablet, where the specification bar is wider.
 MENU_WIDTHS = [390, 768]
+# Each link in the menu: its text, and the computed styles that set it apart from another link or from a label.
+MENU_LINKS = """menu => [...menu.querySelectorAll("a[href]")].map((link) => [
+  link.textContent.trim(), ...["color", "fontSize", "fontWeight"].map((name) => getComputedStyle(link)[name]),
+])"""
 # Pages whose sidebar runs past the bottom of a 1280x800 screen: one at rest, and one that the theme scrolls to the
 # page's link.
 LONG_SIDEBAR_PAGES = [sitefacts.page_path("mcp/index.md"), sitefacts.risk_page("MCP05")]
@@ -289,6 +294,16 @@ def test_menu_opens_under_the_header_and_its_button_closes_it(open_tab, width):
     menu.wait_for(state="hidden", timeout=2000)
     page.mouse.move(0, 0)
     assert button.locator("svg").screenshot() == closed_look, f"at {width} px the closed menu's button still shows X"
+
+
+@pytest.mark.parametrize("width", MENU_WIDTHS)
+def test_menu_draws_every_page_link_alike(open_tab, width):
+    page = open_tab(START, width=width, height=844).page
+
+    links = open_menu(page).evaluate(MENU_LINKS)
+    usual, count = Counter(tuple(look) for _, *look in links).most_common(1)[0]
+    unlike = [name for name, *look in links if tuple(look) != usual]
+    assert not unlike, f"at {width} px the menu draws these page links unlike its other {count} links: {unlike}"
 
 
 @pytest.mark.parametrize("path", LONG_SIDEBAR_PAGES)
