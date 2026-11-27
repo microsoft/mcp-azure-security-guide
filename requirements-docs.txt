@@ -8,6 +8,8 @@ mkdocs-shadcn==0.13.0
 mkdocs-glightbox==0.5.2
 mkdocs-redirects==1.2.3
 pymdown-extensions==13.1
+# Syntax highlighting. Without it code blocks are plain <pre> elements, which get no colors and no copy button.
+Pygments==2.21.0
 # The guide hook (hooks/guide.py): JSON Schema validation of data files and front matter, and image dimensions.
 jsonschema==4.26.0
 Pillow==13.0.0
