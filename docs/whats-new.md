@@ -5,7 +5,7 @@ icon: history
 
 # What's new
 
-[Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) is the latest stable revision, published on 2026-07-28 after a 2026-05-29 release candidate. No newer revision or release candidate exists as of 2026-11-26. Specification Enhancement Proposal (SEP) [SEP-3398](https://modelcontextprotocol.io/seps/3398-release-cycle-updates) sets a March and September cadence, with targets on 2027-03-30 and 2027-09-28.
+[Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) is the latest stable revision, published on 2026-07-28 after a 2026-05-29 release candidate. No newer revision or release candidate exists as of 2026-11-26. Specification Enhancement Proposal (SEP) [SEP-3398](https://modelcontextprotocol.io/seps/3398-release-cycle-updates) sets a March and September cadence. The next revisions target 2027-03-30 and 2027-09-28.
 
 ## MCP specification 2026-07-28
 
@@ -34,7 +34,7 @@ See [[risk:MCP01]], [[risk:MCP06]], [[risk:MCP08]].
 
 ### Authorization and DCR deprecation
 
-This revision deprecates Dynamic Client Registration (DCR) (PR #2858, SEP-2468, SEP-2352, SEP-837, SEP-2207). Authorization servers should return the RFC 9207 `iss` parameter and must advertise `authorization_response_iss_parameter_supported` when they do. MCP clients must apply RFC 9207 Section 2.4 before an authorization code request and reject an absent `iss` only when the authorization server advertises support. They must bind pre-registered and DCR credentials to their issuer and send `application_type` during legacy DCR. MCP servers should not advertise `offline_access` in `WWW-Authenticate` or `scopes_supported`.
+This revision deprecates Dynamic Client Registration (DCR) (PR #2858). Authorization servers should return the RFC 9207 `iss` parameter (SEP-2468) and must advertise `authorization_response_iss_parameter_supported` when they do. MCP clients must apply RFC 9207 Section 2.4 before they send an authorization code. That check rejects an absent `iss` only when the authorization server advertises support. MCP clients must bind pre-registered and DCR credentials to their issuer (SEP-2352) and send `application_type` during legacy DCR (SEP-837). MCP servers should not advertise `offline_access` in `WWW-Authenticate` or `scopes_supported` (SEP-2207).
 
 See [[risk:MCP07]], [Migration guidance](adoption/migration-guidance.md), [Security review skill](tools/security-review-skill.md).
 
@@ -52,7 +52,7 @@ See [[risk:MCP03]], [Development best practices](adoption/development-best-pract
 
 ### Errors and trace context
 
-This revision requires `resultType` on results, moves resource-not-found from `-32002` to `-32602`, and reserves `-32020` through `-32099` for MCP errors. It reserves the `_meta` keys `traceparent`, `tracestate`, and `baggage` for W3C Trace Context and Baggage formats when present (SEP-2322, SEP-2164, SEP-414).
+This revision requires `resultType` on results, moves resource-not-found from `-32002` to `-32602`, and reserves `-32020` through `-32099` for MCP errors. It reserves the `_meta` keys `traceparent`, `tracestate`, and `baggage` for W3C Trace Context and Baggage formats when present. References: SEP-2322, SEP-2164, SEP-414.
 
 See [[risk:MCP08]], [Development best practices](adoption/development-best-practices.md).
 
@@ -77,7 +77,7 @@ See [[risk:MCP05]], [[risk:MCP07]], [[risk:MCP10]], [Deployment architecture](ad
 ## Post-release updates and draft
 
 !!! spec "Not part of MCP specification 2026-07-28"
-    Updates merged after 2026-07-28 sit outside any dated core release (checked on 2026-11-26). Track them in the [draft changelog](https://modelcontextprotocol.io/specification/draft/changelog) and the [extensions overview](https://modelcontextprotocol.io/extensions/overview) ahead of 2027-03-30.
+    Updates merged after 2026-07-28 sit outside any dated core release (checked on 2026-11-26). Track them in the [draft changelog](https://modelcontextprotocol.io/specification/draft/changelog) and the [extensions overview](https://modelcontextprotocol.io/extensions/overview) ahead of the 2027-03-30 target.
 
 | Date | Change | Reference | Guide pages |
 |---|---|---|---|
@@ -91,26 +91,26 @@ As of 2026-11-26, Stable extensions are OAuth Client Credentials, Enterprise-Man
 
 ## MCP specification 2025-11-25
 
-See the [2025-11-25 changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog) for the full release:
+See the [2025-11-25 changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog) for the full release, published on 2025-11-25:
 
 - This revision recommended CIMD (SEP-991, PR #1296), added incremental scope consent through `WWW-Authenticate` challenges (SEP-835), and added OpenID Connect Discovery (PR #797). It aligned RFC 9728 Protected Resource Metadata (PRM) discovery (SEP-985) and required explicit PKCE `S256` and `code_challenge_methods_supported` checks. See [[risk:MCP07]].
 - Streamable HTTP MCP servers must return HTTP 403 Forbidden for invalid `Origin` headers (PR #1439). This revision also added SSE polling and resumption (SEP-1699), which 2026-07-28 removed. See [[risk:MCP07]] and [Deployment architecture](adoption/deployment-architecture.md).
 - This revision added URL-mode elicitation (SEP-1036), tool calling in sampling (SEP-1577), and experimental core tasks (SEP-1686, an MCP extension in 2026-07-28). It soft-deprecated two `includeContext` values. See [[risk:MCP01]], [[risk:MCP06]], and [Development best practices](adoption/development-best-practices.md).
 - JSON Schema 2020-12 became the default dialect (SEP-1613), and input validation errors became tool execution errors (SEP-1303). See [Development best practices](adoption/development-best-practices.md).
-- Security Best Practices added local server compromise and scope minimization guidance (SEP-1024). The release introduced OAuth Client Credentials (SEP-1046) and Enterprise-Managed Authorization (SEP-990). See [[risk:MCP02]] and [Enterprise patterns](adoption/enterprise-patterns.md).
+- Security Best Practices added local server compromise and scope minimization guidance (SEP-1024). The release announcement introduced OAuth Client Credentials (SEP-1046) and Enterprise-Managed Authorization (SEP-990). See [[risk:MCP02]] and [Enterprise patterns](adoption/enterprise-patterns.md).
 
 ## MCP specification 2025-06-18
 
-See the [2025-06-18 changelog](https://modelcontextprotocol.io/specification/2025-06-18/changelog) for the full release:
+See the [2025-06-18 changelog](https://modelcontextprotocol.io/specification/2025-06-18/changelog) for the full release, published on 2025-06-18:
 
 - MCP servers became OAuth 2.1 resource servers with RFC 9728 Protected Resource Metadata (PR #338). MCP clients had to implement RFC 8707 resource indicators (PR #734). See [[risk:MCP07]] and [[risk:MCP01]].
-- Security Best Practices banned token passthrough and documented confused deputy and session hijacking attacks. This revision required PKCE and required authorization servers to rotate refresh tokens for public clients. See [[risk:MCP01]] and [[risk:MCP07]].
+- A new Security Best Practices page banned token passthrough and documented confused deputy and session hijacking attacks. This revision required PKCE and required authorization servers to rotate refresh tokens for public clients. See [[risk:MCP01]] and [[risk:MCP07]].
 - This revision required the `MCP-Protocol-Version` HTTP header (PR #548) and removed JSON-RPC batching (PR #416). See [Deployment architecture](adoption/deployment-architecture.md).
 - This revision introduced elicitation (PR #382) and prohibited MCP servers from using it to request sensitive information. Since 2025-11-25, that rule applies to form mode, and secrets use URL mode. See [[risk:MCP01]] and [[risk:MCP06]].
 
 ## MCP specification 2025-03-26
 
-See the [2025-03-26 changelog](https://modelcontextprotocol.io/specification/2025-03-26/changelog) for the full release:
+See the [2025-03-26 changelog](https://modelcontextprotocol.io/specification/2025-03-26/changelog) for the full release, published on 2025-03-26:
 
 - HTTP-based MCP servers gained an OAuth 2.1 authorization framework (PR #133). See [[risk:MCP07]].
 - Streamable HTTP with `Mcp-Session-Id` replaced HTTP plus Server-Sent Events (PR #206). MCP servers kept the 2024-11-05 requirement to validate the `Origin` header against DNS rebinding. See [[risk:MCP07]], [Deployment architecture](adoption/deployment-architecture.md), and [Migration guidance](adoption/migration-guidance.md).
@@ -123,12 +123,12 @@ See the [2025-03-26 changelog](https://modelcontextprotocol.io/specification/202
 This revision aligns the guide with MCP specification 2026-07-28, the OWASP MCP Top 10, 2025 edition, and Azure services:
 
 - All 10 risk pages, all adoption pages, and the security review skill cover the 2026-07-28 changes above.
-- All 10 risk pages add upstream OWASP mitigations and checked Kusto queries, plus Bicep, API Management policy, Python, and Azure Policy samples.
+- All 10 risk pages add upstream OWASP mitigations and checked Kusto queries. They also add checked Bicep, API Management policy, Python, and Azure Policy samples where they apply.
 - [[risk:MCP03]] adds the 5 static tool-poisoning indicators and client-side tool risk gating. [[risk:MCP06]] notes its title history (`Intent Flow Subversion` and `Prompt Injection via Contextual Payloads`).
 - The new maintainer [OWASP framework crosswalk](mcp/crosswalk.md) maps MCP01 through MCP10 to OWASP Top 10 for LLM Applications 2025 and 2026. It also maps them to OWASP Top 10 for Agentic Applications 2026.
 - Coverage for MCP05 and MCP06 moved from Full to Partial, and MCP03 and MCP09 moved from New guidance to Partial.
 - [Development best practices](adoption/development-best-practices.md) and [Enterprise patterns](adoption/enterprise-patterns.md) split into subpages. [Adoption overview](adoption/index.md) joined the navigation, and the reference architecture diagram moved to the [OWASP MCP Top 10 hub](mcp/index.md).
-- Dated status badges from shared data files replaced static labels. New guidance covers Azure AI Gateway, Microsoft Entra Agent ID, Microsoft Foundry Toolboxes, Browser Automation, and Azure MCP Server 3.0.0 tool scoping. It also adds built-in Azure Policy definitions for Foundry MCP endpoints and Windows on-device MCP containment. Platform limits cover Azure API Management, Azure Functions, Azure Container Apps, and Azure App Service.
+- Dated status badges from shared data files replaced static labels. New guidance covers Azure AI Gateway, Microsoft Entra Agent ID, Microsoft Foundry Toolboxes and Browser Automation, and Azure MCP Server 3.0.0 tool scoping. It also covers built-in Azure Policy definitions for Foundry MCP endpoints and Windows on-device MCP containment. Platform limits cover Azure API Management, Azure Functions, Azure Container Apps, and Azure App Service.
 - The site adds [Start here](start/index.md), [Minimum safe baseline](start/baseline.md), [Glossary](glossary.md), [Azure services](mcp/azure-services.md), [MCP security incidents](mcp/incidents.md), [Extensions governance](adoption/extensions-governance.md), [Security review skill](tools/security-review-skill.md), and What's new.
 - Inline SVG attack and solution diagrams replace static images. [Workshop](workshop/index.md) adds camp-to-risk maps and the protocol version note for the Sherpa labs.
 
