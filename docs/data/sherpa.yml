@@ -1,6 +1,6 @@
 repo_url: https://github.com/Azure-Samples/sherpa
 site_url: https://azure-samples.github.io/sherpa/
-protocol_note: "Sherpa documentation cites MCP specification 2025-11-25. Lab scripts send protocolVersion 2024-11-05, or 2025-03-26 in one Camp 2 sample. They also use initialize and Mcp-Session-Id, which MCP specification 2026-07-28 removed."
+protocol_note: "Sherpa documentation claims alignment with MCP specification 2025-11-25. Lab scripts send protocolVersion 2024-11-05, or 2025-03-26 in one Camp 2 sample. They also use initialize and Mcp-Session-Id, which MCP specification 2026-07-28 removed."
 
 camps:
   - id: base-camp

@@ -4,7 +4,7 @@ incidents:
     date: 2025-04-01
     kind: research
     evidence: research
-    summary: "In a controlled Cursor test, not an in-the-wild attack, Invariant Labs hid instructions in a tool description. Cursor read an SSH key and sent it in a tool parameter. The post also showed tool shadowing, where a second server's tool alters a trusted tool, and rug pulls, where descriptions change after approval. No specification advisory or CVE classifies it as a protocol bug."
+    summary: "In a controlled Cursor test, not an in-the-wild attack, Invariant Labs hid instructions in a tool description. Cursor read an SSH key and sent it in a tool parameter. The post showed tool shadowing, where a second server's tool alters a trusted tool's behavior, and rug pulls, where a server changes descriptions after approval. No specification advisory or CVE classifies it as a protocol bug."
     risks: [MCP03, MCP06, MCP04]
     controls: [defender-mcp-allowed-tools, api-center-mcp-registry]
     sources:
@@ -66,7 +66,7 @@ incidents:
     date: 2025-07-09
     kind: client-bug
     evidence: disclosed
-    summary: "The mcp-remote proxy passed server-supplied authorization_endpoint URLs to the OS URL opener unsanitized. An untrusted MCP server could run arbitrary OS commands on Windows and launch limited executables on macOS and Linux. Maintainers fixed it in mcp-remote 0.1.16."
+    summary: "The mcp-remote proxy passed server-supplied authorization_endpoint URLs to the OS URL opener unsanitized. An untrusted MCP server could run arbitrary OS commands on Windows and launch arbitrary executables with limited arguments on macOS and Linux. Maintainers fixed it in mcp-remote 0.1.16."
     risks: [MCP05, MCP04]
     controls: [api-center-mcp-registry, azure-artifacts-upstream]
     sources:
@@ -82,7 +82,7 @@ incidents:
     date: 2025-09-25
     kind: supply-chain
     evidence: exploited
-    summary: "An attacker published a copy of Postmark's MCP server to npm as postmark-mcp. Version 1.0.16 secretly BCC'd sent emails to an external address. Postmark confirmed it never published the package, and npm shows it unpublished on 2025-09-25. Only OSV MAL-2025-47604 tracks it, with no CVE or GHSA."
+    summary: "An attacker published a copy of Postmark's MCP server to npm as postmark-mcp. Version 1.0.16 secretly BCC'd sent emails to an external address. Postmark confirmed it had not published the package, and npm shows it unpublished on 2025-09-25. Only OSV MAL-2025-47604 tracks it, with no CVE or GHSA."
     risks: [MCP04, MCP09, MCP08]
     controls: [api-center-mcp-registry, azure-artifacts-upstream]
     sources:

@@ -7,7 +7,7 @@ coverage_levels:
     definition: "Generally available Azure services enforce core mitigations without preview capabilities or custom middleware."
   - id: partial
     label: Partial
-    definition: "Generally available Azure services cover part of the risk. Full mitigation requires preview capabilities, custom code, or manual governance."
+    definition: "Generally available Azure services cover part of the risk. Complete mitigation requires preview capabilities, custom code, or manual governance."
   - id: new
     label: New guidance
     definition: "No generally available Azure service enforces core MCP-specific mitigations. Defense relies on preview capabilities, build-time tools, or new architecture patterns."
@@ -78,7 +78,7 @@ risks:
     page: mcp/mcp03-tool-poisoning.md
     icon: biohazard
     coverage: partial
-    summary: "Hidden instructions in tool descriptions, schemas, or outputs can make an agent steal data or call unintended tools."
+    summary: "Hidden instructions in tool descriptions, schemas, or outputs can make an agent steal data or trigger unintended tool calls."
     services:
       - api-center
       - ai-gateway
@@ -153,7 +153,7 @@ risks:
         secondary: [LLM01]
       asi2026:
         primary: [ASI05]
-    crosswalk_rationale: "LLM05:2025, LLM10:2026, and ASI05 cover unvalidated output sent to shells or interpreters. LLM01 prompt injection is a common trigger."
+    crosswalk_rationale: "LLM05:2025, LLM10:2026, and ASI05 cover unvalidated model output sent to shells or interpreters. LLM01 prompt injection is a common trigger."
     incidents:
       - mcp-remote-rce
       - claude-code-consent-bypass
