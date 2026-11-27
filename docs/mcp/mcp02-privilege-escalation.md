@@ -7,11 +7,11 @@ risk: MCP02
 ## Key takeaways
 
 - Define explicit delegated permission scopes in [[svc:entra-id]] for each MCP tool capability and avoid broad admin roles.
-- Give each autonomous agent an [[svc:entra-agent-id]] identity and govern groups with blueprints.
+- Give each autonomous agent a dedicated [[svc:entra-agent-id]] identity and govern agent groups with blueprints.
 - Enforce per-server tool allowlists and blocklists in [[svc:ai-gateway]], not server-wide [[svc:apim]] policies.
 - Limit [[svc:azure-mcp-server]] to minimum namespaces or tools, with read-only mode when tools need no writes.
-- Reject `Mcp-Method` or `Mcp-Name` mismatches against the body with HTTP 400 and `-32020`.
-- Make elevated roles eligible and time-bound with [[cap:entra-pim-azure-resources]]. Run scheduled [[cap:entra-access-reviews]].
+- In your MCP server, reject `Mcp-Method` or `Mcp-Name` mismatches against the body with HTTP 400 and `-32020`.
+- Make elevated roles eligible and time-bound with [[cap:entra-pim-azure-resources]]. Run periodic [[cap:entra-access-reviews]].
 
 ## Real-world scenario
 
@@ -27,9 +27,9 @@ risk: MCP02
 
 ## Understanding the risk
 
-Teams add permissions for new capabilities and rarely revoke them when capabilities change or retire. That drift creates scope creep. The MCP server accumulates more authority than it uses. In shared MCP servers, excess permissions let one compromised token, identity, or service account unlock unintended capabilities.
+Teams add permissions for new capabilities and rarely revoke them when capabilities change or retire. That drift creates scope creep. The MCP server accumulates more authority than it uses. Because MCP servers often serve many users, excess permissions let one compromised token, identity, or service account unlock unintended capabilities.
 
-Model Context Protocol (MCP) specification 2026-07-28 defines request metadata headers under Specification Enhancement Proposal (SEP) SEP-2243 for [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). MCP clients send `MCP-Protocol-Version` and `Mcp-Method` on every request. They send `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/get`, `tasks/update`, and `tasks/cancel` when the server enables the Tasks extension. Servers that process the body must reject header-body mismatches with HTTP 400 and JSON-RPC error `-32020` (`HeaderMismatchError`). Gateway checks without server-side body verification let callers spoof headers to bypass per-tool rules.
+Model Context Protocol (MCP) specification 2026-07-28 defines request metadata headers under Specification Enhancement Proposal (SEP) SEP-2243 for [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). MCP clients send `MCP-Protocol-Version` and `Mcp-Method` on every request. They send `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/get`, `tasks/update`, and `tasks/cancel` with the Tasks extension. Servers that process the body must reject header-body mismatches with HTTP 400 and JSON-RPC error `-32020` (`HeaderMismatchError`). Gateway checks without server-side body verification let callers spoof headers to bypass per-tool rules.
 
 Default-open hosts worsen scope creep. In Microsoft Foundry's MCP tool, an empty `allowed_tools` list (`[]`) permits every tool instead of zero.
 
@@ -37,13 +37,13 @@ Default-open hosts worsen scope creep. In Microsoft Foundry's MCP tool, an empty
 
 ## The Azure solution
 
-Control scope creep with explicit scopes, expiration, per-tool checks, and scheduled reviews.
+Control scope creep with explicit scopes, expiration, per-tool checks, and periodic reviews.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
 | Per-agent identities and blueprints | [[svc:entra-agent-id]] | [[status:entra-agent-id-platform]] | Identity |
 | Conditional Access for agent identities | [[svc:entra-agent-id]] | [[status:entra-ca-agent-identities]] | Identity |
-| Scheduled entitlement reviews | [[svc:entra-id]] | [[status:entra-access-reviews]] | Governance |
+| Periodic entitlement reviews | [[svc:entra-id]] | [[status:entra-access-reviews]] | Governance |
 | Per-server tool allowlists and blocklists | [[svc:ai-gateway]] | [[status:ai-gateway-tool-controls]] | Gateway |
 | Server-wide token and scope validation | [[svc:apim]] | [[status:apim-validate-entra-token]] | Gateway |
 | Per-tool header routing | [[svc:apim]] | [[status:apim-mcp-header-routing]] | Gateway |
@@ -57,7 +57,7 @@ Control scope creep with explicit scopes, expiration, per-tool checks, and sched
 
 Define explicit delegated permission scopes in Microsoft Entra ID per MCP tool, such as `mcp.repos.read` or `mcp.docs.update`. Avoid broad or catch-all roles and scopes that grant more access than required.
 
-Give each autonomous agent a dedicated [[svc:entra-agent-id]] identity instead of a shared service principal. A stolen token then affects only that agent. Agent identities are single-tenant service principals with an `agent` subtype. Group related agents under a blueprint so one Conditional Access policy covers all of them. Agent Conditional Access requires Microsoft 365 E7, or Microsoft Agent 365 plus Entra ID P1 or Microsoft 365 E3. Agent Conditional Access excludes delegated on-behalf-of user requests, which follow the signed-in user's policies.
+Give each autonomous agent a dedicated [[svc:entra-agent-id]] identity instead of a shared service principal. A stolen token then affects only that agent. Agent identities are single-tenant service principals with an `agent` subtype. Group related agents under an agent identity blueprint so one Conditional Access policy covers every identity created from it. Agent Conditional Access requires Microsoft 365 E7, or Microsoft Agent 365 plus Entra ID P1 or Microsoft 365 E3. Agent Conditional Access excludes delegated on-behalf-of user requests, which follow the signed-in user's policies.
 
 Make elevated built-in and custom Azure resource roles eligible and time-bound at resource scope with [[cap:entra-pim-azure-resources]]. Operators activate them just in time, so elevated access expires automatically. Isolate each MCP server in its own container with the Network security controls to block access to other workloads.
 
@@ -67,9 +67,9 @@ Use [[svc:ai-gateway]] for per-tool controls. It enforces per-server `allowList`
 
 !!! warning "API Management policies apply to all tools on an MCP server"
 
-    [[svc:apim]] policies apply server-wide to every tool, not individual tools. Microsoft Learn does not document [[cap:apim-mcp-header-routing]]. Do not branch API Management policies on `Mcp-Method` or `Mcp-Name`. Move high-privilege write tools to a separate MCP server with its own audience and scopes. Otherwise, enforce per-tool allowlists in [[svc:ai-gateway]] and your MCP server.
+    [[svc:apim]] policies apply server-wide to every tool, not individual tools. Microsoft Learn does not document [[cap:apim-mcp-header-routing]]. Do not rely on `Mcp-Method` or `Mcp-Name` policy branches for per-tool control. Move high-privilege write tools to a separate MCP server with its own audience and scopes. Otherwise, enforce per-tool allowlists in [[svc:ai-gateway]] and your MCP server.
 
-Intermediaries that enforce policy on mirrored MCP headers should check that `MCP-Protocol-Version` mandates header-body validation and reject non-compliant requests.
+Intermediaries that enforce policy on mirrored MCP headers should reject requests unless `MCP-Protocol-Version` names a revision that requires header-body validation.
 
 ### Server and host tool scoping
 
@@ -79,19 +79,19 @@ In the [[svc:foundry]] MCP tool, list approved tools in `allowed_tools` and set 
 
 ### Policy-as-code, change management, and access reviews
 
-Encode MCP roles, scopes, and allowlists as policy-as-code in Bicep, Terraform, or Open Policy Agent Rego. Enforce them in CI/CD pull requests with separation of duties and human approval for non-routine grants. Log every permission change in immutable, tamper-evident audit logs.
+Encode MCP role assignments, scope mappings, and allowlists as policy-as-code in Bicep, Terraform, or Open Policy Agent Rego. Enforce them in CI/CD pull requests with separation of duties and human approval for non-routine grants. Log every permission change in immutable, tamper-evident audit logs.
 
 !!! warning "Azure does not reduce permissions automatically"
 
-    Azure does not reduce permissions based on actual usage. Remove unused permissions with scheduled [[cap:entra-access-reviews]].
+    Azure does not reduce permissions based on actual usage. Remove unused permissions with periodic [[cap:entra-access-reviews]].
 
 ### Network security
 
-Place MCP servers and downstream data stores in a [[svc:virtual-network]] and expose backends through a [[svc:private-link]]. Callers then cannot bypass gateway token checks or tool allowlists. Separate read-only and write-capable MCP servers onto distinct endpoints or subnets to enforce scope boundaries.
+Place MCP servers and downstream data stores in a [[svc:virtual-network]] and expose backends through a [[svc:private-link]]. Callers then cannot bypass gateway token checks or tool allowlists. Separate read-only and write-capable MCP servers onto distinct endpoints or subnets to reinforce scope boundaries.
 
 Set the MCP server subnet network security group by gateway tier:
 
-- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection, and Premium v2 injects into a delegated subnet. Standard v2 and Premium v2 support outbound-only virtual network integration. With either option, allow inbound traffic only from that subnet. Without virtual network connectivity, allow the static public IP of the classic Developer, Basic, Standard, or Premium tier. Consumption and v2 tiers lack deterministic IPs, so allow only the Azure region's IP ranges.
+- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection, and Premium v2 injects into a delegated subnet. Standard v2 and Premium v2 support outbound-only virtual network integration. With either option, allow inbound traffic only from the API Management or integration subnet. Without virtual network connectivity, allow the static public IP of the classic Developer, Basic, Standard, or Premium tier. Consumption and v2 tiers lack deterministic IPs, so allow only the Azure region's IP ranges.
 - **Azure AI Gateway.** Azure AI Gateway is separate from API Management and documents no outbound IP or service tag. Allow inbound traffic only from the delegated subnet after you enable [[cap:ai-gateway-vnet-integration]].
 
 ## Implement
@@ -126,7 +126,7 @@ Enforce server-wide gateway token checks and restrict MCP server tools. Verify h
 
 === "Bash"
 
-    Pin Azure MCP Server to the stable 3.0.0 release and limit exposed namespaces or tools. Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
+    Pin Azure MCP Server to the stable 3.0.0 release and limit exposed namespaces or tools to the minimum. Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
 
     ```bash
     # Run only read-only storage tools (7 tools with --namespace storage alone)
@@ -336,12 +336,12 @@ When alerts show unexpected scope expansion or unauthorized tool calls, act in o
 
 1. Revoke refresh tokens or disable the affected user or Entra Agent ID identity in Entra ID.
 2. Add the abused tool to Azure AI Gateway `blockList`, which overrides `allowList`, or revoke the elevated grant or role.
-3. Check downstream repositories, build pipelines, and Azure resources from the exposure window with [[risk:MCP08]].
-4. Rotate reachable downstream credentials and run an Entra ID access review before you restore access.
+3. Check downstream repositories, build pipelines, and Azure resources accessed in the exposure window with [[risk:MCP08]].
+4. Rotate reachable downstream credentials and complete an Entra ID access review before you restore access.
 
 ## Review checklist
 
-Run these checks with the [MCP implementation security review](../tools/security-review-skill.md) skill before a release or permission change:
+Run these checks alongside the [MCP implementation security review](../tools/security-review-skill.md) skill before a release or permission change:
 
 - [ ] Verify the MCP server authenticates and authorizes every request, validates its unique `aud` claim, and blocks token passthrough (`MCP-01`).
 - [ ] Confirm least-privilege delegated scopes and App Roles, with no wildcard or broad admin scopes unless documented and approved (skill `MCP02:2025` test).
@@ -350,7 +350,7 @@ Run these checks with the [MCP implementation security review](../tools/security
 - [ ] Confirm Azure AI Gateway or MCP server code enforces per-tool allowlists, not server-wide API Management policies or an empty Foundry `allowed_tools` list.
 - [ ] Verify 2026-07-28 Streamable HTTP servers validate `MCP-Protocol-Version`, `Mcp-Method`, applicable `Mcp-Name`, and `Mcp-Param-*` headers against the body and reject mismatches with HTTP 400 and `-32020` (`MCP-06`).
 - [ ] Confirm Azure MCP Server pins stable version 3.0 or later, scopes tools with `--namespace`, `--tool`, or `--read-only`, and omits all `--dangerously-disable-*` flags.
-- [ ] Confirm teams store permissions as policy-as-code with pull request review, time-bound elevated roles, and scheduled Entra ID access reviews.
+- [ ] Confirm time-bound elevated roles, periodic Entra ID access reviews, and policy-as-code permissions with pull request review.
 
 ## Try it hands-on
 

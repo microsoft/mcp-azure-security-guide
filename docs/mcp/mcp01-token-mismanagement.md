@@ -7,8 +7,8 @@ risk: MCP01
 ## Key takeaways
 
 - Use [[svc:managed-identities]] for Azure-to-Azure access instead of static credentials.
-- Store third-party secrets in [[svc:key-vault]] with Azure RBAC, runtime lookup, and scheduled rotation.
-- Validate token audiences and block passthrough. Acquire downstream tokens with [[cap:entra-obo]].
+- Store unavoidable third-party secrets in [[svc:key-vault]] with Azure RBAC, runtime lookup, scheduled rotation, and audit logging.
+- Accept only tokens issued for your MCP server and block token passthrough. Acquire separate downstream tokens with [[cap:entra-obo]].
 - Collect secrets with URL-mode elicitation, never form mode.
 - Strip secrets from model context, logs, and handles. Set short expirations in [[svc:managed-redis]].
 - Restrict Key Vault to a [[svc:virtual-network]] with a [[svc:private-link]].
@@ -29,9 +29,9 @@ risk: MCP01
 
 ## Understanding the risk
 
-MCP servers require credentials to access databases, APIs, and downstream services. Because one MCP server connects to many tools with broad privileges, one exposed credential can compromise several backends.
+MCP servers require credentials to access databases, APIs, and downstream services. Because one MCP server often connects to many tools with broad privileges, one exposed credential can compromise several backends.
 
-Tool arguments, tool outputs, or opaque state handles can leak secrets into model context, conversation history, telemetry logs, or retrieval stores. Attackers or other users can extract this contextual secret leakage with a crafted prompt.
+Tool arguments, tool outputs, or opaque state handles can leak secrets into model context, conversation history, telemetry logs, or retrieval stores. That failure, called contextual secret leakage, lets attackers or other users extract those secrets with a crafted prompt.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -69,17 +69,17 @@ See [Implement on MCP02](mcp02-privilege-escalation.md#implement) for an Azure A
 
 **Prefer identity over secrets.** Assign [[cap:managed-identities-uami]] to every Azure-hosted MCP server. It reaches databases, storage, and Azure Key Vault without passwords, keys, or connection strings.
 
-**Centralize static secrets.** Store unavoidable third-party credentials with [[cap:key-vault-rbac]]. Fetch secrets at runtime, never at build time. Schedule rotation, and enable purge protection and Key Vault access logging. Back sensitive keys with hardware security modules where compliance requires them. Run periodic audits of configurations, endpoints, and stored contexts under a credential lifecycle policy.
+**Centralize static secrets.** Store unavoidable third-party credentials with [[cap:key-vault-rbac]]. Fetch secrets at runtime, never at build time. Schedule rotation, and enable purge protection and Key Vault access logging. Back sensitive keys with hardware security modules where compliance requires them. Maintain a credential lifecycle policy, and audit configurations, endpoints, and stored contexts periodically.
 
-**Scope tokens narrowly.** Request tokens for your MCP server audience with only the scopes each tool needs. Never share tokens across workloads or agents. Microsoft Entra ID access tokens last 60 to 90 minutes by default.
+**Use narrowly scoped, short-lived tokens.** Request each token for your MCP server audience with only the scopes its tool needs. Never share tokens across workloads or agents. Microsoft Entra ID access tokens last 60 to 90 minutes by default.
 
-**Exchange tokens with On-Behalf-Of.** Never pass inbound tokens upstream. Validate `aud`, then acquire a separate scoped downstream token with [[cap:entra-obo]]. Relay Conditional Access claims challenges (`401` with `WWW-Authenticate`) to the caller.
+**Exchange tokens with On-Behalf-Of.** Never pass inbound tokens upstream. Validate that `aud` matches your MCP server. Acquire a separate, narrowly scoped downstream token with [[cap:entra-obo]]. Relay Conditional Access claims challenges (`401` with `WWW-Authenticate`) to the caller.
 
 Microsoft Learn does not document [[cap:entra-rfc8693-token-exchange]]. Use the [Microsoft Entra ID On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
 
 **Isolate context and state.** Run credential work in ephemeral execution contexts. Strip tokens and keys from tool outputs and telemetry before they reach logs or the model. Under the [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), never treat a state handle as authentication. Store state in [[svc:managed-redis]] under `{tenantId}:{userId}:{handleId}` with a short time-to-live, such as 15 minutes. For user-supplied credentials, use URL-mode elicitation and verify the authenticated user who opens the link.
 
-**Use response inspection as a safety net.** Flag indirect prompt injection in retrieved content with [[cap:prompt-shields-documents]]. Apply [[cap:apim-mcp-content-safety]] at the gateway. Treat inspection and redaction as secondary safety nets, not primary controls.
+**Use response inspection as a safety net.** Enable [[cap:prompt-shields-documents]] to flag indirect prompt injection in retrieved content. Apply [[cap:apim-mcp-content-safety]] at the gateway. Treat inspection and redaction as secondary safety nets, not primary controls.
 
 <!-- guide:diagram mcp01-solution -->
 
@@ -225,25 +225,25 @@ AppTraces
 
 If you suspect a credential or token leak, act in order:
 
-1. Revoke and rotate the Key Vault secret, or invalidate Entra ID access and refresh tokens.
+1. Revoke and rotate the exposed Key Vault secret, or invalidate the compromised token and refresh tokens in Entra ID.
 2. Delete affected Managed Redis state and purge conversation history or retrieval entries with the value.
 3. Check Key Vault `AuditEvent` and Entra ID sign-in logs for the exposure window to list accessed APIs or records.
 4. Switch to a user-assigned managed identity or runtime Key Vault lookup before you restore traffic.
 
 ## Review checklist
 
-Run these checks with the [MCP implementation security review](../tools/security-review-skill.md) skill:
+Run these checks alongside the [MCP implementation security review](../tools/security-review-skill.md) skill:
 
 - [ ] Confirm source control, configuration files, and build-time environment variables hold no passwords, API keys, tokens, or connection strings (skill `MCP01:2025` test).
-- [ ] Verify a dedicated application identity, per-request `aud` validation, and zero `Authorization` passthrough (`MCP-01`).
-- [ ] Confirm short-lived tokens, narrow MCP server scopes, and bound user or agent identities (skill `MCP01:2025` test).
+- [ ] Verify a dedicated application identity, per-request `aud` validation against your MCP server, and zero `Authorization` passthrough (`MCP-01`).
+- [ ] Confirm short-lived tokens narrowly scoped to the MCP server, each bound to one user or agent identity (skill `MCP01:2025` test).
 - [ ] Verify delegated calls acquire separate downstream tokens with Entra ID On-Behalf-Of, not passthrough (`MCP-01`).
 - [ ] Confirm every opaque state handle uses a CSPRNG, binds to `{tenantId}:{userId}:{handleId}`, and never substitutes for authentication (`MCP-02`).
 - [ ] Verify no `x-mcp-header` mirrors passwords, API keys, tokens, or personal data into HTTP headers (`MCP-06`).
 - [ ] Confirm no `ElicitRequest` collects passwords, API keys, access tokens, or payment credentials in form mode (`MCP-09`).
 - [ ] Verify URL-mode elicitation authenticates the user and protects `requestState` with HMAC or AEAD (`MCP-09`).
 - [ ] Verify the MCP server redacts secrets from tool outputs, errors, and telemetry before they reach logs or the model.
-- [ ] Confirm Key Vault enforces Azure RBAC, purge protection, disabled public access, and a rotation owner and schedule per secret.
+- [ ] Confirm Key Vault enforces Azure RBAC, purge protection, and disabled public network access. Confirm each stored credential has a rotation owner and schedule.
 
 ## Try it hands-on
 
