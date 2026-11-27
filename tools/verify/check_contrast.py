@@ -110,7 +110,8 @@ BADGE_BACKGROUNDS = {
     "attack scenario": ATTACK_BG,
 }
 
-SCHEMES = {"light": '[data-md-color-scheme="default"]', "dark": '[data-md-color-scheme="slate"]'}
+# shadcn keys the dark scheme on a dark class on <html>; the light values sit on :root.
+SCHEMES = {"light": ":root", "dark": ".dark"}
 
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}")

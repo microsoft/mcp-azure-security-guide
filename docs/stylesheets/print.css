@@ -9,7 +9,7 @@
   }
 
   :root,
-  [data-md-color-scheme] {
+  .dark {
     color-scheme: light;
     --guide-bg: #ffffff;
     --guide-fg: #000000;
@@ -24,17 +24,13 @@
     background: #ffffff !important;
   }
 
-  .md-header,
-  .md-tabs,
-  .md-banner,
-  .md-sidebar,
-  .md-footer,
-  .md-top,
-  .md-dialog,
-  .md-search,
-  .md-content__button,
-  .md-clipboard,
-  .md-code__nav,
+  .g-header,
+  .g-announce,
+  [data-slot="sidebar"],
+  .g-footer,
+  #bottom-navigation,
+  #page-header,
+  .codehilite > button,
   #cookie-banner,
   .g-copy-page,
   .g-copy-page__status,
@@ -43,49 +39,48 @@
   .g-journey,
   .g-diagram__open,
   .g-banner__icon,
-  .md-typeset .headerlink,
-  .md-typeset .g-next > p:last-child,
-  .md-typeset .md-button {
+  .typography .headerlink,
+  .typography .g-next > p:last-child,
+  .typography .button {
     display: none !important;
   }
 
-  .md-main__inner,
-  .md-content__inner {
+  article {
     margin: 0 !important;
     padding: 0 !important;
   }
 
-  .md-content {
+  article {
     max-width: none;
   }
 
-  .md-typeset {
+  .typography {
     color: #000000;
     font-size: 10.5pt;
     line-height: 1.5;
   }
 
-  .md-typeset > :is(p, ul, ol, dl, blockquote, h2, h3, h4, .admonition, details, .tabbed-set) {
+  .typography > :is(p, ul, ol, dl, blockquote, h2, h3, h4, .admonition, details, .tabbed-set) {
     max-width: none !important;
   }
 
-  .md-typeset :is(h2, h3, h4) {
+  .typography :is(h2, h3, h4) {
     break-after: avoid;
     page-break-after: avoid;
   }
 
-  .md-typeset h2 {
-    margin-top: 1.6rem;
-    padding-top: 0.6rem;
+  .typography h2 {
+    margin-top: 2rem;
+    padding-top: 0.75rem;
     border-top: 1pt solid #000000;
   }
 
-  .md-typeset a {
+  .typography a {
     color: #000000;
     text-decoration: underline;
   }
 
-  .md-typeset a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service)::after {
+  .typography a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service)::after {
     content: " (" attr(href) ")";
     display: inline;
     width: auto;
@@ -102,47 +97,47 @@
   }
 
   /* The banner prints as a plain title block. */
-  .md-typeset .g-banner,
-  .md-typeset .g-hero {
+  .typography .g-banner,
+  .typography .g-hero {
     display: block;
-    margin: 0 0 1.2rem;
-    padding: 0 0 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0 0 0.75rem;
     color: #000000;
     border-bottom: 2pt solid #000000;
     border-radius: 0;
     background: none;
   }
 
-  .md-typeset :is(.g-banner, .g-hero)::before,
-  .md-typeset :is(.g-banner, .g-hero)::after {
+  .typography :is(.g-banner, .g-hero)::before,
+  .typography :is(.g-banner, .g-hero)::after {
     display: none;
   }
 
-  .md-typeset .g-banner__eyebrow {
+  .typography .g-banner__eyebrow {
     display: block;
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.375rem;
     padding: 0;
     color: #3f3f46;
     border: 0;
   }
 
-  .md-typeset :is(.g-banner > h1, .g-hero__title),
-  .md-typeset :is(.g-banner__summary, .g-hero__promise),
-  .md-typeset ul.g-banner__meta {
+  .typography :is(.g-banner > h1, .g-hero__title),
+  .typography :is(.g-banner__summary, .g-hero__promise),
+  .typography ul.g-banner__meta {
     color: #000000;
   }
 
-  .md-typeset .g-banner__meta {
+  .typography .g-banner__meta {
     border-top: 0;
   }
 
-  .md-typeset .g-banner .g-chip {
+  .typography .g-banner .g-chip {
     color: #000000;
     border-color: #52525b;
     background: none;
   }
 
-  .md-typeset .g-banner .g-badge {
+  .typography .g-banner .g-badge {
     --g-badge-on-dark: currentColor;
     color: var(--g-badge);
     border-color: var(--g-badge);
@@ -150,11 +145,11 @@
   }
 
   /* A capability's caveat prints inline after its badge instead of behind the info button. */
-  .md-typeset .g-cap__info {
+  .typography .g-cap__info {
     display: none !important;
   }
 
-  .md-typeset .g-cap__note[popover] {
+  .typography .g-cap__note[popover] {
     position: static;
     display: inline !important;
     inset: auto;
@@ -170,104 +165,104 @@
     box-shadow: none;
   }
 
-  .md-typeset .g-cap__note[popover]::before {
+  .typography .g-cap__note[popover]::before {
     content: " (";
   }
 
-  .md-typeset .g-cap__note[popover]::after {
+  .typography .g-cap__note[popover]::after {
     content: ")";
   }
 
   /* Cards, chips, and badges keep their borders; large tints drop to save ink. */
-  .md-typeset :is(.admonition, details, .g-diagram, .g-incident, .g-handson, .g-risk-card, .g-path-card, figure, img, tr, .highlight) {
+  .typography :is(.admonition, details, .g-diagram, .g-incident, .g-handson, .g-risk-card, .g-path-card, figure, img, tr, .codehilite) {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   /* On paper a camp in the hands-on card flows as text again, so its printed address follows its name. */
-  .md-typeset .g-handson .g-chip {
+  .typography .g-handson .g-chip {
     display: inline;
   }
 
-  .md-typeset .g-handson .g-chip--camp::before {
+  .typography .g-handson .g-chip--camp::before {
     margin-right: 0.4em;
   }
 
-  .md-typeset :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
+  .typography :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
     border: 1pt solid #8b8b94;
     background: #ffffff;
     box-shadow: none;
   }
 
-  .md-typeset :is(.admonition, details) > :is(.admonition-title, summary) {
+  .typography :is(.admonition, details) > :is(.admonition-title, summary) {
     background: none;
     box-shadow: none;
   }
 
-  .md-typeset :is(.admonition, details) > :is(.admonition-title, summary)::before,
-  .md-typeset :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-indicator::before) {
+  .typography :is(.admonition, details) > :is(.admonition-title, summary)::before,
+  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-indicator::before) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  .md-typeset details > summary::after,
-  .md-typeset details.g-diagram__desc > summary::before {
+  .typography details > summary::after,
+  .typography details.g-diagram__desc > summary::before {
     display: none;
   }
 
-  .md-typeset details::details-content {
+  .typography details::details-content {
     content-visibility: visible;
   }
 
   /* Empty boxes a reviewer can tick with a pen. */
-  .md-typeset .task-list-control .task-list-indicator::before {
+  .typography .task-list-control .task-list-indicator::before {
     border: 1.2pt solid #000000;
     background: #ffffff;
   }
 
-  .md-typeset .task-list-item {
+  .typography .task-list-item {
     break-inside: avoid;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.375rem;
   }
 
   /* Tables and code fit the page instead of scrolling. */
   .g-table-wrap,
-  .md-typeset__scrollwrap {
+  .table-wrapper {
     overflow: visible !important;
   }
 
-  .md-typeset :is(.g-table, table:not([class])) {
+  .typography :is(.g-table, table:not([class])) {
     min-width: 0 !important;
     font-size: 9pt;
   }
 
-  .md-typeset thead {
+  .typography thead {
     display: table-header-group;
   }
 
-  .md-typeset pre > code {
+  .typography pre > code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     background: #ffffff;
   }
 
-  .md-typeset .highlight {
+  .typography .codehilite {
     box-shadow: inset 0 0 0 1pt #b4b4bc;
   }
 
-  /* Material prints every tab, each label before its block; the label reads as a small heading. */
-  .md-typeset .tabbed-labels > label {
-    padding: 0.6rem 0 0.2rem;
+  /* Every tab prints, each label before its block (shell.css); the label reads as a small heading. */
+  .typography .tabbed-set > label {
+    padding: 0.75rem 0 0.25rem;
     color: #000000;
     font-weight: 700;
   }
 
   /* Paper has room for the wide diagram layout. */
-  .md-typeset .g-diagram__art--wide {
+  .typography .g-diagram__art--wide {
     display: block !important;
   }
 
-  .md-typeset .g-diagram__art--narrow {
+  .typography .g-diagram__art--narrow {
     display: none !important;
   }
 }

@@ -114,7 +114,7 @@ A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at m
 
 Edge labels sit on the longest straight segment, clear of arrowheads and bends. When space is tight, the engine widens surrounding gaps and recalculates. If a label or step number still does not fit after 16 passes, the build fails and names the edge.
 
-Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px` zone tabs. A five-column wide grid with labeled edges grows past `900` units and triggers the `42rem` container breakpoint earlier. Keep wide grids with labeled edges to four columns or split them across two rows.
+Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px` zone tabs. A five-column wide grid with labeled edges grows past `900` units and triggers the `52.5rem` container breakpoint earlier. Keep wide grids with labeled edges to four columns or split them across two rows.
 
 ## How the hook uses the output
 
@@ -123,14 +123,14 @@ Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px`
 `docs/stylesheets/guide.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
 
 ```css
-.md-typeset .g-diagram__art--narrow { display: none; }
-@container g-figure (max-width: 35rem) {
-  .md-typeset .g-diagram__art--wide { display: none; }
-  .md-typeset .g-diagram__art--narrow { display: block; }
+.typography .g-diagram__art--narrow { display: none; }
+@container g-figure (max-width: 43.75rem) {
+  .typography .g-diagram__art--wide { display: none; }
+  .typography .g-diagram__art--narrow { display: block; }
 }
-@container g-figure (max-width: 42rem) {
-  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) { display: none; }
-  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow { display: block; }
+@container g-figure (max-width: 52.5rem) {
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) { display: none; }
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow { display: block; }
 }
 ```
 

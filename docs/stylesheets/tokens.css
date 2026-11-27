@@ -25,33 +25,31 @@
   src: url("../assets/fonts/GeistMono-Variable.woff2") format("woff2");
 }
 
-/* Scheme-independent tokens. Material sets the root font size to 20px (125%), so 1rem = 20px here. */
+/* Scheme-independent tokens. shadcn keeps the browser's 16px root font size, so 1rem = 16px here. */
 :root {
-  --md-text-font: "Geist";
-  --md-code-font: "Geist Mono";
   --g-font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --g-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Type scale, with px at the 20px root. */
-  --g-text-xs: 0.6rem;     /* 12: badge labels, dates */
-  --g-text-sm: 0.7rem;     /* 14: chips, captions, navigation, eyebrows */
-  --g-text-base: 0.8rem;   /* 16: body */
-  --g-text-lg: 0.9rem;     /* 18: banner summary, hero promise */
-  --g-text-xl: 1rem;       /* 20: h3, card titles */
-  --g-text-2xl: 1.2rem;    /* 24: h2 */
-  --g-text-3xl: 1.6rem;    /* 32: banner title */
-  --g-text-4xl: 2.1rem;    /* 42: hero title */
+  /* Type scale, with px at the 16px root. */
+  --g-text-xs: 0.75rem;    /* 12: badge labels, dates */
+  --g-text-sm: 0.875rem;   /* 14: chips, captions, navigation, eyebrows */
+  --g-text-base: 1rem;     /* 16: body */
+  --g-text-lg: 1.125rem;   /* 18: banner summary, hero promise */
+  --g-text-xl: 1.25rem;    /* 20: h3, card titles */
+  --g-text-2xl: 1.5rem;    /* 24: h2 */
+  --g-text-3xl: 2rem;      /* 32: banner title */
+  --g-text-4xl: 2.625rem;  /* 42: hero title */
   --g-leading: 1.65;
   --g-leading-tight: 1.2;
   --g-tracking-tight: -0.015em;
   --g-tracking-caps: 0.08em;
 
-  --g-radius-sm: 0.3rem;   /* 6 */
-  --g-radius: 0.4rem;      /* 8 */
-  --g-radius-lg: 0.6rem;   /* 12 */
+  --g-radius-sm: 0.375rem;  /* 6 */
+  --g-radius: 0.5rem;       /* 8 */
+  --g-radius-lg: 0.75rem;   /* 12 */
   --g-radius-pill: 999px;
   --g-focus-width: 2px;
-  --g-measure: 34rem;      /* 680px of prose, applied only when the column is wider */
+  --g-measure: 42.5rem;  /* 680px of prose, applied only when the column is wider */
 
   --guide-banner-from: #0f1b3d;
   --guide-banner-to: #3949ab;
@@ -60,8 +58,7 @@
 }
 
 /* Light scheme. */
-:root,
-[data-md-color-scheme="default"] {
+:root {
   color-scheme: light;
   --guide-bg: #ffffff;
   --guide-fg: #18181b;
@@ -112,7 +109,7 @@
 
 /* Dark scheme, on screen only: paper always gets the light values. */
 @media screen {
-  [data-md-color-scheme="slate"] {
+  .dark {
     color-scheme: dark;
     --guide-bg: #0c0c10;
     --guide-fg: #e8e8ec;
@@ -161,72 +158,8 @@
   }
 }
 
-/* Material's variables, mapped onto the guide tokens in both schemes (primary and accent are custom). */
 :root,
-[data-md-color-scheme="default"],
-[data-md-color-scheme="slate"] {
-  --md-default-fg-color: var(--guide-fg);
-  --md-default-fg-color--light: var(--guide-muted);
-  --md-default-fg-color--lighter: color-mix(in srgb, var(--guide-muted) 70%, var(--guide-bg));
-  --md-default-fg-color--lightest: var(--guide-border);
-  --md-default-bg-color: var(--guide-bg);
-  --md-default-bg-color--light: color-mix(in srgb, var(--guide-bg) 70%, transparent);
-  --md-default-bg-color--lighter: color-mix(in srgb, var(--guide-bg) 30%, transparent);
-  --md-default-bg-color--lightest: color-mix(in srgb, var(--guide-bg) 12%, transparent);
-
-  --md-primary-fg-color: var(--guide-accent);
-  --md-primary-fg-color--light: color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg));
-  --md-primary-fg-color--dark: var(--guide-accent-strong);
-  --md-primary-bg-color: var(--guide-accent-fg);
-  --md-primary-bg-color--light: color-mix(in srgb, var(--guide-accent-fg) 75%, transparent);
-  --md-accent-fg-color: var(--guide-accent-strong);
-  --md-accent-fg-color--transparent: color-mix(in srgb, var(--guide-accent) 12%, transparent);
-  --md-accent-bg-color: var(--guide-accent-fg);
-  --md-accent-bg-color--light: color-mix(in srgb, var(--guide-accent-fg) 75%, transparent);
-
-  --md-typeset-color: var(--guide-fg);
-  --md-typeset-a-color: var(--guide-accent);
-  --md-typeset-mark-color: color-mix(in srgb, #facc15 45%, transparent);
-  --md-typeset-table-color: var(--guide-border);
-  --md-typeset-table-color--light: var(--guide-surface-2);
-  --md-typeset-kbd-color: var(--guide-surface);
-  --md-typeset-kbd-accent-color: var(--guide-border);
-  --md-typeset-kbd-border-color: var(--guide-border-strong);
-
-  --md-code-fg-color: var(--guide-fg);
-  --md-code-bg-color: var(--g-code-bg);
-  --md-code-bg-color--light: color-mix(in srgb, var(--g-code-bg) 90%, transparent);
-  --md-code-bg-color--lighter: color-mix(in srgb, var(--g-code-bg) 54%, transparent);
-  --md-code-hl-color: var(--guide-accent);
-  --md-code-hl-color--light: color-mix(in srgb, var(--guide-accent) 12%, transparent);
-  --md-code-hl-number-color: var(--g-code-number);
-  --md-code-hl-special-color: var(--g-code-special);
-  --md-code-hl-function-color: var(--g-code-function);
-  --md-code-hl-constant-color: var(--g-code-number);
-  --md-code-hl-keyword-color: var(--g-code-keyword);
-  --md-code-hl-string-color: var(--g-code-string);
-  --md-code-hl-name-color: var(--guide-fg);
-  --md-code-hl-operator-color: var(--guide-muted);
-  --md-code-hl-punctuation-color: var(--guide-muted);
-  --md-code-hl-comment-color: var(--guide-muted);
-  --md-code-hl-generic-color: var(--guide-muted);
-  --md-code-hl-variable-color: var(--guide-fg);
-
-  --md-admonition-fg-color: var(--guide-fg);
-  --md-admonition-bg-color: var(--guide-bg);
-  --md-warning-fg-color: var(--guide-fg);
-  --md-warning-bg-color: color-mix(in srgb, var(--g-adm-warning) 14%, var(--guide-bg));
-
-  --md-footer-fg-color: var(--guide-fg);
-  --md-footer-fg-color--light: var(--guide-muted);
-  --md-footer-fg-color--lighter: var(--guide-muted);
-  --md-footer-bg-color: var(--guide-bg);
-  --md-footer-bg-color--dark: var(--guide-bg);
-
-  --md-shadow-z1: var(--g-shadow-sm);
-  --md-shadow-z2: var(--g-shadow-md);
-  --md-shadow-z3: var(--g-shadow-md);
-
+.dark {
   /* Diagram variables (tools/diagrams/README.md), set from the tokens so inline SVGs follow the scheme. */
   --dg-font: var(--g-font-sans);
   --dg-fg: var(--guide-fg);
@@ -246,7 +179,7 @@
 
 /* A dark-scheme risk color is too light under a white step numeral, so step circles use a deeper red. */
 @media screen {
-  [data-md-color-scheme="slate"] {
+  .dark {
     --dg-risk-strong: #da3633;
   }
 }
