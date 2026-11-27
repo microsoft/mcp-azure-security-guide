@@ -27,7 +27,105 @@ TEXT_SIZES = """drawing => [...drawing.querySelectorAll("text, tspan")].map((tex
 # The computed styles that set one tab apart from another for a sighted reader.
 LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine", "boxShadow"]
   .map((name) => getComputedStyle(link)[name])"""
+# A page whose table of contents lists sections (h2) and their subsections (h3).
+TOC_PAGE = sitefacts.page_path("mcp/azure-services.md")
+# Resolves once the page and every box around the element have stopped scrolling and every transition under the
+# element has run.
+SETTLED = """async (element) => {
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+  const boxes = [];
+  for (let box = element; box; box = box.parentElement) boxes.push(box);
+  const where = () => [scrollY, ...boxes.map((box) => box.scrollTop)].join();
+  for (let last = "", still = 0; still < 3; ) {
+    const now = where();
+    still = now === last ? still + 1 : 0;
+    last = now;
+    await frame();
+  }
+  await Promise.all(element.getAnimations({subtree: true}).map((animation) => animation.finished));
+}"""
+# Each table of contents entry: the level of the heading it links, the left edge of its text, and its color.
+TOC_ENTRIES = """toc => [...toc.querySelectorAll("a[href^='#']")].map((link) => {
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  return {
+    name: link.textContent.trim(),
+    level: document.getElementById(decodeURIComponent(link.hash.slice(1)))?.tagName,
+    left: Math.round(text.getBoundingClientRect().left),
+    color: getComputedStyle(link).color,
+  };
+})"""
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
+# Widths where the header shows the Menu button: a phone, and a tablet, where the specification bar is wider.
+MENU_WIDTHS = [390, 768]
+# Pages whose sidebar runs past the bottom of a 1280x800 screen: one at rest, and one that the theme scrolls to the
+# page's link.
+LONG_SIDEBAR_PAGES = [sitefacts.page_path("mcp/index.md"), sitefacts.risk_page("MCP05")]
+# Two sections' index pages, a page in a section, one in a nested section, and a section's only page.
+SIDEBAR_PAGES = [
+    sitefacts.page_path("mcp/index.md"),
+    sitefacts.page_path("start/index.md"),
+    START,
+    sitefacts.page_path("adoption/build/testing.md"),
+    sitefacts.page_path("workshop/index.md"),
+]
+# Each sidebar link: the page it opens, and whether it is drawn on a fill.
+SIDEBAR_FILLS = """nav => [...nav.querySelectorAll("a[href]")].map((link) => {
+  const fill = getComputedStyle(link).backgroundColor;
+  return {href: link.href, filled: !["transparent", "rgba(0, 0, 0, 0)"].includes(fill)};
+})"""
+# The links under the page to the previous and the next page, which name the page they open.
+PREVIOUS_PAGE = re.compile(r"^Previous: ")
+NEXT_PAGE = re.compile(r"^Next: ")
+# What a reader meets in the page column before the page's title: each control, by its text or else its label, and
+# each date.
+BEFORE_TITLE = """article => {
+  const title = article.querySelector("h1");
+  const before = (element) =>
+    element.checkVisibility() && title.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING;
+  return {
+    controls: [...article.querySelectorAll("a[href], button")].filter(before)
+      .map((control) => control.innerText.trim() || control.getAttribute("aria-label") || control.title),
+    dates: [...article.querySelectorAll("time")].filter(before).map((time) => time.parentElement.innerText.trim()),
+  };
+}"""
+# Widths from a phone to a desktop, on both sides of each width where the specification bar leaves out items.
+SPEC_BAR_WIDTHS = [375, 390, 480, 540, 600, 640, 700, 768, 820, 864, 960, 1024, 1280]
+# The top of each line of text in the element.
+TEXT_LINES = """element => {
+  const tops = [];
+  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const box of range.getClientRects()) {
+      if (box.width && !tops.some((top) => Math.abs(top - box.top) < box.height / 2)) tops.push(Math.round(box.top));
+    }
+  }
+  return tops.sort((a, b) => a - b);
+}"""
+# The left and right edges of the page column: the article's content box.
+COLUMN_EDGES = """article => {
+  const box = article.getBoundingClientRect();
+  const style = getComputedStyle(article);
+  return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
+}"""
+# Each link that the sidebar shows whole, and that something else covers at a point a reader might click.
+COVERED_LINKS = """nav => [...nav.querySelectorAll("a[href]")].flatMap((link) => {
+  const box = link.getBoundingClientRect();
+  for (let parent = link.parentElement; parent; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    const edge = parent.getBoundingClientRect();
+    if (box.top < edge.top || box.bottom > edge.bottom || box.left < edge.left || box.right > edge.right) return [];
+  }
+  if (!box.height) return [];
+  const x = box.left + box.width / 2;
+  const hits = [0.25, 0.5, 0.75].map((share) => document.elementFromPoint(x, box.top + box.height * share));
+  const cover = hits.find((hit) => !link.contains(hit));
+  const tag = cover && cover.outerHTML.slice(0, cover.outerHTML.indexOf(">") + 1);
+  return cover ? [`${link.textContent.trim()} under ${tag}`] : [];
+})"""
 
 
 def click_failure_reason(error: Error) -> str:
@@ -142,3 +240,120 @@ def test_nav_page_is_two_taps_away_on_a_phone(open_tab, base_url, target):
         page.wait_for_url(base_url + target.removeprefix("/"), timeout=5000)
         return
     pytest.fail(f"no link to {target} can be tapped after one tap on the menu: {'; '.join(reasons)}")
+
+
+def test_table_of_contents_mutes_all_but_the_open_section_and_indents_subsections(open_tab):
+    page = open_tab(TOC_PAGE, width=1280, height=800).page
+    toc = page.get_by_role("navigation", name="Table of contents")
+    subsection = next(entry for entry in toc.evaluate(TOC_ENTRIES) if entry["level"] == "H3")
+
+    toc.get_by_role("link", name=subsection["name"], exact=True).click()
+    page.mouse.move(0, 0)
+    toc.evaluate(SETTLED)
+
+    entries = toc.evaluate(TOC_ENTRIES)
+    text = page.evaluate("getComputedStyle(document.body).color")
+    bright = [entry["name"] for entry in entries if entry["color"] == text]
+    assert len(bright) == 1, (
+        f"after choosing {subsection['name']!r}, the table of contents on {TOC_PAGE} draws {len(bright)} of its "
+        f"{len(entries)} entries in the text color, such as {bright[:3]}. Only the open section's entry should be"
+    )
+    sections = {entry["left"] for entry in entries if entry["level"] == "H2"}
+    subsections = {entry["left"] for entry in entries if entry["level"] == "H3"}
+    assert min(subsections) > max(sections), (
+        f"the table of contents on {TOC_PAGE} starts subsections at x = {sorted(subsections)}, "
+        f"not to the right of its sections at x = {sorted(sections)}"
+    )
+
+@pytest.mark.parametrize("width", MENU_WIDTHS)
+def test_menu_opens_under_the_header_and_its_button_closes_it(open_tab, width):
+    page = open_tab(START, width=width, height=844).page
+    page.emulate_media(reduced_motion="reduce")
+    button = page.get_by_role("button", name="Toggle Menu")
+    closed_look = button.locator("svg").screenshot()
+
+    open_menu(page)
+    menu = page.get_by_role("dialog", name="Menu")
+    # The page can scroll behind the open menu, which moves the header up past the specification bar.
+    for scrolled in (0, 400):
+        page.evaluate(f"window.scrollTo(0, {scrolled})")
+        menu.evaluate(SETTLED)
+        header = page.get_by_role("banner").bounding_box()
+        top, bottom = menu.bounding_box()["y"], header["y"] + header["height"]
+        assert bottom <= top <= bottom + 4, (
+            f"at {width} px, scrolled {scrolled} px, the menu starts at y = {top:.0f}, not just under the header, "
+            f"which ends at y = {bottom:.0f}"
+        )
+    box = button.bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    menu.wait_for(state="hidden", timeout=2000)
+    page.mouse.move(0, 0)
+    assert button.locator("svg").screenshot() == closed_look, f"at {width} px the closed menu's button still shows X"
+
+
+@pytest.mark.parametrize("path", LONG_SIDEBAR_PAGES)
+def test_nothing_covers_a_link_the_sidebar_shows_whole(open_tab, path):
+    page = open_tab(path, width=1280, height=800).page
+    sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
+    sidebar.evaluate(SETTLED)
+
+    covered = sidebar.evaluate(COVERED_LINKS)
+    assert not covered, (
+        f"on {path} at 1280x800 the sidebar draws over {len(covered)} links it shows whole, which washes them out and "
+        f"takes their clicks: {covered}"
+    )
+
+
+@pytest.mark.parametrize("path", SIDEBAR_PAGES)
+def test_sidebar_marks_the_open_page_and_only_it(open_tab, path):
+    page = open_tab(path, width=1280, height=800).page
+    sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
+
+    links = sidebar.evaluate(SIDEBAR_FILLS)
+    marked = sorted({sitefacts.page_of(link["href"]) for link in links if link["filled"]})
+    assert marked == [path], f"on {path} the sidebar draws the fill of the open page behind its links to {marked}"
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", ["/", START])
+def test_previous_and_next_links_line_up_with_the_page_column(open_tab, path, width):
+    page = open_tab(path, width=width, height=800).page
+    left, right = page.locator("main article").first.evaluate(COLUMN_EDGES)
+
+    edges = {}
+    previous = page.get_by_role("link", name=PREVIOUS_PAGE)
+    if previous.count():
+        edges["previous starts"] = (previous.bounding_box()["x"], left)
+    following = page.get_by_role("link", name=NEXT_PAGE).bounding_box()
+    edges["next ends"] = (following["x"] + following["width"], right)
+    off = {name: f"at x = {got:.0f}, not {want:.0f}" for name, (got, want) in edges.items() if abs(got - want) > 1}
+    assert not off, f"on {path} at {width} px the links under the page do not reach the page column's edges: {off}"
+
+
+def test_specification_bar_keeps_to_one_line(open_tab):
+    page = open_tab("/", width=SPEC_BAR_WIDTHS[0], height=800).page
+    bar = page.get_by_role("complementary").filter(has=page.get_by_role("link", name="What's new"))
+
+    wrapped = {}
+    for width in SPEC_BAR_WIDTHS:
+        page.set_viewport_size({"width": width, "height": 800})
+        lines = bar.evaluate(TEXT_LINES)
+        if len(lines) != 1:
+            wrapped[width] = lines
+    assert not wrapped, f"the specification bar runs to more than one line at these widths, by line tops: {wrapped}"
+
+
+def test_home_page_opens_on_its_title(open_tab):
+    article = open_tab("/", width=1280, height=800).page.locator("main article").first
+
+    before = article.evaluate(BEFORE_TITLE)
+    assert before == {"controls": [], "dates": []}, f"the home page shows these above its hero's title: {before}"
+
+
+def test_page_labels_its_copy_button_and_shows_one_date(open_tab):
+    article = open_tab(START, width=1280, height=800).page.locator("main article").first
+
+    label = article.get_by_role("button", name="Copy page as Markdown").inner_text().strip()
+    assert label == "Copy page as Markdown", f"at 1280 px the copy button on {START} reads {label!r}"
+    dates = article.evaluate(BEFORE_TITLE)["dates"]
+    assert len(dates) == 1, f"{START} shows {len(dates)} dates above its title: {dates}"

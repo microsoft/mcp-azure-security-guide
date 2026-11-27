@@ -32,6 +32,38 @@ CUT_OFF = """elements => elements.map((element) => {
   }
   return [Math.max(0, Math.round(left - box.left)), Math.max(0, Math.round(box.right - right))];
 })"""
+# For the focused element and each element around it up to the open dialog that draws an outline: how many pixels of
+# the outline the screen or a box that clips its content hides, as [top, right, bottom, left].
+FOCUS_RING_CUT_OFF = """focused => {
+  const cuts = [];
+  for (let element = focused; element; element = element.parentElement) {
+    const style = getComputedStyle(element);
+    const width = parseFloat(style.outlineWidth);
+    if (style.outlineStyle !== "none" && width > 0) {
+      const reach = parseFloat(style.outlineOffset) + width;
+      const box = element.getBoundingClientRect();
+      const edges = [0, document.documentElement.clientWidth, innerHeight, 0];
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+        if (getComputedStyle(parent).overflow !== "visible") {
+          const edge = parent.getBoundingClientRect();
+          const top = edge.top + parent.clientTop;
+          const left = edge.left + parent.clientLeft;
+          edges[0] = Math.max(edges[0], top);
+          edges[1] = Math.min(edges[1], left + parent.clientWidth);
+          edges[2] = Math.min(edges[2], top + parent.clientHeight);
+          edges[3] = Math.max(edges[3], left);
+        }
+        if (parent.matches(":modal")) break;
+      }
+      const ring = [box.top - reach, box.right + reach, box.bottom + reach, box.left - reach];
+      const cut = [edges[0] - ring[0], ring[1] - edges[1], ring[2] - edges[2], edges[3] - ring[3]];
+      cuts.push(cut.map((pixels) => Math.max(0, Math.round(pixels))));
+    }
+    if (element.matches(":modal")) break;
+  }
+  return cuts;
+}"""
+PILCROW = "\u00b6"
 
 
 def open_search(page: Page) -> Locator:
@@ -85,6 +117,29 @@ def test_search_shows_its_box_and_results_whole_on_a_phone(open_tab):
         f"at {PHONE['width']} px the search dialog cuts off {len(hidden)} parts, by [left, right] px, such as "
         f"{dict(list(hidden.items())[:3])}"
     )
+
+
+@pytest.mark.parametrize("width", [PHONE["width"], 1280])
+def test_search_box_shows_its_whole_focus_ring(open_tab, width):
+    page = open_tab("/", width=width, height=PHONE["height"]).page
+    box = open_search(page)
+
+    assert box.evaluate("box => box === document.activeElement"), "opening search does not put the focus in its box"
+    rings = box.evaluate(FOCUS_RING_CUT_OFF)
+    assert rings, f"at {width} px the focused search box draws no focus ring around itself or its row"
+    cut = [ring for ring in rings if any(ring)]
+    assert not cut, (
+        f"at {width} px the search dialog hides part of the box's focus ring, by [top, right, bottom, left] px: {cut}"
+    )
+
+
+def test_search_results_leave_out_the_headings_permalink_marks(open_tab):
+    page = open_tab("/").page
+    first_result(page, open_search(page), "MCP03")
+
+    results = page.locator(f"{sitefacts.SEARCH_RESULTS} article").all_inner_texts()
+    marked = [result.splitlines()[0] for result in results if PILCROW in result]
+    assert not marked, f"searching MCP03 lists results whose text shows the headings' {PILCROW} links: {marked}"
 
 
 def test_shared_search_link_opens_search_with_its_results(open_blank_tab, base_url):

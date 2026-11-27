@@ -1,8 +1,10 @@
 {#- shadcn's page without its title h1: like Material, the content's own h1 is the page title, in the risk banner,
     the hero, or the Markdown, and a page without one gets one. The header row holds the guide's page tools and the
-    theme's previous and next buttons, the git dates follow, and the feedback form closes the page. -#}
+    theme's previous and next buttons, the page's last update follows, and the feedback form closes the page. The
+    home page opens on its hero, as Sherpa's does, so it has no header row or date. -#}
 <article class="g-page w-full" view-transition-name="page">
-  <div class="flex flex-col gap-2">
+  {% if not page.is_homepage %}
+  <div class="g-page-head flex flex-col gap-2">
     <div id="page-header" class="flex items-start justify-end">
       <div class="flex items-start gap-2">
         {% include "partials/actions.html" %}
@@ -28,6 +30,7 @@
       {% endif %}
     </div>
   </div>
+  {% endif %}
   <div class="typography w-full flex-1 *:data-[slot=alert]:first:mt-0">
     {% if not "\x3ch1" in page.content %}
     <h1>{{ page.title | d(config.site_name, true) }}</h1>

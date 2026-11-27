@@ -108,15 +108,13 @@ article article {
 
 /* ---------------------------------------------------------------- Page header */
 
-/* The page tools and the dates sit close together above the content, as Sherpa's page header does. */
-.g-page > :first-child {
+/* The page tools and the date sit close together above the content, as Sherpa's page header does. */
+.g-page-head {
   gap: 0;
   margin-bottom: 0.25rem;
 }
 
 .g-page-date {
-  flex-wrap: wrap;
-  gap: 0 1rem;
   padding-top: 0.25rem;
 }
 
@@ -178,17 +176,16 @@ article article {
   fill: currentColor;
 }
 
-/* The header tabs, as Sherpa's header navigation draws its links: muted, with the open section's tab, which the
-   template marks aria-current, in the text color. That tab also takes the accent fill that Sherpa gives a tab under
-   the pointer, because the two text colors are close in the dark scheme. These rules come after the theme's, so the
-   open tab keeps its fill under the pointer too. */
+/* The header tabs, as Sherpa's header navigation draws them: muted text on no fill, with the open section's tab, which
+   the template marks aria-current, in the text color. The two text colors are close in the dark scheme, so that tab
+   is semibold too. */
 .g-header nav[aria-label="Tabs"] a {
   color: var(--guide-muted);
 }
 
 .g-header nav[aria-label="Tabs"] a[aria-current] {
   color: var(--guide-fg);
-  background-color: var(--guide-accent-surface);
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- Search */
@@ -200,7 +197,25 @@ article article {
   max-width: 100%;
 }
 
+/* The search box is taller than its row, and the panel around the row clips its content, so the box's focus ring
+   lost its top and bottom and showed as two bars at its ends. The row draws the ring inside its own edges instead. */
+#search-dialog [data-slot="command-input"]:focus-visible {
+  outline: none !important;
+}
+
+#search-dialog [data-slot="command-input-wrapper"]:focus-within {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: calc(-1 * var(--g-focus-width));
+}
+
 /* ---------------------------------------------------------------- Sidebar */
+
+/* The theme fades the top of the sidebar's list with a blurred gradient, and overrides/templates/sidebar.html leaves
+   out its fade at the bottom. The guide's sections run past the screen, so the fades sat over links the sidebar shows
+   whole, washing them out and taking their clicks. Every link shows at full contrast, as on Sherpa. */
+[data-slot="sidebar"] > .blur-xs {
+  display: none;
+}
 
 /* A long page title wraps inside its item instead of running into the next one; shadcn fixes items at 30px.
    Sherpa's sidebar does the same. */
@@ -217,6 +232,12 @@ article article {
 }
 
 /* ---------------------------------------------------------------- Bottom navigation */
+
+/* The row under the page takes the page column's width, as Sherpa's does; shadcn caps it at 42rem, its own column's
+   width, so at 768px and up it sat inside the guide's wider column. */
+#bottom-navigation {
+  max-width: min(100%, 56rem);
+}
 
 /* The theme truncates the titles in its previous and next buttons under the page, but its button rule keeps the
    buttons from shrinking, so two long titles pushed the next button past the screen's edge at 768 and 1024px. The

@@ -90,10 +90,18 @@
   fill: currentColor;
 }
 
-/* On a phone the bar keeps one line: the specification version and the What's new link. */
-@media screen and (max-width: 29.984375em) {
-  .g-specbar > :is(.g-specbar__item--edition, .g-specbar__item--reviewed),
+/* The bar keeps to one line. Below 864px it leaves out "Aligned with" and the review date, and on a phone the
+   edition too, keeping the specification version and the What's new link. Measured in Chromium: every item fits from
+   790px, the tablet set from 570px, and the phone set from 356px. */
+@media screen and (max-width: 53.984375em) {
+  .g-specbar > .g-specbar__item--reviewed,
   .g-specbar__lead {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 39.984375em) {
+  .g-specbar > .g-specbar__item--edition {
     display: none;
   }
 }

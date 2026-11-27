@@ -1,7 +1,9 @@
-{#- shadcn's table of contents as a named landmark, left out on pages whose front matter hides it. -#}
+{#- shadcn's table of contents as a named landmark, left out on pages whose front matter hides it. It stays the
+    div#toc that the theme's styles select, which mute the entries, brighten the open section's, and indent
+    subsections, so the landmark comes from its role. -#}
 {%- set hidden = page.meta.hide or [] -%}
 {% if "toc" not in hidden %}
-<nav id="toc" aria-label="Table of contents" view-transition-name="toc" class="no-scrollbar overflow-y-auto px-8">
+<div id="toc" role="navigation" aria-label="Table of contents" view-transition-name="toc" class="no-scrollbar overflow-y-auto px-8">
     <div class="flex flex-col gap-2 p-4 pt-0 text-sm">
         <p class="text-muted-foreground bg-background sticky top-0 h-6 text-xs">{{ _("On This Page") }}</p>
         {% if page.toc %}
@@ -27,5 +29,5 @@
     </div>
     <div class="h-12"></div>
 
-</nav>
+</div>
 {% endif %}
