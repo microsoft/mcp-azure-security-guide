@@ -1,12 +1,12 @@
 """Check WCAG AA contrast for the guide's color tokens in the light and dark schemes.
 
-Reads docs/stylesheets/tokens.css and checks every pair declared in PAIRS (text 4.5:1, large text 3:1,
+Reads docs/stylesheets/guide/tokens.css and checks every pair declared in PAIRS (text 4.5:1, large text 3:1,
 non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in both schemes.
 A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
 color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B. Translucent
 results are composited over --guide-bg. An unknown token or expression fails the check.
 
-Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/tokens.css] [--verbose]
+Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/guide/tokens.css] [--verbose]
 """
 
 from __future__ import annotations
@@ -18,11 +18,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-TOKENS = REPO / "docs" / "stylesheets" / "tokens.css"
+TOKENS = REPO / "docs" / "stylesheets" / "guide" / "tokens.css"
 
 TEXT, LARGE, UI = 4.5, 3.0, 3.0
 
-# Surfaces that text and badges sit on, as guide.css draws them.
+# Surfaces that text and badges sit on, as the stylesheets draw them.
 ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
 SPEC_BG = "color-mix(in srgb, var(--guide-accent) 5%, var(--guide-bg))"
 WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 5%, var(--guide-bg))"
