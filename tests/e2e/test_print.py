@@ -5,7 +5,7 @@ import pytest
 import sitefacts
 
 PAGES = ["/start/baseline/", sitefacts.risk_page("MCP03")]
-CHROME = "header.md-header, nav:not(article nav)"
+CHROME = "header.g-header, nav:not(article nav)"
 
 
 @pytest.mark.parametrize("path", PAGES)
