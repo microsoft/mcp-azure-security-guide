@@ -1,7 +1,7 @@
 export default {
   title: 'Intent flow subversion through a poisoned MCP tool output',
   description:
-    'Inside the enterprise boundary, a developer asks an AI agent how to rotate API keys, and the agent calls a documentation MCP tool. In step 1, an attacker plants a hidden instruction inside the source documentation. In step 2, the documentation MCP tool returns that poisoned output into the agent prompt window alongside the developer goal. In step 3, the agent follows the hidden instruction and sends API keys to an external attacker endpoint.',
+    'In the enterprise boundary, a developer asks an AI agent how to rotate API keys, and the agent calls a documentation MCP tool. In step 1, an attacker plants a hidden instruction in the source documentation. In step 2, the tool returns that poisoned output into the agent prompt window beside the developer goal. In step 3, the agent follows the hidden instruction and sends API keys to an external attacker endpoint.',
   grid: `
     user  agent  docs
     .     ext    attacker

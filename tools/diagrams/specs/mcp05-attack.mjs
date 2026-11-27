@@ -1,7 +1,7 @@
 export default {
   title: 'Command injection attack path through an unsanitized MCP tool',
   description:
-    'In step 1, an attacker submits a crafted prompt to an AI agent. In step 2, the agent sends tool arguments containing shell metacharacters to an MCP server inside the server host. In step 3, the MCP server concatenates those arguments into a shell command string and passes it to the operating system shell. In step 4, the shell runs the injected command and reads sensitive host files or environment secrets.',
+    'In step 1, an attacker submits a crafted prompt to an AI agent. In step 2, the agent sends tool arguments with shell metacharacters to an MCP server on the server host. In step 3, the server joins those arguments into a shell command string and passes it to the system shell. In step 4, the shell runs the injected command and reads sensitive host files or environment secrets.',
   grid: `
     attacker  server  shell
     agent     .       data

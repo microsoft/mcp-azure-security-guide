@@ -1,7 +1,7 @@
 export default {
   title: 'Cross-tenant context leakage through state handles and shared caches',
   description:
-    'A Tenant A caller from Company A sends a valid pipeline request to a multi-tenant MCP server. In step 1, the server writes Company A context to a shared context store with flat keys and an unbound state handle. In step 2, untrusted input injects persistent instructions into the shared store. Two leakage paths follow. In step 3, the server reads mixed or poisoned state from the shared store, and in step 4, returns Company A data or injected instructions to a Tenant B caller from Company B under a mixed-up handle. In step 5, a result with a public cacheScope lands in a shared cache that ignores tenant identity. In step 6, the shared cache serves Company A data to Company B.',
+    'A Tenant A caller from Company A sends a valid pipeline request to a multi-tenant MCP server. In step 1, the server writes Company A context to a shared context store with flat keys and an unbound state handle. In step 2, untrusted input injects persistent instructions into the shared store. In step 3, the server reads mixed or poisoned state from the shared store. In step 4, the server returns Company A data or injected instructions to a Tenant B caller from Company B under a mixed-up handle. In step 5, a public cacheScope writes Company A data to a shared cache without tenant isolation, and step 6 serves it to Company B.',
   grid: `
     tenantA   server    store
     .         cache     attacker

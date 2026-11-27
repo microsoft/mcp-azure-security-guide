@@ -1,7 +1,7 @@
 export default {
   title: 'Governance, discovery, and containment for MCP servers on Azure',
   description:
-    'Governance controls prevent, catalog, and detect shadow MCP servers on Azure. In step 1, Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Azure Policy allows compliant deployments to run inside a private virtual network with private endpoints and Microsoft Entra ID authentication. Teams register approved MCP servers in the Azure API Center private registry. Microsoft Defender for Cloud and Azure Resource Graph scan Azure Resource Manager inventory and security posture for deployed MCP servers.',
+    'In step 1, Azure Policy deny rules return HTTP 403 to block an unapproved deployment without required tags or approved endpoints. Azure Policy allows compliant deployments in a private virtual network with private endpoints and Microsoft Entra ID authentication. Teams register approved MCP servers in the Azure API Center private registry. Microsoft Defender for Cloud and Azure Resource Graph scan Azure Resource Manager inventory and security posture for deployed MCP servers.',
   grid: `
     unapproved  policy
     discovery   mcp
