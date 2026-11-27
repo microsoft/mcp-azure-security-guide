@@ -757,13 +757,16 @@
   background: var(--guide-surface);
 }
 
+/* The chevron before the summary is the guide's own; shadcn draws its chevron after a summary, at the end of a
+   collapsible card. */
 .typography details.g-diagram__desc > summary::before {
-  position: static;
+  content: "";
+  flex: none;
   width: 1.125rem;
   height: 1.125rem;
   background-color: currentColor;
-  -webkit-mask-image: var(--g-icon-chevron);
-  mask-image: var(--g-icon-chevron);
+  -webkit-mask: var(--g-icon-chevron) center / contain no-repeat;
+  mask: var(--g-icon-chevron) center / contain no-repeat;
   transition: transform 0.25s;
 }
 
