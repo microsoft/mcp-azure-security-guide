@@ -1,20 +1,26 @@
 from __future__ import annotations
 
-from urllib.parse import quote
-
 import pytest
-from playwright.sync_api import TimeoutError
+from playwright.sync_api import Locator, Page, TimeoutError
 
 import sitefacts
 
 QUERIES = sitefacts.risk_queries() + sitefacts.service_queries()
 
-# Material ranks a page-level result above any section result that matches as many terms. "Azure MCP Server"
-# matches the title of MCP09, Shadow MCP Servers, at page level and the service's own section on the Azure
-# services page only as a section, so MCP09 comes first. strict=True reports the day this starts to pass.
+# Search weighs a whole page twice as much as a section. "Azure MCP Server" lists Testing MCP servers and MCP09, Shadow
+# MCP Servers, whole pages with MCP and server in their titles, before the Azure services section named for the
+# service, which comes fifth. strict=True reports the day this starts to pass.
 KNOWN_MISSES = {
-    "Azure MCP Server": "Material ranks MCP09's page-level match above the Azure services section for this name",
+    "Azure MCP Server": "whole pages titled for MCP servers rank above the Azure services section for this name",
 }
+
+
+def open_search(page: Page) -> Locator:
+    """Choose the header's search button and return the search box."""
+    page.get_by_role("banner").get_by_role("button", name="Search").click()
+    box = page.get_by_role("searchbox", name="Search documentation")
+    box.wait_for()
+    return box
 
 
 def search_case(query: sitefacts.SearchQuery):
@@ -26,13 +32,19 @@ def search_case(query: sitefacts.SearchQuery):
 def test_search_returns_the_right_page_first(open_tab, query, expected):
     if not expected:
         pytest.fail(f"no page covers {query!r}: no risk lists it, no page cites it, and no page holds the catalog")
-    # Material reads ?q= into the search box before it searches, so it runs only the whole query, never a
-    # prefix that a reader types on the way.
-    tab = open_tab(f"/?q={quote(query)}")
-    first = tab.page.locator(".md-search-result__link").first
-    try:
-        first.wait_for(timeout=10_000)
-    except TimeoutError:
+    page = open_tab("/").page
+    box = open_search(page)
+    first = page.get_by_role("dialog", name="Search").get_by_role("link").first
+    # Filling the box searches the whole query once, never a prefix that a reader types on the way. Search drops a
+    # query that arrives before its index has loaded, so a query that lists nothing goes in again.
+    for _ in range(3):
+        box.fill(query)
+        try:
+            first.wait_for(timeout=3000)
+            break
+        except TimeoutError:
+            continue
+    else:
         pytest.fail(f"searching {query!r} lists no page")
 
     found = sitefacts.page_of(first.evaluate("link => link.href"))
