@@ -4,6 +4,17 @@
  */
 
 @media print {
+  /* Every tab prints: shadcn shows only the selected tab's panel, after all the labels. */
+  .typography .tabbed-set > :is(label, .tabbed-content) {
+    order: 0;
+  }
+
+  .typography .tabbed-set > .tabbed-content {
+    display: block !important;
+  }
+}
+
+@media print {
   @page {
     margin: 16mm 14mm 18mm;
   }
@@ -15,8 +26,16 @@
     --guide-fg: #000000;
     --guide-muted: #3f3f46;
     --guide-border: #b4b4bc;
+    --guide-border-strong: #8b8b94;
     --guide-surface: #ffffff;
     --guide-surface-2: #ffffff;
+    /* These resolve to the theme's palette, which a page printed from the dark scheme keeps. */
+    --guide-accent: #000000;
+    --guide-accent-strong: #000000;
+    --guide-accent-fg: #ffffff;
+    --guide-accent-surface: #ffffff;
+    --guide-focus: #000000;
+    --g-code-bg: #ffffff;
   }
 
   html,
@@ -189,10 +208,10 @@
     margin-right: 0.4em;
   }
 
-  .typography :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
-    border: 1pt solid #8b8b94;
-    background: #ffffff;
-    box-shadow: none;
+  .typography :is(.admonition, details:not(.g-diagram__desc), .g-handson, .g-incident, .g-diagram) {
+    border: 1pt solid #8b8b94 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
   }
 
   .typography :is(.admonition, details) > :is(.admonition-title, summary) {
@@ -200,8 +219,7 @@
     box-shadow: none;
   }
 
-  .typography :is(.admonition, details) > :is(.admonition-title, summary)::before,
-  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-indicator::before) {
+  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-control > input) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -216,7 +234,7 @@
   }
 
   /* Empty boxes a reviewer can tick with a pen. */
-  .typography .task-list-control .task-list-indicator::before {
+  .typography .task-list-control > input[type="checkbox"] {
     border: 1.2pt solid #000000;
     background: #ffffff;
   }
@@ -251,7 +269,8 @@
     box-shadow: inset 0 0 0 1pt #b4b4bc;
   }
 
-  /* Every tab prints, each label before its block (shell.css); the label reads as a small heading. */
+  /* Every tab prints, each label before its block (the first block of this file); the label reads as a small
+     heading. */
   .typography .tabbed-set > label {
     padding: 0.75rem 0 0.25rem;
     color: #000000;

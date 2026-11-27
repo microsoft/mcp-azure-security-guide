@@ -1,0 +1,921 @@
+/*
+ * Components, group B: the specification bar, the guide's tables (risk matrix, crosswalk, Sherpa camps) and
+ * status cells, the journey stepper, incident cards, the Azure service catalog, the hands-on callout, next steps,
+ * seen in production, diagrams, the footer, and the feedback form. Every color and size comes from tokens.css.
+ *
+ * Portions adapted from Sherpa, the MCP Security Summit Workshop (https://github.com/Azure-Samples/sherpa):
+ * the progress treatment of the journey stepper.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Azure Samples
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* ---------------------------------------------------------------- Specification bar */
+
+/* The specification bar above the header. */
+.g-announce {
+  color: rgb(255 255 255 / 0.88);
+  background: var(--guide-banner-from);
+}
+
+.g-specbar {
+  color: rgb(255 255 255 / 0.88);
+}
+
+.g-specbar {
+  margin: 0.375rem auto;
+  font-size: var(--g-text-xs);
+}
+
+.g-announce__dismiss {
+  color: #ffffff;
+}
+
+/* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
+   separator width and clipped there, so a separator that starts a line is never visible. */
+.g-specbar {
+  margin-left: -1.625rem;
+  line-height: 1.5;
+  clip-path: inset(-0.375rem -0.375rem -0.375rem 1.625rem);
+}
+
+.g-specbar > * {
+  display: inline-block;
+}
+
+.g-specbar > ::before {
+  content: "·";
+  display: inline-block;
+  width: 1.625rem;
+  color: rgb(255 255 255 / 0.55);
+  text-align: center;
+}
+
+.g-announce .g-specbar__link {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* On a phone the bar keeps one line: the specification version and the What's new link. */
+@media screen and (max-width: 29.984375em) {
+  .g-specbar > :is(.g-specbar__item--edition, .g-specbar__item--reviewed),
+  .g-specbar__lead {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Guide tables and status cells */
+
+/* The guide's tables (risk matrix, crosswalk, Sherpa camps) keep their card: an outer border, a tinted header
+   row, and roomy cells. They are transparent so the scroll cue painted by their scrolling wrapper shows through
+   the rows. */
+.typography .g-table {
+  width: 100%;
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.typography table.g-table :is(th, td) {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+  text-align: left;
+  white-space: normal;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography table.g-table thead th {
+  color: var(--guide-fg);
+  font-weight: 620;
+  background: var(--guide-surface);
+  border-top: 0;
+}
+
+.typography table.g-table tbody tr:hover {
+  background: color-mix(in srgb, var(--guide-surface-2) 70%, transparent);
+  box-shadow: none;
+}
+
+.typography .g-table th[scope="row"] {
+  font-weight: 500;
+}
+
+.typography .g-table :is(ul, p) {
+  margin: 0;
+}
+
+.typography .g-table ul {
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-table ul li {
+  margin: 0 0 0.25rem;
+}
+
+.typography .g-table td > p + p {
+  margin-top: 0.5rem;
+}
+
+/* A badge alone in its cell (a status column) keeps its checked date on its line in a desktop-width column,
+   where the widest status table needs 45.25rem. A narrower column always puts the date on a second line,
+   without the separator that joins it to the label on one line. */
+.typography td > .g-badge:only-child {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+
+@container g-content (width < 47.5rem) {
+  .typography td > .g-badge:only-child {
+    flex-wrap: wrap;
+  }
+
+  .typography td > .g-badge:only-child .g-badge__date {
+    flex-basis: 100%;
+  }
+
+  .typography td > .g-badge:only-child .g-badge__sep {
+    display: none;
+  }
+}
+
+.typography td > .g-badge:only-child::before {
+  align-self: center;
+  margin-right: 0.1em;
+}
+
+/* A badge without a date, such as coverage, has nothing to move to a second line: its dot stays on the first
+   line and the label wraps inside the badge in a narrow column. */
+.typography td > .g-badge:only-child:not(:has(.g-badge__date)) {
+  flex-wrap: nowrap;
+  white-space: normal;
+}
+
+.typography td > .g-badge:only-child:not(:has(.g-badge__date))::before {
+  flex: none;
+  align-self: flex-start;
+  margin-top: calc((1.5em - 0.45em) / 2);
+}
+
+.typography td .g-badge__date {
+  white-space: nowrap;
+}
+
+/* The OWASP reference tables fit a desktop column and scroll on narrower screens. */
+.g-table-wrap {
+  container: g-table / inline-size;
+}
+
+.typography .g-table--crosswalk td:last-child {
+  color: var(--guide-muted);
+}
+
+.typography .g-table--crosswalk th[scope="row"] {
+  width: 10.625rem;
+}
+
+.typography :is(.g-table--matrix, .g-table--crosswalk) :is(th, td) {
+  padding-inline: 0.75rem;
+}
+
+@container g-table (max-width: 48.125rem) {
+  .typography .g-table--matrix {
+    min-width: 50rem;
+  }
+
+  .typography .g-table--crosswalk {
+    min-width: 55rem;
+  }
+}
+
+/* The auto layout gives the matrix's coverage column its narrowest width, so a coverage label keeps one line
+   only where the matrix has room for it (48.75rem); a squeezed matrix wraps it after its first word. */
+@container g-table (min-width: 48.75rem) {
+  .typography .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
+    white-space: nowrap;
+  }
+}
+
+.typography .g-table--camps {
+  min-width: 42.5rem;
+}
+
+/* ---------------------------------------------------------------- Journey stepper */
+
+.typography .g-journey {
+  margin: 1.5rem 0 2rem;
+}
+
+.typography .g-journey > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+  gap: 0.4375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: g-step;
+}
+
+.typography .g-journey__step {
+  margin: 0;
+  counter-increment: g-step;
+}
+
+.typography .g-journey__step > a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.6875rem 0.125rem 0.25rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  font-weight: 550;
+  line-height: 1.3;
+  border-top: 3px solid var(--guide-border);
+}
+
+.typography .g-journey__step > a::before {
+  content: counter(g-step, decimal-leading-zero);
+  color: var(--guide-muted);
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+  font-weight: 500;
+}
+
+.typography .g-journey__step > a:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+  border-top-color: color-mix(in srgb, var(--guide-accent) 50%, var(--guide-border));
+}
+
+.typography .g-journey__step--done > a {
+  color: var(--guide-fg);
+  border-top-color: color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg));
+}
+
+.typography .g-journey__step--current > a,
+.typography .g-journey__step--current > a:is(:hover, :focus-visible) {
+  color: var(--guide-accent);
+  font-weight: 700;
+  border-top-color: var(--guide-accent);
+}
+
+.typography .g-journey__step--current > a::before {
+  color: var(--guide-accent);
+}
+
+/* The bar is the accessible progress value; the steps above draw it, so it shows the count as text. */
+.typography .g-journey__bar {
+  margin-top: 0.625rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+}
+
+.typography .g-journey__bar::after {
+  content: "Step " attr(aria-valuenow) " of " attr(aria-valuemax);
+}
+
+@media screen and (max-width: 29.984375em) {
+  .typography .g-journey > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Incident cards */
+
+.typography .g-incident {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.375rem 1.125rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-incident--research {
+  border-style: dashed;
+  border-color: var(--guide-border-strong);
+}
+
+.typography .g-incident__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+/* The meta line flows as text, so each separator stays with the item after it. */
+.typography .g-incident__meta {
+  margin: 0.5rem 0 0.75rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.9;
+}
+
+.typography .g-incident__meta time {
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+}
+
+.typography .g-incident > p:not(.g-incident__meta) {
+  margin: 0.5rem 0;
+  font-size: 0.9375rem;
+}
+
+.typography .g-incident__controls {
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.typography .g-incident__label {
+  color: var(--guide-muted);
+  font-weight: 550;
+}
+
+.typography ul.g-incident__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.875rem 0 0;
+  padding: 0.75rem 0 0;
+  font-size: var(--g-text-sm);
+  list-style: none;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography .g-incident__sources > li {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Azure service catalog */
+
+/* One card per service on the incident card recipe. Each capability is a row: its name and caveat on the
+   left and, once the card is wide enough, its status badge on the right, so the badges line up down the
+   card. The catalog is where readers check statuses, so its badges keep the checked date. */
+.typography .g-service {
+  container: g-service / inline-size;
+  margin: 1rem 0;
+  padding: 1.25rem 1.375rem 1.125rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-service__title {
+  margin: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+.typography .g-service__meta {
+  margin: 0.25rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-service__pages {
+  margin: 0.75rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.typography ul.g-service__capabilities {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography ul.g-service__capabilities > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-items: baseline;
+  gap: 0.375rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography ul.g-service__capabilities > li:last-child {
+  padding-bottom: 0;
+}
+
+.typography .g-service__note {
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  opacity: 1;
+}
+
+@container g-service (min-width: 37.5rem) {
+  .typography ul.g-service__capabilities > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .typography .g-service__capabilities .g-badge {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .typography .g-service__note {
+    grid-column: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- Hands-on callout (Sherpa) */
+
+.typography .g-handson {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.375rem;
+  border: 1px solid color-mix(in srgb, var(--guide-sherpa-ink) 40%, var(--guide-border));
+  border-radius: var(--g-radius-lg);
+  background: color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg));
+  box-shadow: inset 3px 0 0 var(--guide-sherpa);
+}
+
+.typography .g-handson--partial {
+  border-style: dashed;
+}
+
+.typography .g-handson--none {
+  border-color: var(--guide-border);
+  background: var(--guide-surface-2);
+  box-shadow: inset 3px 0 0 var(--guide-border-strong);
+}
+
+.typography .g-handson__title {
+  margin: 0 0 0.375rem;
+  font-weight: 650;
+}
+
+.typography .g-handson__title a {
+  color: var(--guide-sherpa-ink);
+}
+
+.typography .g-handson__title a::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-external) center / contain no-repeat;
+  mask: var(--g-icon-external) center / contain no-repeat;
+}
+
+.typography .g-handson > p:not(.g-handson__title) {
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-handson > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-handson > ul > li {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Next steps */
+
+.typography .g-next {
+  margin: 1.25rem 0 0;
+}
+
+.typography ul.g-next__risks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-next__risks > li {
+  margin: 0;
+}
+
+.typography .g-next__risks .g-chip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: var(--g-text-sm);
+  border-radius: var(--g-radius);
+  background: var(--guide-bg);
+}
+
+.typography .g-next__risks .g-chip__label {
+  flex: 1;
+}
+
+.typography .g-next__risks .g-chip::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  background-color: var(--guide-muted);
+  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
+  mask: var(--g-icon-arrow) center / contain no-repeat;
+}
+
+.typography .g-next__risks .g-chip:is(:hover, :focus-visible)::after {
+  background-color: var(--guide-accent);
+}
+
+.typography .g-next > p,
+.typography .g-next__incidents {
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-next__crosswalk {
+  color: var(--guide-muted);
+}
+
+/* A lead-in names the incident list under it, as the attack card's documented cases do. */
+.typography .g-next > .g-next__label {
+  margin: 1.125rem 0 0;
+  color: var(--guide-fg);
+  font-weight: 600;
+}
+
+.typography .g-next__label + .g-next__incidents {
+  margin-top: 0.25rem;
+}
+
+.typography .g-next__incidents {
+  margin: 0.5rem 0 1rem;
+}
+
+.typography .g-next > p:last-child {
+  margin-top: 1.25rem;
+}
+
+/* ---------------------------------------------------------------- Seen in production (inside the attack card) */
+
+.typography .g-seen {
+  position: relative;
+  margin: 1.25rem 0 1.25rem;
+  padding: 0.875rem 0 0 1.875rem;
+  font-size: var(--g-text-sm);
+  line-height: 1.55;
+  border-top: 1px dashed color-mix(in srgb, var(--guide-risk) 45%, var(--guide-border));
+}
+
+.typography .g-seen::before {
+  content: "";
+  position: absolute;
+  top: 1.0625rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--guide-risk);
+  -webkit-mask: var(--g-icon-seen) center / contain no-repeat;
+  mask: var(--g-icon-seen) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- Diagrams */
+
+.typography .g-diagram {
+  container: g-figure / inline-size;
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 2rem 0;
+  padding: 1.25rem 0.75rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+}
+
+.typography .g-diagram__caption {
+  max-width: none;
+  margin: 0 0.625rem 1rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-sm);
+  font-style: normal;
+  font-weight: 650;
+  text-align: left;
+}
+
+.typography .g-diagram__art svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.typography .g-diagram__art--narrow {
+  display: none;
+}
+
+.typography details.g-diagram__desc {
+  display: inline-block;
+  margin: 1rem 0.625rem 0;
+  padding: 0;
+  font-size: var(--g-text-sm);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.typography details.g-diagram__desc[open] {
+  display: block;
+}
+
+.typography details.g-diagram__desc > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.3125rem 0.625rem 0.3125rem 0.375rem;
+  color: var(--guide-muted);
+  font-weight: 550;
+  border-radius: var(--g-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.typography details.g-diagram__desc > summary:hover {
+  color: var(--guide-fg);
+  background: var(--guide-surface);
+}
+
+.typography details.g-diagram__desc > summary::before {
+  position: static;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  -webkit-mask-image: var(--g-icon-chevron);
+  mask-image: var(--g-icon-chevron);
+  transition: transform 0.25s;
+}
+
+.typography details.g-diagram__desc[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.typography details.g-diagram__desc > summary::after {
+  display: none;
+}
+
+.typography details.g-diagram__desc > p {
+  margin: 0.625rem 0 0.5rem;
+  color: var(--guide-muted);
+  line-height: 1.6;
+}
+
+.typography .g-diagram__open {
+  float: right;
+  margin: 1.1875rem 0.625rem 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-diagram__open::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-external) center / contain no-repeat;
+  mask: var(--g-icon-external) center / contain no-repeat;
+}
+
+/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. Measured: an 800-unit wide
+   layout keeps its smallest text (13 units) at 11.4px or more above that width, and the narrow layout
+   draws 15-unit text at 15px from 360px up. The art keeps a 0.75rem side inset (the caption and description
+   keep 1.375rem), so a 768px tablet has 710px of drawing width and shows the wide layout at 11.5px. */
+@container g-figure (max-width: 43.75rem) {
+  .typography .g-diagram__art--wide {
+    display: none;
+  }
+
+  .typography .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+/* Wide layouts of 900 to 1299 units (matched on the width attribute) need 52.5rem before their smallest
+   text reaches about 11px, so they switch earlier; at 1280 they would otherwise draw 9 to 10px text. */
+@container g-figure (max-width: 52.5rem) {
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) {
+    display: none;
+  }
+
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+@media screen and (max-width: 29.984375em) {
+  .typography .g-diagram {
+    padding: 1rem 0 0.5rem;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  .typography .g-diagram__caption,
+  .typography details.g-diagram__desc,
+  .typography .g-diagram__open {
+    margin-inline: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Footer */
+
+.g-footer {
+  background-color: var(--guide-bg);
+  box-shadow: inset 0 1px 0 var(--guide-border);
+}
+
+.g-footer__inner {
+  padding: 1rem 0.75rem 1.25rem;
+}
+
+/* On a phone the credit and the footer links start on the content's 16px edge. */
+@media screen and (max-width: 44.984375em) {
+  .g-footer__inner {
+    padding-inline: 1rem;
+  }
+
+  .g-footer__inner > .g-footer__credit {
+    margin-inline: 0;
+  }
+}
+
+.g-footer__credit {
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+}
+
+.g-footer a {
+  color: var(--guide-muted);
+}
+
+.g-footer a:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+}
+
+.g-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: var(--g-text-xs);
+}
+
+.g-footer-links :is(a, .g-footer-links__cookies) {
+  color: var(--guide-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.g-footer-links :is(a, .g-footer-links__cookies):is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+}
+
+.g-footer-links__cookies {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* guide.js toggles these with the hidden attribute; the display rules above must not undo it. */
+.g-footer-links__cookies[hidden],
+.g-feedback[hidden],
+.g-feedback__button[hidden],
+.g-feedback__thanks[hidden] {
+  display: none;
+}
+
+/* Feedback widget. */
+.g-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--guide-border);
+}
+
+.g-feedback__title {
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  font-weight: 550;
+}
+
+/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), with a wider target. */
+.g-feedback__button {
+  min-width: 2.75rem;
+  cursor: pointer;
+}
+
+.g-feedback__thanks {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .typography .g-journey__step > a,
+  .g-feedback__button {
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+}
+
+/* ---------------------------------------------------------------- Specification bar */
+
+.g-announce {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+}
+
+.g-announce > .g-specbar {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-announce__dismiss {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.g-announce__dismiss svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- Footer layout */
+
+.g-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.g-footer__inner > .g-footer__credit {
+  margin: 0;
+}
+
+.g-footer-links {
+  justify-content: center;
+}

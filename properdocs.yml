@@ -92,10 +92,11 @@ hooks:
   - hooks/guide.py
 
 extra_css:
-  - stylesheets/tokens.css
-  - stylesheets/guide.css
-  - stylesheets/shell.css
-  - stylesheets/print.css
+  - stylesheets/guide/tokens.css
+  - stylesheets/guide/base.css
+  - stylesheets/guide/components-a.css
+  - stylesheets/guide/components-b.css
+  - stylesheets/guide/print.css
 
 extra:
   guide_site:
