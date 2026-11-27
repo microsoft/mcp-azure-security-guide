@@ -213,6 +213,23 @@
   }
 }
 
+/* On a phone the columns cut off at the right hold the longest cells: the services and camps of the matrix, the
+   framework ids and the rationale of the crosswalk. They get room for their chips and lists, so the rows they set
+   stay short beside the columns on screen. */
+@container g-table (max-width: 30rem) {
+  .typography .g-table--matrix td:is(:nth-child(3), :nth-child(5)) {
+    min-width: 16rem;
+  }
+
+  .typography .g-table--crosswalk td {
+    min-width: 12rem;
+  }
+
+  .typography .g-table--crosswalk td:last-child {
+    min-width: 20rem;
+  }
+}
+
 /* A coverage label keeps one line; the matrix still fits the narrowest column it fits. */
 .typography .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
   white-space: nowrap;
