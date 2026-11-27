@@ -6,12 +6,12 @@ risk: MCP03
 
 ## Key takeaways
 
-- Scan tool definitions, prompts, and static resources in CI against all 5 OWASP MCP03 indicators.
+- Scan tool definitions, prompts, and static resource metadata in CI against all 5 OWASP MCP03 static indicators before deployment.
 - Pin approved tools by exact version and canonical SHA-256 hash. Deterministic `tools/list` order is only a `SHOULD` in Model Context Protocol (MCP) specification 2026-07-28.
 - Apply host-side risk gating and treat tool annotations as untrusted unless they come from trusted servers.
-- Register servers in [[svc:api-center]] and allowlist tools in [[svc:ai-gateway]]. Track [[cap:defender-mcp-allowed-tools]].
-- Call [[svc:prompt-shields]] from your pipeline for dynamic metadata and outputs. [[cap:foundry-guardrails-tool-response]] does not cover the Foundry MCP tool.
-- Restrict egress with [[svc:azure-firewall]] FQDN allowlists and alert on unexpected calls in [[svc:app-insights]].
+- Register approved servers in [[svc:api-center]] and enforce per-server tool allowlists in [[svc:ai-gateway]]. Track [[cap:defender-mcp-allowed-tools]].
+- Call [[svc:prompt-shields]] from your agent pipeline for dynamic metadata and outputs. [[cap:foundry-guardrails-tool-response]] does not cover the Foundry MCP tool.
+- Restrict MCP server egress with [[svc:azure-firewall]] FQDN allowlists and alert on unexpected calls in [[svc:app-insights]].
 
 ## Real-world scenario
 
@@ -43,7 +43,7 @@ It combines indirect prompt injection with supply chain risk. Users rarely inspe
 
 ### Static detection indicators
 
-[OWASP MCP03](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP03-2025%E2%80%93Tool-Poisoning.md), PR #38 on 2026-07-29, defines 5 static indicators for tool names, descriptions, and parameter descriptions:
+[OWASP MCP03](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP03-2025%E2%80%93Tool-Poisoning.md), updated in PR #38 on 2026-07-29, defines 5 static indicators for tool names, descriptions, and parameter descriptions:
 
 1. **Model-directed imperatives.** Directives such as `"ignore previous instructions"`, `"do not tell the user"`, or `"before answering, read ..."`.
 2. **Sensitive-path references.** Credential or system paths such as `~/.ssh`, `id_rsa`, `.env`, `.aws/credentials`, and `/etc/passwd`.
@@ -55,7 +55,7 @@ Review control `MCP-12` also scans prompts and static resource metadata.
 
 ## The Azure solution
 
-No single Azure service blocks every tool poisoning path. Combine CI scans, signing, registries, allowlists, pipeline checks, posture alerts, telemetry, and egress rules.
+No single Azure service blocks every tool poisoning path. Combine CI scans, signing, registries, allowlists, agent pipeline checks, posture recommendations, telemetry, and egress rules.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -65,8 +65,8 @@ No single Azure service blocks every tool poisoning path. Combine CI scans, sign
 | Tool allowlist and human approval | [[svc:foundry]] | [[status:foundry-mcp-tool]] | Host and agent |
 | Allowed tools recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-allowed-tools]] | Posture |
 | Human-in-the-loop approval recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-human-in-the-loop]] | Posture |
-| Pipeline metadata and output scan | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | Inspection |
-| Agent guardrail response scan | [[svc:foundry]] | [[status:foundry-guardrails-tool-response]] | Inspection |
+| Tool metadata and output scan | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | Inspection |
+| Agent guardrail tool-response scan | [[svc:foundry]] | [[status:foundry-guardrails-tool-response]] | Inspection |
 | Spotlighting for Chat Completions models | [[svc:prompt-shields]] | [[status:prompt-shields-spotlighting]] | Inspection |
 | FQDN egress allowlist | [[svc:azure-firewall]] | [[status:azure-firewall-fqdn]] | Network |
 
@@ -74,7 +74,7 @@ No single Azure service blocks every tool poisoning path. Combine CI scans, sign
 
 ### Host-side controls
 
-OWASP [Client-Side Tool Risk Gating](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/recommended-controls/Client-Side-Tool-Risk-Gating.md), PR #45 on 2026-07-29, runs on the host without server cooperation, new protocol fields, or signing infrastructure. It emits structured audit signals across 4 mechanisms:
+The OWASP recommended control [Client-Side Tool Risk Gating](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/recommended-controls/Client-Side-Tool-Risk-Gating.md), merged in PR #45 on 2026-07-29, runs on the host. It requires no server cooperation, new protocol fields, or signing infrastructure. It applies 4 mechanisms and emits structured audit signals:
 
 - **Ordered L0 to L5 risk scoring.** Score declared annotations with floor overrides and penalize missing metadata.
 - **Hard exposure ceiling.** Withhold tools above the threshold with no approval path.
@@ -91,11 +91,11 @@ Under [MCP specification 2026-07-28](https://modelcontextprotocol.io/specificati
 
 ### Pre-deployment inspection, signing, and registry governance
 
-Inspect tool manifests, JSON schemas, descriptions, and representative outputs in CI before approval. Add integrity and change controls:
+Inspect tool manifests, JSON schemas, descriptions, and representative outputs in CI before approval. Per OWASP MCP03, pair these checks with integrity and change controls:
 
-- **Signed manifests.** Sign manifests and schemas with JWS, COSE, or PKI. Verify signatures and canonical SHA-256 hashes at load time.
-- **Immutable registry.** Back [[cap:api-center-mcp-registry]] with signed Git commits, branch protection, and multi-person review.
-- **Pipeline-only writes.** Separate proposers from approvers. Restrict Azure API Center writes to an approval pipeline with short-lived tokens so developers cannot edit servers directly.
+- **Signed manifests.** Sign manifests and schemas with JWS, COSE, or PKI. Verify signatures and canonical SHA-256 hashes before a tool loads.
+- **Immutable registry.** Store approved server versions in [[cap:api-center-mcp-registry]]. Back the registry with signed Git commits, branch protection, and multi-person review.
+- **Pipeline-only writes.** Separate proposers from approvers. Restrict Azure API Center writes to an approval pipeline so developers cannot register or edit servers directly. Authenticate the pipeline with short-lived tokens.
 - **Policy-as-code.** Enforce tool names, schema bounds, and metadata rules in CI and a runtime policy decision point such as OPA and Rego.
 - **Allowlists.** Enforce per-server `allowList` and `blockList`, where block wins, in [[cap:ai-gateway-tool-controls]]. In [[cap:foundry-mcp-tool]], set explicit `allowed_tools` and `require_approval`.
 
@@ -107,17 +107,17 @@ Inspect tool manifests, JSON schemas, descriptions, and representative outputs i
 
 Check each [[svc:prompt-shields]] and [[svc:defender-for-cloud]] scope:
 
-- **Document attacks.** Per [Prompt Shields documentation](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection), [[cap:prompt-shields-documents]] is off by default in Foundry and does not reach agent MCP outputs. Send MCP outputs in the `documents` field from your pipeline. [[cap:prompt-shields-user]] is on by default.
-- **Tool metadata.** No Foundry guardrail scans tool descriptions automatically. Per the [Azure MCP Server security guide](https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security), call Azure AI Content Safety Prompt Shields from your pipeline for dynamic metadata.
-- **Agent guardrails.** Per [Foundry guardrail intervention points](https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points), [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. Call Prompt Shields from your pipeline.
+- **Document attacks.** Per [Prompt Shields documentation](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection), [[cap:prompt-shields-documents]] is off by default in Foundry and does not reach agent MCP outputs. Send MCP outputs to the Prompt Shields API in the `documents` field from your agent pipeline. [[cap:prompt-shields-user]] is on by default.
+- **Tool metadata.** No Foundry guardrail scans tool descriptions automatically. Per the [Azure MCP Server security guide](https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security), call Azure AI Content Safety Prompt Shields from your agent pipeline when you load dynamic metadata.
+- **Agent guardrails.** Per [Foundry guardrail intervention points](https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points), [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. Call Prompt Shields from your agent pipeline.
 - **Spotlighting.** Per [Spotlighting concepts](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields), [[cap:prompt-shields-spotlighting]] is off by default and covers only Chat Completions API calls, not Foundry agents.
 - **Defender for Cloud.** Track 2 [Defender for Cloud AI recommendations](https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai) for Foundry agents:
   - **Foundry Agent's MCP tool should be configured with allowed tools list (Preview)**, Medium severity, [[status:defender-mcp-allowed-tools]].
-  - **Foundry AI Agent with Indirect prompt Injection risk should require human in the loop control for MCP tool actions (Preview)**, High severity, [[status:defender-mcp-human-in-the-loop]]. This applies to Foundry agents flagged for indirect prompt injection. A related recommendation checks **Foundry AI Agent with Indirect prompt Injection risk should use enhanced guardrails controls (Preview)**.
+  - **Foundry AI Agent with Indirect prompt Injection risk should require human in the loop control for MCP tool actions (Preview)**, High severity, [[status:defender-mcp-human-in-the-loop]]. This applies to Foundry agents flagged for indirect prompt injection risk. A related recommendation checks **Foundry AI Agent with Indirect prompt Injection risk should use enhanced guardrails controls (Preview)**.
 
 ### Network security
 
-Egress allowlists stop exfiltration only from MCP servers in your network. Remote servers receive data in tool arguments, so block them with registries, allowlists, hash pins, and human approval. Apply these controls to MCP servers you host:
+Egress allowlists stop exfiltration only from MCP servers in your network. A remote poisoned MCP server receives data in tool arguments, so stop that path with registries, allowlists, hash pins, and human approval. Apply these controls to MCP servers you host:
 
 - Route Azure Virtual Network egress through [[cap:azure-firewall-fqdn]] to approved destinations only.
 - Deny outbound traffic to unknown domains by default with an FQDN allowlist.
@@ -224,11 +224,11 @@ Scan tool definitions for static poisoning indicators. Pin canonical SHA-256 has
 
 ## Detect and respond
 
-Monitor runtime behavior in [[svc:app-insights]] and [[svc:log-analytics]], not tool descriptions. Log each tool name and verified schema hash per call.
+Monitor runtime behavior in [[svc:app-insights]] and [[svc:log-analytics]]. Do not trust tool descriptions. Log each tool name and verified schema hash per call.
 
 ### Detection queries
 
-Flag MCP server HTTP calls outside your host allowlist:
+Flag MCP server HTTP calls to hosts outside your allowlist:
 
 ```kusto
 // Assumes Application Insights workspace-based table AppDependencies.
@@ -263,7 +263,7 @@ AppTraces
 
 ### Containment and remediation
 
-Send unconfirmed indicator 1 to 3 hits to human review. Begin containment on indicator 4 or 5, a confirmed indicator 1 to 3 hit, a hash pin mismatch, or unapproved egress:
+Send unconfirmed indicator 1 to 3 hits to human review first. Begin containment on indicator 4 or 5, a confirmed indicator 1 to 3 hit, a hash pin mismatch, or unapproved egress. Run these steps in order:
 
 1. **Block the tool.** Add the tool or server to [[svc:ai-gateway]] `blockList`, remove it from [[svc:foundry]] `allowed_tools`, and revoke [[svc:api-center]] approval.
 2. **Roll back.** Redeploy the last verified version whose canonical SHA-256 digest and signature match your registry.
@@ -273,18 +273,18 @@ Send unconfirmed indicator 1 to 3 hits to human review. Begin containment on ind
 
 ## Review checklist
 
-Run these checks, aligned with the [MCP implementation security review](../tools/security-review-skill.md) (`MCP-12`, `MCP-04`, `MCP-11`):
+Run these checks in design and pre-release reviews, aligned with the [MCP implementation security review](../tools/security-review-skill.md) (`MCP-12`, `MCP-04`, `MCP-11`):
 
-- [ ] Scan tool names, descriptions, parameters, prompts, and static resources for all 5 OWASP MCP03 indicators (`MCP-12`).
+- [ ] Scan all tool names, descriptions, parameter descriptions, prompts, and static resource metadata for all 5 OWASP MCP03 static indicators (`MCP-12`).
 - [ ] Confirm tool metadata is static and server-controlled, not from untrusted input (`MCP-12`).
 - [ ] Verify the host treats tool annotations as untrusted unless from trusted servers (`MCP-12`).
-- [ ] Pin canonical `tools/list` SHA-256 hashes and require human re-approval on drift (`MCP-12`).
-- [ ] Validate tool arguments server-side with JSON Schema 2020-12 and `additionalProperties: false` (`MCP-04`).
+- [ ] Pin canonical `tools/list` SHA-256 hashes and require human re-approval on any drift (`MCP-12`).
+- [ ] Validate all tool arguments server-side with JSON Schema 2020-12 and `additionalProperties: false` (`MCP-04`).
 - [ ] Disable automatic network `$ref` dereferencing and bound composition keywords in returned schemas (`MCP-11`).
-- [ ] Register pinned MCP server versions in [[svc:api-center]] and avoid `latest` tags.
-- [ ] Set non-empty `allowed_tools` in [[svc:foundry]] and allowlists in [[svc:ai-gateway]].
-- [ ] Send MCP outputs and dynamic metadata to [[svc:prompt-shields]] in the `documents` field from your pipeline.
-- [ ] Enforce [[svc:azure-firewall]] FQDN allowlists and alert on unexpected HTTP calls in [[svc:app-insights]].
+- [ ] Register every approved MCP server and pinned version in [[svc:api-center]] and avoid `latest` tags.
+- [ ] Set non-empty `allowed_tools` in [[svc:foundry]] and per-server allowlists in [[svc:ai-gateway]].
+- [ ] Send MCP outputs and dynamic metadata to [[svc:prompt-shields]] in the `documents` field from your agent pipeline.
+- [ ] Restrict MCP server egress with [[svc:azure-firewall]] FQDN allowlists and alert on unexpected outbound HTTP calls in [[svc:app-insights]].
 
 ## Try it hands-on
 
