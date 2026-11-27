@@ -124,6 +124,11 @@ article article {
   cursor: pointer;
 }
 
+/* The vendored icons have no fill of their own, so they would stay black on the dark scheme's buttons. */
+.g-page-tool svg {
+  fill: currentColor;
+}
+
 .g-copy-page__status {
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
