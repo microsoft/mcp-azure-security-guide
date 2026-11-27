@@ -25,6 +25,9 @@ MARKER = re.compile(
 )
 GUIDE_COMMENT = re.compile(r"<!--\s*guide:")
 TOKEN = re.compile(r"\[\[(?P<kind>[a-z]+):(?P<id>[^\[\]\s]*)\]\]")
+# Service, risk, and capability tokens render as plain links in running text, so two in a row with only spaces
+# between them read as one long link.
+REFERENCE_RUN = re.compile(r"\[\[(?:svc|risk|cap):[^\[\]\s]*\]\][ \t]+\[\[(?:svc|risk|cap):[^\[\]\s]*\]\]")
 HEADING = re.compile(r"^[ \t]*#{1,6}(?:[ \t]|$)")
 H1 = re.compile(r"^#[ \t]+(?P<title>.+?)[ \t]*#*[ \t]*$")
 CODE_OR_COMMENT = re.compile(r"<!--|`+")
@@ -181,6 +184,9 @@ def _tokens(text: str, kind: str, ctx: Context, stash: Stash) -> str:
                 )
             out.append(piece)
             continue
+        run = REFERENCE_RUN.search(piece)
+        if run:
+            raise GuideError(f"{run.group()}: write a comma between references in a row, as in [[risk:MCP01]], [[risk:MCP02]]")
         out.append(TOKEN.sub(lambda match: _token(match, kind == "heading", ctx, stash), piece))
     return "".join(out)
 

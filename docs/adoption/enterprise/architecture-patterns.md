@@ -122,6 +122,6 @@ Verify these controls before rollout:
 
 ## Related risks and next steps
 
-Related risks: [[risk:MCP02]] [[risk:MCP04]] [[risk:MCP05]] [[risk:MCP07]] [[risk:MCP09]]
+Related risks: [[risk:MCP02]], [[risk:MCP04]], [[risk:MCP05]], [[risk:MCP07]], [[risk:MCP09]]
 
 Continue to [Identity and governance for enterprise MCP](identity-and-governance.md), or return to [Enterprise patterns](../enterprise-patterns.md).

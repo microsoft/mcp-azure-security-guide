@@ -257,7 +257,7 @@ Verify before production release:
 
 ## Related risks and next steps
 
-Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP03]] [[risk:MCP05]] [[risk:MCP06]]
+Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP03]], [[risk:MCP05]], [[risk:MCP06]]
 
 - Continue to [Deployment architecture](../deployment-architecture.md).
 - Return to [Development best practices](../development-best-practices.md).

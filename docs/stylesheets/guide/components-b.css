@@ -125,10 +125,15 @@
 
 .typography table.g-table :is(th, td) {
   padding: 0.625rem;
-  vertical-align: top;
   text-align: left;
   white-space: normal;
   border-top: 1px solid var(--guide-border);
+}
+
+/* Body cells hold sentences and lists, so they align to the top; a header label stays in the middle of its row, as
+   shadcn draws it. */
+.typography table.g-table tbody :is(th, td) {
+  vertical-align: top;
 }
 
 .typography table.g-table thead th {
@@ -409,13 +414,15 @@
   font-size: var(--g-text-xs);
 }
 
-/* The risks a card maps to sit on a row of their own under the meta line. */
+/* The risks a card maps to sit on a row of their own under the meta line, at the meta line's size, so the chips
+   match the service catalog's. */
 .typography ul.g-incident__risks {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 0;
   margin-bottom: 0.875rem;
+  font-size: var(--g-text-sm);
 }
 
 .typography .g-incident > p:not(.g-incident__meta) {
@@ -423,7 +430,8 @@
   font-size: 0.9375rem;
 }
 
-/* The Azure mitigations list one capability to an item. */
+/* The Azure mitigations list one capability to an item, keeping shadcn's list indent so the bullets sit inside the
+   card's text. */
 .typography .g-incident__controls {
   font-size: var(--g-text-sm);
   line-height: 1.6;
@@ -434,7 +442,7 @@
 }
 
 .typography .g-incident__controls > ul {
-  margin: 0.25rem 0 0;
+  margin-block: 0.25rem 0;
 }
 
 .typography .g-incident__controls > ul > li {

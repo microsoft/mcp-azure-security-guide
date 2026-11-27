@@ -208,6 +208,6 @@ Confirm these controls before production rollout:
 
 ## Related risks and next steps
 
-Related risks: [[risk:MCP02]] [[risk:MCP03]] [[risk:MCP04]] [[risk:MCP06]] [[risk:MCP08]] [[risk:MCP09]]
+Related risks: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP04]], [[risk:MCP06]], [[risk:MCP08]], [[risk:MCP09]]
 
 Continue to [Extensions governance](../extensions-governance.md), or return to [Enterprise patterns](../enterprise-patterns.md).

@@ -21,8 +21,8 @@ search:
 
 ## References
 
-- [[svc:apim]] [[svc:entra-id]] [[svc:key-vault]]
-- [[risk:MCP01]] [[risk:MCP03]] [[risk:MCP10]]
+- [[svc:apim]], [[svc:entra-id]], [[svc:key-vault]]
+- [[risk:MCP01]], [[risk:MCP03]], [[risk:MCP10]]
 
 ## Capabilities
 
