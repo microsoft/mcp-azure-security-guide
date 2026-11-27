@@ -277,7 +277,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 |---|---|---|
 | Static suite | `python tools/verify/run_all.py [--site DIR]` | Runs strict `mkdocs build` and every static check below in order. |
 | Anchors | `python tools/verify/check_anchors.py DIR` | Every baseline URL and `#anchor` in `tests/baseline/anchors.txt` still resolves. |
-| Internal links | `python tools/verify/check_links.py DIR` | Every internal `href`, `src`, `#anchor`, and moved-anchor target resolves under the GitHub Pages base path. |
+| Internal links | `python tools/verify/check_links.py DIR` | Every internal `href`, `src`, and `#anchor` resolves under the GitHub Pages base path. |
 | Content parity | `python tools/verify/check_parity.py DIR` | No baseline sentence in `tests/baseline/sentences.jsonl` disappeared without an approval entry. |
 | Images | `python tools/verify/check_images.py DIR` | Every image under `docs/` is at most 200 KiB (3 MiB total) and built `<img>` tags have real alt text, `loading="lazy"`, `width`, and `height`. |
 | Conformance | `python tools/verify/check_conformance.py DIR` | All 10 risk pages match the 9-section template, keep legacy IDs, pass front matter validation, and no page has `<!-- guide:stub -->`. |
