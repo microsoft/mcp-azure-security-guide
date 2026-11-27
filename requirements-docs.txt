@@ -1,12 +1,12 @@
 # Python packages that build the docs site. CI installs exactly these versions.
-# ProperDocs builds the site. Nothing runs mkdocs. It stays installed only because mkdocs-material,
-# mkdocs-redirects, and mkdocs-git-revision-date-localized-plugin require it.
+# ProperDocs builds the site with the mkdocs-shadcn theme. Nothing runs mkdocs. It stays installed only because
+# mkdocs-shadcn and mkdocs-redirects require it.
 properdocs==1.6.7
 mkdocs==1.6.1
-mkdocs-material==9.8.1
+# shadcn is pre-1.0 and changes its configuration in minor versions, so pin it exactly.
+mkdocs-shadcn==0.13.0
 mkdocs-glightbox==0.5.2
 mkdocs-redirects==1.2.3
-mkdocs-git-revision-date-localized-plugin==1.7.0
 pymdown-extensions==13.1
 # The guide hook (hooks/guide.py): JSON Schema validation of data files and front matter, and image dimensions.
 jsonschema==4.26.0
