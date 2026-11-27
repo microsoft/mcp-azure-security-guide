@@ -55,7 +55,7 @@ Preventing cross-tenant context leakage requires strict isolation at every layer
 | Detect indirect prompt injection in documents and tool outputs | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | AI safety |
 | Monitor AI data security posture across apps and agents | [[svc:purview]] | [[status:purview-dspm]] | Governance |
 | Apply audit and sensitive-data classification for Microsoft Agent 365 | [[svc:purview]] | [[status:purview-agent-365]] | Governance |
-| Isolate ephemeral state handles with tenant-scoped keys and TTLs | [[svc:managed-redis]] | [[status:managed-redis-cache]] | State store |
+| Isolate ephemeral state handles under keys scoped to tenant, user, and handle, with short TTLs | [[svc:managed-redis]] | [[status:managed-redis-cache]] | State store |
 | Partition persisted context and embeddings per tenant and user | [[svc:cosmos-db]] | [[status:cosmos-db-hierarchical-partition-keys]] | Data store |
 | Separate tenant traffic with per-tenant virtual networks | [[svc:virtual-network]] | [[status:virtual-network-isolation]] | Network |
 | Restrict backend data stores to private endpoints | [[svc:private-link]] | [[status:private-link-endpoint]] | Network |

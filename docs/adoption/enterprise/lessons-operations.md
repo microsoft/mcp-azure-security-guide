@@ -97,7 +97,7 @@ Log each tool call as a structured record:
 
 Never log full prompt text, raw PII from tool responses, or credentials. Hash or redact sensitive inputs, and route high-sensitivity tool records to a restricted audit workspace.
 
-Query workspace-based [[svc:app-insights]] `AppTraces` records in [[svc:log-analytics]] with the same custom dimensions shown in [[risk:MCP08]]:
+The example record reuses core field names from [[risk:MCP08]] and adds operational fields such as `is_error`. Query workspace-based [[svc:app-insights]] `AppTraces` records in [[svc:log-analytics]] with the shared custom dimensions:
 
 === "Unusual export volume"
 
