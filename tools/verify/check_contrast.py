@@ -32,6 +32,9 @@ WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--g
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
+# The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
+# for a step still to come.
+UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) over var(--guide-card)"
 
 # (what, foreground, background, minimum ratio). Both schemes run every row.
 PAIRS: list[tuple[str, str, str, float]] = [
@@ -92,8 +95,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("diagram attack edge on a zone", "--dg-risk", "--dg-zone", UI),
     ("focus ring", "--guide-focus", "--guide-bg", UI),
     ("focus ring on a surface", "--guide-focus", "--guide-surface", UI),
-    ("current journey step bar", "--guide-accent", "--guide-bg", UI),
-    ("completed journey step bar", "color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg))", "--guide-bg", UI),
+    ("journey bar of a done or current step on the card", "--guide-accent", "--guide-card", UI),
+    ("journey bar of a done or current step beside an upcoming step's bar", "--guide-accent", UPCOMING_STEP_BAR, UI),
     ("checklist box border", "color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg))", "--guide-bg", UI),
     ("caveat button ring", "--guide-muted", "--guide-bg", UI),
     ("caveat popover text", "--guide-fg", "--guide-surface-2", TEXT),
