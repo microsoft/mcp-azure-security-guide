@@ -52,6 +52,19 @@ MENU_WIDTHS = [390, 768]
 # Pages whose sidebar runs past the bottom of a 1280x800 screen: one at rest, and one that the theme scrolls to the
 # page's link.
 LONG_SIDEBAR_PAGES = [sitefacts.page_path("mcp/index.md"), sitefacts.risk_page("MCP05")]
+# Two sections' index pages, a page in a section, one in a nested section, and a section's only page.
+SIDEBAR_PAGES = [
+    sitefacts.page_path("mcp/index.md"),
+    sitefacts.page_path("start/index.md"),
+    START,
+    sitefacts.page_path("adoption/build/testing.md"),
+    sitefacts.page_path("workshop/index.md"),
+]
+# Each sidebar link: the page it opens, and whether it is drawn on a fill.
+SIDEBAR_FILLS = """nav => [...nav.querySelectorAll("a[href]")].map((link) => {
+  const fill = getComputedStyle(link).backgroundColor;
+  return {href: link.href, filled: !["transparent", "rgba(0, 0, 0, 0)"].includes(fill)};
+})"""
 # Each link that the sidebar shows whole, and that something else covers at a point a reader might click.
 COVERED_LINKS = """nav => [...nav.querySelectorAll("a[href]")].flatMap((link) => {
   const box = link.getBoundingClientRect();
@@ -223,3 +236,13 @@ def test_nothing_covers_a_link_the_sidebar_shows_whole(open_tab, path):
         f"on {path} at 1280x800 the sidebar draws over {len(covered)} links it shows whole, which washes them out and "
         f"takes their clicks: {covered}"
     )
+
+
+@pytest.mark.parametrize("path", SIDEBAR_PAGES)
+def test_sidebar_marks_the_open_page_and_only_it(open_tab, path):
+    page = open_tab(path, width=1280, height=800).page
+    sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
+
+    links = sidebar.evaluate(SIDEBAR_FILLS)
+    marked = sorted({sitefacts.page_of(link["href"]) for link in links if link["filled"]})
+    assert marked == [path], f"on {path} the sidebar draws the fill of the open page behind its links to {marked}"
