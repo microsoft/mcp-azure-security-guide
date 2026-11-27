@@ -114,6 +114,12 @@ DATES_INSIDE_A_BORDER = """() => [...document.querySelectorAll("article td")]
       return parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none" && element.textContent.includes("checked");
     })
     .map(() => cell.textContent.trim()))"""
+# For each label of the page's first tab set: its text, its background, and whether it is the selected tab.
+TAB_LABELS = """() => [...document.querySelector("article .tabbed-set").querySelectorAll(":scope > label")].map((label) => [
+  label.textContent.trim(),
+  getComputedStyle(label).backgroundColor,
+  document.getElementById(label.htmlFor).checked,
+])"""
 # The risk grid's cards: for each, the top of its title link, and the top of its card.
 RISK_TITLES = """() => [...document.querySelectorAll(".g-risk-card")].map((card) => [
   card.querySelector("a").textContent.trim(),
@@ -266,6 +272,17 @@ def test_risk_titles_line_up_across_each_row_of_the_grid(open_tab):
         rows.setdefault(card_top, []).append((title, title_top))
     ragged = [row for row in rows.values() if len({top for _, top in row}) > 1]
     assert not ragged, f"at 1280 px the risk titles in these rows start at different heights: {ragged}"
+
+
+def test_on_a_phone_the_selected_role_tab_is_filled(open_tab):
+    page = open_tab("/start/", width=390, height=844).page
+
+    labels = page.evaluate(TAB_LABELS)
+    selected = [background for _, background, checked in labels if checked]
+    others = {background for _, background, checked in labels if not checked}
+    assert len(selected) == 1 and selected[0] not in others, (
+        f"at 390 px, where the role tabs take two rows, the selected tab has the same background as the others: {labels}"
+    )
 
 
 def test_code_shows_html_comment_markers_as_typed(open_tab):
