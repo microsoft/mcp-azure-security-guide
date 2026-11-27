@@ -39,8 +39,8 @@ Tool arguments, tool outputs, or opaque state handles can leak secrets into mode
 
 Three rules govern secrets in MCP specification 2026-07-28:
 
-- **Token passthrough ban.** Since 2025-06-18, [MCP authorization security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) require an MCP server to validate the audience (`aud`) claim and accept only tokens issued for itself. The MCP server must not pass inbound tokens upstream. Passthrough or a static client ID proxy without per-client consent creates a confused deputy vulnerability.
-- **No secrets in form-mode elicitation.** Under [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation), MCP servers must not request passwords, API keys, access tokens, or payment credentials in form mode. Form inputs cross the MCP client and can enter model context or logs. Revision 2025-06-18 banned sensitive elicitation, and 2025-11-25 added URL mode to limit that ban to form mode. Never use URL mode to authorize the MCP client to the MCP server. In [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), attackers control `requestState`, so protect its integrity with HMAC or AEAD when it affects authorization, resource access, or business logic.
+- **Token passthrough ban.** Since 2025-06-18, the [MCP authorization security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) require an MCP server to validate the audience (`aud`) claim and accept only tokens issued for itself. The MCP server must not pass inbound tokens upstream. Passthrough or a static client ID proxy without per-client consent creates a confused deputy vulnerability.
+- **No secrets in form-mode elicitation.** Under the [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation), MCP servers must not request passwords, API keys, access tokens, or payment credentials in form mode. Form inputs cross the MCP client and can enter model context or logs. Revision 2025-06-18 banned sensitive elicitation, and 2025-11-25 added URL mode to limit that ban to form mode. Never use URL mode to authorize the MCP client to the MCP server. In [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), attackers control `requestState`, so protect its integrity with HMAC or AEAD when it affects authorization, resource access, or business logic.
 - **No secrets in mirrored headers.** MCP servers should not annotate passwords, keys, tokens, or personal data with `x-mcp-header`, because intermediaries inspect HTTP headers.
 
 <!-- guide:diagram mcp01-attack -->
@@ -77,7 +77,7 @@ See [Implement on MCP02](mcp02-privilege-escalation.md#implement) for an Azure A
 
 Microsoft Learn does not document [[cap:entra-rfc8693-token-exchange]]. Use the [Microsoft Entra ID On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
 
-**Isolate context and state.** Run credential work in ephemeral execution contexts. Strip tokens and keys from tool outputs and telemetry before logs or the model. Under [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), never treat a state handle as authentication. Store state in [[svc:managed-redis]] under `{tenantId}:{userId}:{handleId}` with a short time-to-live, such as 15 minutes. For user-supplied credentials, use URL-mode elicitation and verify the authenticated user who opens the link.
+**Isolate context and state.** Run credential work in ephemeral execution contexts. Strip tokens and keys from tool outputs and telemetry before they reach logs or the model. Under the [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), never treat a state handle as authentication. Store state in [[svc:managed-redis]] under `{tenantId}:{userId}:{handleId}` with a short time-to-live, such as 15 minutes. For user-supplied credentials, use URL-mode elicitation and verify the authenticated user who opens the link.
 
 **Use response inspection as a safety net.** Flag indirect prompt injection in retrieved content with [[cap:prompt-shields-documents]]. Apply [[cap:apim-mcp-content-safety]] at the gateway. Treat inspection and redaction as secondary safety nets, not primary controls.
 
@@ -242,7 +242,7 @@ Run these checks with the [MCP implementation security review](../tools/security
 - [ ] Verify no `x-mcp-header` mirrors passwords, API keys, tokens, or personal data into HTTP headers (`MCP-06`).
 - [ ] Confirm no `ElicitRequest` collects passwords, API keys, access tokens, or payment credentials in form mode (`MCP-09`).
 - [ ] Verify URL-mode elicitation authenticates the user and protects `requestState` with HMAC or AEAD (`MCP-09`).
-- [ ] Verify the MCP server redacts secrets from tool outputs, errors, and telemetry before logs or model output.
+- [ ] Verify the MCP server redacts secrets from tool outputs, errors, and telemetry before they reach logs or the model.
 - [ ] Confirm Key Vault enforces Azure RBAC, purge protection, disabled public access, and a rotation owner and schedule per secret.
 
 ## Try it hands-on
