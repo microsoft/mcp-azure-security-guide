@@ -527,7 +527,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 .typography ul.g-path-grid {
   display: grid;
   gap: 1rem;
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0;
   padding: 0;
   list-style: none;
 }
@@ -859,7 +859,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   column-gap: 2.5rem;
   clear: both;
   margin: 0 0 2rem;
-  padding: 2.75rem 2.5rem;
+  padding: 2.5rem;
   overflow: hidden;
   color: var(--guide-banner-fg);
   border-radius: var(--g-radius-lg);
@@ -984,17 +984,6 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   .typography .g-hero__promise {
     font-size: var(--g-text-base);
   }
-}
-
-/* The home page is a run of short bands (a heading, a sentence, a grid), so its bands sit closer than the
-   sections of a reading page. The UX plan caps it at three screens at 1280x800 and five at 390x844. */
-.typography > .g-hero ~ h2:not(.g-hero + h2) {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-}
-
-.typography > .g-hero ~ h3 {
-  margin-top: 1.75rem;
 }
 
 /* ---------------------------------------------------------------- Motion */
