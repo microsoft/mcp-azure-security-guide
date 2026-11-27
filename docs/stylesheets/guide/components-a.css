@@ -532,34 +532,37 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   list-style: none;
 }
 
+/* One column on a phone, two from 30rem, and five from 52rem, so the ten risks fill two rows on a wide screen. */
 .typography ul.g-risk-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* Ten cards in rows of three leave one alone in the last row, so the width that fits three gets two. */
-@container g-content (min-width: 43.25rem) and (max-width: 57.9375rem) {
+@container g-content (min-width: 30rem) {
   .typography ul.g-risk-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@container g-content (min-width: 52rem) {
+  .typography ul.g-risk-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* A risk card is Sherpa's camp card: a card with the coverage color on its left edge. The id and the coverage badge
+   sit over the title, and the badge drops under the id when the card is too narrow for both. The top services
+   follow, and the lab marker closes the card at its foot. */
 .typography .g-risk-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr auto;
-  grid-template-areas:
-    "id badge"
-    "title title"
-    "services services"
-    "lab lab";
-  align-items: start;
-  gap: 0.4375rem 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
   margin: 0;
-  padding: 1.125rem 1.125rem 1.0625rem 1.25rem;
+  padding: 1rem 1rem 1rem 1.25rem;
   border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
   box-shadow: inset 3px 0 0 var(--g-cov, var(--guide-border-strong)), var(--g-shadow-sm);
 }
 
@@ -567,8 +570,15 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 .typography .g-risk-card--partial { --g-cov: var(--guide-cov-partial); }
 .typography .g-risk-card--new { --g-cov: var(--guide-cov-new); }
 
+.typography .g-risk-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
 .typography .g-risk-card__id {
-  grid-area: id;
+  flex: 1 0 auto;
   color: var(--guide-muted);
   font-family: var(--g-font-mono);
   font-size: var(--g-text-xs);
@@ -576,16 +586,17 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   letter-spacing: 0.02em;
 }
 
-.typography .g-risk-card > .g-badge {
-  grid-area: badge;
-  justify-self: end;
+.typography .g-risk-card__head > .g-badge {
+  order: 1;
 }
 
 .typography .g-risk-card__link {
-  grid-area: title;
+  order: 2;
+  flex: 1 0 100%;
+  margin-top: 0.125rem;
   color: var(--guide-fg);
   font-size: var(--g-text-base);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
@@ -611,12 +622,12 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 }
 
 .typography .g-risk-card > ul.g-risk-card__services {
-  grid-area: services;
   display: flex;
+  flex: 1 0 auto;
   flex-wrap: wrap;
-  align-content: start;
+  align-content: flex-start;
   gap: 0.375rem;
-  margin: 0.3125rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -640,11 +651,9 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 }
 
 .typography .g-risk-card__lab {
-  grid-area: lab;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4375rem;
-  margin-top: 0.375rem;
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
   font-weight: 550;
@@ -657,6 +666,35 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   border-radius: 50%;
   background: var(--guide-sherpa);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
+}
+
+/* Five across, a card is about 170px wide, so it packs tighter and its title steps down to body size. */
+@container g-content (min-width: 52rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.875rem 0.75rem 0.875rem 1.125rem;
+  }
+
+  .typography .g-risk-card__link {
+    font-size: 0.9375rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    gap: 0.3125rem;
+  }
+}
+
+/* On a phone the cards stack in one column, so they drop what the next click shows anyway: their service chips,
+   which the risk page and the risk matrix list in full. This keeps the home page within five phone screens. */
+@container g-content (max-width: 37.5rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------- Path cards (home) */
@@ -745,37 +783,6 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 .typography .g-path-card:hover {
   box-shadow: var(--g-shadow-md);
-}
-
-/* On a phone the cards stack in one column, so they drop what the next click shows anyway: risk cards lose
-   their service chips (the risk page and the risk matrix list every service) and path cards their extra
-   padding. This keeps the home page within five phone screens. */
-@container g-content (max-width: 37.5rem) {
-  .typography .g-risk-card {
-    grid-template-rows: auto;
-    grid-template-areas:
-      "id badge"
-      "title title"
-      "lab lab";
-    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
-  }
-
-  .typography .g-risk-card > ul.g-risk-card__services {
-    display: none;
-  }
-
-  .typography .g-risk-card__lab {
-    margin-top: 0.1875rem;
-  }
-
-  .typography .g-path-card {
-    gap: 0.25rem;
-    padding: 1rem 1.25rem 1.0625rem;
-  }
-
-  .typography .g-path-card__link {
-    font-size: var(--g-text-base);
-  }
 }
 
 /* ---------------------------------------------------------------- Hero (home) */

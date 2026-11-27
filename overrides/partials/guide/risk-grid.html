@@ -1,9 +1,11 @@
 <ul class="g-risk-grid">
 {% for card in cards %}
 <li class="g-risk-card g-risk-card--{{ card.coverage }}">
+<div class="g-risk-card__head">
 <span class="g-risk-card__id">{{ card.id }}</span>
 <a class="g-risk-card__link" href="{{ card.href }}"><span class="g-risk-card__title">{{ card.title }}</span></a>
 {% with badge = card.badge %}{% include "badge.html" %}{% endwith %}
+</div>
 
 {% if card.services %}
 <ul class="g-risk-card__services">
