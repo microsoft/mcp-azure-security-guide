@@ -230,7 +230,7 @@ To add a new icon:
 ProperDocs' built-in `search` plugin indexes every page and element with equal weight. `hooks/guide_lib/search.py` adjusts the index after each build:
 
 1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and pages with `data-search-exclude` HTML elements.
-2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages without `data-search-exclude` elements. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
+2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages without their `data-search-exclude` elements. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
 3. `SearchPlan.apply` patches `search/worker.js` so Lunr weights `title` fields by `10` and applies each entry's `boost` to added documents.
 
 For shared `?q=` links, `overrides/templates/search.html` sets the search input ID to `#properdocs-search-query` for ProperDocs' `search/main.js`. That input stops `keyup` propagation so `main.js` does not race the theme's 300 ms debounced search. `docs/javascripts/guide.js` opens the search dialog on load.
@@ -340,7 +340,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 | Images | `python tools/verify/check_images.py DIR` | Every image under `docs/` is at most 200 KiB (3 MiB total) and built `<img>` tags have real alt text, `loading="lazy"`, `width`, and `height`. |
 | Conformance | `python tools/verify/check_conformance.py DIR` | All 10 risk pages match the 9-section template, keep legacy IDs, pass front matter validation, and no page has `<!-- guide:stub -->`. |
 | Code snippets | `python tools/verify/check_snippets.py` | Fenced Python, JSON, JSONC, YAML, XML (including API Management policy), and Kusto blocks parse cleanly, and Bicep blocks compile when `bicep` or `az` is on `PATH`. |
-| Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` meets WCAG AA contrast against the `mkdocs-shadcn` palette. |
+| Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` (resolved against the `mkdocs-shadcn` palette) meets WCAG AA contrast. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
 | Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
