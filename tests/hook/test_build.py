@@ -60,7 +60,11 @@ def build(tmp_path, pages: dict[str, str], data: dict = DATA, config: str = CONF
     (docs / "assets" / "fonts").mkdir(parents=True)
     (docs / "assets" / "fonts" / "Geist-Variable.woff2").write_bytes(b"")
     (tmp_path / "properdocs.yml").write_text(config, encoding="utf-8")
-    command = [sys.executable, "-m", "properdocs", "build", "--strict", "-q", "-f", str(tmp_path / "properdocs.yml")]
+    # shadcn dates pages from git history and warns, failing the strict build, when the project has none.
+    git = ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.com", "-c", "commit.gpgsign=false"]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]):
+        subprocess.run([*git, *args], cwd=tmp_path, check=True, capture_output=True)
+    command = [sys.executable, "-m", "properdocs", "build", "--strict", "-f", str(tmp_path / "properdocs.yml")]
     return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
 
 
@@ -172,3 +176,14 @@ def test_check_links_fails_a_moved_anchor_whose_target_id_is_missing(tmp_path):
     assert result.stdout.splitlines()[:-1] == [
         f"  index.html: moved anchor #owasp-mcp-top-10 points to mcp/#no-such-section ({missing})"
     ]
+
+def test_the_static_suite_build_fails_on_a_warning(tmp_path):
+    build(tmp_path, {})
+    (tmp_path / "docs" / "index.md").write_text("# Home\n\nSee [a missing page](missing.md).\n", encoding="utf-8")
+    sys.path.insert(0, str(ROOT / "tools" / "verify"))
+    import run_all
+
+    command = [part.replace(run_all.SITE, str(tmp_path / "strict-site")) for part in run_all.BUILD.command]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode != 0
+    assert "missing.md" in result.stderr

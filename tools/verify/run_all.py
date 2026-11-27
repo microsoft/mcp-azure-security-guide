@@ -40,7 +40,7 @@ def verify(script: str, *args: str, optional: bool = False) -> Check:
     return Check(name, (sys.executable, str(VERIFY / script), *args), VERIFY / script if optional else None)
 
 
-BUILD = Check("build", (sys.executable, "-m", "properdocs", "build", "--strict", "--quiet", "-d", SITE))
+BUILD = Check("build", (sys.executable, "-m", "properdocs", "build", "--strict", "-d", SITE))
 CHECKS = (
     verify("check_anchors.py", SITE),
     verify("check_links.py", SITE),
