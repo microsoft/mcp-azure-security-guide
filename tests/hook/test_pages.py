@@ -94,11 +94,11 @@ def test_journey_without_a_current_step_marks_none(site):
 def test_reader_paths_list_each_step_with_its_computed_reading_time(site):
     page = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
 
-    steps = [text(item) for item in page.css(".tabbed-block li")]
+    steps = [text(item) for item in page.css(".tabbed-content li")]
     assert steps[0] == "When to use MCP · 3-minute read"
     assert steps[1] == "Build · 1-minute read"
-    assert page.css_first(".tabbed-block li a").attributes["href"] == "../adoption/when.md"
-    assert page.css_first(".tabbed-block a.md-button").attributes["href"] == "../mcp/index.md"
+    assert page.css_first(".tabbed-content li a").attributes["href"] == "../adoption/when.md"
+    assert page.css_first(".tabbed-content a.button.primary").attributes["href"] == "../mcp/index.md"
 
 
 def test_path_cards_link_to_the_reader_path_tabs(site):
@@ -313,7 +313,7 @@ def test_hero_renders_the_home_page_h1_and_actions_without_a_banner(site):
     hero = page.css_first("section.g-hero")
     assert hero.attributes["aria-labelledby"] == hero.css_first("h1.g-hero__title").attributes["id"]
     assert page.css_first("header.g-banner") is None
-    assert page.css_first(".g-hero__actions a.md-button--primary").attributes["href"] == "/start/"
+    assert page.css_first(".g-hero__actions a.button.primary").attributes["href"] == "/start/"
 
 def test_checklist_checkboxes_are_named_after_their_items(site):
     page = site.page("- [ ] Verify the `aud` claim on [every request](x.md) & log it\n    - [x] Nested step\n")

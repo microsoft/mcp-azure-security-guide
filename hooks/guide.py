@@ -97,8 +97,6 @@ def on_page_markdown(markdown: str, page: Page, config: ProperDocsConfig, files:
     except GuideError as error:
         raise _fail(error, page.file.src_uri) from None
     _build["pages"][page.file.src_uri] = (ctx, expansion.placeholders)
-    # Material reads front matter icon as a theme icon path, which a bare Material Design Icons name is not.
-    page.meta.pop("icon", None)
     summary = ctx.guide.risks[meta["risk"]]["summary"] if "risk" in meta else meta.get("summary")
     if summary:
         page.meta.setdefault("description", summary)
