@@ -294,6 +294,14 @@ body {
   color: var(--guide-muted);
 }
 
+/* Material's 11.7rem cuts the repository name ("microsoft/mcp-azure-securit…"); this fits it whole. */
+@media screen and (min-width: 76.25em) {
+  .md-header__source {
+    width: 13.6rem;
+    max-width: 13.6rem;
+  }
+}
+
 .md-source {
   font-size: var(--g-text-xs);
 }
