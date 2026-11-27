@@ -1,5 +1,5 @@
-{#- shadcn's phone menu, listing every nav page in the nav's declared order. A section label links to the
-    section's index page, and nested sections list their pages too. The theme lists one level and puts pages
+{#- shadcn's phone menu, listing every nav page in the nav's declared order. Each section is a label over its pages and
+    nested sections, and its index page is its first item, as in the sidebar. The theme lists one level and puts pages
     before sections. The dialog fills the screen below the header, so its last link can be scrolled into
     view on any phone, and its inner panel drops the theme's second dialog role. The theme places it 58px from the
     top, under its 56px header; the specification bar can push the header lower, so guide.js sets --g-menu-top to
@@ -8,16 +8,10 @@
 {% if item.meta and item.meta.sidebar_title %}{{ item.meta.sidebar_title }}{% else %}{{ item.title }}{% endif %}
 {%- endmacro %}
 {% macro menu_section(section) %}
-{%- set first = section.children|first -%}
-{%- set index = first if first and first.is_page and first.is_index else none -%}
 <div class="flex flex-col gap-4">
-    {% if index %}
-    <a class="text-muted-foreground text-sm font-medium" href="{{ index.url | url }}">{{ section.title }}</a>
-    {% else %}
     <div class="text-muted-foreground text-sm font-medium">{{ section.title }}</div>
-    {% endif %}
     <div class="flex flex-col gap-3">
-        {% for item in section.children if item != index %}
+        {% for item in section.children %}
         {% if item.is_page %}
         <a class="text-2xl font-medium" href="{{ item.url | url }}">{{ item_title(item) }}</a>
         {% elif item.children %}
