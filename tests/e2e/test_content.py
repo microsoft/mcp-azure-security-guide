@@ -231,7 +231,7 @@ def test_each_reader_path_card_shows_its_own_picture(open_tab):
     for (first, one), (second, other) in combinations(pictures, 2):
         width, height = min(one.width, other.width), min(one.height, other.height)
         changed = ImageChops.difference(one.crop((0, 0, width, height)), other.crop((0, 0, width, height)))
-        if sum(1 for value in changed.getdata() if value > 64) < 40:
+        if sum(changed.histogram()[65:]) < 40:
             alike.append((first, second))
     assert not alike, f"these reader path cards show the same picture: {alike}"
 

@@ -181,7 +181,6 @@
 
 /* A badge without a date, such as coverage, wraps its label inside its pill in a narrow column. */
 .typography td > .g-badge:only-child:not(:has(.g-badge__date)) {
-  flex-wrap: nowrap;
   white-space: normal;
 }
 
