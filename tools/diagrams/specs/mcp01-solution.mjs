@@ -3,9 +3,9 @@ export default {
   description:
     'An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. The MCP server authenticates to Microsoft Entra ID using a user-assigned managed identity or On-Behalf-Of flow instead of storing credentials. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint to Azure Key Vault with RBAC enabled and public access disabled, then calls the downstream service with the runtime credential.',
   grid: `
-    .       entra   .   .
-    client  mcp     pe  kv
-    .       db      .   .
+    .       entra   .
+    client  mcp     pe
+    .       db      kv
   `,
   narrow: `
     client  entra
