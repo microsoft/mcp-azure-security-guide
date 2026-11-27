@@ -65,6 +65,15 @@ SIDEBAR_FILLS = """nav => [...nav.querySelectorAll("a[href]")].map((link) => {
   const fill = getComputedStyle(link).backgroundColor;
   return {href: link.href, filled: !["transparent", "rgba(0, 0, 0, 0)"].includes(fill)};
 })"""
+# The links under the page to the previous and the next page, which name the page they open.
+PREVIOUS_PAGE = re.compile(r"^Previous: ")
+NEXT_PAGE = re.compile(r"^Next: ")
+# The left and right edges of the page column: the article's content box.
+COLUMN_EDGES = """article => {
+  const box = article.getBoundingClientRect();
+  const style = getComputedStyle(article);
+  return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
+}"""
 # Each link that the sidebar shows whole, and that something else covers at a point a reader might click.
 COVERED_LINKS = """nav => [...nav.querySelectorAll("a[href]")].flatMap((link) => {
   const box = link.getBoundingClientRect();
@@ -246,3 +255,19 @@ def test_sidebar_marks_the_open_page_and_only_it(open_tab, path):
     links = sidebar.evaluate(SIDEBAR_FILLS)
     marked = sorted({sitefacts.page_of(link["href"]) for link in links if link["filled"]})
     assert marked == [path], f"on {path} the sidebar draws the fill of the open page behind its links to {marked}"
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", ["/", START])
+def test_previous_and_next_links_line_up_with_the_page_column(open_tab, path, width):
+    page = open_tab(path, width=width, height=800).page
+    left, right = page.locator("main article").first.evaluate(COLUMN_EDGES)
+
+    edges = {}
+    previous = page.get_by_role("link", name=PREVIOUS_PAGE)
+    if previous.count():
+        edges["previous starts"] = (previous.bounding_box()["x"], left)
+    following = page.get_by_role("link", name=NEXT_PAGE).bounding_box()
+    edges["next ends"] = (following["x"] + following["width"], right)
+    off = {name: f"at x = {got:.0f}, not {want:.0f}" for name, (got, want) in edges.items() if abs(got - want) > 1}
+    assert not off, f"on {path} at {width} px the links under the page do not reach the page column's edges: {off}"
