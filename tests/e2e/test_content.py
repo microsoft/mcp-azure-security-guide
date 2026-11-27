@@ -28,8 +28,8 @@ COPY_BUTTONS = """() => [...document.querySelectorAll("article pre")]
   })"""
 HEADING_LOOK = """heading => ["color", "fontSize", "fontWeight", "lineHeight", "marginTop", "maxWidth"]
   .map((name) => getComputedStyle(heading)[name])"""
-# For each header cell of the page's Markdown tables: its label, and the space above and below the label.
-HEADER_GAPS = """() => [...document.querySelectorAll("article table:not([class]) th")].map((cell) => {
+# For each header cell of the page's tables: its label, and the space above and below the label.
+HEADER_GAPS = """() => [...document.querySelectorAll("article table thead th")].map((cell) => {
   const box = cell.getBoundingClientRect();
   const range = document.createRange();
   range.selectNodeContents(cell);
@@ -168,12 +168,12 @@ def test_the_summary_heading_looks_like_the_other_section_headings(open_tab, pat
     assert summary == usual, f"on {path} the Summary heading has {summary} where the other h2 headings have {usual}"
 
 
-@pytest.mark.parametrize("path", ["/adoption/deployment-architecture/", CODE_PAGE])
+@pytest.mark.parametrize("path", ["/adoption/deployment-architecture/", CODE_PAGE, "/mcp/crosswalk/"])
 def test_table_header_labels_sit_in_the_middle_of_the_header_row(open_tab, path):
     page = open_tab(path).page
 
     gaps = page.evaluate(HEADER_GAPS)
-    assert gaps, f"{path} has no Markdown table"
+    assert gaps, f"{path} has no table with a header row"
     uneven = [(label, above, below) for label, above, below in gaps if abs(above - below) > 2]
     assert not uneven, f"on {path} these header labels sit off the middle of their cells (label, px above, px below): {uneven}"
 
