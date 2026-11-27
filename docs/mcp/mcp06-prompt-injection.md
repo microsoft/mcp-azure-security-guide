@@ -59,7 +59,7 @@ The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion]
 
 ## The Azure solution
 
-The model layer alone cannot eliminate intent flow subversion. Layer Azure controls to sanitize content, gate tools to user intent, confirm high-impact actions, and detect drift.
+The model layer alone cannot eliminate intent flow subversion. Layer Azure controls to sanitize content, gate tools to user intent, require human confirmation of high-impact actions, and detect drift.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
