@@ -509,32 +509,30 @@ body {
     box-shadow: 0 0 0.4rem 0.4rem var(--guide-bg);
   }
 
-  /* Once the list scrolls under the sticky section title, a fade below the title hides the cut line of a
-     two-line item instead of slicing it; at the top of the list the fade stays off the first item. */
-  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    height: 1.6rem;
-    background: linear-gradient(var(--guide-bg) 55%, transparent);
-    opacity: 0;
-    pointer-events: none;
+  /* The list scrolls under the sticky section title (2.26rem). An item fades out over the 0.2rem after its
+     top rises past where the first item rests (2.41rem), before the title's shadow reaches its text, so a
+     resting list never shows half an item under the title. Focus scrolls a link clear of the title. The
+     nested lists clip without being scroll containers, so each item's view timeline tracks the sidebar. */
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    scroll-padding-top: 2.7rem;
   }
 
-  @supports (animation-timeline: scroll()) {
-    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
-      animation: g-nav-fade linear both;
-      animation-timeline: scroll(nearest block);
-      animation-range: 0 0.5rem;
+  @supports (animation-timeline: view()) {
+    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav .md-nav__list {
+      overflow: clip;
+    }
+
+    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav .md-nav__link {
+      animation: g-nav-under linear both;
+      animation-timeline: view(block 2.41rem 0px);
+      animation-range: exit 0% exit 0.2rem;
     }
   }
 }
 
-@keyframes g-nav-fade {
+@keyframes g-nav-under {
   to {
-    opacity: 1;
+    opacity: 0;
   }
 }
 
@@ -855,13 +853,27 @@ body {
   margin-top: 0.4rem;
 }
 
-/* A badge alone in its cell (a status column) may put its checked date on a second line instead of widening the
-   column. A badge inside a sentence in a cell hides its date, as in running text. */
+/* A badge alone in its cell (a status column) keeps its checked date on its line in a desktop-width column,
+   where the widest status table needs 36.2rem. A narrower column always puts the date on a second line,
+   without the separator that joins it to the label on one line. */
 .md-typeset td > .g-badge:only-child {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0.3em;
+}
+
+@container g-content (width < 38rem) {
+  .md-typeset td > .g-badge:only-child {
+    flex-wrap: wrap;
+  }
+
+  .md-typeset td > .g-badge:only-child .g-badge__date {
+    flex-basis: 100%;
+  }
+
+  .md-typeset td > .g-badge:only-child .g-badge__sep {
+    display: none;
+  }
 }
 
 .md-typeset td > .g-badge:only-child::before {
@@ -869,17 +881,21 @@ body {
   margin-right: 0.1em;
 }
 
-.md-typeset td .g-badge__date {
-  white-space: nowrap;
+/* A badge without a date, such as coverage, has nothing to move to a second line: its dot stays on the first
+   line and the label wraps inside the badge in a narrow column. */
+.md-typeset td > .g-badge:only-child:not(:has(.g-badge__date)) {
+  flex-wrap: nowrap;
+  white-space: normal;
 }
 
-.md-typeset td > .g-badge:not(:only-child) .g-badge__date {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.md-typeset td > .g-badge:only-child:not(:has(.g-badge__date))::before {
+  flex: none;
+  align-self: flex-start;
+  margin-top: calc((1.5em - 0.45em) / 2);
+}
+
+.md-typeset td .g-badge__date {
+  white-space: nowrap;
 }
 
 .md-typeset .md-typeset__scrollwrap {
@@ -940,6 +956,14 @@ body {
   }
 }
 
+/* The auto layout gives the matrix's coverage column its narrowest width, so a coverage label keeps one line
+   only where the matrix has room for it (39rem); a squeezed matrix wraps it after its first word. */
+@container g-table (min-width: 39rem) {
+  .md-typeset .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
+    white-space: nowrap;
+  }
+}
+
 .md-typeset .g-table--camps {
   min-width: 34rem;
 }
@@ -962,10 +986,6 @@ body {
 
   .md-typeset table:not([class]):has(tr > :nth-child(5)) {
     min-width: 44rem;
-  }
-
-  .md-typeset td > .g-badge:only-child .g-badge__date {
-    flex-basis: 100%;
   }
 }
 
@@ -1433,21 +1453,25 @@ body {
   background: var(--guide-surface);
 }
 
-/* Material lets links break anywhere; an id or a label word never splits mid-word. */
+/* Material lets links break anywhere; an id or a label word never splits mid-word. A chip that wraps in running
+   text closes its border on each line. */
 .md-typeset .g-chip {
   word-break: normal;
   overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .md-typeset .g-chip__id {
   white-space: nowrap;
 }
 
-/* A row header keeps its chip as one box that wraps inside its border, and so do a long camp name in a cell
-   and the risk chips in an incident's meta line or a service's "covered in" line; a service name in a cell
-   stays whole. */
+/* A chip that stands alone keeps one box that wraps inside its border: a row header, a camp or risk chip in a
+   cell, a camp in the hands-on card, and the risk chips in an incident's meta line or a service's "covered
+   in" line. A service name stays whole everywhere. */
 .md-typeset th[scope="row"] .g-chip,
-.md-typeset td .g-chip--camp,
+.md-typeset td :is(.g-chip--camp, .g-chip--risk),
+.md-typeset .g-handson .g-chip,
 .md-typeset :is(.g-incident__meta, .g-service__pages) .g-chip {
   display: inline-flex;
   align-items: baseline;
@@ -1460,7 +1484,7 @@ body {
   min-width: 0;
 }
 
-.md-typeset td .g-chip--service {
+.md-typeset .g-chip--service {
   white-space: nowrap;
 }
 
@@ -1494,7 +1518,8 @@ body {
 }
 
 .md-typeset th[scope="row"] .g-chip--camp::before,
-.md-typeset td .g-chip--camp::before {
+.md-typeset td .g-chip--camp::before,
+.md-typeset .g-handson .g-chip--camp::before {
   flex: none;
   align-self: center;
   margin-right: 0;
@@ -1569,8 +1594,10 @@ body {
   font-weight: 450;
 }
 
-/* In running text the date stays for screen readers but leaves the line; tables and the service catalog show it. */
-.md-typeset :is(p, li, dd):not(.g-service__capabilities > li) .g-badge__date {
+/* The date shows on a status: a badge alone in a table cell, or a capability in the service catalog. In
+   running text, and in a sentence or capability inside a cell, it stays for screen readers but leaves the
+   line. */
+.md-typeset .g-badge__date:not(td > .g-badge:only-child > *, .g-service__capabilities *) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1590,6 +1617,12 @@ body {
 
 .md-typeset .g-cap__name {
   font-weight: 500;
+}
+
+/* The status badge and its info button wrap as one, so the button and the punctuation after it never start
+   a line alone. */
+.md-typeset .g-cap__status {
+  white-space: nowrap;
 }
 
 /* Caveat: a small info button opens the note in a native popover anchored under it. The circle is 16px
@@ -1620,7 +1653,7 @@ body {
 }
 
 .md-typeset .g-cap__info:is(:hover, :focus-visible),
-.md-typeset .g-cap__info:has(+ .g-cap__note:popover-open) {
+.md-typeset .g-cap__status:has(+ .g-cap__note:popover-open) > .g-cap__info {
   color: var(--guide-accent-fg);
   border-color: var(--guide-accent);
   background: var(--guide-accent);
@@ -2751,12 +2784,8 @@ body {
   line-height: 1.2;
 }
 
-/* Long titles wrap to two lines instead of losing their end on phones. */
+/* Long titles wrap instead of losing their end on phones. */
 .md-footer__title .md-ellipsis {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   padding-block: 0.45rem;
   white-space: normal;
 }

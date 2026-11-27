@@ -1,1 +1,1 @@
-<span class="g-badge g-badge--{{ badge.kind }}"{% if badge.id %} id="{{ badge.id }}"{% endif %}>{{ badge.label }}{% if badge.date %}<span class="g-badge__date"> · checked {{ badge.date }}</span>{% endif %}</span>
+<span class="g-badge g-badge--{{ badge.kind }}"{% if badge.id %} id="{{ badge.id }}"{% endif %}>{{ badge.label }}{% if badge.date %}<span class="g-badge__date"> <span class="g-badge__sep">·</span> checked {{ badge.date }}</span>{% endif %}</span>
