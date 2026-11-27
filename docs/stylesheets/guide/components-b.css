@@ -828,29 +828,21 @@
 
 /* ---------------------------------------------------------------- Footer */
 
-.g-footer {
-  background-color: var(--guide-bg);
-  box-shadow: inset 0 1px 0 var(--guide-border);
-}
-
+/* Sherpa's footer: muted lines centered, with no rule above them. The text takes the footer template's sizes, 12px
+   on a phone and 14px from 640px. */
 .g-footer__inner {
-  padding: 1rem 0.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  line-height: 1.5;
 }
 
-/* On a phone the credit and the footer links start on the content's 16px edge. */
-@media screen and (max-width: 44.984375em) {
-  .g-footer__inner {
-    padding-inline: 1rem;
-  }
-
-  .g-footer__inner > .g-footer__credit {
-    margin-inline: 0;
-  }
-}
-
-.g-footer__credit {
+.g-footer__inner > .g-footer__credit {
+  margin: 0;
   color: var(--guide-muted);
-  font-size: var(--g-text-xs);
 }
 
 .g-footer a {
@@ -865,10 +857,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem 1.25rem;
   margin: 0;
   padding: 0;
-  font-size: var(--g-text-xs);
 }
 
 .g-footer-links :is(a, .g-footer-links__cookies) {
@@ -898,14 +890,14 @@
   display: none;
 }
 
-/* Feedback widget. */
+/* Feedback widget, spaced as Sherpa's: a rule, then the question and the votes on one line. */
 .g-feedback {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
-  margin: 3rem 0 0;
-  padding-top: 1.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--guide-border);
 }
 
@@ -913,7 +905,7 @@
   margin: 0;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 /* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), with a wider target. */
@@ -965,21 +957,4 @@
   width: 1rem;
   height: 1rem;
   fill: currentColor;
-}
-
-/* ---------------------------------------------------------------- Footer layout */
-
-.g-footer__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.g-footer__inner > .g-footer__credit {
-  margin: 0;
-}
-
-.g-footer-links {
-  justify-content: center;
 }
