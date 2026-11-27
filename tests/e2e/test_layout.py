@@ -68,6 +68,21 @@ SIDEBAR_FILLS = """nav => [...nav.querySelectorAll("a[href]")].map((link) => {
 # The links under the page to the previous and the next page, which name the page they open.
 PREVIOUS_PAGE = re.compile(r"^Previous: ")
 NEXT_PAGE = re.compile(r"^Next: ")
+# Widths from a phone to a desktop, on both sides of each width where the specification bar leaves out items.
+SPEC_BAR_WIDTHS = [375, 390, 480, 540, 600, 640, 700, 768, 820, 864, 960, 1024, 1280]
+# The top of each line of text in the element.
+TEXT_LINES = """element => {
+  const tops = [];
+  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const box of range.getClientRects()) {
+      if (box.width && !tops.some((top) => Math.abs(top - box.top) < box.height / 2)) tops.push(Math.round(box.top));
+    }
+  }
+  return tops.sort((a, b) => a - b);
+}"""
 # The left and right edges of the page column: the article's content box.
 COLUMN_EDGES = """article => {
   const box = article.getBoundingClientRect();
@@ -271,3 +286,16 @@ def test_previous_and_next_links_line_up_with_the_page_column(open_tab, path, wi
     edges["next ends"] = (following["x"] + following["width"], right)
     off = {name: f"at x = {got:.0f}, not {want:.0f}" for name, (got, want) in edges.items() if abs(got - want) > 1}
     assert not off, f"on {path} at {width} px the links under the page do not reach the page column's edges: {off}"
+
+
+def test_specification_bar_keeps_to_one_line(open_tab):
+    page = open_tab("/", width=SPEC_BAR_WIDTHS[0], height=800).page
+    bar = page.get_by_role("complementary").filter(has=page.get_by_role("link", name="What's new"))
+
+    wrapped = {}
+    for width in SPEC_BAR_WIDTHS:
+        page.set_viewport_size({"width": width, "height": 800})
+        lines = bar.evaluate(TEXT_LINES)
+        if len(lines) != 1:
+            wrapped[width] = lines
+    assert not wrapped, f"the specification bar runs to more than one line at these widths, by line tops: {wrapped}"
