@@ -1,17 +1,20 @@
 """Check WCAG AA contrast for the guide's color tokens in the light and dark schemes.
 
-Reads docs/stylesheets/guide/tokens.css and checks every pair declared in PAIRS (text 4.5:1, large text 3:1,
-non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in both schemes.
-A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
-color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B. Translucent
-results are composited over --guide-bg. An unknown token or expression fails the check.
+Reads docs/stylesheets/guide/tokens.css and the theme's palette (the :root and .dark custom properties in
+mkdocs-shadcn's css/base.css, which the guide's tokens resolve to), and checks every pair declared in PAIRS (text
+4.5:1, large text 3:1, non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in
+both schemes. A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
+oklch(L C H / a), color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B.
+Translucent results are composited over --guide-bg. An unknown token or expression fails the check.
 
-Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/guide/tokens.css] [--verbose]
+Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/guide/tokens.css] [--theme BASE_CSS] [--verbose]
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
+import math
 import re
 import sys
 from dataclasses import dataclass
@@ -24,7 +27,7 @@ TEXT, LARGE, UI = 4.5, 3.0, 3.0
 
 # Surfaces that text and badges sit on, as the stylesheets draw them.
 ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
-SPEC_BG = "color-mix(in srgb, var(--guide-accent) 5%, var(--guide-bg))"
+SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) 5%, var(--guide-bg))"
 WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 5%, var(--guide-bg))"
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
@@ -118,8 +121,17 @@ BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}")
 DECLARATION = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
 HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 RGB = re.compile(r"^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[/,]\s*([\d.]+%?))?\s*\)$")
+OKLCH = re.compile(r"^oklch\(\s*([\d.]+%?|none)\s+([\d.]+%?|none)\s+([\d.]+(?:deg)?|none)\s*(?:/\s*([\d.]+%?))?\s*\)$")
 VAR = re.compile(r"^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$")
 MIX = re.compile(r"^color-mix\(\s*in srgb\s*,(.+)\)$")
+
+
+def theme_css() -> Path | None:
+    """mkdocs-shadcn's compiled stylesheet, which declares the palette on :root and .dark."""
+    spec = importlib.util.find_spec("shadcn")
+    if spec is None or not spec.submodule_search_locations:
+        return None
+    return Path(next(iter(spec.submodule_search_locations))) / "css" / "base.css"
 
 
 class ContrastError(Exception):
@@ -157,7 +169,8 @@ def read_layers(css: str) -> dict[str, list[dict[str, str]]]:
     body: dict[str, dict[str, str]] = {scheme: {} for scheme in SCHEMES}
     for selector_list, body_text in BLOCK.findall(COMMENT.sub("", css)):
         selectors = {s.strip() for s in selector_list.split(",")}
-        declarations = dict(DECLARATION.findall(body_text))
+        # Minified CSS drops the semicolon after a block's last declaration.
+        declarations = dict(DECLARATION.findall(body_text + ";"))
         if ":root" in selectors:
             root.update(declarations)
         for scheme, attribute in SCHEMES.items():
@@ -208,6 +221,8 @@ class Scheme:
             alpha = match[4] or "1"
             a = float(alpha[:-1]) / 100 if alpha.endswith("%") else float(alpha)
             return Color(float(match[1]), float(match[2]), float(match[3]), a)
+        if match := OKLCH.match(text):
+            return oklch(*match.groups())
         if match := VAR.match(text):
             return self.token(match[1], seen) if match[1] in self.values or not match[2] else self.color(match[2], seen)
         if match := MIX.match(text):
@@ -245,6 +260,26 @@ class Scheme:
         return color
 
 
+def oklch(lightness: str, chroma: str, hue: str, alpha: str | None) -> Color:
+    """An sRGB color from CSS oklch() arguments (CSS Color 4), clipped to the sRGB gamut."""
+    number = lambda text, percent_of: 0.0 if text == "none" else (  # noqa: E731
+        float(text[:-1]) / 100 * percent_of if text.endswith("%") else float(text.removesuffix("deg")))
+    lum, chr_, hue_deg = number(lightness, 1), number(chroma, 0.4), number(hue, 1)
+    a_, b_ = chr_ * math.cos(math.radians(hue_deg)), chr_ * math.sin(math.radians(hue_deg))
+    l_ = (lum + 0.3963377774 * a_ + 0.2158037573 * b_) ** 3
+    m_ = (lum - 0.1055613458 * a_ - 0.0638541728 * b_) ** 3
+    s_ = (lum - 0.0894841775 * a_ - 1.2914855480 * b_) ** 3
+    linear = (
+        4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+        -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+        -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_,
+    )
+    encode = lambda c: 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055  # noqa: E731
+    r, g, b = (min(max(encode(min(max(c, 0.0), 1.0)), 0.0), 1.0) * 255 for c in linear)
+    a = 1.0 if alpha is None else number(alpha, 1) if alpha.endswith("%") else float(alpha)
+    return Color(r, g, b, a)
+
+
 def ratio(fg: Color, bg: Color) -> float:
     light, dark = sorted((fg.luminance(), bg.luminance()), reverse=True)
     return (light + 0.05) / (dark + 0.05)
@@ -264,10 +299,18 @@ def checks() -> list[tuple[str, str, str, float]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check WCAG AA contrast of the color tokens in both schemes.")
     parser.add_argument("--tokens", type=Path, default=TOKENS)
+    parser.add_argument("--theme", type=Path, default=theme_css(), help="the theme's css/base.css (default: installed)")
     parser.add_argument("--verbose", action="store_true", help="print every pair, not only failures")
     args = parser.parse_args()
+    if args.theme is None or not args.theme.is_file():
+        print("FAIL: mkdocs-shadcn's css/base.css was not found; install requirements-docs.txt or pass --theme")
+        return 1
 
-    layers = read_layers(args.tokens.read_text(encoding="utf-8"))
+    # The theme's palette sits in a cascade layer, and the guide's unlayered tokens win over any layered value,
+    # so the tokens apply after the theme's light and dark values.
+    theme = read_layers(args.theme.read_text(encoding="utf-8"))
+    tokens = read_layers(args.tokens.read_text(encoding="utf-8"))
+    layers = {name: theme[name] + tokens[name] for name in SCHEMES}
     rows = checks()
     failures, lowest = [], {}
     for name, scheme_layers in layers.items():

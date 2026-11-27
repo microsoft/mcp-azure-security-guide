@@ -49,7 +49,8 @@ body {
   outline-offset: 2px !important;
 }
 
-/* The light theme's focus color is the banner indigo itself, so focus turns white on the dark gradients. */
+/* Focus takes the primary color, which is near black in the light scheme and would vanish on the dark gradients
+   of the hero, the banners, and the specification bar, so focus turns white there. */
 .typography :is(.g-hero, .g-banner),
 .g-announce {
   --guide-focus: #ffffff;
@@ -379,7 +380,7 @@ body {
 .typography :is(.example) { --g-adm-accent: var(--g-adm-example); }
 .typography :is(.quote, .cite) { --g-adm-accent: var(--g-adm-quote); }
 .typography :is(.attack) { --g-adm-accent: var(--guide-risk); }
-.typography :is(.spec) { --g-adm-accent: var(--guide-accent); }
+.typography .spec { --g-adm-accent: var(--g-adm-spec); }
 
 /* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. */
 .typography .admonition.admonition.attack,

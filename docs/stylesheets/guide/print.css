@@ -26,8 +26,16 @@
     --guide-fg: #000000;
     --guide-muted: #3f3f46;
     --guide-border: #b4b4bc;
+    --guide-border-strong: #8b8b94;
     --guide-surface: #ffffff;
     --guide-surface-2: #ffffff;
+    /* These resolve to the theme's palette, which a page printed from the dark scheme keeps. */
+    --guide-accent: #000000;
+    --guide-accent-strong: #000000;
+    --guide-accent-fg: #ffffff;
+    --guide-accent-surface: #ffffff;
+    --guide-focus: #000000;
+    --g-code-bg: #ffffff;
   }
 
   html,
