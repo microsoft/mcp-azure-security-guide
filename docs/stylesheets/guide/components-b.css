@@ -487,13 +487,15 @@
 
 /* ---------------------------------------------------------------- Hands-on callout (Sherpa) */
 
+/* An admonition in Sherpa's teal: the tip's edge, radius, padding, and bold title over the Sherpa tint. A risk the
+   workshop only mentions has a dashed edge, and one it does not cover is neutral. */
 .typography .g-handson {
   margin: 1.5rem 0;
-  padding: 1.25rem 1.375rem;
-  border: 1px solid color-mix(in srgb, var(--guide-sherpa-ink) 40%, var(--guide-border));
+  padding: 0.75rem 1rem;
+  font-size: var(--g-text-sm);
+  border: 1px solid color-mix(in srgb, var(--g-adm-tip) var(--g-adm-edge), var(--guide-bg));
   border-radius: var(--g-radius-lg);
   background: color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg));
-  box-shadow: inset 3px 0 0 var(--guide-sherpa);
 }
 
 .typography .g-handson--partial {
@@ -503,12 +505,11 @@
 .typography .g-handson--none {
   border-color: var(--guide-border);
   background: var(--guide-surface-2);
-  box-shadow: inset 3px 0 0 var(--guide-border-strong);
 }
 
 .typography .g-handson__title {
-  margin: 0 0 0.375rem;
-  font-weight: 650;
+  margin: 0 0 0.45rem;
+  font-weight: 700;
 }
 
 .typography .g-handson__title a {
@@ -530,14 +531,13 @@
 .typography .g-handson > p:not(.g-handson__title) {
   margin: 0;
   color: var(--guide-muted);
-  font-size: var(--g-text-sm);
 }
 
 .typography .g-handson > ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0.875rem 0 0;
+  margin: 0.625rem 0 0;
   padding: 0;
   list-style: none;
 }
