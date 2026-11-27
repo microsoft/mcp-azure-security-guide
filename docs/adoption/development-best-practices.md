@@ -64,13 +64,13 @@ Clear, sanitized error responses help agents recover without exposing internal s
 
 ## Tasks extension security {#tasks-extension-security}
 
-Long-running operations live in the `io.modelcontextprotocol/tasks` MCP extension under SEP-2663, which is at the Beta stage. Microsoft Foundry toolbox endpoints return long-running results as tasks through [[cap:foundry-mcp-tasks]]. Read [Tasks extension security](build/tasks-security.md) for the two required protocol controls: unguessable task IDs and per-request authentication and authorization. That guide also covers time-to-live (TTL) limits, polling rate limits, and governance.
+Long-running operations live in the `io.modelcontextprotocol/tasks` MCP extension (SEP-2663), which is at the Beta stage. Microsoft Foundry toolbox endpoints return long-running results as tasks through [[cap:foundry-mcp-tasks]]. Read [Tasks extension security](build/tasks-security.md) for the two required protocol controls: unguessable task IDs and per-request authentication and authorization. That guide also covers recommended time-to-live (TTL) limits, recommended polling rate limits, and governance.
 
 ## Testing MCP servers {#testing-mcp-servers}
 
 Verify both protocol conformance and language-model behavior before shipping an MCP server. Read [Testing MCP servers](build/testing.md) for test code and rollout cadence:
 
-- [Three layers of testing](build/testing.md#three-layers-of-testing){#three-layers-of-testing}. Combine unit, protocol, and agent tests into one pipeline.
+- [Three layers of testing](build/testing.md#three-layers-of-testing){#three-layers-of-testing}. Structure unit, protocol, and agent tests in three layers that build on each other.
 - [Unit tests: tool logic](build/testing.md#unit-tests-tool-logic){#unit-tests-tool-logic}. Test validation, business rules, and error handling as pure functions.
 - [Protocol tests: MCP compliance](build/testing.md#protocol-tests-mcp-compliance){#protocol-tests-mcp-compliance}. Verify `server/discover`, schemas, headers, error codes, and auth rejection.
 - [Agent tests: real-world usage](build/testing.md#agent-tests-real-world-usage){#agent-tests-real-world-usage}. Validate tool selection, parameter extraction, and error recovery with live models.

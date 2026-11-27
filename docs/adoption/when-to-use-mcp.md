@@ -103,7 +103,7 @@ Keep a traditional API or extend an existing server in these situations:
 
 ### 1. Unclear schemas or descriptions
 
-Avoid MCP when your API has inconsistent schemas, missing parameter descriptions, or ambiguous contracts. Language models read tool names, descriptions, and JSON Schemas to choose tools and populate arguments. Poorly documented APIs produce invalid parameters and failed calls. Standardize the contract, naming, and parameter descriptions before exposing the API through MCP.
+Avoid MCP when your API has inconsistent schemas, missing parameter descriptions, or ambiguous contracts. Language models read tool names, descriptions, and JSON Schemas to choose tools and populate arguments. Poorly documented APIs produce invalid parameters and failed calls. Clean up the contract, standardize naming, and write clear parameter descriptions before exposing the API through MCP.
 
 ### 2. Already available in an existing MCP server
 

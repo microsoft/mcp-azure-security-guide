@@ -13,7 +13,7 @@ journey: migrate
 
 ## Overview
 
-Most organizations already run REST APIs, microservices, and integration endpoints. Do not replace those APIs with MCP. Place an MCP server in front of them to translate agent tool calls into backend API requests. Existing clients continue to call the backend directly.
+Most organizations already run REST APIs, microservices, and integration endpoints. You do not need to replace those APIs with MCP. Place an MCP server in front of them to translate agent tool calls into backend API requests. Existing clients continue to call the backend directly.
 
 !!! tip "Smallest safe migration path"
 
@@ -53,7 +53,7 @@ Use this pattern when a backend API has dozens of endpoints and only a curated s
 
 ### How it works {#architecture_1}
 
-Build a dedicated MCP server that exposes only approved operations. Proxy it through a gateway and register it in Azure API Center. Combine these Azure capabilities to enforce selective exposure:
+Build a dedicated MCP server that exposes only approved operations. Proxy it through a gateway and register it in Azure API Center. Use these Azure capabilities to enforce selective exposure:
 
 - [[cap:apim-mcp-passthrough]]
 - [[cap:ai-gateway-mcp]]

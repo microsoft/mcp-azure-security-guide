@@ -13,7 +13,7 @@ journey: operate
 
 ## Overview
 
-Plan enterprise MCP adoption as an identity and governance problem first and a gateway problem second. Production deployments layer controls across four boundaries: gateway, capability, data, and audit.
+Plan enterprise MCP adoption as an identity and governance problem first and a gateway problem second. Successful deployments layer controls across four boundaries: gateway, capability, data, and audit.
 
 !!! tip "Phase 1 starter pattern"
 
@@ -24,7 +24,7 @@ Use these four guides to plan and operate enterprise MCP deployments:
 - [Emerging enterprise adoption patterns](enterprise/architecture-patterns.md). Compare gateway topologies, business-unit and tenant isolation, internal registries, and managed Azure building blocks.
 - [Identity and governance for enterprise MCP](enterprise/identity-and-governance.md). Configure Microsoft Entra Agent ID, review Enterprise-Managed Authorization limits, and apply the four-layer control model.
 - [Lessons on access control and data protection](enterprise/lessons-access-and-data.md). Apply defense-in-depth authorization, least privilege, user context, read-write separation, input validation, and data classification.
-- [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md). Curate tools, stage rollouts, build audit trails, run adversarial tests, pin versions, and restrict network egress.
+- [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md). Curate tools, stage rollouts, build audit trails, run adversarial tests, version servers, and restrict network egress.
 
 ## From exploration to structured adoption
 
@@ -45,7 +45,7 @@ Teams begin with read-only use cases and prove governance controls before enabli
 
 ### Phase 3: AI-ready platform strategy
 
-Business units expose domain-scoped MCP servers behind [[svc:apim]] or [[svc:ai-gateway]] and register approved capabilities in [[cap:api-center-mcp-registry]]. Agents discover vetted tools centrally while each team owns its backend domain logic under shared [[svc:entra-id]] standards.
+Business units expose domain-scoped MCP servers behind a centralized gateway ([[svc:apim]] or [[svc:ai-gateway]]) and register approved capabilities in [[cap:api-center-mcp-registry]]. Agents discover vetted tools centrally while each team owns its backend domain logic under shared [[svc:entra-id]] standards.
 
 ## Emerging adoption patterns
 
