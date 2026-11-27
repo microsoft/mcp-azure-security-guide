@@ -2,8 +2,8 @@
 {% if not page.is_homepage and not hidden %}
 <form class="g-feedback" aria-labelledby="g-feedback-title" hidden>
   <p class="g-feedback__title" id="g-feedback-title">Was this page helpful?</p>
-  <button type="button" class="g-feedback__button" data-value="1">Yes</button>
-  <button type="button" class="g-feedback__button" data-value="0">No</button>
+  <button type="button" class="outline g-feedback__button" data-value="1">Yes</button>
+  <button type="button" class="outline g-feedback__button" data-value="0">No</button>
   <p class="g-feedback__thanks" hidden>Thanks for your feedback. <a href="{{ config.repo_url }}/issues/new?title={{ page.title | striptags | urlencode }}">Open a GitHub issue</a></p>
 </form>
 {% endif %}

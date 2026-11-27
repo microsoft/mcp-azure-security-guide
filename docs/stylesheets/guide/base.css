@@ -63,20 +63,22 @@ body {
   font-feature-settings: "kern", "liga", "calt";
 }
 
-.typography :is(h1, h2, h3, h4, h5, h6) {
+/* shadcn's heading rules are written as article .typography hN, which outranks .typography hN, so the guide's
+   heading rules use the same selectors and win by coming later. */
+article .typography :is(h1, h2, h3, h4, h5, h6) {
   color: var(--guide-fg);
   letter-spacing: var(--g-tracking-tight);
   line-height: var(--g-leading-tight);
   text-wrap: balance;
 }
 
-.typography h1 {
+article .typography h1 {
   margin: 0 0 1.25rem;
   font-size: var(--g-text-3xl);
   font-weight: 700;
 }
 
-.typography h2 {
+article .typography h2 {
   margin: 3rem 0 1rem;
   padding-top: 1.75rem;
   border-top: 1px solid var(--guide-border);
@@ -84,19 +86,19 @@ body {
   font-weight: 650;
 }
 
-.typography :is(.g-banner, .g-hero, .g-journey) + h2 {
+article .typography :is(.g-banner, .g-hero, .g-journey) + h2 {
   margin-top: 2rem;
   padding-top: 0;
   border-top: 0;
 }
 
-.typography h3 {
+article .typography h3 {
   margin: 2.25rem 0 0.75rem;
   font-size: var(--g-text-xl);
   font-weight: 620;
 }
 
-.typography h4 {
+article .typography h4 {
   margin: 1.75rem 0 0.625rem;
   font-size: var(--g-text-base);
   font-weight: 620;
@@ -470,6 +472,19 @@ body {
 }
 
 /* ---------------------------------------------------------------- Content column */
+
+/* shadcn lays out every article as the page column: a flex column with 2rem gaps, at most 42rem wide, in the
+   article text color. An article inside the page, such as an incident card, is a block in that column. */
+article article {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  color: inherit;
+}
 
 /* shadcn hides the h1s of the content and titles the page itself. The guide's h1 is in the content, in the
    banner, the hero, or the Markdown, and overrides/templates/page.html draws no other. */

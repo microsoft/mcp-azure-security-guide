@@ -460,11 +460,14 @@
   border-radius: 50%;
 }
 
-.typography .g-cap__info:is(:hover, :focus-visible),
+/* shadcn's hover and focus rules for a button in an article weigh 0,3,2 through an :is() list; the first selector
+   matches that weight and comes later, so the button keeps its own colors and no theme ring. */
+article .typography button.g-cap__info:is(:hover, :focus-visible),
 .typography .g-cap__status:has(+ .g-cap__note:popover-open) > .g-cap__info {
   color: var(--guide-accent-fg);
   border-color: var(--guide-accent);
   background: var(--guide-accent);
+  box-shadow: none;
 }
 
 .typography .g-cap__note[popover] {
