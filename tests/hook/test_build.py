@@ -10,6 +10,8 @@ from selectolax.lexbor import LexborHTMLParser
 
 from conftest import DATA, PAGES, ROOT
 
+CHECK_LINKS = ROOT / "tools" / "verify" / "check_links.py"
+SITE_URL = "https://microsoft.github.io/mcp-azure-security-guide/"
 CONFIG = f"""
 site_name: Hook test
 theme:
@@ -60,6 +62,13 @@ def build(tmp_path, pages: dict[str, str], data: dict = DATA, config: str = CONF
     return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
 
 
+def check_links(tmp_path, pages: dict[str, str], data: dict = DATA) -> subprocess.CompletedProcess:
+    built = build(tmp_path, pages, data=data, config=CONFIG + f"site_url: {SITE_URL}\n")
+    assert built.returncode == 0, built.stderr
+    command = [sys.executable, str(CHECK_LINKS), str(tmp_path / "site")]
+    return subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
+
+
 def test_risk_page_builds_with_relative_links_banner_and_description(tmp_path):
     risk = "---\nrisk: MCP03\n---\n\n# MCP03: Tool Poisoning\n\nSee [[risk:MCP04]] and [[cap:apim-mcp]].\n"
     home = "---\nsummary: The guide home.\nicon: shield-key\n---\n\n# Home\n\n![A photo](photo.png)\n"
@@ -101,3 +110,11 @@ def test_specification_bar_reads_the_owasp_edition_from_risks_yml(tmp_path):
     assert result.returncode == 0, result.stderr
     page = LexborHTMLParser((tmp_path / "site" / "index.html").read_text(encoding="utf-8"))
     assert "OWASP MCP Top 10, 2031 edition" in " ".join(page.css_first(".g-specbar").text().split())
+
+
+def test_check_links_fails_a_relative_link_that_climbs_out_of_the_site(tmp_path):
+    result = check_links(tmp_path, {"index.md": "# Home\n\nSee [Sherpa](../sherpa/).\n"})
+
+    assert result.returncode == 1
+    outside = f"https://microsoft.github.io/sherpa/ is outside {SITE_URL}"
+    assert result.stdout.splitlines()[:-1] == [f"  index.html: ../sherpa/ ({outside})"]

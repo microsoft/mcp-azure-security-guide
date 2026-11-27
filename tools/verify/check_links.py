@@ -1,8 +1,8 @@
 """Check that every internal link and #anchor in a built site resolves to a file and an id.
 
-Links are the href and src attributes in every .html file. Links to other sites are not checked. GitHub
-Pages serves the site under the path of SITE_URL, so a root-relative link such as "/assets/x.css" that
-leaves that path fails.
+Links are the href and src attributes in every .html file. Links to other sites are not checked. A link
+with no scheme and no host is internal. GitHub Pages serves the site under the path of SITE_URL, so an
+internal link such as "/assets/x.css" or "../../sherpa/" that leaves that path fails.
 
 Usage: python tools/verify/check_links.py SITE_DIR
 """
@@ -42,8 +42,8 @@ def main() -> int:
                     continue
                 link = (node.attributes[attribute] or "").strip()
                 url = urljoin(sitecheck.SITE_URL + source, link)
-                root_relative = link.startswith("/") and not link.startswith("//")
-                if not url.startswith(sitecheck.SITE_URL) and not root_relative:
+                parts = urlsplit(link)
+                if (parts.scheme or parts.netloc) and not url.startswith(sitecheck.SITE_URL):
                     continue
                 checked += 1
                 if reason := problem(args.site, url):
