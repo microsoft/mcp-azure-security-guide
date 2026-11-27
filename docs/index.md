@@ -5,7 +5,7 @@ hide:
   - toc
 hero:
   title: "OWASP MCP Top 10 Security Guidance for Azure"
-  promise: "Secure Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition and MCP specification 2026-07-28."
+  promise: "Secure Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition, aligned with MCP specification 2026-07-28."
   primary:
     label: "Browse the Top 10"
     page: mcp/index.md
