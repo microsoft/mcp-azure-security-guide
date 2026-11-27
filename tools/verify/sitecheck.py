@@ -21,7 +21,7 @@ BASELINE = REPO / "tests" / "baseline"
 SITE_URL = "https://microsoft.github.io/mcp-azure-security-guide/"
 SITE_BASE_PATH = urlsplit(SITE_URL).path
 
-CONTENT_SELECTOR = "article.md-content__inner"
+CONTENT_SELECTOR = "article .typography"
 SKIPPED_TAGS = frozenset({"script", "style", "noscript", "template", "svg"})
 PERMALINK_CLASS = "headerlink"
 INLINE_TAGS = frozenset(
@@ -117,7 +117,10 @@ def resolve(site: Path, url: str) -> Path:
     for _ in range(10):
         if not url.startswith(SITE_URL):
             raise Unresolved(f"{url} is outside {SITE_URL}")
-        file = site / unquote(urlsplit(url).path).removeprefix(SITE_BASE_PATH)
+        path = unquote(urlsplit(url).path).removeprefix(SITE_BASE_PATH)
+        if path.startswith("/"):
+            raise Unresolved(f"{url} has an empty path segment after {SITE_BASE_PATH}")
+        file = site / path
         if file.is_dir():
             file /= "index.html"
         if not file.is_file():

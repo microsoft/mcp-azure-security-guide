@@ -137,6 +137,14 @@ def test_check_links_fails_a_relative_link_that_climbs_out_of_the_site(tmp_path)
     assert result.stdout.splitlines()[:-1] == [f"  index.html: ../sherpa/ ({outside})"]
 
 
+def test_check_links_reports_a_link_with_an_empty_path_segment(tmp_path):
+    result = check_links(tmp_path, {"index.md": "# Home\n\n<a href=\"/mcp-azure-security-guide//\">Home</a>\n"})
+
+    assert result.returncode == 1
+    empty = f"{SITE_URL}/ has an empty path segment after /mcp-azure-security-guide/"
+    assert result.stdout.splitlines()[:-1] == [f"  index.html: /mcp-azure-security-guide// ({empty})"]
+
+
 def test_check_links_fails_a_moved_anchor_whose_target_id_is_missing(tmp_path):
     data = copy.deepcopy(DATA)
     data["moved_anchors"] = {"index.md#owasp-mcp-top-10": "mcp/index.md#no-such-section"}
