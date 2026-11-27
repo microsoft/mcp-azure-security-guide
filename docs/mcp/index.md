@@ -1,32 +1,32 @@
 ---
-summary: "Compare all ten OWASP MCP Top 10 risks, their Azure implementation coverage, and the primary Azure services for each risk."
+summary: "Compare the 10 OWASP MCP Top 10 risks by Azure coverage level and primary Azure services."
 eyebrow: "OWASP MCP Top 10"
 icon: shield-check
 ---
 
 # OWASP MCP Top 10
 
-This section maps the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services, aligned with [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the risk matrix below to compare coverage levels and find the Azure services for each risk.
+Each risk page maps one item in the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services, aligned with [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the risk matrix to compare Azure coverage levels and find the services for each risk.
 
 ## Coverage method
 
-Each risk receives one of three coverage levels based on whether generally available Azure services enforce the core mitigations in the upstream OWASP prevention list and each risk page's Key takeaways without preview features or custom middleware. Maintainers re-score coverage when an Azure capability moves to general availability or when the OWASP MCP Top 10 or MCP specification changes. Coverage reflects the verified release state of Azure capabilities on 2026-11-26, not the severity of the risk.
+Each risk gets a coverage level based on whether generally available Azure services enforce its core mitigations without preview capabilities or custom middleware. The score checks the core mitigations in the upstream OWASP prevention list and each risk page's Key takeaways. Maintainers re-score a risk when an Azure capability reaches general availability or when the OWASP MCP Top 10 or MCP specification changes. Coverage reflects the verified release state of Azure capabilities on 2026-11-26, not risk severity.
 
 <!-- guide:coverage-legend -->
 
 ## Reference architecture
 
-A secure MCP deployment on Azure separates controls across four planes: identity, client and access, private execution, and observability and detection. Each row in the risk matrix below maps one OWASP MCP Top 10 risk to the Azure services that enforce controls in those planes.
+A secure MCP deployment on Azure separates controls across 4 planes: identity, client and access, private execution, and observability and detection. The risk matrix maps each OWASP MCP Top 10 risk to the Azure services that enforce controls in those planes.
 
 <!-- guide:diagram reference-architecture -->
 
 ## Risk matrix
 
-Each row shows a risk, its Azure coverage level, its primary Azure services, its primary crosswalk IDs, and the camps in the [Sherpa workshop](../workshop/index.md) that cover it. Camps labeled as mention only name the risk in workshop documentation without a hands-on lab step. Review the [crosswalk](crosswalk.md) for framework rationale and the [incidents catalog](incidents.md) for disclosed events.
+Each row lists a risk, its Azure coverage level, primary Azure services, primary crosswalk IDs, and matching [Sherpa workshop](../workshop/index.md) camps. Camps marked mention only name the risk in workshop documentation without a hands-on lab step. Read the [OWASP framework crosswalk](crosswalk.md) for mapping rationale and the [MCP security incidents](incidents.md) catalog for disclosed events.
 
 <!-- guide:risk-matrix -->
 
 ## Azure service catalog
 
-Browse the [Azure services](azure-services.md) page for every Azure service cited in this guide, grouped by category. Each entry lists its checked capabilities, release statuses, and the guide pages that cover it.
+Open the [Azure services](azure-services.md) catalog to browse every Azure service cited in this guide by category. Each entry lists checked capabilities, release statuses, and the guide pages that cover that service.
 
