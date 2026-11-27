@@ -95,8 +95,8 @@ def test_reader_paths_list_each_step_with_its_computed_reading_time(site):
     page = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
 
     steps = [text(item) for item in page.css(".tabbed-block li")]
-    assert steps[0] == "When to use MCP · 3 min read"
-    assert steps[1] == "Build · 1 min read"
+    assert steps[0] == "When to use MCP · 3-minute read"
+    assert steps[1] == "Build · 1-minute read"
     assert page.css_first(".tabbed-block li a").attributes["href"] == "../adoption/when.md"
     assert page.css_first(".tabbed-block a.md-button").attributes["href"] == "../mcp/index.md"
 
@@ -141,11 +141,15 @@ def test_next_steps_link_related_risks_crosswalk_ids_incidents_and_the_hub(site)
     assert nav.attributes["aria-label"] == "Related pages"
     assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp04/"]
     assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM01:2025"]
+    assert text(nav.css_first(".g-next__label")) == "Documented cases:"
     assert [link.attributes["href"] for link in nav.css(".g-next__incidents a")] == [
         "/mcp/incidents/#inspector-rce",
         "/mcp/incidents/#poisoning-poc",
     ]
     assert text(nav.css("p")[-1]) == "Back to The risks"
+
+    without_incidents = site.page("# MCP04\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md")
+    assert without_incidents.css_first("nav.g-next .g-next__label") is None
 
 
 def test_risk_only_markers_fail_on_other_pages(site):
