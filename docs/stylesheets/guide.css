@@ -2406,7 +2406,7 @@ body {
   width: auto;
   max-width: none;
   margin: 1.6rem 0;
-  padding: 1rem 1.1rem 0.6rem;
+  padding: 1rem 0.6rem 0.6rem;
   text-align: left;
   border: 1px solid var(--guide-border);
   border-radius: var(--g-radius-lg);
@@ -2415,7 +2415,7 @@ body {
 
 .md-typeset .g-diagram__caption {
   max-width: none;
-  margin: 0 0 0.8rem;
+  margin: 0 0.5rem 0.8rem;
   color: var(--guide-fg);
   font-size: var(--g-text-sm);
   font-style: normal;
@@ -2436,7 +2436,7 @@ body {
 
 .md-typeset details.g-diagram__desc {
   display: inline-block;
-  margin: 0.8rem 0 0;
+  margin: 0.8rem 0.5rem 0;
   padding: 0;
   font-size: var(--g-text-sm);
   border: 0;
@@ -2493,7 +2493,7 @@ body {
 
 .md-typeset .g-diagram__open {
   float: right;
-  margin: 0.95rem 0 0;
+  margin: 0.95rem 0.5rem 0;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
 }
@@ -2512,7 +2512,8 @@ body {
 
 /* The figure switches to the narrow SVG below 35rem (700px) of drawing width. Measured: an 800-unit wide
    layout keeps its smallest text (13 units) at 11.4px or more above that width, and the narrow layout
-   draws 15-unit text at 15px from 360px up. */
+   draws 15-unit text at 15px from 360px up. The art keeps a 0.6rem side inset (the caption and description
+   keep 1.1rem), so a 768px tablet has 710px of drawing width and shows the wide layout at 11.5px. */
 @container g-figure (max-width: 35rem) {
   .md-typeset .g-diagram__art--wide {
     display: none;
