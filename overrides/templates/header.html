@@ -1,0 +1,35 @@
+{#- shadcn's header, after the guide's skip link and specification bar, with search on every width. -#}
+{%- if page and page.toc | first is defined %}
+<a class="g-skip" href="#{{ (page.toc | first).id }}">Skip to content</a>
+{%- endif %}
+{% include "partials/specbar.html" %}
+<header class="bg-background sticky top-0 z-50 w-full" view-transition-name="header">
+    <div class="container-wrapper 3xl:fixed:px-0 px-6">
+        <div class="3xl:fixed:container flex h-(--header-height) items-center gap-2 **:data-[slot=separator]:!h-4">
+            {% include "templates/partials/burger.html" %}
+            {% include "templates/partials/site_title.html" %}
+            {% if config.theme.topbar_sections %}
+            {% include "templates/header_navigation.html" %}
+            {% endif %}
+            <div class="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
+                <div class="g-search flex">
+                    {% include "templates/search.html" %}
+                </div>
+                {% if config.repo_url %}
+                {% include "templates/partials/header_vertical_separator.html" %}
+                {% include "templates/partials/repo.html" %}
+                {% endif %}
+
+                {# The layout styles (layout-fixed / layout-full) only apply from the 3xl breakpoint (1600px) #}
+                {# so the toggle is hidden below it. The wrapper is needed because the button styles are unlayered #}
+                {# and would override a `hidden` utility set directly on the button. #}
+                <div class="hidden 3xl:flex items-center gap-2">
+                    {% include "templates/partials/header_vertical_separator.html" %}
+                    {% include "templates/partials/toggle_layout.html" %}
+                </div>
+                {% include "templates/partials/header_vertical_separator.html" %}
+                {% include "templates/partials/theme_switch.html" %}
+            </div>
+        </div>
+    </div>
+</header>

@@ -14,8 +14,10 @@ CHECK_LINKS = ROOT / "tools" / "verify" / "check_links.py"
 SITE_URL = "https://microsoft.github.io/mcp-azure-security-guide/"
 CONFIG = f"""
 site_name: Hook test
+repo_url: https://github.com/microsoft/mcp-azure-security-guide
 theme:
-  name: material
+  name: shadcn
+  custom_dir: "{(ROOT / "overrides").as_posix()}"
 hooks:
   - "{(ROOT / "hooks" / "guide.py").as_posix()}"
 nav:
@@ -32,14 +34,10 @@ markdown_extensions:
   - toc
   - pymdownx.superfences
   - pymdownx.tabbed:
-      alternate_style: true
+      alternate_style: false
       slugify: !!python/object/apply:pymdownx.slugs.slugify
         kwds:
           case: lower
-"""
-
-
-SITE_OVERRIDES = """
 extra:
   guide_site:
     spec_version: "2026-07-28"
@@ -57,6 +55,9 @@ def build(tmp_path, pages: dict[str, str], data: dict = DATA, config: str = CONF
     for name, content in data.items():
         (docs / "data" / f"{name}.yml").write_text(yaml.safe_dump(content), encoding="utf-8")
     Image.new("RGB", (64, 48)).save(docs / "photo.png")
+    # The guide's head template preloads this font.
+    (docs / "assets" / "fonts").mkdir(parents=True)
+    (docs / "assets" / "fonts" / "Geist-Variable.woff2").write_bytes(b"")
     (tmp_path / "properdocs.yml").write_text(config, encoding="utf-8")
     command = [sys.executable, "-m", "properdocs", "build", "--strict", "-q", "-f", str(tmp_path / "properdocs.yml")]
     return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
@@ -102,10 +103,8 @@ def test_specification_bar_reads_the_owasp_edition_from_risks_yml(tmp_path):
     data["risks"]["edition"] = "2031"
     for risk in data["risks"]["risks"]:
         risk["owasp_id"] = f"{risk['id']}:2031"
-    theme = f'  name: material\n  custom_dir: "{(ROOT / "overrides").as_posix()}"\n'
-    config = CONFIG.replace("  name: material\n", theme) + SITE_OVERRIDES
 
-    result = build(tmp_path, {}, data=data, config=config)
+    result = build(tmp_path, {}, data=data)
 
     assert result.returncode == 0, result.stderr
     page = LexborHTMLParser((tmp_path / "site" / "index.html").read_text(encoding="utf-8"))

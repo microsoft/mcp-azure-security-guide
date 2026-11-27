@@ -1,0 +1,10 @@
+{#- The page's git dates, written at build time in UTC like Material's page dates: the last update, then the
+    creation date. The theme's version writes the update date with a script, at half opacity. -#}
+{% if page.meta.updated_at %}
+<p class="g-page-date grow text-muted-foreground pt-4 flex flex-row justify-end items-center text-sm">
+  {% for label, value in [("Last update", page.meta.updated_at), ("Created", page.meta.created_at)] if value %}
+  {% set utc = value - value.utcoffset() %}
+  <span class="g-page-date__fact"><span class="g-page-date__label">{{ label }}</span> <time datetime="{{ utc.strftime('%Y-%m-%d') }}">{{ utc.strftime('%B') }} {{ utc.day }}, {{ utc.year }}</time></span>
+  {% endfor %}
+</p>
+{% endif %}

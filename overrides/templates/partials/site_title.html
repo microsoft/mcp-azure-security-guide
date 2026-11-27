@@ -1,0 +1,13 @@
+{#- shadcn's site title. The wrapper carries hidden lg:flex because the unlayered .button display would beat the
+    hidden utility on the link itself. The title is a span, so the page's own h1 is its only h1, and it links to the
+    home page by a relative URL, which on 404.html is the site root. -#}
+<div class="g-site-title hidden lg:flex">
+    <a data-slot="button" class="button ghost gap-2" href="{{ nav.homepage.url | url }}">
+        <span class="flex flex-row justify-center items-center">
+            {% include "templates/icon.html" %}
+        </span>
+        {% if config.theme.show_title %}
+        <span class="g-site-title__name">{{ config.site_name }}</span>
+        {% endif %}
+    </a>
+</div>

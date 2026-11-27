@@ -1,0 +1,31 @@
+{#- shadcn's table of contents as a named landmark, left out on pages whose front matter hides it. -#}
+{%- set hidden = page.meta.hide or [] -%}
+{% if "toc" not in hidden %}
+<nav id="toc" aria-label="Table of contents" view-transition-name="toc" class="no-scrollbar overflow-y-auto px-8">
+    <div class="flex flex-col gap-2 p-4 pt-0 text-sm">
+        <p class="text-muted-foreground bg-background sticky top-0 h-6 text-xs">{{ _("On This Page") }}</p>
+        {% if page.toc %}
+        {% with roottoc = page.toc | list %}
+        {% with toc = roottoc if roottoc | length > 1 else roottoc[0].children %}
+        {% for h2 in toc %}
+        <a href="{{ h2.url }}" data-active="false" data-depth="2">
+            {{ h2.title }}
+        </a>
+        {% if h2.children %}
+        {% for h3 in h2.children %}
+        <a href="{{ h3.url }}" data-active="false" data-depth="3">
+            {{ h3.title }}
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        {% endfor %}
+        {% endwith %}
+        {% endwith %}
+        {% endif %}
+
+    </div>
+    <div class="h-12"></div>
+
+</nav>
+{% endif %}

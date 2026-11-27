@@ -4,6 +4,7 @@ import posixpath
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from jinja2 import Environment
 from properdocs.config.defaults import ProperDocsConfig
 from properdocs.exceptions import PluginError
 from properdocs.structure.files import Files
@@ -15,7 +16,7 @@ from guide_lib import GuideError
 from guide_lib.context import Context, PageContext, Site
 from guide_lib.data import front_matter_errors, load_guide
 from guide_lib.decorate import decorate
-from guide_lib.render import icon_lookup, renderer
+from guide_lib.render import icon_lookup, icon_markup, renderer
 from guide_lib.source import expand, scan_page
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,11 @@ def on_config(config: ProperDocsConfig) -> None:
     config.extra["guide"] = guide.files
     _build.clear()
     _build.update(guide=guide, render=renderer(PARTIALS_DIR, icon_lookup(ICONS_DIR)), pages={})
+
+
+def on_env(env: Environment, config: ProperDocsConfig, files: Files) -> Environment:
+    env.globals["icon_svg"] = icon_markup(icon_lookup(ICONS_DIR))
+    return env
 
 
 def on_nav(nav: Navigation, config: ProperDocsConfig, files: Files) -> None:

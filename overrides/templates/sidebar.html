@@ -1,0 +1,45 @@
+{#- shadcn's sidebar, in the nav's declared order. With header sections, it shows the active section. The section
+    label links to the section's index page, as Material's navigation.indexes did, and the index page is not
+    listed again. Front matter hide: [navigation] leaves the sidebar empty. -#}
+{%- set hidden = (page.meta.hide or []) if page else [] -%}
+{% if "navigation" not in hidden and nav|length > 1 %}
+
+{% set section = (nav|active_section) if config.theme.topbar_sections else none %}
+{% if section %}
+{% set items = section.children %}
+{% elif config.theme.topbar_sections %}
+{% set items = nav|selectattr("is_page")|list %}
+{% else %}
+{% set items = nav %}
+{% endif %}
+{% set first = items|first %}
+{% set index = first if section and first and first.is_page and first.is_index else none %}
+
+<nav aria-label="Navigation" data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2 pt-6">
+    {% if section %}
+    <div data-slot="sidebar-group-label" data-sidebar="group-label"
+        class="g-sidebar-section flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-muted-foreground">
+        {% if index %}
+        <a href="{{ index.url | url }}" data-active="{{ '%s' % index.active|lower }}">{{ section.title }}</a>
+        {% else %}
+        {{ section.title }}
+        {% endif %}
+    </div>
+    {% endif %}
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            {% for sidebar_item in items if sidebar_item != index %}
+            {% if sidebar_item.is_page %}
+            {% include "templates/sidebar_item.html" %}
+            {% elif sidebar_item.children %}
+            {% include "templates/sidebar_section.html" %}
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+</nav>
+
+{% endif %}
+<div
+    class="sticky -bottom-1 z-10 h-16 shrink-0 bg-gradient-to-t from-background via-background/80 to-background/50 blur-xs">
+</div>

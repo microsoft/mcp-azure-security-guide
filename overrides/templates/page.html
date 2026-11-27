@@ -1,0 +1,38 @@
+{#- shadcn's page without its title h1: like Material, the content's own h1 is the page title, in the risk banner,
+    the hero, or the Markdown, and a page without one gets one. The header row holds the guide's page tools and the
+    theme's previous and next buttons, the git dates follow, and the feedback form closes the page. -#}
+<article class="w-full" view-transition-name="page">
+  <div class="flex flex-col gap-2">
+    <div id="page-header" class="flex items-start justify-end">
+      <div class="flex items-start gap-2">
+        {% include "partials/actions.html" %}
+        {% if page.previous_page %}
+        {% include "templates/partials/previous.html" %}
+        {% endif %}
+        {% if page.next_page %}
+        {% include "templates/partials/next.html" %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="flex justify-end items-center">
+      {% if page.meta.external_links %}
+      {% include "templates/external_links.html" %}
+      {% endif %}
+
+      {% if page.meta.show_datetime == True %}
+      {% include "templates/datetime.html" %}
+      {% elif page.meta.show_datetime == False %}
+      {# do nothing #}
+      {% elif config.theme.show_datetime == True %}
+      {% include "templates/datetime.html" %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="typography w-full flex-1 *:data-[slot=alert]:first:mt-0">
+    {% if not "\x3ch1" in page.content %}
+    <h1>{{ page.title | d(config.site_name, true) }}</h1>
+    {% endif %}
+    {{ page.content }}
+  </div>
+  {% include "partials/feedback.html" %}
+</article>

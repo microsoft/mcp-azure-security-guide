@@ -1,23 +1,11 @@
+{#- The page tools: Edit on GitHub, and Copy page, which copies the rendered page as Markdown. guide.js shows the
+    Copy page button when the browser has a clipboard and announces the result in the status span. -#}
 {% if page.edit_url %}
-  {% if "content.action.edit" in features %}
-    <a href="{{ page.edit_url }}" title="{{ lang.t('action.edit') }}" class="md-content__button md-icon" rel="edit">
-      {% set icon = config.theme.icon.edit or "material/file-edit-outline" %}
-      {% include ".icons/" ~ icon ~ ".svg" %}
-    </a>
-  {% endif %}
-  {% if "content.action.view" in features %}
-    {% if "/blob/" in page.edit_url %}
-      {% set part = "blob" %}
-    {% else %}
-      {% set part = "edit" %}
-    {% endif %}
-    <a href="{{ page.edit_url | replace(part, 'raw') }}" title="{{ lang.t('action.view') }}" class="md-content__button md-icon">
-      {% set icon = config.theme.icon.view or "material/file-eye-outline" %}
-      {% include ".icons/" ~ icon ~ ".svg" %}
-    </a>
-  {% endif %}
+<a href="{{ page.edit_url }}" title="Edit this page" class="button secondary icon sm g-page-tool" rel="edit">
+  {{ icon_svg("file-edit-outline") }}
+</a>
 {% endif %}
-<button type="button" class="md-content__button md-icon g-copy-page" aria-label="Copy page as Markdown" hidden>
-  {% include ".icons/material/content-copy.svg" %}
+<button type="button" class="button secondary icon sm g-page-tool g-copy-page" aria-label="Copy page as Markdown" hidden>
+  {{ icon_svg("content-copy") }}
 </button>
 <span class="g-copy-page__status" role="status"></span>

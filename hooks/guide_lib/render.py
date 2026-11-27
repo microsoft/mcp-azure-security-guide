@@ -22,6 +22,11 @@ def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
     return icon
 
 
+def icon_markup(icon: Callable[[str], str]) -> Callable[[str], Markup]:
+    """The icon_svg global of the guide partials and the theme templates."""
+    return lambda name: Markup(icon(name))
+
+
 MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]#|])")
 
 
@@ -39,7 +44,7 @@ def renderer(partials_dir: Path, icon: Callable[[str], str]) -> Renderer:
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    env.globals["icon_svg"] = lambda name: Markup(icon(name))
+    env.globals["icon_svg"] = icon_markup(icon)
     env.filters["md_escape"] = md_escape
 
     def render(partial: str, **variables: Any) -> str:

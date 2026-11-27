@@ -1,0 +1,11 @@
+{#- shadcn's header section links, named like Material's header tabs. -#}
+<nav class="items-center gap-0.5 hidden lg:flex" aria-label="Tabs">
+    {% for section in nav|selectattr("is_section") %}
+    {% set first_page = section|first_page %}
+    {% if first_page %}
+    <a class="ghost button" href="{{ first_page.url | url }}">
+        {{ section.title }}
+    </a>
+    {% endif %}
+    {% endfor %}
+</nav>

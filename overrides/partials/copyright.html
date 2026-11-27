@@ -1,16 +1,11 @@
-<div class="md-copyright">
-  {% if config.copyright %}
-    <div class="md-copyright__highlight">
-      {{ config.copyright }}
-    </div>
+{#- The theme credit, then the guide's legal and site links. guide.js shows Manage cookies where consent applies. -#}
+<p class="g-footer__credit">
+  {% if config.site_author %}
+  {{ _("Built by") }}<!-- --> {{ config.site_author | parse_author }} &mdash;
   {% endif %}
-  {% if not config.extra.generator == false %}
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  {% endif %}
-</div>
+  <a href="https://github.com/asiffer/mkdocs-shadcn">shadcn theme</a> {{ _("provided by") }}
+  <a href="https://github.com/asiffer">@asiffer</a>
+</p>
 <nav class="g-footer-links" aria-label="Legal and site">
   <a href="https://go.microsoft.com/fwlink/?LinkId=521839">Privacy and cookies</a>
   <a href="https://go.microsoft.com/fwlink/?LinkID=206977">Terms of use</a>
