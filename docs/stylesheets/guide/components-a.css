@@ -612,11 +612,12 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   color: var(--guide-accent);
 }
 
-.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible {
+.typography .g-risk-card__link:focus-visible,
+.typography .g-path-card__link:focus-visible {
   outline: none !important;
 }
 
-.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible::after {
+.typography .g-risk-card__link:focus-visible::after {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: 2px;
 }
@@ -699,49 +700,97 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 /* ---------------------------------------------------------------- Path cards (home) */
 
+/* Sherpa's route cards: a card that opens with a decorator, a tile on a faint grid, then the role and its question,
+   centered. The tile holds the path's icon when the data names one, and a signpost otherwise. One column on a
+   phone, where the tile sits beside the text, two from 30rem, and four from 52rem, so the paths fill one row on a
+   wide screen. The grid's 20px cells line up with the tile's edges. */
 .typography ul.g-path-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container g-content (min-width: 30rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container g-content (min-width: 52rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .typography .g-path-card {
+  --g-path-line: color-mix(in srgb, var(--guide-fg) 12%, transparent);
+  --g-path-tile-x: 1.125rem;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4375rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "tile title"
+    "tile question";
+  align-content: start;
+  gap: 0.25rem 1rem;
   margin: 0;
-  padding: 1.375rem 1.375rem 1.25rem;
+  padding: 1.25rem 1.125rem;
   border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
+  border-radius: var(--g-radius-card);
+  background:
+    radial-gradient(ellipse 3.75rem 2.75rem at calc(var(--g-path-tile-x) + 1.25rem) 2.5rem, transparent 30%, var(--guide-card)),
+    linear-gradient(to right, var(--g-path-line) 1px, transparent 1px) var(--g-path-tile-x) 0 / 1.25rem 1.25rem,
+    linear-gradient(to bottom, var(--g-path-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    var(--guide-card);
   box-shadow: var(--g-shadow-sm);
 }
 
+.typography .g-path-card::before,
 .typography .g-path-card__icon {
+  grid-area: tile;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: 0.5rem;
-  color: var(--guide-accent);
-  border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius);
-  background: var(--guide-accent-surface);
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--guide-fg);
+  border-top: 1px solid var(--guide-border-strong);
+  border-left: 1px solid var(--guide-border-strong);
+  background: var(--guide-card);
+}
+
+.typography .g-path-card::before {
+  content: "";
+}
+
+/* The signpost, drawn in the tile while the path names no icon of its own. */
+.typography .g-path-card::after {
+  --g-path-sign: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 12H3.5L6 9.5 3.5 7H11V3l1-1 1 1v4h5l2.5 2.5L18 12h-5v8a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z"/></svg>');
+  content: "";
+  position: absolute;
+  top: 1.875rem;
+  left: calc(var(--g-path-tile-x) + 0.625rem);
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--guide-fg);
+  -webkit-mask: var(--g-path-sign) center / contain no-repeat;
+  mask: var(--g-path-sign) center / contain no-repeat;
+}
+
+.typography .g-path-card:has(> .g-path-card__icon)::before,
+.typography .g-path-card:has(> .g-path-card__icon)::after {
+  display: none;
 }
 
 .typography .g-path-card__icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: currentColor;
 }
 
 .typography .g-path-card__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  grid-area: title;
   color: var(--guide-fg);
-  font-size: var(--g-text-lg);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .typography .g-path-card__link::before {
@@ -751,29 +800,37 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   border-radius: inherit;
 }
 
-.typography .g-path-card__link::after {
-  content: "";
-  width: 1.125rem;
-  height: 1.125rem;
-  background-color: var(--guide-accent);
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-}
-
 .typography .g-path-card__link:focus-visible::before {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: 2px;
 }
 
-.typography .g-path-card__link:focus-visible::after {
-  outline: none;
-}
-
 .typography .g-path-card__question {
+  grid-area: question;
   margin: 0;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
   line-height: 1.55;
+}
+
+@container g-content (min-width: 30rem) {
+  .typography .g-path-card {
+    --g-path-tile-x: calc(50% - 1.25rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tile"
+      "title"
+      "question";
+    justify-items: center;
+    padding-bottom: 1.375rem;
+    text-align: center;
+    background-position: 0 0, calc(50% - 0.625rem) 0, 0 0;
+  }
+
+  .typography .g-path-card::before,
+  .typography .g-path-card__icon {
+    margin-bottom: 0.625rem;
+  }
 }
 
 .typography :is(.g-risk-card, .g-path-card):hover {
@@ -953,13 +1010,5 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
   .typography a.g-chip {
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .typography .g-path-card__link::after {
-    transition: transform 0.18s ease;
-  }
-
-  .typography .g-path-card:hover .g-path-card__link::after {
-    transform: translateX(3px);
   }
 }
