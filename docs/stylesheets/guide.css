@@ -2748,12 +2748,8 @@ body {
   line-height: 1.2;
 }
 
-/* Long titles wrap to two lines instead of losing their end on phones. */
+/* Long titles wrap instead of losing their end on phones. */
 .md-footer__title .md-ellipsis {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   padding-block: 0.45rem;
   white-space: normal;
 }
