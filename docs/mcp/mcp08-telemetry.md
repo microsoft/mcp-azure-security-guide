@@ -67,7 +67,7 @@ Log Analytics ingests diagnostic logs from MCP servers, API Management, Entra ID
 
 ### MCP-aware application telemetry
 
-Azure Monitor Application Insights with OpenTelemetry traces requests from gateway to tool execution and downstream calls. Never key traces on removed `Mcp-Session-Id`. Log `user_id`, client or agent ID, authorization decision, state handle, `mcp_name`, `resultType`, tool schema hash, and redacted parameters.
+Azure Monitor Application Insights with OpenTelemetry traces requests from gateway to tool execution and downstream calls. Never key traces on `Mcp-Session-Id`, which specification 2026-07-28 removed. Log `user_id`, client or agent ID, authorization decision, state handle, `mcp_name`, `resultType`, tool schema hash, and redacted parameters.
 
 [[cap:agent-365-commercial]] emits `invoke_agent` and `execute_tool` spans and requires at least one licensed tenant user. Mask or tokenize personally identifiable information (PII) and apply data classification labels. Never log raw credentials, bearer tokens, or payloads with secrets.
 

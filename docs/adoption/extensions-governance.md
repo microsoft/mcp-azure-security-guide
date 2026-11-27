@@ -91,7 +91,7 @@ Verify before production:
 
 - [ ] Publish a written policy that allows only reviewed Stable extensions and blocks Experimental ones.
 - [ ] Record a time-bound exception with an owner, review date, and compensating controls for any Beta extension such as `io.modelcontextprotocol/tasks`.
-- [ ] Register every approved remote and local MCP server in [[svc:api-center]] and record the `extensions` each server advertises.
+- [ ] Register every approved remote and local MCP server in [[svc:api-center]] and record the `extensions` each server advertises in `server/discover`.
 - [ ] Enforce approved servers via [[svc:azure-policy]] for Foundry and [[svc:ai-gateway]] tool controls.
 - [ ] Audit the inventory for HTTP plus Server-Sent Events endpoints and migrate them to Streamable HTTP now.
 - [ ] Schedule migrations off DCR, Roots, Sampling, and Logging before the 2027-07-28 eligibility date.
