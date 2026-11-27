@@ -18,6 +18,28 @@ TAB_PAGES = [START, sitefacts.page_path("adoption/build/testing.md"), sitefacts.
 # The computed styles that set one tab apart from another for a sighted reader.
 LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine", "boxShadow"]
   .map((name) => getComputedStyle(link)[name])"""
+# A page whose table of contents lists sections (h2) and their subsections (h3).
+TOC_PAGE = sitefacts.page_path("mcp/azure-services.md")
+# Resolves once the page has stopped scrolling and every transition under the element has run.
+SETTLED = """async (element) => {
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+  for (let last = -1, still = 0; still < 3; still = scrollY === last ? still + 1 : 0) {
+    last = scrollY;
+    await frame();
+  }
+  await Promise.all(element.getAnimations({subtree: true}).map((animation) => animation.finished));
+}"""
+# Each table of contents entry: the level of the heading it links, the left edge of its text, and its color.
+TOC_ENTRIES = """toc => [...toc.querySelectorAll("a[href^='#']")].map((link) => {
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  return {
+    name: link.textContent.trim(),
+    level: document.getElementById(decodeURIComponent(link.hash.slice(1)))?.tagName,
+    left: Math.round(text.getBoundingClientRect().left),
+    color: getComputedStyle(link).color,
+  };
+})"""
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
 
 
@@ -112,3 +134,27 @@ def test_nav_page_is_two_taps_away_on_a_phone(open_tab, base_url, target):
         page.wait_for_url(base_url + target.removeprefix("/"), timeout=5000)
         return
     pytest.fail(f"no link to {target} can be tapped after one tap on the menu: {'; '.join(reasons)}")
+
+
+def test_table_of_contents_mutes_all_but_the_open_section_and_indents_subsections(open_tab):
+    page = open_tab(TOC_PAGE, width=1280, height=800).page
+    toc = page.get_by_role("navigation", name="Table of contents")
+    subsection = next(entry for entry in toc.evaluate(TOC_ENTRIES) if entry["level"] == "H3")
+
+    toc.get_by_role("link", name=subsection["name"], exact=True).click()
+    page.mouse.move(0, 0)
+    toc.evaluate(SETTLED)
+
+    entries = toc.evaluate(TOC_ENTRIES)
+    text = page.evaluate("getComputedStyle(document.body).color")
+    bright = [entry["name"] for entry in entries if entry["color"] == text]
+    assert len(bright) == 1, (
+        f"after choosing {subsection['name']!r}, the table of contents on {TOC_PAGE} draws {len(bright)} of its "
+        f"{len(entries)} entries in the text color, such as {bright[:3]}. Only the open section's entry should be"
+    )
+    sections = {entry["left"] for entry in entries if entry["level"] == "H2"}
+    subsections = {entry["left"] for entry in entries if entry["level"] == "H3"}
+    assert min(subsections) > max(sections), (
+        f"the table of contents on {TOC_PAGE} starts subsections at x = {sorted(subsections)}, "
+        f"not to the right of its sections at x = {sorted(sections)}"
+    )
