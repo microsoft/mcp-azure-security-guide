@@ -32,7 +32,7 @@ Choose from four gateway options on Azure:
 
 !!! warning "API Management policy and workspace limits"
 
-    API Management applies MCP policies to every tool on a server, not to individual tools. API Management workspaces do not support MCP capabilities. Use [[svc:ai-gateway]] when you need gateway-enforced per-tool allowlists or blocklists, and enforce tool-level authorization in your MCP server code.
+    API Management applies MCP policies to every tool on a server, not to individual tools. API Management workspaces do not support MCP capabilities. Use [[svc:ai-gateway]] when you need gateway-enforced per-tool allowlists or blocklists, and always enforce tool-level authorization in your MCP server code.
 
 Deploy the gateway for high availability so it does not become a single point of failure. Keep inbound policies lightweight to limit request latency.
 
@@ -104,7 +104,7 @@ Expose Azure service operations over MCP with [[cap:azure-mcp-server-3]]. Versio
 
 Restrict the tools exposed by `azmcp server start` to the smallest set each caller needs:
 
-- Use `--mode namespace` as the default, or pass `consolidated`, `single`, or `all` to control how tightly tools are grouped.
+- Keep the default `--mode namespace`, or pass `consolidated`, `single`, or `all` with `--mode` to control how tightly tools are grouped.
 - Repeat `--namespace <name>` to expose only specific Azure service namespaces.
 - Repeat `--tool <name>` to expose only named tools. This flag forces `all` mode and cannot be combined with `--namespace`.
 - Add `--read-only` whenever the caller does not need write operations.

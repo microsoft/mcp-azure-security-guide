@@ -25,7 +25,7 @@ Authentication alone does not stop an authorized agent from acting on tainted co
 - **Authorization.** Confirm that the caller holds the required tool and data scopes.
 - **Context.** Inspect what data the agent read and which tools it called earlier.
 - **Intent.** Check that the requested tool call matches the user's task.
-- **Approval.** Require human confirmation before high-impact actions run.
+- **Approval.** Determine whether a human must confirm a high-impact action before it runs.
 
 ## Microsoft Entra Agent ID
 
@@ -65,7 +65,7 @@ Enterprise-Managed Authorization lets an enterprise identity provider govern MCP
 
     No Microsoft Learn page confirms [[cap:entra-ema-id-jag]]. A [2026-07-16 Microsoft blog post](https://techcommunity.microsoft.com/blog/appsonazureblog/mcp-enterprise-authorization-is-here-%E2%80%94-what-entra-and-app-service-can-do-today/4537433) notes that the Entra ID and Azure App Service path does not issue ID-JAGs. The MCP project's [Enterprise-Managed Authorization implementation list](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization) names Okta, Ping Identity, Auth0, Descope, and other providers, not Entra ID. Live `/oauth21/2026-08` discovery metadata advertises the token type, but treat ID-JAG issuance in Entra ID as unverified until Microsoft publishes formal support documentation.
 
-Microsoft Learn also does not document [[cap:entra-rfc8693-token-exchange]]. For delegated downstream API calls from an MCP server on Azure, use [[cap:entra-obo]]. Validate the incoming token's audience (`aud`) claim against your MCP server before calling the On-Behalf-Of endpoint. If Entra ID returns a Conditional Access claims challenge as an HTTP `401` response with a `WWW-Authenticate` header, relay it to the MCP client.
+Microsoft Learn also does not document [[cap:entra-rfc8693-token-exchange]]. For delegated downstream API calls from an MCP server on Azure, use [[cap:entra-obo]]. Validate the incoming token's audience (`aud`) claim against your MCP server before calling the On-Behalf-Of endpoint. Relay any Conditional Access claims challenge to the MCP client as an HTTP `401` response with a `WWW-Authenticate` header.
 
 ## Layered control strategy
 

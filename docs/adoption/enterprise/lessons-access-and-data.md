@@ -56,7 +56,7 @@ Review permissions every 90 days:
 - **On-Behalf-Of flow.** For a single user-facing agent, the MCP server uses [[cap:entra-obo]] to exchange the user's token for a downstream token that preserves user identity end to end.
 - **Per-agent identity with token-verified user claims.** For multi-agent platforms that need both agent and user attribution, assign each agent a dedicated [[svc:entra-agent-id]] identity. Derive the `oid`, `upn`, and `roles` claims only from a validated access token obtained through Entra ID On-Behalf-Of or the Microsoft Entra Agent ID on-behalf-of flow, never from caller-supplied request parameters, matching control MCP-01.
 
-Build the server-side audit record from those verified token claims using flat MCP08 field names so Log Analytics queries match:
+Build the server-side audit record from those verified token claims using flat field names so Log Analytics queries match:
 
 === "Good: audit record built from verified token claims"
 
