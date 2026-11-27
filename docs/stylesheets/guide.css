@@ -492,6 +492,34 @@ body {
     font-weight: 650;
     box-shadow: 0 0 0.4rem 0.4rem var(--guide-bg);
   }
+
+  /* Once the list scrolls under the sticky section title, a fade below the title hides the cut line of a
+     two-line item instead of slicing it; at the top of the list the fade stays off the first item. */
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 1.6rem;
+    background: linear-gradient(var(--guide-bg) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
+      animation: g-nav-fade linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 0.5rem;
+    }
+  }
+}
+
+@keyframes g-nav-fade {
+  to {
+    opacity: 1;
+  }
 }
 
 .md-nav--secondary .md-nav__title {
