@@ -96,7 +96,7 @@ Never type a capability release status by hand in Markdown prose. Add the capabi
   status: ga
   checked: 2026-11-26
   source: https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting
-  note: "Requires multiple revision mode with combined traffic weights totaling 100%. Deployment labels remain in preview."
+  note: "Traffic splitting requires multiple revision mode with combined traffic weights totaling 100%. Deployment labels remain in preview."
 ```
 
 Capability fields follow these rules:
@@ -175,7 +175,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 - Invalid YAML, schema violations, duplicate IDs, broken cross-references, missing pages, or unknown Material icon names in `docs/data/*.yml` or page front matter.
 - An unknown token kind, an unknown ID in any token, or `[[capnote:ID]]` for a capability without a `note`.
-- A token placed outside plain text, lists, tables, and admonitions. Tokens inside Markdown headings fail during expansion (`hooks/guide_lib/source.py`), and any token whose placeholder Markdown drops or duplicates fails during HTML decoration (`fill` in `hooks/guide_lib/decorate.py`).
+- A token inside an ATX Markdown heading (`#` through `######`, enforced in `hooks/guide_lib/source.py`), or a token whose placeholder Markdown drops or duplicates, such as inside an abbreviation definition (`fill` in `hooks/guide_lib/decorate.py`). Tokens render cleanly in plain text, lists, tables, admonitions, blockquotes, bold text, content tabs, footnotes, and definition lists. A token inside link text, image alt text, an HTML `title` attribute, or a link-reference title builds without error but renders broken HTML.
 - A `<!-- guide:... -->` comment that is not alone on its line, an unknown marker name, or an argument on a marker other than `diagram`.
 - Zero or more than one page containing `<!-- guide:reader-paths -->`, `<!-- guide:risk-matrix -->`, `<!-- guide:crosswalk -->`, or `<!-- guide:incidents -->`. Link generation (`Site.page_with` in `hooks/guide_lib/context.py`) requires each of those markers on exactly one page.
 - Risk-only markers (`hands-on`, `next-steps`, `seen-in-production`) on a page without `risk:` front matter, `seen-in-production` on a risk with no incidents, or `hero` without `hero:` front matter.
@@ -185,7 +185,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 ## Components
 
-The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `mkdocs.yml` navigation, sets `search: {exclude: true}`, and sets `sitemap: false`. Open it during local previews to inspect badges, chips, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
+The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `mkdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, chips, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
 
 ## Page templates
 
@@ -287,7 +287,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 |---|---|---|
 | Static suite | `python tools/verify/run_all.py [--site DIR]` | Runs strict `mkdocs build` and every static check below in order. |
 | Anchors | `python tools/verify/check_anchors.py DIR` | Every baseline URL and `#anchor` in `tests/baseline/anchors.txt` still resolves. |
-| Internal links | `python tools/verify/check_links.py DIR` | Every internal `href`, `src`, and `#anchor` resolves under the GitHub Pages base path. |
+| Internal links | `python tools/verify/check_links.py DIR` | Every internal `href`, `src`, and `#anchor`, plus every moved-anchor target in `#guide-moved-anchors` `data-json`, resolves under the GitHub Pages base path. Any link with no scheme and no host counts as internal. |
 | Content parity | `python tools/verify/check_parity.py DIR` | No baseline sentence in `tests/baseline/sentences.jsonl` disappeared without an approval entry. |
 | Images | `python tools/verify/check_images.py DIR` | Every image under `docs/` is at most 200 KiB (3 MiB total) and built `<img>` tags have real alt text, `loading="lazy"`, `width`, and `height`. |
 | Conformance | `python tools/verify/check_conformance.py DIR` | All 10 risk pages match the 9-section template, keep legacy IDs, pass front matter validation, and no page has `<!-- guide:stub -->`. |
@@ -308,7 +308,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 - **Visual baselines.** Lossless WebP captures live in `tests/e2e/baselines/` for 5 pages (`/`, `/mcp/mcp03-tool-poisoning/`, `/adoption/deployment-architecture/`, `/mcp/`, and `/reference/components/`) at 3 viewport sizes (`390x844`, `768x1024`, and `1280x800`) in both light and dark schemes. Each baseline captures the first screen from the top of the page, except `/reference/components/`, which captures 3 screens. Whenever a pull request changes a compared page's first screen (or the first 3 screens of `/reference/components/`), regenerate and commit the baselines inside the Playwright container:
 
   ```bash
-  python tests/e2e/container.py --site site -m visual --update-baselines
+  python tests/e2e/container.py -m visual --update-baselines
   ```
 
 ## CI and releases
