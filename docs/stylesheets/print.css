@@ -127,7 +127,8 @@
   }
 
   .md-typeset :is(.g-banner > h1, .g-hero__title),
-  .md-typeset :is(.g-banner__summary, .g-hero__promise, .g-banner__meta) {
+  .md-typeset :is(.g-banner__summary, .g-hero__promise),
+  .md-typeset ul.g-banner__meta {
     color: #000000;
   }
 
@@ -135,9 +136,16 @@
     border-top: 0;
   }
 
-  .md-typeset .g-banner :is(.g-chip, .g-badge) {
+  .md-typeset .g-banner .g-chip {
     color: #000000;
     border-color: #52525b;
+    background: none;
+  }
+
+  .md-typeset .g-banner .g-badge {
+    --g-badge-on-dark: currentColor;
+    color: var(--g-badge);
+    border-color: var(--g-badge);
     background: none;
   }
 

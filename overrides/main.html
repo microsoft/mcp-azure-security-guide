@@ -35,9 +35,9 @@
   {%- set site = config.extra.guide_site -%}
   {%- set whats_new = nav.pages | selectattr("file.src_uri", "equalto", "whats-new.md") | first %}
   <div class="g-specbar">
-    <span class="g-specbar__item">Aligned with MCP specification {{ site.spec_version }}</span>
-    <span class="g-specbar__item">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
-    <span class="g-specbar__item">Reviewed {{ site.reviewed }}</span>
+    <span class="g-specbar__item"><span class="g-specbar__lead">Aligned with </span>MCP specification {{ site.spec_version }}</span>
+    <span class="g-specbar__item g-specbar__item--edition">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
+    <span class="g-specbar__item g-specbar__item--reviewed">Reviewed {{ site.reviewed }}</span>
     {%- if whats_new %}
     <a class="g-specbar__link" href="{{ whats_new.abs_url }}">What's new</a>
     {%- endif %}

@@ -14,10 +14,13 @@
 <li>Also known as {{ name }}</li>
 {% endfor %}
 {% for chip in banner.risk.services %}
-<li>{% include "chip.html" %}</li>
+<li{% if loop.index > 3 %} class="g-banner__extra"{% endif %}>{% include "chip.html" %}</li>
 {% endfor %}
+{% if banner.risk.services | length > 3 %}
+<li class="g-banner__more"><span class="g-chip g-chip--more">+{{ banner.risk.services | length - 3 }} more</span></li>
+{% endif %}
 {% if banner.risk.spec_version %}
-<li>MCP specification {{ banner.risk.spec_version }}</li>
+<li class="g-banner__spec">MCP specification {{ banner.risk.spec_version }}</li>
 {% endif %}
 </ul>
 {% endif %}

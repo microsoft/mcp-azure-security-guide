@@ -294,6 +294,14 @@ body {
   color: var(--guide-muted);
 }
 
+/* Material's 11.7rem cuts the repository name ("microsoft/mcp-azure-securit…"); this fits it whole. */
+@media screen and (min-width: 76.25em) {
+  .md-header__source {
+    width: 13.6rem;
+    max-width: 13.6rem;
+  }
+}
+
 .md-source {
   font-size: var(--g-text-xs);
 }
@@ -446,6 +454,14 @@ body {
   text-underline-offset: 0.2em;
 }
 
+/* On a phone the bar keeps one line: the specification version and the What's new link. */
+@media screen and (max-width: 29.984375em) {
+  .g-specbar > :is(.g-specbar__item--edition, .g-specbar__item--reviewed),
+  .g-specbar__lead {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- Navigation sidebar and table of contents */
 
 .md-nav {
@@ -491,6 +507,34 @@ body {
     color: var(--guide-fg);
     font-weight: 650;
     box-shadow: 0 0 0.4rem 0.4rem var(--guide-bg);
+  }
+
+  /* Once the list scrolls under the sticky section title, a fade below the title hides the cut line of a
+     two-line item instead of slicing it; at the top of the list the fade stays off the first item. */
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 1.6rem;
+    background: linear-gradient(var(--guide-bg) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link::after {
+      animation: g-nav-fade linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 0.5rem;
+    }
+  }
+}
+
+@keyframes g-nav-fade {
+  to {
+    opacity: 1;
   }
 }
 
@@ -753,6 +797,7 @@ body {
 
 /* ---------------------------------------------------------------- Tables */
 
+/* Tables are transparent so the scroll cue painted by their scrolling wrapper shows through the rows. */
 .md-typeset table:not([class]),
 .md-typeset .g-table {
   width: 100%;
@@ -763,7 +808,7 @@ body {
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  background: var(--guide-bg);
+  background: transparent;
 }
 
 .md-typeset table:not([class]) {
@@ -785,7 +830,7 @@ body {
 }
 
 .md-typeset :is(table:not([class]), .g-table) tbody tr:hover {
-  background: var(--guide-surface-2);
+  background: color-mix(in srgb, var(--guide-surface-2) 70%, transparent);
   box-shadow: none;
 }
 
@@ -810,12 +855,41 @@ body {
   margin-top: 0.4rem;
 }
 
+/* A badge alone in its cell (a status column) may put its checked date on a second line instead of widening the
+   column. A badge inside a sentence in a cell hides its date, as in running text. */
+.md-typeset td > .g-badge:only-child {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+
+.md-typeset td > .g-badge:only-child::before {
+  align-self: center;
+  margin-right: 0.1em;
+}
+
+.md-typeset td .g-badge__date {
+  white-space: nowrap;
+}
+
+.md-typeset td > .g-badge:not(:only-child) .g-badge__date {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .md-typeset .md-typeset__scrollwrap {
   margin: 1.2rem 0;
 }
 
 .md-typeset__table {
+  margin-bottom: 0;
   padding: 0;
+  vertical-align: top;
 }
 
 .g-table-wrap {
@@ -825,25 +899,74 @@ body {
   scrollbar-width: thin;
 }
 
-.md-typeset .g-table--matrix {
-  min-width: 46rem;
+/* Scroll cue: a shade on each edge that still has table behind it. The shades stay at the scroller's edges,
+   and covers that move with the table hide them once that edge of the table is in view. */
+.g-table-wrap,
+.md-typeset .md-typeset__scrollwrap {
+  --g-scroll-cover: var(--guide-bg);
+  --g-scroll-shade: color-mix(in srgb, var(--guide-fg) 16%, transparent);
+  background:
+    linear-gradient(to right, var(--g-scroll-cover) 35%, transparent) left / 2.4rem 100% no-repeat local,
+    linear-gradient(to left, var(--g-scroll-cover) 35%, transparent) right / 2.4rem 100% no-repeat local,
+    linear-gradient(to right, var(--g-scroll-shade), transparent) left / 0.9rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--g-scroll-shade), transparent) right / 0.9rem 100% no-repeat scroll;
+  background-color: var(--g-scroll-cover);
 }
 
-.md-typeset .g-table--crosswalk {
-  min-width: 52rem;
+/* The OWASP reference tables fit a desktop column and scroll on narrower screens. */
+.g-table-wrap {
+  container: g-table / inline-size;
 }
 
 .md-typeset .g-table--crosswalk td:last-child {
-  min-width: 14rem;
   color: var(--guide-muted);
 }
 
-.md-typeset .g-table--matrix th[scope="row"] .g-chip {
-  white-space: nowrap;
+.md-typeset .g-table--crosswalk th[scope="row"] {
+  width: 8.5rem;
+}
+
+.md-typeset :is(.g-table--matrix, .g-table--crosswalk) :is(th, td) {
+  padding-inline: 0.6rem;
+}
+
+@container g-table (max-width: 38.5rem) {
+  .md-typeset .g-table--matrix {
+    min-width: 40rem;
+  }
+
+  .md-typeset .g-table--crosswalk {
+    min-width: 44rem;
+  }
 }
 
 .md-typeset .g-table--camps {
   min-width: 34rem;
+}
+
+/* On a phone a table with three or more columns scrolls at a readable width instead of squeezing every
+   column to a few words; the scroll cue marks the cut edge. */
+@container g-content (max-width: 30rem) {
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 6rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(3)) {
+    min-width: 28rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(4)) {
+    min-width: 36rem;
+  }
+
+  .md-typeset table:not([class]):has(tr > :nth-child(5)) {
+    min-width: 44rem;
+  }
+
+  .md-typeset td > .g-badge:only-child .g-badge__date {
+    flex-basis: 100%;
+  }
 }
 
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
@@ -1000,7 +1123,8 @@ body {
   color: var(--guide-fg);
 }
 
-.md-typeset .tabbed-labels::before {
+/* Material's sliding indicator rule is scoped under .js, so this selector matches its weight. */
+.md-typeset .tabbed-set > .tabbed-labels::before {
   height: 2px;
   background: var(--guide-accent);
 }
@@ -1014,7 +1138,26 @@ body {
 .md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6),
 .md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7),
 .md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8) {
+  --g-tab-mark: var(--guide-accent);
   color: var(--guide-fg);
+}
+
+/* On a phone every label stays in view: the labels wrap instead of scrolling behind arrow buttons, and the
+   selected one carries its own bar in place of the sliding indicator. */
+@container g-content (max-width: 30rem) {
+  .md-typeset .tabbed-labels {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .md-typeset .tabbed-set > .tabbed-labels::before,
+  .md-typeset .tabbed-control {
+    display: none;
+  }
+
+  .md-typeset .tabbed-labels > label {
+    box-shadow: inset 0 -2px 0 var(--g-tab-mark, transparent);
+  }
 }
 
 .md-typeset .tabbed-content {
@@ -1251,28 +1394,43 @@ body {
     margin-top: 1rem;
     padding-top: 0.8rem;
   }
+
+  /* The first three services and a count; the risk page's Azure solution section lists them all. The
+     specification version repeats the bar above the header. */
+  .md-typeset .g-banner__meta > :is(.g-banner__extra, .g-banner__spec) {
+    display: none;
+  }
+
+  .md-typeset .g-banner__meta > li.g-banner__more {
+    display: list-item;
+  }
+}
+
+.md-typeset .g-banner__meta > .g-banner__more {
+  display: none;
+}
+
+.md-typeset .g-banner .g-chip--more {
+  color: rgb(255 255 255 / 0.86);
+  border-color: transparent;
+  background: none;
 }
 
 /* ---------------------------------------------------------------- Chips */
 
+/* A chip flows like text: a long one breaks between words and continues on the next line, and punctuation
+   after it stays on its last line. Text never drops under 12px. */
 .md-typeset .g-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35em;
-  max-width: 100%;
-  padding: 0.05em 0.55em;
+  display: inline;
+  padding: 0.12em 0.5em;
   color: var(--guide-fg);
-  font-size: 0.85em;
+  font-size: max(0.85em, var(--g-text-xs));
   font-weight: 500;
   line-height: 1.45;
   vertical-align: baseline;
   border: 1px solid var(--guide-border);
   border-radius: var(--g-radius-sm);
   background: var(--guide-surface);
-}
-
-.md-typeset .g-chip__label {
-  min-width: 0;
 }
 
 /* Material lets links break anywhere; an id or a label word never splits mid-word. */
@@ -1282,7 +1440,27 @@ body {
 }
 
 .md-typeset .g-chip__id {
-  flex: none;
+  white-space: nowrap;
+}
+
+/* A row header keeps its chip as one box that wraps inside its border, and so do a long camp name in a cell
+   and the risk chips in an incident's meta line or a service's "covered in" line; a service name in a cell
+   stays whole. */
+.md-typeset th[scope="row"] .g-chip,
+.md-typeset td .g-chip--camp,
+.md-typeset :is(.g-incident__meta, .g-service__pages) .g-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  max-width: 100%;
+  padding-block: 0.05em;
+}
+
+.md-typeset :is(th[scope="row"], .g-incident__meta, .g-service__pages) .g-chip__label {
+  min-width: 0;
+}
+
+.md-typeset td .g-chip--service {
   white-space: nowrap;
 }
 
@@ -1295,7 +1473,7 @@ body {
 .md-typeset .g-chip__id {
   color: var(--guide-risk);
   font-family: var(--g-font-mono);
-  font-size: 0.92em;
+  font-size: max(0.92em, var(--g-text-xs));
   font-weight: 650;
 }
 
@@ -1305,13 +1483,21 @@ body {
 
 .md-typeset .g-chip--camp::before {
   content: "";
-  flex: none;
-  align-self: center;
+  display: inline-block;
   width: 0.5em;
   height: 0.5em;
+  margin-right: 0.4em;
+  vertical-align: 0.05em;
   border-radius: 50%;
   background: var(--guide-sherpa);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
+}
+
+.md-typeset th[scope="row"] .g-chip--camp::before,
+.md-typeset td .g-chip--camp::before {
+  flex: none;
+  align-self: center;
+  margin-right: 0;
 }
 
 .md-typeset .g-chip--camp {
@@ -1325,14 +1511,14 @@ body {
 
 /* ---------------------------------------------------------------- Badges */
 
+/* A badge is one unbreakable run of text, so punctuation around it stays on its line. It is the containing
+   block of its visually hidden date, which would otherwise escape a table's scroll box and widen the page. */
 .md-typeset .g-badge {
   --g-badge: var(--guide-status-unverified);
   --g-badge-on-dark: #c9d1d9;
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  gap: 0 0.3em;
-  padding: 0.05em 0.5em 0.05em 0.45em;
+  position: relative;
+  display: inline;
+  padding: 0.12em 0.5em 0.12em 0.45em;
   color: var(--g-badge);
   font-size: var(--g-text-xs);
   font-weight: 650;
@@ -1347,11 +1533,11 @@ body {
 
 .md-typeset .g-badge::before {
   content: "";
-  flex: none;
-  align-self: center;
+  display: inline-block;
   width: 0.45em;
   height: 0.45em;
-  margin-right: 0.1em;
+  margin-right: 0.4em;
+  vertical-align: 0.1em;
   border-radius: 50%;
   background: currentColor;
 }
@@ -1374,6 +1560,7 @@ body {
 .md-typeset .g-badge--unavailable::before {
   width: 0.6em;
   height: max(1.5px, 0.15em);
+  vertical-align: 0.25em;
   border-radius: 1px;
 }
 
@@ -1393,11 +1580,6 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.md-typeset td .g-badge,
-.md-typeset td .g-badge__date {
-  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- Capability */
@@ -1461,13 +1643,15 @@ body {
   box-shadow: var(--g-shadow-md);
 }
 
+/* The note spans under the whole row its button sits in, centered on the button where it fits and pushed in
+   from a screen edge where it does not; with no room below it opens above. It never covers its button. */
 @supports (position-area: bottom) {
   .md-typeset .g-cap__note[popover] {
     inset: auto;
     margin: 0.4rem;
-    position-area: bottom span-right;
-    position-try-order: most-width;
-    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    position-area: bottom span-all;
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
   }
 }
 
@@ -1506,6 +1690,13 @@ body {
 
 .md-typeset ul.g-risk-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+
+/* Ten cards in rows of three leave one alone in the last row, so the width that fits three gets two. */
+@container g-content (min-width: 34.6rem) and (max-width: 46.35rem) {
+  .md-typeset ul.g-risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .md-typeset .g-risk-card {
@@ -1843,12 +2034,13 @@ body {
   }
 }
 
-/* On the home page the page tools sit in the hero's top corner instead of on a line of their own above it. */
-.md-typeset:has(> .g-hero) {
+/* The page tools (edit, copy page) sit in the top corner of the hero or page banner instead of on a line of
+   their own above it. The article's 0.6rem top padding plus 0.6rem puts them 12px inside the block. */
+.md-typeset:has(> :is(.g-hero, .g-banner)) {
   position: relative;
 }
 
-.md-typeset > .md-content__button:has(~ .g-hero) {
+.md-typeset > .md-content__button:has(~ :is(.g-hero, .g-banner)) {
   --guide-focus: #ffffff;
   position: absolute;
   z-index: 1;
@@ -1860,22 +2052,52 @@ body {
   background-color: rgb(255 255 255 / 0.06);
 }
 
-.md-typeset > .md-content__button:not(:first-child):has(~ .g-hero) {
+.md-typeset > .md-content__button:not(:first-child):has(~ :is(.g-hero, .g-banner)) {
   right: 2.5rem;
 }
 
-.md-typeset > .md-content__button:has(~ .g-hero):hover {
+.md-typeset > .md-content__button:has(~ :is(.g-hero, .g-banner)):hover {
   color: #ffffff;
   background-color: rgb(255 255 255 / 0.14);
 }
 
-.md-typeset > .g-copy-page__status:has(~ .g-hero) {
+.md-typeset > .g-copy-page__status:has(~ :is(.g-hero, .g-banner)) {
   position: absolute;
   z-index: 1;
   top: 1.2rem;
   right: 4.4rem;
-  color: rgb(255 255 255 / 0.86);
+  color: #ffffff;
   line-height: 1.6rem;
+  border-radius: var(--g-radius);
+}
+
+/* The status stays in the accessibility tree while empty, so its message is announced; it shows only then. */
+.md-typeset > .g-copy-page__status:not(:empty):has(~ :is(.g-hero, .g-banner)) {
+  padding: 0 0.5rem;
+  background: var(--guide-banner-from);
+}
+
+/* On a phone the banner's icon tile gives its place to the page tools, beside the eyebrow. */
+@media screen and (max-width: 44.984375em) {
+  .md-typeset > .md-content__button:has(~ .g-banner) {
+    top: 1.9rem;
+    right: 1.1rem;
+  }
+
+  .md-typeset > .md-content__button:not(:first-child):has(~ .g-banner) {
+    right: 3rem;
+  }
+
+  .md-typeset > .g-copy-page__status:has(~ .g-banner) {
+    top: 1.9rem;
+    right: 4.9rem;
+  }
+
+  .md-typeset:has(> .md-content__button ~ .g-banner) .g-banner__icon {
+    visibility: hidden;
+    width: 3.6rem;
+    height: 1.6rem;
+  }
 }
 
 @media screen and (max-width: 44.984375em) {
@@ -2013,14 +2235,12 @@ body {
   --md-scroll-offset: -1.1rem;
 }
 
+/* The meta line flows as text, so each separator stays with the item after it. */
 .md-typeset .g-incident__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.45rem;
   margin: 0.4rem 0 0.6rem;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
+  line-height: 1.9;
 }
 
 .md-typeset .g-incident__meta time {
@@ -2253,6 +2473,17 @@ body {
   color: var(--guide-muted);
 }
 
+/* A lead-in names the incident list under it, as the attack card's documented cases do. */
+.md-typeset .g-next > .g-next__label {
+  margin: 0.9rem 0 0;
+  color: var(--guide-fg);
+  font-weight: 600;
+}
+
+.md-typeset .g-next__label + .g-next__incidents {
+  margin-top: 0.2rem;
+}
+
 .md-typeset .g-next__incidents {
   margin: 0.4rem 0 0.8rem;
 }
@@ -2292,7 +2523,7 @@ body {
   width: auto;
   max-width: none;
   margin: 1.6rem 0;
-  padding: 1rem 1.1rem 0.6rem;
+  padding: 1rem 0.6rem 0.6rem;
   text-align: left;
   border: 1px solid var(--guide-border);
   border-radius: var(--g-radius-lg);
@@ -2301,7 +2532,7 @@ body {
 
 .md-typeset .g-diagram__caption {
   max-width: none;
-  margin: 0 0 0.8rem;
+  margin: 0 0.5rem 0.8rem;
   color: var(--guide-fg);
   font-size: var(--g-text-sm);
   font-style: normal;
@@ -2322,7 +2553,7 @@ body {
 
 .md-typeset details.g-diagram__desc {
   display: inline-block;
-  margin: 0.8rem 0 0;
+  margin: 0.8rem 0.5rem 0;
   padding: 0;
   font-size: var(--g-text-sm);
   border: 0;
@@ -2379,7 +2610,7 @@ body {
 
 .md-typeset .g-diagram__open {
   float: right;
-  margin: 0.95rem 0 0;
+  margin: 0.95rem 0.5rem 0;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
 }
@@ -2398,7 +2629,8 @@ body {
 
 /* The figure switches to the narrow SVG below 35rem (700px) of drawing width. Measured: an 800-unit wide
    layout keeps its smallest text (13 units) at 11.4px or more above that width, and the narrow layout
-   draws 15-unit text at 15px from 360px up. */
+   draws 15-unit text at 15px from 360px up. The art keeps a 0.6rem side inset (the caption and description
+   keep 1.1rem), so a 768px tablet has 710px of drawing width and shows the wide layout at 11.5px. */
 @container g-figure (max-width: 35rem) {
   .md-typeset .g-diagram__art--wide {
     display: none;
@@ -2544,6 +2776,21 @@ body {
 
 .md-footer-meta__inner {
   padding: 0.8rem 0.6rem 1rem;
+}
+
+/* On a phone the copyright, the footer links, and the social icon start on the content's 16px edge. */
+@media screen and (max-width: 44.984375em) {
+  .md-footer-meta__inner {
+    padding-inline: 0.8rem;
+  }
+
+  .md-footer-meta__inner > .md-copyright {
+    margin-inline: 0;
+  }
+
+  .md-footer-meta__inner > .md-social {
+    margin-inline: -0.4rem 0;
+  }
 }
 
 .md-copyright {

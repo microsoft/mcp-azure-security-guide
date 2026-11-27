@@ -110,53 +110,55 @@
   --g-adm-quote: #52525b;
 }
 
-/* Dark scheme. */
-[data-md-color-scheme="slate"] {
-  color-scheme: dark;
-  --guide-bg: #0c0c10;
-  --guide-fg: #e8e8ec;
-  --guide-muted: #a1a1aa;
-  --guide-border: #27272d;
-  --guide-border-strong: #3f3f48;
-  --guide-surface: #16161b;
-  --guide-surface-2: #111115;
-  --guide-accent: #8c9eff;
-  --guide-accent-strong: #b3c0ff;
-  --guide-accent-fg: #0c0c10;
-  --guide-accent-surface: #1a1f3d;
-  --guide-risk: #ff7b72;
-  --guide-risk-surface: #3a1a1d;
-  --guide-cov-full: #3fb950;
-  --guide-cov-partial: #d29922;
-  --guide-cov-new: #bc8cff;
-  --guide-status-ga: #3fb950;
-  --guide-status-preview: #79c0ff;
-  --guide-status-unverified: #9198a1;
-  --guide-status-unavailable: #d4d4d8;
-  --guide-sherpa-ink: #5eead4;
-  --guide-focus: #8c9eff;
+/* Dark scheme, on screen only: paper always gets the light values. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    color-scheme: dark;
+    --guide-bg: #0c0c10;
+    --guide-fg: #e8e8ec;
+    --guide-muted: #a1a1aa;
+    --guide-border: #27272d;
+    --guide-border-strong: #3f3f48;
+    --guide-surface: #16161b;
+    --guide-surface-2: #111115;
+    --guide-accent: #8c9eff;
+    --guide-accent-strong: #b3c0ff;
+    --guide-accent-fg: #0c0c10;
+    --guide-accent-surface: #1a1f3d;
+    --guide-risk: #ff7b72;
+    --guide-risk-surface: #3a1a1d;
+    --guide-cov-full: #3fb950;
+    --guide-cov-partial: #d29922;
+    --guide-cov-new: #bc8cff;
+    --guide-status-ga: #3fb950;
+    --guide-status-preview: #79c0ff;
+    --guide-status-unverified: #9198a1;
+    --guide-status-unavailable: #d4d4d8;
+    --guide-sherpa-ink: #5eead4;
+    --guide-focus: #8c9eff;
 
-  --g-code-bg: #141418;
-  --g-code-keyword: #d2a8ff;
-  --g-code-string: #7ee787;
-  --g-code-function: #79c0ff;
-  --g-code-number: #ffa657;
-  --g-code-special: #ff7b72;
-  --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    --g-code-bg: #141418;
+    --g-code-keyword: #d2a8ff;
+    --g-code-string: #7ee787;
+    --g-code-function: #79c0ff;
+    --g-code-number: #ffa657;
+    --g-code-special: #ff7b72;
+    --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
 
-  --g-adm-note: #7c93ff;
-  --g-adm-abstract: #22d3ee;
-  --g-adm-info: #38bdf8;
-  --g-adm-tip: #2dd4bf;
-  --g-adm-success: #4ade80;
-  --g-adm-question: #a78bfa;
-  --g-adm-warning: #fbbf24;
-  --g-adm-failure: #fb7185;
-  --g-adm-danger: #f87171;
-  --g-adm-bug: #f472b6;
-  --g-adm-example: #c4b5fd;
-  --g-adm-quote: #a1a1aa;
+    --g-adm-note: #7c93ff;
+    --g-adm-abstract: #22d3ee;
+    --g-adm-info: #38bdf8;
+    --g-adm-tip: #2dd4bf;
+    --g-adm-success: #4ade80;
+    --g-adm-question: #a78bfa;
+    --g-adm-warning: #fbbf24;
+    --g-adm-failure: #fb7185;
+    --g-adm-danger: #f87171;
+    --g-adm-bug: #f472b6;
+    --g-adm-example: #c4b5fd;
+    --g-adm-quote: #a1a1aa;
+  }
 }
 
 /* Material's variables, mapped onto the guide tokens in both schemes (primary and accent are custom). */
@@ -243,6 +245,8 @@
 }
 
 /* A dark-scheme risk color is too light under a white step numeral, so step circles use a deeper red. */
-[data-md-color-scheme="slate"] {
-  --dg-risk-strong: #da3633;
+@media screen {
+  [data-md-color-scheme="slate"] {
+    --dg-risk-strong: #da3633;
+  }
 }
