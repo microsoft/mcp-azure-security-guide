@@ -1,5 +1,5 @@
 ---
-summary: "Move MCP from pilot servers to governed Azure production using phased adoption, architecture patterns, identity controls, and operational lessons."
+summary: "Move Model Context Protocol (MCP) servers from pilots to governed Azure production."
 eyebrow: "Adoption · Operate"
 icon: domain
 journey: operate
@@ -9,105 +9,127 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Enterprise architects, platform leads, and security teams use this page to move Model Context Protocol (MCP) servers from pilots to governed production. You map your adoption phase, assign distinct agent identities, and apply twelve operational lessons from early adopters.
+**Who this is for.** Enterprise architects, platform leads, and security teams map an adoption phase, assign distinct agent identities, and apply twelve lessons here.
 
 ## Overview
 
-Plan enterprise MCP adoption as an identity and governance problem first and a gateway problem second. Successful deployments layer controls across four boundaries: gateway, capability, data, and audit.
+Treat enterprise MCP adoption as identity and governance first, then gateway control. Layer four boundaries: gateway, capability, data, and audit.
 
 !!! tip "Phase 1 starter pattern"
 
-    Start with read-only MCP servers, maintain an approved server registry in [[svc:api-center]], preserve user identity end to end, and require human approval before introducing high-impact write actions.
+    Start with read-only MCP servers, and keep approved servers in [[svc:api-center]]. Preserve user identity end to end, and require human approval for high-impact writes.
 
-Use these four guides to plan and operate enterprise MCP deployments:
+Four guides cover enterprise MCP:
 
-- [Emerging enterprise adoption patterns](enterprise/architecture-patterns.md). Compare gateway topologies, business-unit and tenant isolation, internal registries, and managed Azure building blocks.
-- [Identity and governance for enterprise MCP](enterprise/identity-and-governance.md). Configure Microsoft Entra Agent ID, review Enterprise-Managed Authorization limits, and apply the four-layer control model.
-- [Lessons on access control and data protection](enterprise/lessons-access-and-data.md). Apply defense-in-depth authorization, least privilege, user context, read-write separation, input validation, and data classification.
-- [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md). Curate tools, stage rollouts, build audit trails, run adversarial tests, version servers, and restrict network egress.
+- [Emerging enterprise adoption patterns](enterprise/architecture-patterns.md)
+- [Identity and governance for enterprise MCP](enterprise/identity-and-governance.md)
+- [Lessons on access control and data protection](enterprise/lessons-access-and-data.md)
+- [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md)
 
 ## From exploration to structured adoption
 
-Organizations mature through three phases as they move MCP into production.
+Organizations adopt MCP in three phases.
 
 ### Phase 1: early exploration
 
-Individual developers or teams experiment with MCP servers on [[svc:functions]] or [[svc:container-apps]] without central approval or inventory. This stage carries the highest exposure to shadow servers, token leakage, and over-permissioned tools.
+Developers or teams pilot MCP servers on [[svc:functions]] or [[svc:container-apps]] without central approval or inventory. Shadow servers, token leaks, and over-permissioned tools peak here.
 
 ### Phase 2: security-first adoption
 
-Teams begin with read-only use cases and prove governance controls before enabling mutations:
+Prove read-only governance before write actions:
 
-1. **Weeks 1 to 4.** Deploy read-only MCP servers with 3 to 5 tools, such as reports, dashboards, and document lookup. Assign managed identities for Azure resources with data-plane reader roles on each data source.
-2. **Weeks 5 to 8.** Monitor invocations in [[svc:app-insights]], validate authorization controls, expand read coverage, and collect user feedback.
-3. **Weeks 9 to 12.** Introduce write operations behind human approval workflows and Conditional Access policies.
-4. **Week 13 and beyond.** Expand tool coverage based on demonstrated audit and safety metrics.
+1. **Weeks 1 to 4.** Deploy 3 to 5 read-only tools, such as reports, dashboards, and document lookup. Assign managed identities for Azure resources with data-plane reader roles on each data source.
+2. **Weeks 5 to 8.** Monitor calls in [[svc:app-insights]], verify authorization, expand read coverage, and collect feedback.
+3. **Weeks 9 to 12.** Add write actions behind human approval and Conditional Access.
+4. **Week 13 and beyond.** Expand tools once audit and safety metrics pass.
 
 ### Phase 3: AI-ready platform strategy
 
-Business units expose domain-scoped MCP servers behind a centralized gateway ([[svc:apim]] or [[svc:ai-gateway]]) and register approved capabilities in [[cap:api-center-mcp-registry]]. Agents discover vetted tools centrally while each team owns its backend domain logic under shared [[svc:entra-id]] standards.
+Business units put domain MCP servers behind a central gateway ([[svc:apim]] or [[svc:ai-gateway]]) under shared [[svc:entra-id]] standards. Teams own backends and register vetted tools in API Center for agents:
+
+- [[cap:api-center-mcp-registry]]
 
 ## Emerging adoption patterns
 
-Four architectural patterns recur across enterprise Azure deployments:
+Four patterns recur on Azure:
 
-- **Centralized MCP gateway.** Route traffic through [[cap:apim-mcp-passthrough]] or [[cap:ai-gateway-mcp]] for authentication, rate limiting, and monitoring. Add [[cap:ai-gateway-tool-controls]] to allow or block individual tools on each server.
-- **Scoped MCP servers by business unit.** Isolate each department in its own resource group, virtual network subnet, managed identity, and domain tool set. Aggregate logs in [[svc:log-analytics]].
-- **Tenant-based isolation.** Separate high-compliance tenants into dedicated subscriptions, or enforce tenant claim (`tid`) validation and per-item authorization on shared infrastructure.
-- **Internal MCP catalog.** Publish vetted remote and local servers in [[cap:api-center-mcp-registry]] and connect developers through [[cap:foundry-private-tool-catalog]].
+- **Centralized MCP gateway.** Route traffic through either gateway for authentication, rate limiting, and monitoring. AI Gateway also allows or blocks individual tools:
+    - [[cap:apim-mcp-passthrough]]
+    - [[cap:ai-gateway-mcp]]
+    - [[cap:ai-gateway-tool-controls]]
+- **Scoped MCP servers by business unit.** Isolate each department by resource group, virtual network subnet, managed identity, and tool set. Aggregate logs in [[svc:log-analytics]].
+- **Tenant-based isolation.** Use dedicated subscriptions for high-compliance tenants, or enforce tenant claim (`tid`) checks and per-item authorization on shared infrastructure.
+- **Internal MCP catalog.** Publish vetted remote and local servers for developers:
+    - [[cap:api-center-mcp-registry]]
+    - [[cap:foundry-private-tool-catalog]]
 
-Azure also provides managed building blocks for enterprise scale:
+Azure provides these managed components:
 
 - [[cap:foundry-toolboxes]] and [[cap:foundry-mcp-tasks]]
 - [[cap:foundry-browser-automation]] and [[cap:foundry-browser-vnet-injection]]
 - [[cap:azure-mcp-server-3]]
 
-Read the full pattern breakdown and platform caveats in [Emerging enterprise adoption patterns](enterprise/architecture-patterns.md).
+See [Emerging enterprise adoption patterns](enterprise/architecture-patterns.md).
 
 ## Lessons from early adopters
 
-Twelve recurring operational lessons from early enterprise deployments live in two guides:
+Twelve early-adopter lessons live in two guides:
 
-- **Access control and data protection.** Enforce authorization at every layer, apply least privilege from day one, and preserve user context with [[cap:entra-obo]]. Split read and write servers, validate inputs, and classify tools by data sensitivity. Enforce deterministic output redaction instead of relying on [[cap:purview-mcp-dlp]]. See [Lessons on access control and data protection](enterprise/lessons-access-and-data.md).
-- **Governance, telemetry, and testing.** Curate tools through a security review and start with 3 to 5 read-only tools. Build structured audit trails in [[svc:log-analytics]] and [[svc:sentinel]], and test for prompt injection and tool poisoning before release. Pin image digests and enforce default-deny egress with [[cap:azure-firewall-fqdn]]. See [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md).
+- **Access control and data protection.** Enforce authorization at every layer, apply least privilege from day one, and preserve user context. Split read and write servers, validate inputs, and classify tools by data sensitivity. Redact outputs deterministically because Purview DLP is not automatic for arbitrary MCP parameters. See [Lessons on access control and data protection](enterprise/lessons-access-and-data.md).
+    - [[cap:entra-obo]]
+    - [[cap:purview-mcp-dlp]]
+- **Governance, telemetry, and testing.** Review tools for security and start with 3 to 5 read-only tools. Build structured audit trails in [[svc:log-analytics]] and [[svc:sentinel]]. Test prompt injection and tool poisoning before release, [version servers like APIs](enterprise/lessons-operations.md#version-servers-like-apis), pin image digests, and enforce default-deny egress. See [Lessons on governance, telemetry, and testing](enterprise/lessons-operations.md).
+    - [[cap:azure-firewall-fqdn]]
 
 ## The identity and governance challenge
 
-Unlike predictable web or mobile API clients, MCP agents choose tools dynamically based on user prompts, tool descriptions, and prior tool outputs. Pair [[cap:entra-agent-id-platform]] and [[cap:entra-ca-agent-identities]] with controls at four boundaries: gateway, capability, data, and audit.
+MCP agents choose tools at runtime from prompts, tool descriptions, and prior outputs, unlike fixed web or mobile API clients. Pair Microsoft Entra Agent ID with gateway, capability, data, and audit controls:
+
+- [[cap:entra-agent-id-platform]]
+- [[cap:entra-ca-agent-identities]]
 
 !!! note "Enterprise-Managed Authorization"
 
-    The official Enterprise-Managed Authorization extension, `io.modelcontextprotocol/enterprise-managed-authorization`, is Stable for central identity-provider grant governance. Microsoft Entra ID issuance of ID-JAGs remains undocumented, as noted in [[cap:entra-ema-id-jag]]. Use [[cap:entra-obo]] on Azure today.
+    The Stable `io.modelcontextprotocol/enterprise-managed-authorization` extension governs central identity-provider grants. Microsoft Entra ID does not document ID-JAG issuance, so use On-Behalf-Of on Azure today. Track both Entra ID capabilities:
 
-Read the full identity model, licensing notes, Enterprise-Managed Authorization details, and layered control table in [Identity and governance for enterprise MCP](enterprise/identity-and-governance.md).
+    - [[cap:entra-obo]]
+    - [[cap:entra-ema-id-jag]]
+
+See [Identity and governance for enterprise MCP](enterprise/identity-and-governance.md).
 
 ## Summary and key takeaways {#summary-key-takeaways}
 
 | Area | Key lesson |
 |---|---|
 | Adoption | Start with read-only tools, prove governance works, then expand gradually |
-| Architecture | Separate read and write servers, route through a central gateway, and maintain a catalog |
-| Identity | Use dedicated agent identities, preserve user context, and layer four control boundaries |
+| Architecture | Split read and write servers, route through a central gateway, and keep a catalog |
+| Identity | Assign dedicated agent identities, keep user context, and layer four boundaries |
 | Operations | Pin image digests, log every tool call, and run adversarial tests before release |
-| Organization | Federate domain ownership under central authentication, policy, and telemetry standards |
+| Organization | Federate domain teams under central authentication, policy, and telemetry |
 
 ### Operational readiness checklist
 
-Confirm these controls before moving MCP servers to production:
+Verify before production:
 
-- [ ] Catalog every approved remote and local MCP server in [[svc:api-center]].
-- [ ] Assign dedicated [[svc:entra-agent-id]] identities and preserve user context on delegated flows.
-- [ ] Separate read-only and write MCP servers with distinct scopes and human approval for writes.
-- [ ] Route structured tool telemetry to [[svc:log-analytics]] and alert on anomalies in [[svc:sentinel]].
-- [ ] Enforce default-deny outbound network rules with [[svc:azure-firewall]] and [[svc:private-link]].
+- [ ] Register every approved remote and local MCP server in [[svc:api-center]].
+- [ ] Assign dedicated [[svc:entra-agent-id]] identities and keep user context on delegated flows.
+- [ ] Split read-only and write servers with separate scopes and human approval for writes.
+- [ ] Send structured tool logs to [[svc:log-analytics]] and alert on anomalies in [[svc:sentinel]].
+- [ ] Enforce default-deny egress via [[svc:azure-firewall]] and [[svc:private-link]].
 
 ## Next steps
 
-Review these OWASP MCP Top 10, 2025 edition risks when operating MCP at scale: [[risk:MCP01]], [[risk:MCP02]], [[risk:MCP04]], [[risk:MCP06]], [[risk:MCP07]], [[risk:MCP08]], [[risk:MCP09]], and [[risk:MCP10]].
+Review these OWASP MCP Top 10, 2025 edition risks:
 
-Continue across the adoption journey:
+- [[risk:MCP01]]
+- [[risk:MCP02]]
+- [[risk:MCP04]]
+- [[risk:MCP06]]
+- [[risk:MCP07]]
+- [[risk:MCP08]]
+- [[risk:MCP09]]
+- [[risk:MCP10]]
 
-- Decide whether MCP fits your workload in [When to use MCP](when-to-use-mcp.md).
-- Plan protocol and API upgrades in [Migration guidance](migration-guidance.md).
-- Govern MCP extensions and deprecation windows in [Extensions governance](extensions-governance.md).
-- Review all ten threats in the [OWASP MCP Top 10, 2025 edition](../mcp/index.md).
+Next, set extension rules in [Extensions governance](extensions-governance.md).
+
+See also [When to use MCP](when-to-use-mcp.md), [Migration guidance](migration-guidance.md), and [OWASP MCP Top 10, 2025 edition](../mcp/index.md).
