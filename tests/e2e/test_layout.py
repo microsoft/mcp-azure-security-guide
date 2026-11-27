@@ -13,6 +13,11 @@ PHONE = {"width": 390, "height": 844}
 # tabs are hidden and the Menu button shows, and at 1024 px the tabs show, the last one ending at 718 px.
 TABS_FROM = 1024
 START = sitefacts.risk_page("MCP03")
+# A page deep in a section, one in a nested section, a section's only page, and the home page, which no section holds.
+TAB_PAGES = [START, sitefacts.page_path("adoption/build/testing.md"), sitefacts.page_path("workshop/index.md"), "/"]
+# The computed styles that set one tab apart from another for a sighted reader.
+LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine", "boxShadow"]
+  .map((name) => getComputedStyle(link)[name])"""
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
 
 
@@ -61,6 +66,22 @@ def test_header_tabs_fit_where_they_appear(open_tab):
         if box is None or box["x"] < 0 or box["x"] + box["width"] > TABS_FROM:
             clipped.append(f"{link.inner_text().strip()!r} at {box}")
     assert not clipped, f"tabs overflow the {TABS_FROM} px header: " + ", ".join(clipped)
+
+
+@pytest.mark.parametrize("width", [TABS_FROM, 1280])
+@pytest.mark.parametrize("path", TAB_PAGES)
+def test_header_tabs_mark_the_open_section(open_tab, path, width):
+    tab = open_tab(path, width=width, height=800)
+    tabs = tab.page.get_by_role("navigation", name="Tabs")
+    section = sitefacts.nav_section_of(path)
+
+    marked = [" ".join(text.split()) for text in tabs.locator(sitefacts.ACTIVE_TAB).all_inner_texts()]
+    assert marked == ([section] if section else []), f"on {path} at {width} px aria-current marks the tabs {marked}"
+    if section:
+        looks = {" ".join(link.inner_text().split()): link.evaluate(LOOK) for link in tabs.get_by_role("link").all()}
+        current = looks.pop(section)
+        alike = [name for name, look in looks.items() if look == current]
+        assert not alike, f"on {path} at {width} px the {section} tab looks the same as {alike}"
 
 
 def test_menu_names_every_section_just_below_the_tabs(open_tab):
