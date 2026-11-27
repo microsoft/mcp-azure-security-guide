@@ -125,10 +125,15 @@
 
 .typography table.g-table :is(th, td) {
   padding: 0.625rem;
-  vertical-align: top;
   text-align: left;
   white-space: normal;
   border-top: 1px solid var(--guide-border);
+}
+
+/* Body cells hold sentences and lists, so they align to the top; a header label stays in the middle of its row, as
+   shadcn draws it. */
+.typography table.g-table tbody :is(th, td) {
+  vertical-align: top;
 }
 
 .typography table.g-table thead th {
