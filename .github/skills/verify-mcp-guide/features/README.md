@@ -44,7 +44,7 @@ Keep implementation detail out of the map. Name only reader paths, stable handle
 
 ## Features
 
-Six feature recipes cover the interactive behaviors of the site:
+Six feature recipes cover these interactive behaviors:
 
 - [Search](search.md) covers keyboard and phone entry, risk and service queries, no match, opening a result, and shared `?q=` links.
 - [Risk page](risk-page.md) covers the MCP03 banner, wide and narrow diagrams, the capability note popover, and related risks.

@@ -106,7 +106,7 @@ The engine routes every edge automatically:
 
 ### Narrow layout
 
-Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall when drawn at `350px` on a `390px` viewport. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
+Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall even at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `358px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 

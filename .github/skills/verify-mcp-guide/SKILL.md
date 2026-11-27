@@ -5,7 +5,7 @@ description: Build the MCP Azure Security Guide strictly, serve it under its pro
 
 # Verify the MCP Azure Security Guide
 
-Readers use the static site that `mkdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. It reuses three modules from this repository. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `mkdocs.yml` and `docs/data/`.
+Readers use the static site that `mkdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the six modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `mkdocs.yml` and `docs/data/`.
 
 Two other commands check what a browser journey cannot see. Run them when your change touches their scope:
 
@@ -82,7 +82,7 @@ Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`.
 | `consent-and-feedback` | No Google request before consent, Google Analytics after Accept, the feedback vote, and Manage cookies | [consent-and-feedback.md](features/consent-and-feedback.md) |
 | `copy-and-print` | Copy page as Markdown, printing a risk page, and the printable baseline checklist | [copy-and-print.md](features/copy-and-print.md) |
 
-Each journey opens pages in a fresh browser context through `conftest.new_tab`. That context blocks every host except the local server and records each blocked request. Steps click, type key by key, press keys, and open URLs as a reader does. Each step compares the page against the repository data files and stops the journey at the first mismatch. `drive` exits 0 when every step passes and 1 when a step fails.
+A journey opens every page in a fresh browser context through `conftest.new_tab`. That context blocks every host except the local server and records each blocked request. Steps click, type key by key, press keys, and open URLs as a reader does. Each step compares the page against the repository data files and stops the journey at the first mismatch. `drive` exits 0 when every step passes and 1 when a step fails.
 
 To capture a page that no journey covers, run `snap` with optional `--width`, `--height`, `--scheme`, `--full-page`, and `--name` flags:
 
