@@ -39,7 +39,7 @@ On 2025-05-26, [Invariant Labs demonstrated](https://invariantlabs.ai/blog/mcp-g
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers now send elicitation, Sampling, and Roots requests inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. Sampling and Roots are deprecated, and MRTR carries them only during the deprecation window. URL-mode elicitation replaces `elicitationId` and `notifications/elicitation/complete` with an opaque `requestState` string.
+    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers now send elicitation, Sampling, and Roots requests inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. Sampling and Roots are deprecated, and MRTR carries them only during the deprecation window. URL-mode elicitation removes `elicitationId` and `notifications/elicitation/complete` in favor of an opaque `requestState` string.
 
     The 2026-07-28 [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) and [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) pages state these requirements:
 
@@ -59,7 +59,7 @@ The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion]
 
 ## The Azure solution
 
-The model layer alone cannot eliminate intent flow subversion. On Azure, combine four control layers. Sanitize retrieved content, gate tool calls against the user's goal, require human confirmation for high-impact actions, and monitor for intent drift.
+The model layer alone cannot eliminate intent flow subversion. On Azure, layer controls that sanitize retrieved content, gate tool calls against the user's goal, require human confirmation for high-impact actions, and monitor for intent drift.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|

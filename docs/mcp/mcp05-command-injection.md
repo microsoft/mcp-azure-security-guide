@@ -29,7 +29,7 @@ risk: MCP05
 
 Command injection happens when untrusted input reaches a system shell, command interpreter, or dynamic code evaluator without parameterization or validation. MCP servers that run local utilities, execute scripts, evaluate expressions, or read host files cross the trust boundary between model input and the host operating system. AI agents build tool arguments from natural-language prompts and external documents, so crafted input can turn a routine tool call into arbitrary command execution.
 
-Both MCP servers and MCP clients face this risk. On an MCP server, shell string concatenation, `eval()` or `exec()` calls, or uncanonicalized paths let an attacker break out of the intended command. The attacker can then run arbitrary commands, read environment secrets, or escape the application process. On an MCP client, passing unvalidated server metadata to an operating system handler creates the same risk. In [CVE-2025-6514 in mcp-remote](incidents.md#mcp-remote-rce), disclosed on 2025-07-09, the client proxy passed a server-supplied `authorization_endpoint` URL directly to the operating system URL opener. Connecting to an untrusted MCP server allowed arbitrary command execution on Windows through PowerShell, and limited executable launch on macOS and Linux. Version 0.1.16 of `mcp-remote` fixed the flaw by sanitizing URLs before opening them.
+Both MCP servers and MCP clients face this risk. On an MCP server, shell string concatenation, `eval()` or `exec()` calls, or uncanonicalized paths let an attacker break out of the intended command. The attacker can then run arbitrary commands, read environment secrets, or escape the application process. On an MCP client, passing unvalidated server metadata to an operating system handler creates the same risk. In [CVE-2025-6514 in mcp-remote](incidents.md#mcp-remote-rce), disclosed on 2025-07-09, the client proxy passed a server-supplied `authorization_endpoint` URL directly to the operating system URL opener. Connecting to an untrusted MCP server allowed arbitrary command execution on Windows through PowerShell. On macOS and Linux, the same connection allowed the launch of arbitrary executables with limited parameter control. Version 0.1.16 of `mcp-remote` fixed the flaw by sanitizing URLs before opening them.
 
 <!-- guide:diagram mcp05-attack -->
 
@@ -170,7 +170,7 @@ AppTraces
 | order by TimeGenerated desc
 ```
 
-Send Azure Firewall resource-specific logs to Log Analytics before you run the second query. It checks network and application rule logs for denied outbound traffic from your MCP server subnet, a common sign of attempted data exfiltration or payload download.
+Send Azure Firewall resource-specific logs to Log Analytics before you run the second query. It checks network and application rule logs for denied outbound traffic from your MCP server subnet. Denied outbound traffic can indicate attempted data exfiltration or a payload download.
 
 ```kusto
 // Requires Azure Firewall resource-specific logs in Log Analytics.
