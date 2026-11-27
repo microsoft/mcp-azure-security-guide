@@ -45,7 +45,7 @@ def test_home_page_fits_its_screen_budget(open_tab, width, height, screens):
     )
 
 
-@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("width", [390, 768, 1024, 1280])
 def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width):
     tab = open_tab(sitemap_page, width=width, height=844)
 
