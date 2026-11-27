@@ -335,14 +335,15 @@
     );
   }
 
-  // A block that scrolls sideways needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code
-  // blocks or its table wrappers, so each page view marks both. Sizes change as fonts load and screens rotate.
+  // A block that scrolls needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code blocks,
+  // which scroll down past their maximum height as well as sideways, or to its table wrappers, so each page view
+  // marks both. Sizes change as fonts load and screens rotate.
   var SCROLLERS = ".typography .codehilite pre, .typography .table-wrapper";
 
-  // Reads every width before it writes any tab stop, so marking a long page costs one layout, not one per block.
+  // Reads every size before it writes any tab stop, so marking a long page costs one layout, not one per block.
   function markScrollers(elements) {
     var wide = elements.map(function (element) {
-      return element.scrollWidth > element.clientWidth;
+      return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
     });
     elements.forEach(function (element, index) {
       if (wide[index]) element.tabIndex = 0;
