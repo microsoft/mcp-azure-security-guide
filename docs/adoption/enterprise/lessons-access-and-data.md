@@ -18,19 +18,19 @@ Do not treat Azure API Management or another gateway as the only authorization b
 Enforce authorization at every layer:
 
 1. **Gateway.** [[svc:apim]] or [[svc:ai-gateway]] validates tokens, subscriptions, and rate limits.
-2. **MCP server.** Validate the Microsoft Entra ID audience (`aud`) claim and scopes such as `read:customers`.
+2. **MCP server.** Validate the Microsoft Entra ID audience (`aud`) claim and tool-level scopes such as `read:customers`.
 3. **Data store.** Data access code enforces per-item authorization by caller identity or region.
 4. **Monitoring.** [[svc:app-insights]] records authorization outcomes per layer.
 
 ## Apply least privilege from day one
 
-Never assign `Contributor`, `Owner`, or other broad Azure role-based access control (RBAC) roles. Never grant unused Microsoft Graph permissions to MCP app registrations. A compromised MCP server inherits every permission on its identity. Excess permissions widen breaches and hinder audits.
+Never assign `Contributor`, `Owner`, or other broad Azure role-based access control (RBAC) roles to MCP server identities. Never grant unused Microsoft Graph permissions to MCP app registrations. A compromised MCP server inherits every permission on its identity. Excess permissions widen breaches and hinder audits.
 
 Use [[cap:managed-identities-uami]] over service principals so Azure rotates credentials automatically. Define custom delegated scopes per operation, such as `read:customers` and `write:orders`. Avoid application permissions unless required. Schedule [[cap:entra-access-reviews]].
 
 | MCP server | Avoid | Use instead |
 |---|---|---|
-| CRM reader | `Contributor` on subscription | `Cosmos DB Built-in Data Reader` for the container with [[cap:cosmos-db-rbac]] |
+| CRM reader | `Contributor` on subscription | `Cosmos DB Built-in Data Reader` scoped to the container with [[cap:cosmos-db-rbac]] |
 | Order writer | `Owner` on resource group | Entra ID app role or delegated scope `write:orders` |
 | Report generator | `Global Administrator` | `Reports.Read.All` on Microsoft Graph |
 
@@ -47,7 +47,7 @@ Do not share one service principal or managed identity across agents. Shared ide
 
 Choose the pattern that matches your workload:
 
-- **On-Behalf-Of flow.** For one agent with a signed-in user, use [[cap:entra-obo]]. The MCP server exchanges the user token for a downstream token to keep user identity end to end.
+- **On-Behalf-Of flow.** For a single user-facing agent, use [[cap:entra-obo]]. The MCP server exchanges the user token for a downstream token to keep user identity end to end.
 - **Per-agent identity with token-verified user claims.** On multi-agent platforms, assign each agent a dedicated [[svc:entra-agent-id]] identity for agent and user attribution. Derive `oid`, `upn`, and `roles` only from a validated Entra ID On-Behalf-Of or Microsoft Entra Agent ID on-behalf-of token. Never read those claims from caller parameters, per control MCP-01.
 
 Build server-side audit records from verified claims in flat fields for Log Analytics:
@@ -92,9 +92,9 @@ Do not share one MCP server, policy, and identity across read and write tools. O
 Deploy separate reader and writer MCP servers with distinct identities, scopes, and approval paths:
 
 - **Reader server.** Host `crm-reader-mcp` on [[svc:functions]] with a read-only managed identity and no human approval gate.
-- **Writer server.** Host `crm-writer-mcp` on [[svc:container-apps]] with elevated Entra ID scopes and Multi Round-Trip Requests (MRTR) human confirmation. Set `require_approval` with [[cap:foundry-mcp-tool]].
+- **Writer server.** Host `crm-writer-mcp` on [[svc:container-apps]] with elevated Entra ID scopes and Multi Round-Trip Requests (MRTR) human confirmation. For calls through [[cap:foundry-mcp-tool]], set `require_approval`.
 
-MRTR elicitation asks the MCP client user. Foundry `require_approval` returns an approval request to the caller application. Second-approver workflows, such as manager sign-off for high-value actions, need an external workflow system outside this guide.
+MRTR elicitation asks the MCP client user. Foundry `require_approval` returns an approval request to the calling application. Second-approver workflows, such as manager sign-off for high-value actions, need an external workflow system outside this guide.
 
 ## Validate inputs and filter outputs
 
@@ -110,7 +110,7 @@ Validate tool arguments against a strict JSON Schema for types, formats, and bou
 | API key or credential pattern | Block response | Alert security team |
 | External email address | Redact when policy requires | Yes |
 
-!!! warning "Purview DLP does not cover arbitrary MCP parameters"
+!!! warning "Purview DLP is not automatic for arbitrary MCP parameters"
 
     Do not rely on Microsoft Purview alone to redact MCP tool arguments or responses. Redact deterministically in MCP server code.
 
@@ -136,11 +136,11 @@ Classify data with [[svc:purview]] and tag MCP servers by sensitivity tier. Isol
 
 ## Access and data checklist
 
-Confirm these controls before rollout:
+Confirm these controls before production rollout:
 
-- [ ] Validate `aud` and scopes in MCP server code, not only the gateway.
+- [ ] Validate `aud` and tool scopes in MCP server code, not only at the gateway.
 - [ ] Run scheduled Entra ID access reviews and remove unused permissions every 90 days.
-- [ ] Use Entra ID On-Behalf-Of on agents with signed-in users to keep user context.
+- [ ] Use Entra ID On-Behalf-Of for user-facing agents to keep user context.
 - [ ] Separate read-only and write MCP servers and identities.
 - [ ] Validate inputs against strict schemas and redact response secrets and PII.
 

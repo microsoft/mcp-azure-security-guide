@@ -22,7 +22,7 @@ Register approved MCP servers in [[cap:api-center-mcp-registry]]. Review each pr
 3. Review the description for clarity and ambiguity.
 4. Classify source data sensitivity.
 5. Run adversarial prompt tests.
-6. Approve, register the MCP server in [[svc:api-center]], and record owner metadata.
+6. Approve the tool, register its MCP server in [[svc:api-center]], and record owner metadata per tool.
 7. Monitor production calls and remove unused tools quarterly.
 
 Record the review in catalog metadata:
@@ -48,13 +48,13 @@ Hide experimental and internal-only tools from default discovery so agents see o
 
 Never expose 50 or more REST endpoints as MCP tools in week one before you validate monitoring and governance. Large tool sets widen breaches, degrade tool selection, and leave no anomaly baseline.
 
-Roll out MCP servers across development, staging, and production:
+Roll out MCP servers in stages across development, staging, and production. Add tools in this order:
 
 1. Start with 3 to 5 read-only tools and monitor [[svc:app-insights]] for 2 to 4 weeks.
 2. Expand read tools once controls hold.
 3. Add write tools in weeks 9 to 12 only behind human approvals.
 
-Enforce gates with Azure Policy:
+Enforce deployment gates with Azure Policy:
 
 - [[cap:azure-policy-deny]]
 - [[cap:azure-policy-foundry-mcp-tools]]
@@ -69,7 +69,7 @@ Send structured traces to [[svc:app-insights]] and centralize them in [[svc:log-
 
     Model Context Protocol (MCP) specification 2026-07-28 removes protocol sessions and `Mcp-Session-Id`. Log a correlation ID and any application-issued opaque state handle instead. See [What's new](../../whats-new.md).
 
-Log each tool call as structured JSON:
+Log each tool call as a structured record:
 
 ```json
 {
@@ -100,7 +100,7 @@ Log each tool call as structured JSON:
 
 Never log full prompt text, raw PII from tool responses, or credentials. Hash or redact sensitive inputs and route high-sensitivity records to a restricted audit workspace.
 
-This record extends [[risk:MCP08]] core fields with operational fields such as `is_error`. Query workspace-based [[svc:app-insights]] `AppTraces` in [[svc:log-analytics]]:
+This record extends [[risk:MCP08]] core fields with operational fields such as `is_error`. Query workspace-based [[svc:app-insights]] `AppTraces` custom dimensions in [[svc:log-analytics]]:
 
 === "Unusual export volume"
 
@@ -182,23 +182,23 @@ Do not deploy mutable `latest` tags or change tool schemas without a deprecation
 
 Tag images with semantic versions such as `crm-mcp:1.2.0` and pin production by `@sha256:...` digest. Shift revision traffic gradually with [[cap:container-apps-traffic-splitting]]. Publish version histories and deprecation notices in [[svc:api-center]].
 
-Increment major for incompatible changes, minor for new tools or optional parameters, and patch for bug fixes.
+Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
 
 ## Enforce strict network boundaries
 
 Do not grant MCP servers unrestricted outbound internet access. A compromised MCP server, poisoned tool, or prompt injection can exfiltrate data to attacker-controlled hosts or open command-and-control channels.
 
-Deploy MCP servers in a [[svc:virtual-network]] with strict network security group rules:
+Deploy MCP servers in a [[svc:virtual-network]] with strict network security group rules. Apply these network controls:
 
 - Route Azure data over [[svc:private-link]] so database traffic stays off public endpoints.
 - Default-deny other egress with [[cap:azure-firewall-fqdn]].
-- Allowlist only exact fully qualified domain names of required external endpoints, such as `login.microsoftonline.com`.
+- Allowlist only exact fully qualified domain names of required external endpoints in Azure Firewall, such as `login.microsoftonline.com`.
 - Send Azure Firewall denied-egress logs to [[svc:log-analytics]] and alert on unexpected destinations.
 - Capture traffic with [[cap:virtual-network-flow-logs]].
 
 ## Operations checklist
 
-Confirm these controls before rollout:
+Confirm these controls before production rollout:
 
 - [ ] Review and register every production tool in [[svc:api-center]] with owner, sensitivity, and quarterly review metadata.
 - [ ] Log structured calls with correlation IDs and verified user claims to [[svc:log-analytics]], without secrets or raw PII.
