@@ -454,9 +454,31 @@ article .codehilite pre {
 
 /* ---------------------------------------------------------------- Content tabs */
 
+/* shadcn's tab strip hides its radio buttons with display: none, which takes the tabs out of the tab order. The
+   radios stay focusable here, out of sight, so Tab reaches the selected tab and the arrow keys switch tabs; the
+   label of the focused radio shows the focus ring. */
 .typography .tabbed-set {
+  position: relative;
   margin: 1.5rem 0;
   border-radius: var(--g-radius-lg);
+}
+
+article .tabbed-set > input[type="radio"] {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+article .tabbed-set > input[type="radio"]:focus-visible + label {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: -2px;
+  border-radius: var(--g-radius-sm);
 }
 
 .typography .tabbed-content {
