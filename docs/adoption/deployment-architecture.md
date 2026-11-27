@@ -9,11 +9,11 @@ journey: deploy
 
 <!-- guide:journey -->
 
-**Who this is for.** You architect or operate MCP servers on Microsoft Azure. Pick a transport, plan 2026-07-28 gateways, and choose a verified Azure host.
+**Who this is for.** You architect or operate MCP servers on Microsoft Azure. Pick a transport, plan 2026-07-28 gateways, and choose an Azure host with verified authentication and policy controls.
 
 ## Overview
 
-Deploy production MCP servers remotely over Streamable HTTP behind an Azure gateway. Authenticate callers with Microsoft Entra ID and log to Azure Monitor Application Insights and Azure Monitor Log Analytics. Reserve local `stdio` servers for prototyping or workstation tasks that do not access organizational data.
+Deploy remote MCP servers over Streamable HTTP for production workloads that access network APIs or organizational data. Front them with an Azure gateway and authenticate callers with Microsoft Entra ID. Log traffic to Azure Monitor Application Insights and Azure Monitor Log Analytics. Reserve local `stdio` servers for prototyping or workstation tasks that do not access organizational data.
 
 See [Enterprise patterns and lessons learned](enterprise-patterns.md) for governance, registries, and identity lifecycles.
 
@@ -42,7 +42,7 @@ Uncontained local `stdio` servers create five risks:
 - **Limited visibility.** Standard `stdio` servers send no audit trail to Log Analytics. See [[risk:MCP08]].
 - **Supply chain risk.** Developers run unvetted packages through `npx`, `uvx`, or local containers. See [[risk:MCP04]].
 
-Windows 11 containment runs local MSIX-packaged `.exe` servers in a separate Windows agent session and agent user account. Unpackaged `.mcpb` bundles and remote servers cannot run contained. Windows grants user file access per host, though contained servers can still reach the internet.
+Windows 11 containment runs local MSIX-packaged `.exe` servers in a separate Windows agent session and agent user account. Unpackaged `.mcpb` bundles and remote servers cannot run contained. User file access needs a per-host grant, though contained servers can still reach the internet.
 
 [[cap:windows-mcp-containment]]
 
@@ -58,7 +58,7 @@ Use `stdio` only for these cases:
 - Local filesystem or IDE tasks with no network calls.
 - Personal tools with no organizational data.
 
-Use stateless Streamable HTTP for production workloads:
+Use stateless Streamable HTTP for these production workloads:
 
 - Network API access and multi-user workflows.
 - Servers that read or write organizational data.
@@ -92,11 +92,11 @@ Three Azure gateways support MCP:
     - Do not read `context.Response.Body` in MCP-scope policies, or streaming breaks. Set **Frontend Response** payload bytes to log to `0` at global diagnostic scope.
     - Built-in `cache-lookup` and `cache-store` policies cache HTTP `GET` requests only, not MCP `POST` calls.
 
-    Use [[svc:ai-gateway]] for gateway-enforced per-server tool allowlists, blocklists, or `accessState` controls. Do not front MCP prompt servers with API Management because neither mode forwards prompts. Azure Functions hosts prompts through [[cap:functions-mcp-prompt-trigger]]. For a non-Microsoft open-source example, [Docker MCP Gateway interceptors](https://github.com/docker/mcp-gateway/blob/main/examples/interceptors/README.md) filter per-tool `before` and `after` requests.
+    Use [[svc:ai-gateway]] for gateway-enforced per-server tool allowlists, blocklists, or `accessState` controls. Do not front servers that expose MCP prompts with API Management because neither mode forwards prompts. Azure Functions hosts prompts through [[cap:functions-mcp-prompt-trigger]]. For a non-Microsoft open-source example, [Docker MCP Gateway interceptors](https://github.com/docker/mcp-gateway/blob/main/examples/interceptors/README.md) filter per-tool `before` and `after` requests.
 
 ### Key benefits
 
-A remote gateway delivers five controls:
+A remote gateway architecture delivers five controls:
 
 | Benefit | How the remote architecture delivers it |
 |---|---|
@@ -110,13 +110,13 @@ A remote gateway delivers five controls:
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes protocol sessions, `Mcp-Session-Id`, and `initialize` (SEP-2567, SEP-2575). Every request carries `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. Requests without either return HTTP `400` and JSON-RPC error `-32602`. See [What's new](../whats-new.md).
+    MCP specification 2026-07-28 removes protocol sessions, `Mcp-Session-Id`, and `initialize` (SEP-2567, SEP-2575). Every request carries `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. Requests that omit either key return HTTP `400` and JSON-RPC error `-32602`. See [What's new](../whats-new.md).
 
 Design gateways, load balancers, and hosts for five stateless behaviors:
 
 - **Scale out without session affinity.** Core requests carry no session, so load balancers distribute traffic across stateless replicas. The Beta Tasks extension is an exception. It sets `Mcp-Name` to `taskId` and typically needs affinity or shared state.
 - **Route `server/discover`.** Servers must implement [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) for version and capability queries, though clients may skip it.
-- **Return HTTP `405` on `GET` and `DELETE`.** For older clients, servers should return `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID`, and never mint or echo session IDs.
+- **Return HTTP `405` on `GET` and `DELETE`.** For older clients, servers should return `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint. Servers should also ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint or echo session IDs.
 - **Set idle timeouts for `subscriptions/listen`.** Resource subscriptions hold a long-lived `POST` stream. Set idle timeouts above your keep-alive interval. The specification encourages Server-Sent Events comment keep-alives and recommends `X-Accel-Buffering: no` so proxies do not buffer events.
 - **Plan for retries without stream resumability.** Specification 2026-07-28 removes stream resumability. A dropped stream loses the in-flight request, so clients must send a new request with a new request ID. Make write tools idempotent.
 
@@ -125,7 +125,7 @@ Verify each Azure service's 2026-07-28 readiness:
 | Service | 2026-07-28 readiness | Verified notes |
 |---|---|---|
 | [[svc:ai-gateway]] | [[status:ai-gateway-mcp-2026-07-28]] | Supports stateless 2026-07-28 requests. Rejects 2026-07-28 calls without a required header or `params._meta` with HTTP `400` and `-32602`. |
-| [[svc:apim]] | [[status:apim-mcp-2026-07-28]] | No Microsoft Learn page documents 2026-07-28, `Mcp-Method`, `Mcp-Name`, or `server/discover`. Passthrough requires MCP 2025-06-18 or later. |
+| [[svc:apim]] | [[status:apim-mcp-2026-07-28]] | No Microsoft Learn page documents 2026-07-28, `Mcp-Method`, `Mcp-Name`, or `server/discover`. Passthrough requires backend MCP 2025-06-18 or later. |
 | [[svc:functions]] | [[status:functions-mcp-2026-07-28]] | Open [issue #290](https://github.com/Azure/azure-functions-mcp-extension/issues/290) reports the extension still uses `initialize` and `Mcp-Session-Id`. Self-hosted SDK servers [[status:functions-mcp-self-hosted]] require stateless Streamable HTTP, but that requirement does not confirm 2026-07-28 support. |
 | [[svc:container-apps]] | [[status:container-apps-mcp-2026-07-28]] | Dynamic sessions documentation reports protocol 2025-03-26 with `initialize`, and Container Apps authentication documentation lists `Mcp-Session-Id` for CORS. Custom containers depend on your packaged MCP SDK. |
 | [[svc:app-service]] | [[status:app-service-mcp-2026-07-28]] | Built-in MCP lists Streamable HTTP but does not confirm stateless 2026-07-28 behavior. |
@@ -194,7 +194,7 @@ Plan for five production tradeoffs:
 | Infrastructure operations | Gateways, certificates, and scaling add maintenance | Start with managed services: [[svc:ai-gateway]], [[svc:container-apps]], or [[svc:functions]] |
 | Multi-tenant isolation | Risk of confused deputy calls or cross-user data leakage | Use On-Behalf-Of OAuth with [[svc:entra-id]], row-level security, and principal-bound opaque state handles ([[risk:MCP10]]) |
 | Versioning and rollouts | Breaking tool changes affect every connected agent | Use staged deployments, semantic tool versions, and `server/discover` |
-| Discovery | Agents cannot find approved endpoints safely | Catalog endpoints in [[cap:api-center-mcp-registry]] ([[risk:MCP09]]) |
+| Discovery | Agents cannot find approved endpoints safely | Catalog approved endpoints in [[cap:api-center-mcp-registry]] ([[risk:MCP09]]) |
 | Network latency | Remote hops add latency over local `stdio` | Design coarse-grained tools, deploy regionally, and avoid unsafe gateway caching |
 
 ## Summary
@@ -203,7 +203,7 @@ Complete this checklist before production deployment:
 
 - [ ] Deploy remote MCP servers on stateless Streamable HTTP, not `stdio` or deprecated HTTP plus Server-Sent Events.
 - [ ] Front servers with [[svc:ai-gateway]] or [[svc:apim]] within each gateway's documented MCP limits.
-- [ ] Verify 2026-07-28 readiness: `server/discover`, HTTP `405` on `GET` and `DELETE`, and retry idempotency.
+- [ ] Verify 2026-07-28 readiness, including `server/discover`, HTTP `405` on `GET` and `DELETE`, and retry idempotency.
 - [ ] Disable static pool keys on Container Apps dynamic sessions and replace Functions `mcp_extension` keys with Entra ID OAuth where supported.
 - [ ] Address the Container Apps EasyAuth PRM gap before you expose Container Apps directly to OAuth MCP clients.
 - [ ] Register approved servers in [[svc:api-center]] and ship read-only tools before write operations.
@@ -218,7 +218,7 @@ Review these OWASP MCP Top 10, 2025 edition risks:
 - [[risk:MCP04]] for registry governance and supply-chain verification.
 - [[risk:MCP07]] for Entra ID authentication, PRM, and token validation.
 - [[risk:MCP08]] for Application Insights and Log Analytics audit trails.
-- [[risk:MCP09]] to block shadow MCP servers with API Center and Azure Policy.
+- [[risk:MCP09]] to prevent shadow MCP servers with API Center and Azure Policy.
 - [[risk:MCP10]] for multi-tenant isolation and opaque state handles.
 
 ## Next steps
