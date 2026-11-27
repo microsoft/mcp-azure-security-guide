@@ -1511,10 +1511,12 @@ body {
 
 /* ---------------------------------------------------------------- Badges */
 
-/* A badge is one unbreakable run of text, so punctuation around it stays on its line. */
+/* A badge is one unbreakable run of text, so punctuation around it stays on its line. It is the containing
+   block of its visually hidden date, which would otherwise escape a table's scroll box and widen the page. */
 .md-typeset .g-badge {
   --g-badge: var(--guide-status-unverified);
   --g-badge-on-dark: #c9d1d9;
+  position: relative;
   display: inline;
   padding: 0.12em 0.5em 0.12em 0.45em;
   color: var(--g-badge);
