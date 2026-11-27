@@ -24,15 +24,11 @@
   /* Type scale, with px at the 16px root. */
   --g-text-xs: 0.75rem;    /* 12: badge labels, dates */
   --g-text-sm: 0.875rem;   /* 14: chips, captions, navigation, eyebrows */
-  --g-text-base: 1rem;     /* 16: body */
+  --g-text-base: 1rem;     /* 16: h4, card titles; body text is the theme's 15px */
   --g-text-lg: 1.125rem;   /* 18: banner summary, hero promise */
-  --g-text-xl: 1.25rem;    /* 20: h3, card titles */
-  --g-text-2xl: 1.5rem;    /* 24: h2 */
+  --g-text-2xl: 1.5rem;    /* 24: a Markdown page title */
   --g-text-3xl: 2rem;      /* 32: banner title */
   --g-text-4xl: 2.625rem;  /* 42: hero title */
-  --g-leading: 1.65;
-  --g-leading-tight: 1.2;
-  --g-tracking-tight: -0.015em;
 
   --g-radius-sm: var(--radius-sm);    /* 6 */
   --g-radius: var(--radius-md);       /* 8 */
@@ -82,7 +78,6 @@
   --guide-surface: var(--muted);
   --guide-surface-2: var(--surface);
   --guide-accent: var(--primary);
-  --guide-accent-strong: var(--foreground);
   --guide-accent-fg: var(--primary-foreground);
   --guide-accent-surface: var(--accent);
   --guide-focus: var(--primary);
@@ -169,6 +164,7 @@
     --dg-risk-strong: #da3633;
   }
 }
+
 /* Icons, drawn with mask-image so they take the text color. */
 :root {
   --g-icon-seen: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3m0-4.5c5 0 9.27 3.11 11 7.5-1.73 4.39-6 7.5-11 7.5S2.73 16.39 1 12c1.73-4.39 6-7.5 11-7.5M3.18 12a9.821 9.821 0 0 0 17.64 0 9.821 9.821 0 0 0-17.64 0"/></svg>');
