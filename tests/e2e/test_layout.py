@@ -15,6 +15,15 @@ TABS_FROM = 1024
 START = sitefacts.risk_page("MCP03")
 # A page deep in a section, one in a nested section, a section's only page, and the home page, which no section holds.
 TAB_PAGES = [START, sitefacts.page_path("adoption/build/testing.md"), sitefacts.page_path("workshop/index.md"), "/"]
+DIAGRAM_PAGES = [START, sitefacts.page_path("adoption/deployment-architecture.md")]
+# The smallest text a diagram may draw, in CSS px, by the drawing that shows: the narrow one on a phone, the wide one
+# on a tablet or a desktop.
+TEXT_FLOORS = {"narrow": 14, "wide": 11.4}
+# The size each text in a drawing renders at: its font size in the drawing's units times the drawing's vertical scale.
+TEXT_SIZES = """drawing => [...drawing.querySelectorAll("text, tspan")].map((text) => {
+  const scale = text.getScreenCTM();
+  return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(scale.c, scale.d);
+})"""
 # The computed styles that set one tab apart from another for a sighted reader.
 LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine", "boxShadow"]
   .map((name) => getComputedStyle(link)[name])"""
@@ -51,6 +60,27 @@ def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width):
 
     overflow = tab.page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 0, f"{sitemap_page} scrolls {overflow} px sideways at {width} px wide"
+
+
+@pytest.mark.parametrize("width", [390, 768, 1280])
+@pytest.mark.parametrize("path", DIAGRAM_PAGES)
+def test_diagram_text_is_large_enough_to_read(open_tab, path, width):
+    figures = open_tab(path, width=width, height=844).page.locator(".g-diagram").all()
+
+    assert figures, f"{path} shows no diagram"
+    small = []
+    for figure in figures:
+        name = figure.get_attribute("id")
+        drawings = {layout: figure.locator(f".g-diagram__art--{layout}").get_by_role("img") for layout in TEXT_FLOORS}
+        shown = [layout for layout, drawing in drawings.items() if drawing.count()]
+        assert len(shown) == 1, f"on {path} at {width} px {name} shows {len(shown)} drawings: {shown}"
+        layout = shown[0]
+        sizes = drawings[layout].evaluate(TEXT_SIZES)
+        assert sizes, f"on {path} at {width} px the {layout} drawing of {name} has no text"
+        if min(sizes) < TEXT_FLOORS[layout]:
+            small.append(f"{name} draws {layout} text at {min(sizes):.2f} px, under {TEXT_FLOORS[layout]} px")
+    assert not small, f"on {path} at {width} px " + "; ".join(small)
+
 
 def test_header_tabs_fit_where_they_appear(open_tab):
     tab = open_tab("/", width=TABS_FROM, height=800)
