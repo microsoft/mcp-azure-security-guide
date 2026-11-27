@@ -414,13 +414,15 @@
   font-size: var(--g-text-xs);
 }
 
-/* The risks a card maps to sit on a row of their own under the meta line. */
+/* The risks a card maps to sit on a row of their own under the meta line, at the meta line's size, so the chips
+   match the service catalog's. */
 .typography ul.g-incident__risks {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
   margin-top: 0;
   margin-bottom: 0.875rem;
+  font-size: var(--g-text-sm);
 }
 
 .typography .g-incident > p:not(.g-incident__meta) {
