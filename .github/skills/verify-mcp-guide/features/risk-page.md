@@ -45,7 +45,7 @@ The journey runs nine steps in order:
 
 Watch for these rendering details on risk pages:
 
-- In `docs/stylesheets/guide.css`, a figure whose wide SVG is 900 to 1299 units wide switches to its narrow drawing below `42rem` (840 px), while narrower diagrams switch below `35rem` (700 px). At 1280 px the MCP03 figures are 792 px wide, so `mcp03-attack` (916 units wide) shows its narrow drawing at 1280 px. Use 1440 px to check the wide drawing.
+- In `docs/stylesheets/guide/components-b.css`, a figure whose wide SVG is 900 to 1299 units wide switches to its narrow drawing below `52.5rem` (840 px), while narrower diagrams switch below `43.75rem` (700 px). At 1280 px the MCP03 figures are 806 px wide and at 1440 px they are 896 px wide, so `mcp03-attack` (798 units wide) shows its wide drawing at both widths, while a diagram over 900 units wide needs 1440 px. The journey opens the page at 1440 px.
 - CSS transforms the banner eyebrow to uppercase. Compare `text_content()`, not `inner_text()`.
 - The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog.
 - The full-size SVG page has no `body` element. Take its ARIA snapshot from `:root`.
