@@ -41,6 +41,8 @@ TOC_ENTRIES = """toc => [...toc.querySelectorAll("a[href^='#']")].map((link) => 
   };
 })"""
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
+# Widths where the header shows the Menu button: a phone, and a tablet, where the specification bar is wider.
+MENU_WIDTHS = [390, 768]
 
 
 def click_failure_reason(error: Error) -> str:
@@ -158,3 +160,28 @@ def test_table_of_contents_mutes_all_but_the_open_section_and_indents_subsection
         f"the table of contents on {TOC_PAGE} starts subsections at x = {sorted(subsections)}, "
         f"not to the right of its sections at x = {sorted(sections)}"
     )
+
+@pytest.mark.parametrize("width", MENU_WIDTHS)
+def test_menu_opens_under_the_header_and_its_button_closes_it(open_tab, width):
+    page = open_tab(START, width=width, height=844).page
+    page.emulate_media(reduced_motion="reduce")
+    button = page.get_by_role("button", name="Toggle Menu")
+    closed_look = button.locator("svg").screenshot()
+
+    open_menu(page)
+    menu = page.get_by_role("dialog", name="Menu")
+    # The page can scroll behind the open menu, which moves the header up past the specification bar.
+    for scrolled in (0, 400):
+        page.evaluate(f"window.scrollTo(0, {scrolled})")
+        menu.evaluate(SETTLED)
+        header = page.get_by_role("banner").bounding_box()
+        top, bottom = menu.bounding_box()["y"], header["y"] + header["height"]
+        assert bottom <= top <= bottom + 4, (
+            f"at {width} px, scrolled {scrolled} px, the menu starts at y = {top:.0f}, not just under the header, "
+            f"which ends at y = {bottom:.0f}"
+        )
+    box = button.bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    menu.wait_for(state="hidden", timeout=2000)
+    page.mouse.move(0, 0)
+    assert button.locator("svg").screenshot() == closed_look, f"at {width} px the closed menu's button still shows X"
