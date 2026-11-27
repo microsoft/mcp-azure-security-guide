@@ -30,6 +30,9 @@
 
 /* ---------------------------------------------------------------- Page banner */
 
+/* Sherpa's camp banner: a deep gradient card with the section pill, the page title, and the summary beside an icon
+   tile. The risk pages add a meta row under a rule: coverage, the OWASP id, other names, services, and the
+   specification version. */
 .typography .g-banner {
   position: relative;
   display: grid;
@@ -43,7 +46,7 @@
   column-gap: 2.5rem;
   clear: both;
   margin: 0 0 2rem;
-  padding: 2.25rem 2.5rem;
+  padding: 2rem 2.25rem;
   overflow: hidden;
   color: var(--guide-banner-fg);
   border-radius: var(--g-radius-lg);
@@ -68,13 +71,13 @@
 .typography .g-banner__eyebrow {
   grid-area: eyebrow;
   justify-self: start;
-  margin: 0 0 0.9375rem;
+  margin: 0 0 0.75rem;
   padding: 0.1875rem 0.8125rem;
   color: rgb(255 255 255 / 0.92);
   font-size: var(--g-text-xs);
   font-weight: 700;
   line-height: 1.5;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   border: 1px solid rgb(255 255 255 / 0.4);
   border-radius: var(--g-radius-pill);
@@ -85,8 +88,8 @@
   margin: 0;
   color: var(--guide-banner-fg);
   font-size: var(--g-text-3xl);
-  font-weight: 750;
-  line-height: 1.15;
+  font-weight: 800;
+  line-height: 1.2;
   letter-spacing: -0.025em;
 }
 
@@ -97,10 +100,10 @@
 .typography .g-banner__summary {
   grid-area: summary;
   max-width: 47.5rem;
-  margin: 0.875rem 0 0;
+  margin: 0.625rem 0 0;
   color: rgb(255 255 255 / 0.86);
-  font-size: var(--g-text-lg);
-  line-height: 1.55;
+  font-size: var(--g-text-base);
+  line-height: 1.6;
 }
 
 .typography ul.g-banner__meta {
@@ -183,10 +186,6 @@
   .typography .g-banner > h1 {
     margin-top: 0.25rem;
     font-size: 1.625rem;
-  }
-
-  .typography .g-banner__summary {
-    font-size: var(--g-text-base);
   }
 
   .typography .g-banner__eyebrow {
@@ -444,7 +443,7 @@
   margin: 0 0.125rem 0 0.25rem;
   padding: 0;
   color: var(--guide-muted);
-  font: 700 0.6875rem / 1 var(--g-font-sans);
+  font: 700 var(--g-text-xs) / 1 var(--g-font-sans);
   font-style: normal;
   vertical-align: 0.05em;
   border: 1.5px solid currentColor;
@@ -501,6 +500,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 /* ---------------------------------------------------------------- Coverage legend */
 
+/* A card like the risk and path cards: each coverage badge beside its definition. */
 .typography dl:has(> dt > .g-badge) {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -508,7 +508,9 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   margin: 1.5rem 0;
   padding: 1.25rem 1.375rem;
   border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
 }
 
 .typography dl:has(> dt > .g-badge) > dt {
@@ -521,45 +523,60 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   font-size: var(--g-text-sm);
 }
 
+/* On a phone each definition goes under its badge, at the card's full width. */
+@container g-content (max-width: 30rem) {
+  .typography dl:has(> dt > .g-badge) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.375rem;
+  }
+
+  .typography dl:has(> dt > .g-badge) > dd:not(:last-child) {
+    margin-bottom: 0.625rem;
+  }
+}
+
 /* ---------------------------------------------------------------- Risk grid and risk cards */
 
 .typography ul.g-risk-grid,
 .typography ul.g-path-grid {
   display: grid;
   gap: 1rem;
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0;
   padding: 0;
   list-style: none;
 }
 
+/* One column on a phone, two from 30rem, and five from 52rem, so the ten risks fill two rows on a wide screen. */
 .typography ul.g-risk-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* Ten cards in rows of three leave one alone in the last row, so the width that fits three gets two. */
-@container g-content (min-width: 43.25rem) and (max-width: 57.9375rem) {
+@container g-content (min-width: 30rem) {
   .typography ul.g-risk-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@container g-content (min-width: 52rem) {
+  .typography ul.g-risk-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* A risk card is Sherpa's camp card: a card with the coverage color on its left edge. The id and the coverage badge
+   sit over the title, and the badge drops under the id when the card is too narrow for both. The top services
+   follow, and the lab marker closes the card at its foot. */
 .typography .g-risk-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr auto;
-  grid-template-areas:
-    "id badge"
-    "title title"
-    "services services"
-    "lab lab";
-  align-items: start;
-  gap: 0.4375rem 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
   margin: 0;
-  padding: 1.125rem 1.125rem 1.0625rem 1.25rem;
+  padding: 1rem 1rem 1rem 1.25rem;
   border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
   box-shadow: inset 3px 0 0 var(--g-cov, var(--guide-border-strong)), var(--g-shadow-sm);
 }
 
@@ -567,8 +584,15 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 .typography .g-risk-card--partial { --g-cov: var(--guide-cov-partial); }
 .typography .g-risk-card--new { --g-cov: var(--guide-cov-new); }
 
+.typography .g-risk-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
 .typography .g-risk-card__id {
-  grid-area: id;
+  flex: 1 0 auto;
   color: var(--guide-muted);
   font-family: var(--g-font-mono);
   font-size: var(--g-text-xs);
@@ -576,16 +600,17 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   letter-spacing: 0.02em;
 }
 
-.typography .g-risk-card > .g-badge {
-  grid-area: badge;
-  justify-self: end;
+.typography .g-risk-card__head > .g-badge {
+  order: 1;
 }
 
 .typography .g-risk-card__link {
-  grid-area: title;
+  order: 2;
+  flex: 1 0 100%;
+  margin-top: 0.125rem;
   color: var(--guide-fg);
   font-size: var(--g-text-base);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
@@ -601,22 +626,23 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   color: var(--guide-accent);
 }
 
-.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible {
+.typography .g-risk-card__link:focus-visible,
+.typography .g-path-card__link:focus-visible {
   outline: none !important;
 }
 
-.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible::after {
+.typography .g-risk-card__link:focus-visible::after {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: 2px;
 }
 
 .typography .g-risk-card > ul.g-risk-card__services {
-  grid-area: services;
   display: flex;
+  flex: 1 0 auto;
   flex-wrap: wrap;
-  align-content: start;
+  align-content: flex-start;
   gap: 0.375rem;
-  margin: 0.3125rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -640,11 +666,9 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 }
 
 .typography .g-risk-card__lab {
-  grid-area: lab;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4375rem;
-  margin-top: 0.375rem;
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
   font-weight: 550;
@@ -659,51 +683,128 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
 }
 
+/* Five across, a card is about 170px wide, so it packs tighter and its title steps down to body size. */
+@container g-content (min-width: 52rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.875rem 0.75rem 0.875rem 1.125rem;
+  }
+
+  .typography .g-risk-card__link {
+    font-size: 0.9375rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    gap: 0.3125rem;
+  }
+}
+
+/* On a phone the cards stack in one column, so they drop what the next click shows anyway: their service chips,
+   which the risk page and the risk matrix list in full. This keeps the home page within five phone screens. */
+@container g-content (max-width: 37.5rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- Path cards (home) */
 
+/* Sherpa's route cards: a card that opens with a decorator, a tile on a faint grid, then the role and its question,
+   centered. The tile holds the path's icon when the data names one, and a signpost otherwise. One column on a
+   phone, where the tile sits beside the text, two from 30rem, and four from 52rem, so the paths fill one row on a
+   wide screen. The grid's 20px cells line up with the tile's edges. */
 .typography ul.g-path-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container g-content (min-width: 30rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container g-content (min-width: 52rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .typography .g-path-card {
+  --g-path-line: color-mix(in srgb, var(--guide-fg) 12%, transparent);
+  --g-path-tile-x: 1.125rem;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4375rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "tile title"
+    "tile question";
+  align-content: start;
+  gap: 0.25rem 1rem;
   margin: 0;
-  padding: 1.375rem 1.375rem 1.25rem;
+  padding: 1.25rem 1.125rem;
   border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
+  border-radius: var(--g-radius-card);
+  background:
+    radial-gradient(ellipse 3.75rem 2.75rem at calc(var(--g-path-tile-x) + 1.25rem) 2.5rem, transparent 30%, var(--guide-card)),
+    linear-gradient(to right, var(--g-path-line) 1px, transparent 1px) var(--g-path-tile-x) 0 / 1.25rem 1.25rem,
+    linear-gradient(to bottom, var(--g-path-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    var(--guide-card);
   box-shadow: var(--g-shadow-sm);
 }
 
+.typography .g-path-card::before,
 .typography .g-path-card__icon {
+  grid-area: tile;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: 0.5rem;
-  color: var(--guide-accent);
-  border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius);
-  background: var(--guide-accent-surface);
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--guide-fg);
+  border-top: 1px solid var(--guide-border-strong);
+  border-left: 1px solid var(--guide-border-strong);
+  background: var(--guide-card);
+}
+
+.typography .g-path-card::before {
+  content: "";
+}
+
+/* The signpost, drawn in the tile while the path names no icon of its own. */
+.typography .g-path-card::after {
+  --g-path-sign: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 12H3.5L6 9.5 3.5 7H11V3l1-1 1 1v4h5l2.5 2.5L18 12h-5v8a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z"/></svg>');
+  content: "";
+  position: absolute;
+  top: 1.875rem;
+  left: calc(var(--g-path-tile-x) + 0.625rem);
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--guide-fg);
+  -webkit-mask: var(--g-path-sign) center / contain no-repeat;
+  mask: var(--g-path-sign) center / contain no-repeat;
+}
+
+.typography .g-path-card:has(> .g-path-card__icon)::before,
+.typography .g-path-card:has(> .g-path-card__icon)::after {
+  display: none;
 }
 
 .typography .g-path-card__icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: currentColor;
 }
 
 .typography .g-path-card__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  grid-area: title;
   color: var(--guide-fg);
-  font-size: var(--g-text-lg);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .typography .g-path-card__link::before {
@@ -713,29 +814,37 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   border-radius: inherit;
 }
 
-.typography .g-path-card__link::after {
-  content: "";
-  width: 1.125rem;
-  height: 1.125rem;
-  background-color: var(--guide-accent);
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-}
-
 .typography .g-path-card__link:focus-visible::before {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: 2px;
 }
 
-.typography .g-path-card__link:focus-visible::after {
-  outline: none;
-}
-
 .typography .g-path-card__question {
+  grid-area: question;
   margin: 0;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
   line-height: 1.55;
+}
+
+@container g-content (min-width: 30rem) {
+  .typography .g-path-card {
+    --g-path-tile-x: calc(50% - 1.25rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tile"
+      "title"
+      "question";
+    justify-items: center;
+    padding-bottom: 1.375rem;
+    text-align: center;
+    background-position: 0 0, calc(50% - 0.625rem) 0, 0 0;
+  }
+
+  .typography .g-path-card::before,
+  .typography .g-path-card__icon {
+    margin-bottom: 0.625rem;
+  }
 }
 
 .typography :is(.g-risk-card, .g-path-card):hover {
@@ -747,44 +856,24 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   box-shadow: var(--g-shadow-md);
 }
 
-/* On a phone the cards stack in one column, so they drop what the next click shows anyway: risk cards lose
-   their service chips (the risk page and the risk matrix list every service) and path cards their extra
-   padding. This keeps the home page within five phone screens. */
-@container g-content (max-width: 37.5rem) {
-  .typography .g-risk-card {
-    grid-template-rows: auto;
-    grid-template-areas:
-      "id badge"
-      "title title"
-      "lab lab";
-    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
-  }
-
-  .typography .g-risk-card > ul.g-risk-card__services {
-    display: none;
-  }
-
-  .typography .g-risk-card__lab {
-    margin-top: 0.1875rem;
-  }
-
-  .typography .g-path-card {
-    gap: 0.25rem;
-    padding: 1rem 1.25rem 1.0625rem;
-  }
-
-  .typography .g-path-card__link {
-    font-size: var(--g-text-base);
-  }
-}
-
 /* ---------------------------------------------------------------- Hero (home) */
 
+/* Sherpa's hero card: the title, the promise, and two buttons on the deep gradient, beside a picture where the column
+   has room for it. The picture is the guide's shield in a glass tile, drawn by ::after in its own grid column, so
+   the text never runs under it. Nothing moves. */
 .typography .g-hero {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "promise"
+    "actions";
+  align-content: center;
+  column-gap: 2.5rem;
   clear: both;
-  margin: 0 0 2.5rem;
-  padding: 3.75rem 3rem 3.25rem;
+  margin: 0 0 2rem;
+  padding: 2.5rem;
   overflow: hidden;
   color: var(--guide-banner-fg);
   border-radius: var(--g-radius-lg);
@@ -809,75 +898,106 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 .typography .g-hero::after {
   content: "";
-  position: absolute;
-  top: 50%;
-  right: 4rem;
+  display: none;
+  grid-area: art;
+  align-self: center;
   z-index: -1;
-  width: 10rem;
-  height: 10rem;
+  width: 8.5rem;
+  height: 8.5rem;
+  margin-right: 1rem;
   border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 2rem;
+  border-radius: 1.75rem;
   background:
-    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 4.75rem no-repeat,
+    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 4rem no-repeat,
     rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 2rem rgb(140 158 255 / 0.06), 0 0 0 4.25rem rgb(140 158 255 / 0.04);
-  transform: translateY(-50%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 1.75rem rgb(140 158 255 / 0.06), 0 0 0 3.5rem rgb(140 158 255 / 0.04);
 }
 
 .typography .g-hero__title {
-  max-width: 37.5rem;
-  margin: 0;
+  grid-area: title;
+  margin: 0 0 0.75rem;
   color: var(--guide-banner-fg);
   font-size: var(--g-text-4xl);
-  font-weight: 750;
-  line-height: 1.08;
+  font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.03em;
 }
 
 .typography .g-hero__promise {
-  max-width: 42.5rem;
-  margin: 1.25rem 0 0;
+  grid-area: promise;
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
   color: rgb(255 255 255 / 0.86);
   font-size: var(--g-text-lg);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .typography .g-hero__actions {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 2rem;
 }
 
-@media screen and (max-width: 69em) {
+/* Sherpa's hero buttons: a white one and an outlined one on the gradient. shadcn's button rules reach 0,3,2 through
+   an :is() list, so these name the element and both classes. */
+.typography .g-hero__actions > a.button:is(.primary, .outline) {
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  border: 1px solid #ffffff;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+.typography .g-hero__actions > a.button.primary {
+  color: var(--guide-banner-from);
+  background: #ffffff;
+}
+
+.typography .g-hero__actions > a.button.outline {
+  color: #ffffff;
+  background: transparent;
+}
+
+.typography .g-hero__actions > a.button.primary:is(:hover, :focus-visible) {
+  color: var(--guide-banner-from);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.typography .g-hero__actions > a.button.outline:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@container g-content (min-width: 52rem) {
+  .typography .g-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title art"
+      "promise art"
+      "actions art";
+  }
+
   .typography .g-hero::after {
-    display: none;
+    display: block;
   }
 }
 
 @media screen and (max-width: 44.984375em) {
   .typography .g-hero {
-    padding: 3.5rem 1.5rem 2rem;
+    padding: 2.25rem 1.375rem 1.75rem;
   }
 
   .typography .g-hero__title {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
 
   .typography .g-hero__promise {
     font-size: var(--g-text-base);
   }
-}
-
-/* The home page is a run of short bands (a heading, a sentence, a grid), so its bands sit closer than the
-   sections of a reading page. The UX plan caps it at three screens at 1280x800 and five at 390x844. */
-.typography > .g-hero ~ h2:not(.g-hero + h2) {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-}
-
-.typography > .g-hero ~ h3 {
-  margin-top: 1.75rem;
 }
 
 /* ---------------------------------------------------------------- Motion */
@@ -893,13 +1013,5 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
   .typography a.g-chip {
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .typography .g-path-card__link::after {
-    transition: transform 0.18s ease;
-  }
-
-  .typography .g-path-card:hover .g-path-card__link::after {
-    transform: translateX(3px);
   }
 }
