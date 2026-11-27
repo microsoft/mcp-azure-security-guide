@@ -15,7 +15,7 @@ journey: build
 
 Do not treat an MCP server like a REST API by exposing every endpoint as a separate tool. Large tool sets lower tool-selection accuracy.
 
-Design tools around user goals instead of API completeness. Traditional APIs expose granular endpoints for caller flexibility, while MCP tools complete a specific user task. Apply 2 rules when you define tools:
+Design tools around user goals instead of API completeness. Traditional APIs expose granular endpoints for caller flexibility, while MCP tools should complete a specific user task. Apply 2 rules when you define tools:
 
 - Do not auto-generate a tool for every endpoint in an OpenAPI specification.
 - Combine multi-step workflows into single task-oriented tools.
@@ -42,7 +42,7 @@ Apply these 5 guidelines when you design tools for an MCP server.
     - Group related operations into composite tools.
     - Replace variant tools with parameters, such as a `status` parameter instead of `get_active_orders` and `get_pending_orders`.
 
-    If one MCP server exposes more than 15 tools, consolidate related tools or split them across separate servers.
+    As a rule of thumb, if one MCP server exposes more than 15 tools, consolidate related tools or split them across separate servers.
 
 ??? tip "2. Use task-focused naming"
 

@@ -85,7 +85,7 @@ Verify that your MCP server conforms to MCP specification 2026-07-28 across stat
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. Requests also include `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. See [What's new](../../whats-new.md) for the full changelog.
+    MCP specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request carries the `MCP-Protocol-Version` and `Mcp-Method` headers, and `tools/call`, `resources/read`, and `prompts/get` also carry `Mcp-Name`. Every request also includes `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. See [What's new](../../whats-new.md) for the full changelog.
 
 Cover 6 areas in protocol tests:
 

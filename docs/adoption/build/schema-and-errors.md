@@ -9,7 +9,7 @@ journey: build
 
 <!-- guide:journey -->
 
-**Who this is for.** Read this page if you define tool contracts and error responses in an MCP server. Use it to write valid JSON Schema 2020-12 input and output schemas, enforce Model Context Protocol (MCP) specification 2026-07-28 rules, and return helpful errors without leaking internal details.
+**Who this is for.** Read this page if you define tool contracts and error responses in an MCP server. Use it to write valid JSON Schema 2020-12 input and output schemas, enforce Model Context Protocol (MCP) specification 2026-07-28 schema and error rules, and return helpful errors without leaking internal details.
 
 ## Input schema (required) {#input-schema-required}
 
@@ -62,7 +62,7 @@ Keep schemas simple and self-documenting. Clear property descriptions tell the m
     }
     ```
 
-    This schema enforces 5 input controls:
+    This schema works well for 5 reasons:
 
     - `"additionalProperties": false` rejects unexpected fields before execution (MCP-04).
     - `maxLength` bounds cap free-text fields against oversized payloads (MCP-04).
@@ -127,7 +127,7 @@ Structured fields let the agent read `ticket_id` and `status` directly without p
 
 MCP separates errors an agent can act on from protocol-level failures.
 
-**Tool execution errors.** Set `isError: true` when the model can understand and recover from the failure, such as missing permissions, validation errors, or rate limits:
+**Tool execution errors.** Set `isError: true` when the model can understand and act on the failure, such as missing permissions, validation errors, or rate limits:
 
 ```json
 {
@@ -195,11 +195,11 @@ Structure every tool execution error in 3 parts: what happened, why it happened,
 
     - Internal file paths, stack traces, or database schemas.
     - Other users' data, such as emails, names, or account details.
-    - Resource-existence details that enable enumeration attacks.
+    - Whether a specific resource exists, because that enables enumeration attacks.
     - API keys, connection strings, or credentials.
     - Internal system architecture or backend service names.
 
-    Include only safe recovery details:
+    Include safe details such as these:
 
     - The business operation that failed, such as a refund request or ticket creation.
     - The business-level reason it failed, such as insufficient permissions or an invalid date format.
