@@ -19,7 +19,7 @@ search:
 | Not yet verified | [[status:apim-mcp-2026-07-28]] |
 | Not available | [[status:purview-mcp-dlp]] |
 
-## Chips
+## References
 
 - [[svc:apim]] [[svc:entra-id]] [[svc:key-vault]]
 - [[risk:MCP01]] [[risk:MCP03]] [[risk:MCP10]]

@@ -46,7 +46,9 @@ Watch for these navigation behaviors when debugging failures:
 
 - The close button sits beside `.g-specbar` in `aside.g-announce`, so a real click on `Don't show this again` dismisses the bar at 1280 px and 390 px. Keep the real click in the journey because a synthetic `dispatch_event("click")` would hide a stacking regression.
 - shadcn shows the header tabs from its `lg` breakpoint, 1024 px, and the Menu button below it. This journey checks the tabs at 1280 px. `tests/e2e/test_layout.py` checks that they fit at 1024 px and that the Menu names every section at 1023 px.
-- The phone menu lists every nav page in nav order, and a section's label links to its index page.
+- The phone menu lists every nav page in nav order, and a section's label links to its index page. `docs/javascripts/guide.js` sets `--g-menu-top` on `#bottom-sidebar` so the menu opens 2 px under the header, and resets `#burger-button` when the dialog closes.
+- On desktop, the sidebar lists the active section's index page as its first item under its own title and drops the theme's blurred fades so every visible link stays clickable.
+- Below 864 px, `.g-specbar` hides `Aligned with` and the review date. Below 640 px, it also hides the edition so the bar stays on one line.
 - Redirect pages and moved anchors update the URL after the first page loads. Wait for the final URL rather than the load event.
 - Dismissing the bar stores state in browser local storage, so it persists only within one browser context.
-- `overrides/templates/header_navigation.html` marks the open section tab with `aria-current="page"` on its first page and `aria-current="true"` on deeper pages. Among navigation links, only the desktop header tabs carry `aria-current`. The phone menu marks no current section. The adoption journey stepper marks its current step with `aria-current="step"`.
+- `overrides/templates/header_navigation.html` marks the open section tab with `aria-current="page"` on its first page and `aria-current="true"` on deeper pages. `base.css` renders the open tab in text color and semibold weight with no pill fill. Among navigation links, only the desktop header tabs carry `aria-current`. The phone menu marks no current section. The adoption journey stepper marks its current step with `aria-current="step"`.

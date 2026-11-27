@@ -11,7 +11,7 @@ Prose, structured facts, templates, diagrams, and checks live in separate folder
 | `docs/` | Markdown pages, stylesheets (`stylesheets/guide/`), client script (`javascripts/guide.js`), images, and generated diagram SVGs (`diagrams/`). |
 | `docs/data/` | Shared YAML files for risk metadata, Azure services and capabilities, OWASP frameworks, incidents, Sherpa camps, adoption steps, and moved anchors. |
 | `hooks/` | ProperDocs hook adapter (`guide.py`) and pure-Python modules (`guide_lib/`) that validate data, expand tokens and markers, decorate HTML, and adjust the search index. |
-| `icons/` | 35 vendored Material Design Icons SVGs for page and risk banners, page tools, and the specification bar, plus their Pictogrammers `LICENSE`. A path card renders one when its reader path sets `icon`. |
+| `icons/` | 35 vendored Material Design Icons SVGs for page and risk banners, reader path cards, page tools, and the specification bar, plus their Pictogrammers `LICENSE`. |
 | `overrides/` | `mkdocs-shadcn` template overrides (`templates/`), ProperDocs' `sitemap.xml` override, guide page partials (`partials/`), and hook-rendered Jinja partials (`partials/guide/`). |
 | `schema/` | JSON Schema Draft 2020-12 files that validate `docs/data/` files and page front matter. |
 | `tools/diagrams/` | Zero-dependency Node 22 ESM diagram engine (`build.mjs`, `layout.mjs`, `route.mjs`, `svg.mjs`), specs (`specs/`), fixtures, and tests. |
@@ -141,11 +141,13 @@ During `on_page_markdown`, the hook skips fenced code blocks and inline code spa
 
 | Token | Example | Renders |
 |---|---|---|
-| `[[cap:ID]]` | `[[cap:entra-obo]]` | Capability chip with a service link, capability name, status badge, checked date, and an info popover button when the capability has a `note`. |
+| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, a soft status badge with its checked date outside the pill, and an info popover button when the capability has a `note`. |
 | `[[capnote:ID]]` | `[[capnote:entra-obo]]` | The capability's `note` as escaped plain text, for table notes columns. |
-| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status badge and checked date alone, for table status cells. |
-| `[[svc:ID]]` | `[[svc:apim]]` | Service chip linking to the service's Microsoft Learn URL. |
-| `[[risk:ID]]` | `[[risk:MCP03]]` | Risk chip linking to the risk page with its ID and title. |
+| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status pill with its checked date outside the pill, for table status cells. |
+| `[[svc:ID]]` | `[[svc:apim]]` | Plain underlined link (`ref.html`) to the service's Microsoft Learn URL. |
+| `[[risk:ID]]` | `[[risk:MCP03]]` | Plain underlined link (`ref.html`) to the risk page with its ID and title. |
+
+Chips stay inside structured components such as banners, cards, and guide tables, not in running text.
 
 ### Block markers
 
@@ -154,15 +156,15 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | Marker | Example | Renders |
 |---|---|---|
 | `<!-- guide:hero -->` | `<!-- guide:hero -->` | Home page hero section from front matter `hero:`. |
-| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` linking to `start/#<path-id>`. |
+| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` with each path's icon, linking to `start/#<path-id>`. |
 | `<!-- guide:risk-grid -->` | `<!-- guide:risk-grid -->` | Risk cards grid with ID, title, coverage badge, up to 3 service chips, and lab tag. |
 | `<!-- guide:risk-matrix -->` | `<!-- guide:risk-matrix -->` | Table of all 10 risks, coverage badges, services, primary crosswalk IDs, and Sherpa camps. |
 | `<!-- guide:coverage-legend -->` | `<!-- guide:coverage-legend -->` | Coverage level badges and definitions from `risks.yml`. |
-| `<!-- guide:service-catalog -->` | `<!-- guide:service-catalog -->` | Services grouped by category with capability badges and links to guide pages that reference each service. |
+| `<!-- guide:service-catalog -->` | `<!-- guide:service-catalog -->` | Services grouped by category with covering risk chips, guide page links on a separate line, and capability badges. |
 | `<!-- guide:crosswalk -->` | `<!-- guide:crosswalk -->` | Full OWASP crosswalk table with primary and secondary mappings and rationale. |
-| `<!-- guide:incidents -->` | `<!-- guide:incidents -->` | Incident cards with date, kind, evidence level, risk chips, capability controls, and sources. |
+| `<!-- guide:incidents -->` | `<!-- guide:incidents -->` | Incident cards with date, kind, evidence level, a separate row of risk chips, a list of Azure mitigations, and sources. |
 | `<!-- guide:camp-map -->` | `<!-- guide:camp-map -->` | Table mapping Sherpa camps to lab-covered and mentioned risks, plus the protocol note. |
-| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Adoption journey stepper with a progress bar. Marks the current step from `journey:` front matter. |
+| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Full-width adoption journey stepper. Marks the current step and shows a progress bar when `journey:` front matter is set. |
 | `<!-- guide:reader-paths -->` | `<!-- guide:reader-paths -->` | Content tabs for each reader path with ordered steps and computed reading times. |
 | `<!-- guide:hands-on -->` | `<!-- guide:hands-on -->` | Sherpa camp callout on a risk page (`full`, `partial`, or `none` state). |
 | `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips, crosswalk summary, incident links, and hub back link on a risk page. |
@@ -187,7 +189,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 ## Components
 
-The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `properdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, chips, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
+The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `properdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, inline references, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
 
 ## Theme, stylesheets, icons, and search
 
@@ -197,9 +199,9 @@ ProperDocs (`properdocs==1.6.7`) builds the site with `mkdocs-shadcn==0.13.0`, p
 
 Custom templates live under `overrides/`:
 
-- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They also customize the sidebar, phone menu, git page dates, page tools, and footer.
-- `overrides/partials/` holds 4 guide partials (`actions.html`, `copyright.html`, `feedback.html`, and `specbar.html`) that those templates include.
-- `overrides/partials/guide/` holds the Jinja partials that `hooks/guide.py` renders for tokens and block markers.
+- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades, and `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`), a right-aligned Next link (`next_bottom.html`), and a footer with no theme credit (`copyright.html`).
+- `overrides/partials/` holds 4 guide partials (`actions.html`, `copyright.html`, `feedback.html`, and `specbar.html`) that those templates include. `actions.html` shows the **Copy page as Markdown** label from 768 px and only its icon on phones.
+- `overrides/partials/guide/` holds the Jinja partials that `hooks/guide.py` renders for tokens (including `ref.html` for inline links) and block markers.
 - `overrides/sitemap.xml` overrides ProperDocs' sitemap template to drop pages with `sitemap: false` or `search: {exclude: true}`.
 
 ### Stylesheets
@@ -208,10 +210,10 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 
 | File | Owns |
 |---|---|
-| `tokens.css` | Design tokens. Neutrals, fonts, and radii map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
-| `base.css` | Focus rings, page column width and empty-column collapse, page header and dates, skip link, header, search dialog, sidebar, bottom navigation, typography, code blocks and Pygments syntax colors, Markdown tables and scroll cue, admonitions, collapsible blocks, content tabs, task lists, and reduced-motion rules. |
-| `components-a.css` | Page banner, home hero, risk cards, path cards, chips, status badges, capability popovers, and coverage legend. |
-| `components-b.css` | Specification bar, guide tables and status cells, adoption journey stepper, incident cards, Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
+| `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
+| `base.css` | Focus rings (inset on the search row), `56rem` page and bottom-navigation width, empty-column collapse, page header and date, skip link, semibold active header tabs without pills, search dialog, and sidebar fade removal. Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), full-height code in opened collapsible blocks, Pygments syntax colors, Markdown tables (centered headers, one-line first-column code IDs, scroll cue), admonitions, pill content tabs on phones, task lists, and reduced-motion rules. |
+| `components-a.css` | Page banner, home hero, risk cards (with square 3 px accent bands), path cards, component chips, status badges (checked date outside the pill, soft style in running text), inline capabilities and popovers, and coverage legend. |
+| `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables and status cells, full-width adoption journey stepper, incident cards, Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 
 ### Icons
@@ -229,8 +231,8 @@ To add a new icon:
 
 ProperDocs' built-in `search` plugin indexes every page and element with equal weight. `hooks/guide_lib/search.py` adjusts the index after each build:
 
-1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and pages with `data-search-exclude` HTML elements.
-2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages without their `data-search-exclude` elements. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
+1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and cleaned HTML with heading permalink links (`a.headerlink`) and `data-search-exclude` elements removed.
+2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages without heading permalink marks or `data-search-exclude` elements. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
 3. `SearchPlan.apply` patches `search/worker.js` so Lunr weights `title` fields by `10` and applies each entry's `boost` to added documents.
 
 For shared `?q=` links, `overrides/templates/search.html` sets the search input ID to `#properdocs-search-query` for ProperDocs' `search/main.js`. That input stops `keyup` propagation so `main.js` does not race the theme's 300 ms debounced search. `docs/javascripts/guide.js` opens the search dialog on load.
@@ -255,7 +257,7 @@ Every section must contain content.
 
 ### Adoption pages
 
-Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` chips, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` chips.
+Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` references, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` links.
 
 Keep every adoption page at or under 300 lines. When a page grows past 300 lines, move the section to a subpage with the parent's `journey:` value in front matter, and leave a summary section on the parent page whose heading keeps the original slug.
 
@@ -343,7 +345,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 | Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` (resolved against the `mkdocs-shadcn` palette) meets WCAG AA contrast. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
-| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
+| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), chrome and layout checks, content rendering checks (`test_content.py`), print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
 | Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container and compares lossless WebP captures against `tests/e2e/baselines/`. |
 | Lighthouse CI | `tests/e2e/node_modules/.bin/lhci autorun` | Checks performance and accessibility thresholds from `lighthouserc.json` against `site/`. |
 | Interactive guide check | `python .github/skills/verify-mcp-guide/scripts/verify.py launch` | Drives real reader journeys (`drive <feature> --run <id>`, then `cleanup --run <id>`) and saves evidence under `test-results/verify/`. |
