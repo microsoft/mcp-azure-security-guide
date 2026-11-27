@@ -1,7 +1,7 @@
 export default {
   title: 'Remote MCP server deployment architecture on Azure',
   description:
-    'An MCP client, such as an IDE or AI agent, requests an OAuth access token from Microsoft Entra ID and discovers approved servers in Azure API Center inside the identity and governance boundary. The MCP client sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces JWT validation, tool controls, and rate limits. Authorized calls route into the private execution plane to an MCP server host on Azure Functions, Azure Container Apps, or Azure App Service. The MCP server host uses managed identities for Azure resources to call downstream Azure APIs, Azure Key Vault, and data stores. Both the gateway and the MCP server host send audit logs and metrics to Azure Monitor Application Insights and Azure Monitor Log Analytics.',
+    'An MCP client gets OAuth access tokens from Microsoft Entra ID and discovers approved servers in Azure API Center, in the identity and governance zone. The client, such as an IDE or AI agent, sends stateless Streamable HTTP requests to Azure AI Gateway or Azure API Management. The gateway validates JWTs with Entra ID and enforces tool controls and rate limits. Authorized calls reach the MCP server host in the private execution plane on Azure Functions, Container Apps, or App Service. The host uses managed identities to call Azure APIs, Azure Key Vault, and data stores. The gateway and host send audit logs and metrics to Azure Monitor Application Insights and Log Analytics.',
   grid: `
     apic     entra    .
     client   gateway  telem

@@ -1,6 +1,6 @@
 export default {
   title: 'Undetected data exfiltration from an unmonitored MCP server',
-  description: 'In step 1, an attacker with a compromised token calls tools on an MCP server that has no audit logging inside an unmonitored Azure environment. In step 2, the MCP server reads customer data. In step 3, the attacker exfiltrates that customer data to an external endpoint. Because the MCP server emits no logs or traces, a telemetry gap prevents events from reaching monitoring, and the security team receives no alerts and cannot measure the scope of the breach.',
+  description: 'In step 1, an attacker with a compromised token calls tools on an MCP server without audit logging in an unmonitored Azure environment. In step 2, the server reads customer data. In step 3, the attacker exfiltrates that data to an external endpoint. The server emits no logs or traces, so a telemetry gap keeps events out of monitoring. The security team gets no alerts and cannot measure the breach scope.',
   grid: `
     attacker  mcp    data
     sec       blind  exfil

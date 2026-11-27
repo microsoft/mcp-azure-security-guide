@@ -1,7 +1,7 @@
 export default {
   title: 'Data exposure through a forgotten shadow MCP server',
   description:
-    'A data science team bypasses review and deploys an unauthenticated demo MCP server on a public Azure Container Apps endpoint with stored internal database credentials. In step 1, an external attacker scans public endpoints and calls tools on the shadow MCP server without authentication. In step 2, the shadow MCP server queries the internal database inside the internal network using its stored credentials. In step 3, the shadow MCP server returns sensitive internal records to the attacker in the tool response.',
+    'A data science team deploys an unreviewed, unauthenticated demo MCP server on a public Azure Container Apps endpoint with stored internal database credentials. In step 1, an external attacker scans public endpoints and calls tools on the shadow MCP server without authentication. In step 2, the shadow server queries the internal database in the internal network with its stored credentials. In step 3, the shadow server returns sensitive internal records to the attacker in the tool response.',
   grid: `
     team    .
     shadow  attacker

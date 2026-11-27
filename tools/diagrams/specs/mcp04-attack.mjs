@@ -1,7 +1,7 @@
 export default {
   title: 'Supply chain attack through a compromised MCP dependency',
   description:
-    'In step 1, an attacker hijacks a maintainer account or publishes a typosquatted package to a public registry such as npm or PyPI. In step 2, the build pipeline pulls the unpinned dependency. In step 3, the pipeline deploys the compromised artifact to the MCP server host inside the production environment. In step 4, backdoored code runs on the host and copies cloud credentials or data to an external server.',
+    'In step 1, an attacker hijacks a maintainer account or publishes a typosquatted package to a public registry such as npm or PyPI. In step 2, the build pipeline pulls the unpinned dependency. In step 3, the pipeline deploys the compromised artifact to the MCP server host in the production environment. In step 4, backdoored code on the host copies cloud credentials or data to an external server.',
   grid: `
     attacker  registry  build
     .         exfil     host
