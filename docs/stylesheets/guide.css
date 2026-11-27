@@ -2455,6 +2455,17 @@ body {
   color: var(--guide-muted);
 }
 
+/* A lead-in names the incident list under it, as the attack card's documented cases do. */
+.md-typeset .g-next > .g-next__label {
+  margin: 0.9rem 0 0;
+  color: var(--guide-fg);
+  font-weight: 600;
+}
+
+.md-typeset .g-next__label + .g-next__incidents {
+  margin-top: 0.2rem;
+}
+
 .md-typeset .g-next__incidents {
   margin: 0.4rem 0 0.8rem;
 }
