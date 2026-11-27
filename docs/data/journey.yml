@@ -20,6 +20,7 @@ adoption:
 
 reader_paths:
   - id: architect
+    icon: sitemap
     label: Architect
     question: "Should we adopt MCP, and how do we deploy it safely on Azure?"
     steps:
@@ -33,6 +34,7 @@ reader_paths:
       page: start/baseline.md
 
   - id: developer
+    icon: code-braces
     label: Developer
     question: "What do I need to change in my MCP server code?"
     steps:
@@ -46,6 +48,7 @@ reader_paths:
       page: tools/security-review-skill.md
 
   - id: security-reviewer
+    icon: clipboard-check-outline
     label: Security reviewer
     question: "What do I check, and how do MCP risks map to other OWASP frameworks?"
     steps:
@@ -59,6 +62,7 @@ reader_paths:
       page: start/baseline.md
 
   - id: workshop-attendee
+    icon: school-outline
     label: Workshop attendee
     question: "Which Sherpa lab teaches each risk, and where is the reference guidance?"
     steps:
