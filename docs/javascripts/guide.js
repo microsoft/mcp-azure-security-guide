@@ -414,10 +414,33 @@
     });
   }
 
+  // shadcn opens its phone menu 58px from the top of the screen, under its 56px header. The specification bar above
+  // the header moves the header down until the page scrolls past it, so the menu opens 2px under the header wherever
+  // the header is, and stays there while the page scrolls behind it.
+  function placeMenu() {
+    var menu = document.getElementById("bottom-sidebar");
+    var header = document.querySelector(".g-header");
+    if (menu && menu.open && header) {
+      menu.style.setProperty("--g-menu-top", header.getBoundingClientRect().bottom + 2 + "px");
+    }
+  }
+
+  // The theme turns its Menu button back from X only for a button id that its header does not use, and not at all
+  // when Escape closes the menu.
+  function watchMenu() {
+    var menu = document.getElementById("bottom-sidebar");
+    var button = document.getElementById("burger-button");
+    if (!menu || !button) return;
+    menu.addEventListener("close", function () {
+      button.setAttribute("data-state", "closed");
+    });
+  }
+
   function onPage() {
     render();
     joinCellChips();
     watchScrollers();
+    watchMenu();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {
       button.hidden = !navigator.clipboard;
     });
@@ -428,6 +451,7 @@
   document.addEventListener("click", function (event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    if (target.closest("#burger-button")) placeMenu();
     if (target.closest(".g-footer-links__cookies")) manageCookies();
     if (target.closest(".g-copy-page")) copyPage();
     var vote = target.closest(".g-feedback__button");
@@ -442,6 +466,8 @@
   });
 
   window.addEventListener("hashchange", followMovedAnchor);
+  window.addEventListener("scroll", placeMenu, { passive: true });
+  window.addEventListener("resize", placeMenu);
 
   initConsent();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
