@@ -49,4 +49,4 @@ Watch for these navigation behaviors when debugging failures:
 - The phone menu lists every nav page in nav order, and a section's label links to its index page.
 - Redirect pages and moved anchors update the URL after the first page loads. Wait for the final URL rather than the load event.
 - Dismissing the bar stores state in browser local storage, so it persists only within one browser context.
-- `overrides/templates/header_navigation.html` marks the open section tab with `aria-current="page"` on the section's first page and `aria-current="true"` on deeper pages. Only the desktop header tabs carry `aria-current`. The phone menu does not mark a current section.
+- `overrides/templates/header_navigation.html` marks the open section tab with `aria-current="page"` on its first page and `aria-current="true"` on deeper pages. Among navigation links, only the desktop header tabs carry `aria-current`. The phone menu marks no current section. The adoption journey stepper marks its current step with `aria-current="step"`.

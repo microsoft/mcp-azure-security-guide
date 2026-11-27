@@ -1,5 +1,5 @@
 ---
-summary: "Visual reference of every guide component and token, plus the mkdocs-shadcn blocks the guide uses."
+summary: "Visual reference for every guide component, token, and mkdocs-shadcn block the guide uses."
 eyebrow: "Reference · Components"
 icon: "palette-swatch-outline"
 search:

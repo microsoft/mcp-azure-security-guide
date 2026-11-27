@@ -38,7 +38,7 @@ Each risk page covers threat mechanics, a real-world scenario, Azure controls, c
 
 ## Local development
 
-Install the pinned documentation dependencies in a Python 3.12 virtual environment and run ProperDocs:
+In a Python 3.12 virtual environment, install the pinned dependencies. Then run ProperDocs:
 
 ```bash
 pip install -r requirements-docs.txt
