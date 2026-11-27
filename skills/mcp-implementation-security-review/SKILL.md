@@ -16,7 +16,7 @@ description: |
 
 ### Step 1: Classify the target
 
-Complete these checks in order before opening any findings:
+Complete these checks:
 
 1. Identify the target type as an MCP server, an MCP client, or a gateway or proxy.
 2. Classify the transport as network-exposed HTTP, localhost HTTP, or local stdio using **Transport classification** below.
@@ -57,7 +57,7 @@ Select the controls to evaluate from the target classification in Step 1:
 | Localhost HTTP server (`127.0.0.1` or `localhost`, Streamable HTTP or deprecated HTTP plus Server-Sent Events) | `Origin` validation (HTTP 403 on invalid origins under **MCP-01**), **MCP-06**, **MCP-07**, and applicable **MCP-09**, **MCP-11**, and **MCP-12** | Add best-practice notes for the remaining network controls unless traffic can reach the server through a proxy or container port. Mark **MCP-08** as **N/A** for server-only repositories. |
 | Local stdio server | Applicable **MCP-09**, **MCP-11**, and **MCP-12**. Still run RCE checks because tool input can execute locally. | Mark **MCP-01** through **MCP-07** as **N/A** with best-practice notes. Mark **MCP-08** as **N/A**. Mark **MCP-10** as **N/A** unless the server implements tasks. |
 | MCP client | **MCP-08** (RFC 9207 `iss` validation and credential binding), **MCP-09** (URL-mode elicitation consent), **MCP-11** (schema `$ref` and composition bounds), **MCP-12** (untrusted tool annotations and static tool-poisoning indicators), **MCP-07** cache isolation when caching cacheable results, received-token handling, and refusal to trust server-provided legacy session IDs | Do not apply server-only controls unless the user asks for a broader review |
-| Gateway or proxy | **MCP-01** (audience validation and no token passthrough), **MCP-06** (intermediary header validation rule), **MCP-07** (cache rules), **MCP-11**, and **MCP-12** | Evaluate only the listed controls unless the repository also hosts MCP server or client code |
+| Gateway or proxy | **MCP-01** (audience validation and no token passthrough), **MCP-06** (intermediary header validation rule), **MCP-07** (cache rules), **MCP-11**, and **MCP-12** | - |
 
 **Completion criterion.** Each applicable control has a supported status.
 
@@ -95,7 +95,7 @@ Write the review using the **Compliance output format** below:
 
 ### Decision rules
 
-Apply these rules whenever exposure, transport, or evidence is ambiguous:
+Apply these rules:
 
 - **Reverse proxy or container exposure.** If traffic can reach the server over a network, treat it as network-exposed even if the process binds `127.0.0.1` or `localhost` inside the container or host.
 - **Unclear evidence.** Do not guess. Mark **NEEDS INVESTIGATION** and name what must be verified manually.
@@ -184,7 +184,7 @@ Do not exclude documentation that describes the repository's own server behavior
 
 **Applicability**
 
-- Every 2026-07-28 Streamable HTTP server must satisfy the **Backward compatibility** rule below, even when it uses no state handles.
+- Every 2026-07-28 Streamable HTTP server is subject to the **Backward compatibility** rule below, even when it uses no state handles.
 - If a 2026-07-28 server uses no state handles and passes the backward-compatibility rule (returns HTTP 405 on `GET` and `DELETE`, ignores incoming `Mcp-Session-Id` and `Last-Event-ID`, and never mints or echoes session IDs), mark **PASS**. Mark **N/A** for non-HTTP transports with no state handles.
 - If a 2026-07-28 server mints opaque state handles passed as tool arguments, score **PASS** or **FAIL** against both **Backward compatibility** and **State handles (2026-07-28)** below.
 - If a 2026-07-28 server reads, mints, or echoes `Mcp-Session-Id`, mark **FAIL** on the backward-compatibility rule and score that session logic under **Legacy branch** below. Also mark **MCP-01** as **FAIL** at Critical if `Mcp-Session-Id` substitutes for authentication.
@@ -306,7 +306,7 @@ Use these starting thresholds as a baseline, tuned to actual load, downstream li
 - Require `Mcp-Name` only for `tools/call` (`params.name`), `resources/read` (`params.uri`), and `prompts/get` (`params.name`). When the Tasks extension is enabled, `Mcp-Name` also carries `taskId` for `tasks/get`, `tasks/update`, and `tasks/cancel`. Do not require `Mcp-Name` on other methods such as `tools/list` or `server/discover`.
 - When a server annotates `inputSchema` properties with `x-mcp-header`, clients **MUST** mirror statically reachable integer, string, or boolean values into `Mcp-Param-{Name}`. Servers **SHOULD NOT** place passwords, keys, tokens, or PII in `x-mcp-header` because intermediaries inspect headers.
 - Any server that processes the request body **MUST** reject any mismatch between these headers and the JSON-RPC body with HTTP 400 and JSON-RPC error `-32020` (`HeaderMismatch`, schema type `HeaderMismatchError`).
-- An intermediary enforcing policy on mirrored headers **SHOULD** check that `MCP-Protocol-Version` names a revision that requires header-body validation. If it does not, reject the request rather than trust unvalidated header values. Intermediaries **MUST** return an HTTP error such as 400 and need not return JSON-RPC `-32020`.
+- An intermediary enforcing policy on mirrored headers **SHOULD** check that `MCP-Protocol-Version` names a revision that requires header-body validation and, if it does not, reject the request rather than trust unvalidated header values. Intermediaries **MUST** return an HTTP error such as 400 and need not return JSON-RPC `-32020`.
 
 **What to check**
 
@@ -363,7 +363,7 @@ Use these starting thresholds as a baseline, tuned to actual load, downstream li
   - If metadata does not advertise it and `iss` is present, compare `iss` to the recorded issuer and reject on mismatch.
   - If metadata does not advertise it and `iss` is absent, proceed.
 - **Authorization server credential binding.** Clients **MUST** bind pre-registered credentials and credentials saved from Dynamic Client Registration (DCR, deprecated in 2026-07-28) to the specific authorization server that issued them, keyed by the authorization server's `issuer` identifier. Never reuse those credentials with another authorization server. Re-register if the issuer changes. Client ID Metadata Documents (CIMD) client IDs are portable and do not require re-registration.
-- **Related OAuth client checks.** Clients **MUST** implement PKCE (`S256` when technically capable, and refuse if `code_challenge_methods_supported` is absent) and send the RFC 8707 `resource` parameter on authorization and token requests. Clients must also validate authorization URLs (reject `javascript:`, `data:`, and `file:` schemes and never open URLs through a shell) and specify `application_type` (`"native"` or `"web"`) when using legacy DCR.
+- **Related OAuth client checks.** Clients **MUST** implement PKCE (`S256` when technically capable, and refuse if `code_challenge_methods_supported` is absent) and send the RFC 8707 `resource` parameter on authorization and token requests. Clients **MUST** also validate authorization URLs (reject `javascript:`, `data:`, and `file:` schemes and never open URLs through a shell) and specify `application_type` (`"native"` or `"web"`) when using legacy DCR.
 
 **What to check**
 
@@ -596,7 +596,7 @@ In every summary table below, the **Justification** cell must cite specific file
 | MCP-11 | JSON Schema `$ref` and composition bounds | ... | ... | ... |
 | MCP-12 | Static tool-poisoning indicators | ... | ... | ... |
 
-Apply these scoring rules across the summary tables:
+Apply these scoring rules to the **Control summary** table:
 
 - Use **PASS** only when the code clearly satisfies the control.
 - Use **FAIL** when the violation is observable.
@@ -638,7 +638,7 @@ List every check you could not resolve from source code, and name the artifact o
 
 ## Exception process
 
-When a repository cannot meet a control before release, follow this exception process:
+When a repository cannot meet a control, follow this exception process:
 
 - **Document the gap.** Identify the unmet control, the exact deviation, residual risk, and any compensating controls.
 - **Get explicit approval.** Route the exception through security and release approval with an owner and an expiration or review date.
