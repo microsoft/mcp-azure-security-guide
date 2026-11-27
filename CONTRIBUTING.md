@@ -209,9 +209,9 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 | File | Owns |
 |---|---|
 | `tokens.css` | Design tokens. Neutrals, fonts, and radii map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
-| `base.css` | Focus rings, column width, empty-column collapse, page header and dates, skip link, header and sidebar chrome, and typography. Code blocks, Pygments syntax colors, Markdown tables and scroll cue, admonitions, collapsible blocks, content tabs, task lists, and reduced-motion rules. |
+| `base.css` | Focus rings, page column width and empty-column collapse, page header and dates, skip link, header, search dialog, sidebar, bottom navigation, typography, code blocks and Pygments syntax colors, Markdown tables and scroll cue, admonitions, collapsible blocks, content tabs, task lists, and reduced-motion rules. |
 | `components-a.css` | Page banner, home hero, risk cards, path cards, chips, status badges, capability popovers, and coverage legend. |
-| `components-b.css` | Specification bar, guide tables, status cells, adoption journey stepper, incident cards, and Azure service catalog. Sherpa hands-on callout, next steps, seen-in-production strip, diagrams, footer, and feedback form. |
+| `components-b.css` | Specification bar, guide tables and status cells, adoption journey stepper, incident cards, Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 
 ### Icons
@@ -287,7 +287,7 @@ All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`
 - **Edge kinds.** `flow` (solid, `--dg-line`), `attack` (solid, `--dg-risk`, step number circle), `blocked` (dash-dot `10 4 2 4`, `--dg-risk`, step number circle, stop bar), `control` (dashed `7 5`, `--dg-accent`), `telemetry` (dotted `0 5.5` with round caps, `--dg-muted`).
 - **Font.** `--dg-font` maps to `--g-font-sans`, which resolves to the theme's `--font-sans` (`"Geist", sans-serif`).
 - **Dark mode.** Every fill, stroke, and text color uses `var(--dg-*, #hex)`. Inline SVGs inherit light and dark values from `docs/stylesheets/guide/tokens.css`. Each SVG embeds a `@media (prefers-color-scheme:dark)` fallback block so standalone SVGs stay readable on GitHub.
-- **Wide and narrow layouts.** Wide layouts target `800` units (`15px` labels, `14px` body, `13px` tabs). Narrow layouts are `360` units wide with `15px` text everywhere so rendered text stays at least `14px` tall at the `350px` drawing width checked by `tools/diagrams/diagrams.test.mjs`. Without a `narrow` grid in the spec, the engine transposes `grid`.
+- **Wide and narrow layouts.** Wide layouts target `800` units (`15px` labels, `14px` body, `13px` tabs) and keep smallest text at `11.6px` (`768px`) and `12.7px` (`1280px`). Narrow layouts are `360` units wide with `15px` text. Below `480px`, `.g-diagram__art` extends `1.5rem` into the side gutters while the rules, caption, and links stay in the text column. In Chromium, the narrow drawing renders `360px` wide (`15px` text) at `390px` and `350px` (`14.6px`) at `360px`. A phone scrollbar takes no room, so real phones keep `360px` and hold the `14px` floor from `360px` up. Without a `narrow` grid, the engine transposes `grid`.
 - **Title and text description.** Every published spec must define a concise `title` (SVG `<title>` and figure caption) and a full-sentence `description` (SVG `<desc>` and collapsible "Text description"). The hook fails the build if `description` is empty.
 
 ### Diagram palette token mapping
@@ -343,7 +343,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 | Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` meets WCAG AA contrast against the `mkdocs-shadcn` palette. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
-| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. |
+| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
 | Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container and compares lossless WebP captures against `tests/e2e/baselines/`. |
 | Lighthouse CI | `tests/e2e/node_modules/.bin/lhci autorun` | Checks performance and accessibility thresholds from `lighthouserc.json` against `site/`. |
 | Interactive guide check | `python .github/skills/verify-mcp-guide/scripts/verify.py launch` | Drives real reader journeys (`drive <feature> --run <id>`, then `cleanup --run <id>`) and saves evidence under `test-results/verify/`. |

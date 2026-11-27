@@ -14,7 +14,7 @@ node tools/diagrams/build.mjs --check     # exit 1 if the committed files are ou
 node --test "tools/diagrams/*.test.mjs"   # run the tests
 ```
 
-Commit the generated SVGs and `manifest.json` with the spec. Output is deterministic, so `--check` fails only when a generated file is missing or out of date, or when an SVG in `docs/diagrams/` has no matching spec. The build writes only `.svg` files and `manifest.json`.
+Commit the generated SVGs and `manifest.json` with the spec. Output is deterministic, so `--check` fails only when a generated file is missing or out of date, or when an SVG in `docs/diagrams/` has no matching spec. The build writes only `.svg` files and `manifest.json`. `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` checks rendered diagram text at `390`, `768`, and `1280` against `14px` (narrow) and `11.4px` (wide).
 
 ## Write a spec
 
@@ -106,7 +106,9 @@ The engine routes every edge automatically:
 
 ### Narrow layout
 
-Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `332px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
+Narrow layouts are `360` units wide with `15px` text, so text stays at least `14px` tall at the `350px` width `diagrams.test.mjs` checks. Below `480px`, `.g-diagram__art` extends `1.5rem` into the side gutters while the rules, caption, and links stay in the text column. In Chromium, the narrow drawing renders `360px` wide (`15px` text) at `390px` and `350px` (`14.6px`) at `360px`. A phone scrollbar takes no room, so real phones keep `360px` and hold the `14px` floor from a `360px` screen up. Wide drawings keep smallest text at `11.6px` at `768px` and `12.7px` at `1280px`.
+
+Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 
