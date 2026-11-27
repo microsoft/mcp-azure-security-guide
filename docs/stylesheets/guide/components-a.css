@@ -780,11 +780,22 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 /* ---------------------------------------------------------------- Hero (home) */
 
+/* Sherpa's hero card: the title, the promise, and two buttons on the deep gradient, beside a picture where the column
+   has room for it. The picture is the guide's shield in a glass tile, drawn by ::after in its own grid column, so
+   the text never runs under it. Nothing moves. */
 .typography .g-hero {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "promise"
+    "actions";
+  align-content: center;
+  column-gap: 2.5rem;
   clear: both;
-  margin: 0 0 2.5rem;
-  padding: 3.75rem 3rem 3.25rem;
+  margin: 0 0 2rem;
+  padding: 2.75rem 2.5rem;
   overflow: hidden;
   color: var(--guide-banner-fg);
   border-radius: var(--g-radius-lg);
@@ -809,59 +820,101 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 .typography .g-hero::after {
   content: "";
-  position: absolute;
-  top: 50%;
-  right: 4rem;
+  display: none;
+  grid-area: art;
+  align-self: center;
   z-index: -1;
-  width: 10rem;
-  height: 10rem;
+  width: 8.5rem;
+  height: 8.5rem;
+  margin-right: 1rem;
   border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 2rem;
+  border-radius: 1.75rem;
   background:
-    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 4.75rem no-repeat,
+    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 4rem no-repeat,
     rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 2rem rgb(140 158 255 / 0.06), 0 0 0 4.25rem rgb(140 158 255 / 0.04);
-  transform: translateY(-50%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 1.75rem rgb(140 158 255 / 0.06), 0 0 0 3.5rem rgb(140 158 255 / 0.04);
 }
 
 .typography .g-hero__title {
-  max-width: 37.5rem;
-  margin: 0;
+  grid-area: title;
+  margin: 0 0 0.75rem;
   color: var(--guide-banner-fg);
   font-size: var(--g-text-4xl);
-  font-weight: 750;
-  line-height: 1.08;
+  font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.03em;
 }
 
 .typography .g-hero__promise {
-  max-width: 42.5rem;
-  margin: 1.25rem 0 0;
+  grid-area: promise;
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
   color: rgb(255 255 255 / 0.86);
   font-size: var(--g-text-lg);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .typography .g-hero__actions {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 2rem;
 }
 
-@media screen and (max-width: 69em) {
+/* Sherpa's hero buttons: a white one and an outlined one on the gradient. shadcn's button rules reach 0,3,2 through
+   an :is() list, so these name the element and both classes. */
+.typography .g-hero__actions > a.button:is(.primary, .outline) {
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  border: 1px solid #ffffff;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+.typography .g-hero__actions > a.button.primary {
+  color: var(--guide-banner-from);
+  background: #ffffff;
+}
+
+.typography .g-hero__actions > a.button.outline {
+  color: #ffffff;
+  background: transparent;
+}
+
+.typography .g-hero__actions > a.button.primary:is(:hover, :focus-visible) {
+  color: var(--guide-banner-from);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.typography .g-hero__actions > a.button.outline:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@container g-content (min-width: 52rem) {
+  .typography .g-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title art"
+      "promise art"
+      "actions art";
+  }
+
   .typography .g-hero::after {
-    display: none;
+    display: block;
   }
 }
 
 @media screen and (max-width: 44.984375em) {
   .typography .g-hero {
-    padding: 3.5rem 1.5rem 2rem;
+    padding: 2.25rem 1.375rem 1.75rem;
   }
 
   .typography .g-hero__title {
-    font-size: 2rem;
+    font-size: var(--g-text-3xl);
   }
 
   .typography .g-hero__promise {
