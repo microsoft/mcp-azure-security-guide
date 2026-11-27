@@ -1,6 +1,6 @@
 site_name: OWASP MCP Top 10 Security Guidance for Azure
 site_url: https://microsoft.github.io/mcp-azure-security-guide/
-site_description: Practical security guidance for MCP-based AI systems
+site_description: Security guidance for Model Context Protocol (MCP) servers on Microsoft Azure, mapped to the OWASP MCP Top 10, 2025 edition.
 site_author: David Barkol, Jitesh Thakur
 repo_url: https://github.com/microsoft/mcp-azure-security-guide
 repo_name: microsoft/mcp-azure-security-guide
@@ -142,6 +142,7 @@ extra:
   social:
     - icon: fontawesome/solid/globe
       link: https://microsoft.github.io/mcp-azure-security-guide/
+      name: OWASP MCP Top 10 Security Guidance for Azure
 
 extra_javascript:
   # Microsoft cookie consent (WCP). Deferred scripts run in order, so guide.js finds WcpConsent.
