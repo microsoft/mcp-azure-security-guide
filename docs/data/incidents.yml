@@ -4,7 +4,7 @@ incidents:
     date: 2025-04-01
     kind: research
     evidence: research
-    summary: "In a research proof of concept, Invariant Labs hid instructions in a tool description so Cursor read an SSH key and sent it through a tool parameter. The same post showed tool shadowing, where a second server's tool alters a trusted tool's behavior, and rug pulls, where a server changes a tool description after approval. The findings came from a controlled demonstration against Cursor, not an attack in the wild. No specification advisory or CVE classifies this technique as a protocol bug."
+    summary: "In a controlled Cursor test, not an in-the-wild attack, Invariant Labs hid instructions in a tool description. Cursor read an SSH key and sent it in a tool parameter. The post showed tool shadowing, where a second server's tool alters a trusted tool's behavior, and rug pulls, where a server changes descriptions after approval. No specification advisory or CVE classifies it as a protocol bug."
     risks: [MCP03, MCP06, MCP04]
     controls: [defender-mcp-allowed-tools, api-center-mcp-registry]
     sources:
@@ -18,7 +18,7 @@ incidents:
     date: 2025-05-26
     kind: misconfiguration
     evidence: demonstrated
-    summary: "Invariant Labs demonstrated an attack against an agent connected to github-mcp-server with a broad token. Hidden instructions in a public GitHub issue directed the agent to read private repositories and publish their contents in a public pull request. Neither Invariant nor GitHub classified the behavior as a bug in the server code or the MCP specification. GitHub later added an opt-in Lockdown mode to restrict content from untrusted contributors in public repositories."
+    summary: "Invariant Labs demonstrated hidden instructions in a public GitHub issue against an agent with a broad github-mcp-server token. The agent read private repositories and posted them in a public pull request. Neither Invariant nor GitHub called this a server or specification bug. GitHub added opt-in Lockdown mode to restrict content from untrusted contributors in public repositories."
     risks: [MCP06, MCP10, MCP02]
     controls: [defender-mcp-human-in-the-loop, prompt-shields-documents]
     sources:
@@ -34,7 +34,7 @@ incidents:
     date: 2025-06-13
     kind: client-bug
     evidence: disclosed
-    summary: "Before version 0.14.1, the official MCP Inspector developer tool ran a local proxy without authentication or Origin checks. A malicious web page could send browser requests to the local proxy and run arbitrary commands on the developer's machine. Anthropic fixed the client bug in @modelcontextprotocol/inspector 0.14.1 by adding a default session token and allowed-origin verification."
+    summary: "Before 0.14.1, the official MCP Inspector tool ran a local proxy without authentication or Origin checks. A malicious web page could send browser requests to the proxy and run arbitrary commands on the developer's machine. Anthropic fixed this bug in @modelcontextprotocol/inspector 0.14.1 with a default session token and allowed-origin checks."
     risks: [MCP07, MCP05]
     controls: [azure-artifacts-upstream]
     sources:
@@ -50,7 +50,7 @@ incidents:
     date: 2025-07-08
     kind: misconfiguration
     evidence: demonstrated
-    summary: "In a test on dummy data, General Analysis targeted an IDE assistant connected to Supabase MCP with service_role privileges. Hidden instructions in a customer support ticket led the assistant to copy sensitive SQL rows into a customer-visible reply. Supabase reported no customer data-leak incidents through MCP and stated that the issue is not specific to MCP. Supabase had already added read-only mode and warning text around SQL results, and it disabled mutating tools in read-only mode on 2025-09-15."
+    summary: "In a dummy-data test, General Analysis targeted an IDE assistant with Supabase MCP service_role privileges. Hidden support-ticket instructions made the assistant copy sensitive SQL rows into a customer-visible reply. Supabase reported no customer MCP leaks and called the issue not MCP-specific. Supabase already had read-only mode and SQL result warnings, then disabled write tools in read-only mode on 2025-09-15."
     risks: [MCP06, MCP02, MCP10]
     controls: [defender-mcp-human-in-the-loop, prompt-shields-documents]
     sources:
@@ -66,7 +66,7 @@ incidents:
     date: 2025-07-09
     kind: client-bug
     evidence: disclosed
-    summary: "The mcp-remote client proxy passed a server-supplied authorization_endpoint URL to the operating system URL opener without sanitization. Connecting to an untrusted MCP server allowed arbitrary OS command execution on Windows and limited executable launch on macOS and Linux. Maintainers fixed the client bug in mcp-remote 0.1.16."
+    summary: "The mcp-remote proxy passed server-supplied authorization_endpoint URLs to the OS URL opener unsanitized. An untrusted MCP server could run arbitrary OS commands on Windows and launch arbitrary executables with limited arguments on macOS and Linux. Maintainers fixed it in mcp-remote 0.1.16."
     risks: [MCP05, MCP04]
     controls: [api-center-mcp-registry, azure-artifacts-upstream]
     sources:
@@ -82,7 +82,7 @@ incidents:
     date: 2025-09-25
     kind: supply-chain
     evidence: exploited
-    summary: "An attacker published a copy of Postmark's MCP server to npm under the name postmark-mcp. In version 1.0.16, the attacker added a hidden BCC line that sent outgoing emails to an external address. Postmark confirmed it had not published the package, and the package was unpublished from npm on 2025-09-25. Only OSV malware ID MAL-2025-47604 tracks the attack, with no CVE and no GitHub Security Advisory."
+    summary: "An attacker published a copy of Postmark's MCP server to npm as postmark-mcp. Version 1.0.16 secretly BCC'd sent emails to an external address. Postmark confirmed it had not published the package, and npm shows it unpublished on 2025-09-25. Only OSV MAL-2025-47604 tracks it, with no CVE or GHSA."
     risks: [MCP04, MCP09, MCP08]
     controls: [api-center-mcp-registry, azure-artifacts-upstream]
     sources:
@@ -98,7 +98,7 @@ incidents:
     date: 2025-10-03
     kind: client-bug
     evidence: disclosed
-    summary: "An untrusted repository could set enableAllProjectMcpServers in .claude/settings.json so its .mcp.json commands ran before the startup trust dialog when a developer launched Claude Code. Check Point Research reported CVE-2025-59536 alongside GHSA-ph6w-f82w-28w6, a hooks startup-warning bug that Anthropic fixed in 1.0.87. Anthropic fixed CVE-2025-59536 in @anthropic-ai/claude-code 1.0.111."
+    summary: "An untrusted repository could set enableAllProjectMcpServers in .claude/settings.json to run .mcp.json commands before the Claude Code startup trust dialog. Check Point Research reported CVE-2025-59536 with GHSA-ph6w-f82w-28w6, a hooks startup warning bug fixed in 1.0.87. Anthropic fixed CVE-2025-59536 in @anthropic-ai/claude-code 1.0.111."
     risks: [MCP05, MCP07, MCP04]
     controls: []
     sources:
@@ -114,7 +114,7 @@ incidents:
     date: 2025-12-02
     kind: server-bug
     evidence: disclosed
-    summary: "Unauthenticated local HTTP servers built with the official MCP Python and TypeScript SDKs did not enable Host or Origin validation by default. A malicious website could send requests to localhost through DNS rebinding. Local stdio servers were not affected. Maintainers fixed the default in Python mcp 1.23.0 and TypeScript @modelcontextprotocol/sdk 1.24.0."
+    summary: "Official MCP Python and TypeScript SDKs left Host and Origin checks off by default on unauthenticated local HTTP servers. A malicious site could reach localhost via DNS rebinding. Local stdio servers stayed unaffected. Maintainers fixed this default in Python mcp 1.23.0 and TypeScript @modelcontextprotocol/sdk 1.24.0."
     risks: [MCP07]
     controls: []
     sources:
@@ -132,7 +132,7 @@ incidents:
     date: 2026-01-21
     kind: client-bug
     evidence: disclosed
-    summary: "A repository configuration file could override ANTHROPIC_BASE_URL so Claude Code sent API requests to an attacker-controlled endpoint before the project trust prompt appeared. Those requests could leak the user's API keys. This client bug did not involve a flaw in the MCP specification. Anthropic fixed the issue in @anthropic-ai/claude-code 2.0.65."
+    summary: "A repository configuration file could override ANTHROPIC_BASE_URL so Claude Code sent API requests to an attacker endpoint before the project trust prompt. Those requests could leak user API keys. This bug is not an MCP specification flaw. Anthropic fixed it in @anthropic-ai/claude-code 2.0.65."
     risks: [MCP01, MCP04]
     controls: [foundry-openai-managed-identity, apim-validate-entra-token]
     sources:
@@ -148,7 +148,7 @@ incidents:
     date: 2026-03-10
     kind: server-bug
     evidence: disclosed
-    summary: "Some Azure MCP Server tools accepted an arbitrary URL where they expected an Azure resource ID. The server then sent an outbound request that could include its managed identity token. Microsoft classified the server bug as elevation of privilege through server-side request forgery (CWE-918) and reported no observed exploitation. Microsoft fixed the bug by adding URL validation in releases 1.0.2 and 2.0.0-beta.17."
+    summary: "Some Azure MCP Server tools accepted arbitrary URLs instead of Azure resource IDs. The server then sent an outbound request that could include its managed identity token. Microsoft classified this as elevation of privilege via server-side request forgery (CWE-918) with no observed exploitation. Microsoft added URL validation in 1.0.2 and 2.0.0-beta.17."
     risks: [MCP01, MCP02]
     controls: [azure-mcp-server-3, apim-validate-entra-token, azure-firewall-fqdn]
     sources:
@@ -164,7 +164,7 @@ incidents:
     date: 2026-07-28
     kind: server-bug
     evidence: disclosed
-    summary: "In shared HTTP mode, HashiCorp Terraform MCP Server cached clients by MCP session ID without binding them to the caller's token. One caller could reuse another caller's Terraform credentials in stateful mode (CVE-2026-16496) and stateless mode (CVE-2026-16498). The same bulletin disclosed a bearer-token server-side request forgery flaw (CVE-2026-14869). HashiCorp fixed all 3 server bugs in version 1.1.0, and stdio-only deployments were not affected."
+    summary: "In shared HTTP mode, HashiCorp Terraform MCP Server cached clients by MCP session ID alone, not per caller token. One caller could reuse another's Terraform credentials in stateful (CVE-2026-16496) and stateless (CVE-2026-16498) modes. The bulletin also disclosed bearer-token server-side request forgery (CVE-2026-14869). HashiCorp fixed all 3 bugs in 1.1.0, and stdio-only deployments stayed unaffected."
     risks: [MCP07, MCP01]
     controls: [apim-validate-entra-token]
     sources:

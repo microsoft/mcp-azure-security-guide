@@ -34,7 +34,7 @@ reader_paths:
 
   - id: developer
     label: Developer
-    question: "What do I need to change in my MCP server code?"
+    question: "What must I change in my MCP server code?"
     steps:
       - adoption/development-best-practices.md
       - mcp/mcp07-authz.md
@@ -47,7 +47,7 @@ reader_paths:
 
   - id: security-reviewer
     label: Security reviewer
-    question: "What do I check, and how do MCP risks map to other OWASP frameworks?"
+    question: "What do I check, and how do MCP risks map across OWASP frameworks?"
     steps:
       - mcp/index.md
       - mcp/crosswalk.md
