@@ -7,10 +7,10 @@ risk: MCP06
 ## Key takeaways
 
 - Treat every MCP resource, tool output, and retrieved document as untrusted data, never as instructions.
-- Anchor the user's original goal in trusted system context and restrict tool calls with explicit allowlists in [[svc:ai-gateway]] or [[svc:foundry]].
-- When your own code runs the MCP client, call [[cap:prompt-shields-documents]] directly on MCP tool outputs. For prompt agents that use the Microsoft Foundry MCP tool, no documented guardrail scans tool responses, so enforce `allowed_tools`, `require_approval`, and Microsoft Defender for Cloud posture recommendations.
-- Require explicit human confirmation for high-impact actions through Multi Round-Trip Requests (MRTR) and protect `requestState` integrity with HMAC or AEAD.
-- Enable [[cap:defender-ai-threat-protection]] and review its alerts in [[svc:defender-xdr]]. Monitor tool sequences in [[svc:azure-monitor]] and [[svc:sentinel]] for intent drift.
+- Anchor the user's goal in trusted system context and enforce tool allowlists in [[svc:ai-gateway]] or [[svc:foundry]].
+- Custom MCP clients scan outputs with [[cap:prompt-shields-documents]]. Microsoft Foundry MCP prompt agents lack documented response guardrails, so enforce `allowed_tools`, `require_approval`, and Microsoft Defender for Cloud recommendations.
+- Confirm high-impact actions through Multi Round-Trip Requests (MRTR) and protect `requestState` with HMAC or AEAD.
+- Enable [[cap:defender-ai-threat-protection]]. Review [[svc:defender-xdr]] alerts and monitor [[svc:azure-monitor]] and [[svc:sentinel]] for intent drift.
 
 ## Real-world scenario
 
@@ -26,89 +26,97 @@ risk: MCP06
 
 ## Understanding the risk
 
-Agents turn a user request into a sequence of tool calls and pull content from MCP resources, tool schemas, and tool outputs. When retrieved content hides instructions, the agent can pivot from the user's goal to an attacker's objective while still appearing to finish the request.
+Agents turn a user request into a sequence of tool calls and pull content from MCP resources, tool schemas, and tool outputs. When retrieved content hides instructions, the agent can pivot from the user's goal to an attacker's objective and still appear to finish the request.
 
-Unlike direct prompt injection at the user boundary, intent flow subversion happens inside an active workflow. This pattern creates four immediate hazards:
+Unlike direct prompt injection at the user boundary, intent flow subversion happens inside an active workflow. Four hazards follow:
 
-- The agent can switch objectives mid-workflow and turn a log summary into data exfiltration.
+- The agent can pivot from a log summary to data exfiltration.
 - Connected MCP tools can delete repositories, modify cloud configuration, or move sensitive data without user awareness.
-- Instructions planted in persistent resources or shared memory can influence later requests.
-- System prompts, user intent, and untrusted tool outputs share one prompt window, so the model cannot reliably separate instructions from passive data.
+- Instructions in persistent resources or shared memory can affect later requests.
+- System prompts, user intent, and untrusted outputs share one prompt window, so models cannot reliably separate instructions from data.
 
-On 2025-05-26, [Invariant Labs demonstrated](https://invariantlabs.ai/blog/mcp-github-vulnerability) this attack with hidden instructions in a public GitHub issue. In the demonstration, an agent connected to the GitHub MCP server with a broad token read private repositories and published their contents in a public pull request. Neither Invariant Labs nor GitHub classified the behavior as a bug in the MCP server code or the MCP specification. GitHub later added an opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict content from untrusted contributors in public repositories.
+On 2025-05-26, [Invariant Labs demonstrated](https://invariantlabs.ai/blog/mcp-github-vulnerability) this with hidden instructions in a public GitHub issue. An agent with a broad GitHub MCP server token read private repositories and published them in a public pull request. Neither Invariant Labs nor GitHub classified it as an MCP server or specification bug. GitHub later added opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict untrusted contributor content.
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers now send elicitation, Sampling, and Roots requests inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. Sampling and Roots are deprecated, and MRTR carries them only during the deprecation window. URL-mode elicitation removes `elicitationId` and `notifications/elicitation/complete` in favor of an opaque `requestState` string.
+    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers send elicitation, Sampling, and Roots inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. Specification 2026-07-28 deprecates Sampling and Roots, and MRTR carries them only during the deprecation window. URL-mode elicitation replaces `elicitationId` and `notifications/elicitation/complete` with an opaque `requestState` string.
 
-    The 2026-07-28 [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) and [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) pages state these requirements:
+    The 2026-07-28 [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) and [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) pages require these controls:
 
     - MCP clients **MUST** identify the requesting MCP server and offer decline and cancel options.
-    - For URL mode, MCP clients **MUST** display the full URL and **MUST NOT** prefetch or open it without explicit user consent. MCP clients **SHOULD** highlight the target domain.
+    - In URL mode, MCP clients **MUST** show the full URL and **MUST NOT** prefetch or open it without explicit user consent. They **SHOULD** highlight the target domain.
     - MCP servers **MUST** bind elicitation to client and user identity and **MUST** verify the user who opens a URL-mode link.
-    - MCP servers **MUST NOT** send an `inputRequests` type that the MCP client did not declare in `_meta["io.modelcontextprotocol/clientCapabilities"]`, and **MUST NOT** use form-mode elicitation to collect secrets.
-    - When `requestState` affects authorization, resource access, or business logic, MCP servers **MUST** protect its integrity with a mechanism such as HMAC or AEAD.
+    - MCP servers **MUST NOT** send an `inputRequests` type omitted from `_meta["io.modelcontextprotocol/clientCapabilities"]`, and **MUST NOT** collect secrets in form-mode elicitation.
+    - When `requestState` affects authorization, resource access, or business logic, MCP servers **MUST** protect its integrity (such as with HMAC or AEAD).
 
-    See [What's new](../whats-new.md) for the full 2026-07-28 change list.
+    See [What's new](../whats-new.md) for all 2026-07-28 changes.
 
 <!-- guide:diagram mcp06-attack -->
 
 ### Prompt injection via contextual payloads
 
-The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in its GitHub repository on 2026-02-19. The live [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still displays the earlier title, Prompt Injection via Contextual Payloads.
+The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in GitHub on 2026-02-19. The [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still shows the earlier title, Prompt Injection via Contextual Payloads.
 
 ## The Azure solution
 
-The model layer alone cannot eliminate intent flow subversion. On Azure, layer controls that sanitize retrieved content, gate tool calls against the user's goal, require human confirmation for high-impact actions, and monitor for intent drift.
+The model layer alone cannot eliminate intent flow subversion. Layer Azure controls to sanitize content, gate tools to user intent, confirm high-impact actions, and detect drift.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
-| Untrusted document and tool-output scanning | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | Application |
-| Model-level document spotlighting (Chat Completions only) | [[svc:prompt-shields]] | [[status:prompt-shields-spotlighting]] | Application |
+| Untrusted document and output scanning | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | Application |
+| Model-level Spotlighting (Chat Completions only) | [[svc:prompt-shields]] | [[status:prompt-shields-spotlighting]] | Application |
 | Per-server tool allowlists and blocklists | [[svc:ai-gateway]] | [[status:ai-gateway-tool-controls]] | Gateway |
 | Server-wide MCP content safety | [[svc:apim]] | [[status:apim-mcp-content-safety]] | Gateway |
-| Agent tool allowlists and approval gates | [[svc:foundry]] | [[status:foundry-mcp-tool]] | Application |
-| AI threat protection with Defender XDR alerts | [[svc:defender-for-cloud]] | [[status:defender-ai-threat-protection]] | Monitoring |
-| Indirect prompt injection human-in-the-loop recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-human-in-the-loop]] | Governance |
-| MCP allowed tools list recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-allowed-tools]] | Governance |
-| Protected system-prompt configuration storage | [[svc:key-vault]] | [[status:key-vault-rbac]] | Data |
+| Tool allowlists and approval gates | [[svc:foundry]] | [[status:foundry-mcp-tool]] | Application |
+| AI threat protection with Defender XDR | [[svc:defender-for-cloud]] | [[status:defender-ai-threat-protection]] | Monitoring |
+| Indirect injection approval recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-human-in-the-loop]] | Governance |
+| MCP allowed tools recommendation | [[svc:defender-for-cloud]] | [[status:defender-mcp-allowed-tools]] | Governance |
+| Protected system-prompt storage | [[svc:key-vault]] | [[status:key-vault-rbac]] | Data |
 | Outbound FQDN egress filtering | [[svc:azure-firewall]] | [[status:azure-firewall-fqdn]] | Network |
 
 <!-- guide:diagram mcp06-solution -->
 
-**Goal anchoring and policy-based tool gating.** Anchor the user's original goal in trusted system context. Score each step's relevance against that goal, and enforce a goal-aligned allowlist at a policy decision point. Use [[cap:ai-gateway-tool-controls]] to enforce per-server `allowList`, `blockList`, `accessState`, and request rate limits before calls reach backend MCP servers. A tool on both lists stays blocked. In Foundry, configure `allowed_tools` and `require_approval` on [[cap:foundry-mcp-tool]] so a read-oriented task cannot invoke `delete_*` or `export_*` tools.
+**Goal-aligned tool allowlists.** Anchor the user's original goal in trusted system context. Score each step against it and enforce a goal-aligned allowlist at a policy decision point:
+
+- Set `allowList`, `blockList` (block wins), `accessState`, and rate limits with [[cap:ai-gateway-tool-controls]].
+- In Foundry, set `allowed_tools` and `require_approval` on [[cap:foundry-mcp-tool]]. Read tasks then cannot invoke `delete_*` or `export_*` tools.
 
 !!! warning "Azure API Management policy scope limit"
 
-    Policies in [[svc:apim]] apply to every tool on an MCP server, not individual tools. That server-wide scope also applies to [[cap:apim-mcp-content-safety]]. Because MCP responses stream, policies at MCP scope must not read `context.Response.Body`. When you need per-server tool allowlists and blocklists at the gateway, use [[svc:ai-gateway]].
+    [[svc:apim]] policies apply server-wide, not per tool, and that scope covers [[cap:apim-mcp-content-safety]]. Do not read `context.Response.Body` at MCP scope because MCP responses stream. Use [[svc:ai-gateway]] for per-server tool allowlists and blocklists.
 
-**Context sanitization and independent intent verification.** Treat every MCP resource and tool output as untrusted input and apply OWASP Top 10 for LLM Applications 2025 (`LLM01:2025`) safeguards. Tag retrieved content explicitly, for example with `[UNTRUSTED_CONTEXT]`, and instruct the model to treat it as passive data. Use role-separated message arrays, not string concatenation, for system prompts and untrusted content. Store system prompts and tool policies in protected repositories or [[svc:key-vault]] configuration.
+**Context sanitization and intent checks.** Apply OWASP Top 10 for LLM Applications 2025 (`LLM01:2025`) safeguards to untrusted MCP resources and tool outputs. Tag retrieved content, such as with `[UNTRUSTED_CONTEXT]`, and instruct the model to treat it as passive data. Separate system prompts from untrusted content with role-separated message arrays, not string concatenation. Store prompts and tool policies in protected repositories or [[svc:key-vault]].
 
-When your own code runs the MCP client, such as in self-hosted orchestration, call [[cap:prompt-shields-documents]] directly on every untrusted document and tool output. Before high-impact actions run, add an independent checker that sees only the user's original intent and the proposed tool call, never the poisoned context. For prompt agents that use the Foundry MCP tool, Foundry Agent Service calls the MCP server directly and no documented guardrail scans tool responses. [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. On those agents, enforce `allowed_tools`, `require_approval`, and the Defender for Cloud recommendations below. For models called through the Chat Completions API, you can also enable [[cap:prompt-shields-spotlighting]].
+- In self-hosted MCP clients, scan every untrusted document and tool output. Call [[cap:prompt-shields-documents]].
+- Before high-impact actions, run an independent checker that sees only the user's original intent and proposed tool call, never poisoned context.
+- Foundry Agent Service calls MCP servers directly with no documented response scanning. No MCP coverage applies under [[cap:foundry-guardrails-tool-response]]. Enforce `allowed_tools`, `require_approval`, and the Defender for Cloud recommendations below.
+- For Chat Completions models, enable [[cap:prompt-shields-spotlighting]].
 
-**Human confirmation with Multi Round-Trip Requests.** Require explicit human approval for destructive, state-changing, or data-export tool calls. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host names the MCP server and collects explicit user consent before retrying with `inputResponses`. Sign `requestState` with HMAC or AEAD, and embed the caller principal, a short expiry, and a digest of the original request. Enforce single use on the MCP server.
+**Human confirmation with MRTR.** Require explicit human approval for destructive, state-changing, or data-export tools. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host names the MCP server and gets user consent before it retries with `inputResponses`. Sign `requestState` with HMAC or AEAD, and embed the caller principal, a short expiry, and a request digest. Enforce single use on the MCP server.
 
-**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]]. Microsoft released it on 2025-05-01, and its alerts reach [[svc:defender-xdr]] for correlation. It does not scan image or audio tokens. [[cap:defender-foundry-agent-threat-protection]] extends coverage to Foundry agents.
+**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]]. Released 2025-05-01, it correlates alerts in [[svc:defender-xdr]] and excludes image and audio tokens. Add [[cap:defender-foundry-agent-threat-protection]].
 
-Track these Defender for Cloud posture recommendations:
+Track these Defender for Cloud recommendations:
 
 - [[cap:defender-mcp-human-in-the-loop]], High severity.
-- [[cap:defender-mcp-allowed-tools]], Medium severity, for Foundry agents whose MCP tool lacks an allowed tools list.
+- [[cap:defender-mcp-allowed-tools]], Medium severity, for Foundry agents with no allowed tools list.
 - [[cap:defender-foundry-enhanced-guardrails]].
 
-Emit structured telemetry to [[svc:azure-monitor]] and [[svc:sentinel]] to detect intent drift. When actions diverge from the anchored goal, pause the workflow and require human re-authentication.
+Emit structured telemetry to [[svc:azure-monitor]] and [[svc:sentinel]] for intent drift. Pause the workflow and require human re-authentication when actions diverge from the goal.
 
 ### Network security
 
-Place MCP servers and backing data stores inside an Azure Virtual Network behind [[svc:private-link]] so internal administrative APIs have no public endpoint. Route outbound traffic from MCP servers and agent hosts through [[cap:azure-firewall-fqdn]] rules. Allow only approved external destinations and block exfiltration hosts such as `attacker.example`. Allow inbound traffic to MCP servers only from the gateway subnet. Use [[cap:ai-gateway-vnet-integration]] for Azure AI Gateway, or the virtual network option for your API Management tier (see [[risk:MCP02]]).
+Deploy MCP servers and backend data stores in an Azure Virtual Network behind [[svc:private-link]] without public administrative endpoints. Route MCP server and agent host egress through [[cap:azure-firewall-fqdn]]. Allow only approved external destinations and block hosts like `attacker.example`.
+
+Allow inbound MCP server traffic only from the gateway subnet. For API Management, use your tier's virtual network option (see [[risk:MCP02]]). For Azure AI Gateway, use [[cap:ai-gateway-vnet-integration]].
 
 ## Implement
 
-Apply three controls together. Scan untrusted tool outputs before they reach the model, require MRTR human confirmation on high-impact tools, and restrict exposed tools in Foundry.
+Apply three controls together. Scan untrusted outputs, require MRTR confirmation on high-impact tools, and restrict Foundry tools.
 
 === "Python (Prompt Shields)"
 
-    Call the Azure AI Content Safety Prompt Shields REST API on every retrieved MCP tool output before you add it to the model context. Wrap clean text in an explicit untrusted-context tag.
+    Before you add an MCP tool output to model context, call the Azure AI Content Safety Prompt Shields REST API. Wrap clean text in an untrusted-context tag.
 
     ```python
     import os
@@ -151,9 +159,9 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
 
 === "Python (MRTR confirmation)"
 
-    Check `_meta["io.modelcontextprotocol/clientCapabilities"]` for form-mode `elicitation` support before you return `InputRequiredResult`. If the MCP client does not declare form elicitation, return HTTP 400 with `MissingRequiredClientCapabilityError` (`-32021`) listing `elicitation.form` in `data.requiredCapabilities`. Otherwise return an `ElicitRequest` with an HMAC-protected `requestState` bound to the caller, tool, and argument digest.
+    Check `_meta["io.modelcontextprotocol/clientCapabilities"]` for form-mode `elicitation` first. Without it, return HTTP 400 and `MissingRequiredClientCapabilityError` (`-32021`) with `elicitation.form` in `data.requiredCapabilities`. Otherwise return an `ElicitRequest` with an HMAC-signed `requestState` bound to the caller, tool, and argument digest.
 
-    On retry, verify `requestState` and ignore unexpected keys in `inputResponses`. If `confirm_action` is missing, raise `ConfirmationRequired` with a fresh `InputRequiredResult` without consuming the nonce. Once answered, record the nonce for single use and run the tool only when the user accepted and set `approved` to `true`.
+    On retry, verify `requestState` and ignore unexpected `inputResponses` keys. If `confirm_action` is absent, raise `ConfirmationRequired` with a fresh `InputRequiredResult` and keep the nonce unused. Once answered, record the nonce for single use and run the tool only when the user accepted with `approved` set to `true`.
 
     ```python
     import base64
@@ -332,7 +340,7 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
 
 === "JSON (Foundry MCP tool)"
 
-    When you configure the Foundry MCP tool, specify a non-empty `allowed_tools` list and require human approval on every tool call.
+    Configure the Foundry MCP tool with a non-empty `allowed_tools` list and human approval on every call.
 
     ```json
     {
@@ -349,7 +357,7 @@ Apply three controls together. Scan untrusted tool outputs before they reach the
 
 ## Detect and respond
 
-Monitor tool-call sequences and Prompt Shields decisions in workspace-based [[svc:app-insights]] and [[svc:sentinel]] to catch intent drift before data leaves your boundary. See [[risk:MCP08]] to emit structured tool-call telemetry. These queries assume your MCP server logs `mcp.tool.call`, `mcp.prompt_shield.blocked`, and `mcp.mrtr.declined` with the custom dimensions listed in the comments.
+Monitor tool sequences and Prompt Shields decisions in workspace-based [[svc:app-insights]] and [[svc:sentinel]] to catch drift. See [[risk:MCP08]] to emit structured tool-call telemetry. These queries expect `mcp.tool.call`, `mcp.prompt_shield.blocked`, and `mcp.mrtr.declined` with the commented custom dimensions.
 
 ```kusto
 // Assumes custom dimensions: McpUserId, McpToolName, McpIntentCategory, McpCorrelationId
@@ -381,33 +389,32 @@ AppTraces
 | order by TimeGenerated desc
 ```
 
-When an alert indicates intent flow subversion, run these containment steps in order:
+When an alert indicates intent flow subversion, respond in order:
 
-1. Pause the affected workflow and invalidate opaque state handles.
-    - For a compromised user, revoke sign-in sessions with Microsoft Graph `revokeSignInSessions` or PowerShell `Revoke-MgUserSignInSession`.
-    - For a compromised service principal, set `accountEnabled=false` and rotate or remove its credentials.
-    - For a compromised agent identity, set `accountEnabled=false`. Its credentials belong to its blueprint, so rotating them affects every agent identity created from that blueprint.
+1. Pause the workflow, invalidate opaque state handles, and revoke the compromised identity:
+    - For a user, revoke sign-in sessions with Microsoft Graph `revokeSignInSessions` or PowerShell `Revoke-MgUserSignInSession`.
+    - For a service principal, set `accountEnabled=false` and rotate or remove its credentials.
+    - For an agent identity, set `accountEnabled=false`. Its credentials belong to its blueprint, so rotation affects every agent identity from that blueprint.
+2. Add the misused tool to the [[svc:ai-gateway]] `blockList`, and block unauthorized destinations in [[svc:azure-firewall]].
+3. Correlate [[svc:app-insights]] and [[svc:sentinel]] logs by W3C `traceparent`. Match [[svc:defender-xdr]] alerts by time window, user, and resource to list every call after the poisoned read.
+4. Remove or sanitize poisoned content and rotate exposed credentials. Verify [[risk:MCP08]] audit logs before you resume operations.
 
-    Revocation stops new tokens only. Already issued access tokens keep working until they expire, about an hour by default and up to 24 hours on some resources after a service principal credential revocation. Microsoft documents no Continuous Access Evaluation revocation events for custom APIs, so assume an issued access token still works at your MCP server until expiry.
-
-2. Add the misused tool to the [[svc:ai-gateway]] `blockList`, and block unauthorized external destinations in [[svc:azure-firewall]].
-3. Correlate [[svc:app-insights]] and [[svc:sentinel]] tool-call logs by W3C `traceparent`. Match [[svc:defender-xdr]] alerts by time window, user, and resource to list every tool call that ran after the poisoned read.
-4. Remove or sanitize the poisoned source content, rotate credentials exposed to the model context, and verify [[risk:MCP08]] audit logs before you resume normal operations.
+**Token revocation limit.** Revocation stops new tokens only. Issued access tokens stay valid until expiry, about 1 hour by default and up to 24 hours on some resources after service principal credential revocation. Microsoft documents no Continuous Access Evaluation revocation events for custom APIs, so assume issued access tokens work at your MCP server until expiry.
 
 ## Review checklist
 
-Use these checks when you review an MCP server, MCP client, or agent integration against the [MCP implementation security review skill](../tools/security-review-skill.md):
+Review MCP servers, clients, and agent integrations against the [MCP implementation security review skill](../tools/security-review-skill.md):
 
-- [ ] Tag and sanitize every MCP resource and tool output as untrusted passive data before you return it to the model (`MCP06:2025`).
-- [ ] When your own code runs the MCP client, call Prompt Shields document attack detection directly on MCP tool outputs. Do not rely on Foundry agent tool-response guardrails (`MCP06:2025`).
-- [ ] Enforce explicit, non-empty tool allowlists and blocklists in Azure AI Gateway or Foundry so read-only intents cannot invoke mutating or export tools (`MCP06:2025`, `MCP-01`).
-- [ ] Limit chained tool calls per request, and require confirmation when a chain moves from read tools to write or export tools (`MCP06:2025`).
-- [ ] Validate every tool argument server-side against JSON Schema 2020-12 definitions with `additionalProperties: false` before execution (`MCP-04`).
-- [ ] Require human confirmation through Multi Round-Trip Requests (`InputRequiredResult`) for destructive or external-egress actions. Verify HMAC or AEAD integrity, request binding, and single use on `requestState` (`MCP-09`, `MCP06:2025`).
-- [ ] Verify MCP clients identify the requesting MCP server, offer decline and cancel options, and display the full URL before they open URL-mode elicitation links (`MCP-09`).
-- [ ] Confirm MCP servers never collect passwords, API keys, tokens, or payment credentials through form-mode elicitation (`MCP-09`).
+- [ ] Tag and sanitize every MCP resource and tool output as untrusted passive data before the model sees it (`MCP06:2025`).
+- [ ] In custom MCP clients, call Prompt Shields document attack detection on tool outputs. Do not rely on Foundry response guardrails (`MCP06:2025`).
+- [ ] Enforce non-empty allowlists and blocklists in Azure AI Gateway or Foundry so read-only intents cannot call mutating or export tools (`MCP06:2025`, `MCP-01`).
+- [ ] Limit chained tool calls per request. Require confirmation when a chain moves from read to write or export tools (`MCP06:2025`).
+- [ ] Validate every tool argument server-side against JSON Schema 2020-12 with `additionalProperties: false` before execution (`MCP-04`).
+- [ ] Require MRTR (`InputRequiredResult`) human confirmation for destructive or external-egress actions. Verify HMAC or AEAD integrity, request binding, and single use on `requestState` (`MCP-09`, `MCP06:2025`).
+- [ ] Verify MCP clients identify the requesting MCP server and offer decline and cancel options. Confirm they display the full URL before they open a URL-mode elicitation link (`MCP-09`).
+- [ ] Confirm MCP servers never collect passwords, API keys, tokens, or payment credentials in form-mode elicitation (`MCP-09`).
 - [ ] Scan tool definitions and static resources for all five OWASP MCP03 static tool-poisoning indicators. Treat tool annotations as untrusted unless they come from trusted MCP servers (`MCP-12`).
-- [ ] Enable Defender for Cloud AI threat protection, log tool invocations with W3C trace context, and alert on intent drift in Azure Monitor and Sentinel (`MCP06:2025`).
+- [ ] Enable Defender for Cloud AI threat protection. Log tool calls with W3C trace context and alert on intent drift in Azure Monitor and Sentinel (`MCP06:2025`).
 
 ## Try it hands-on
 
