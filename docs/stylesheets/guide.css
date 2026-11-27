@@ -853,13 +853,19 @@ body {
   margin-top: 0.4rem;
 }
 
-/* A badge alone in its cell (a status column) may put its checked date on a second line instead of widening the
-   column. */
+/* A badge alone in its cell (a status column) keeps its checked date on its line in a desktop-width column,
+   where the widest status table needs 36.2rem. A narrower column moves the date to a second line instead of
+   widening the column. */
 .md-typeset td > .g-badge:only-child {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0.3em;
+}
+
+@container g-content (width < 38rem) {
+  .md-typeset td > .g-badge:only-child {
+    flex-wrap: wrap;
+  }
 }
 
 .md-typeset td > .g-badge:only-child::before {
