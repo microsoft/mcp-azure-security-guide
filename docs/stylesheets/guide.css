@@ -1583,6 +1583,12 @@ body {
   font-weight: 500;
 }
 
+/* The status badge and its info button wrap as one, so the button and the punctuation after it never start
+   a line alone. */
+.md-typeset .g-cap__status {
+  white-space: nowrap;
+}
+
 /* Caveat: a small info button opens the note in a native popover anchored under it. The circle is 16px
    and a transparent ring widens the hit area to 24px without growing the line. */
 .md-typeset .g-cap__info {
@@ -1611,7 +1617,7 @@ body {
 }
 
 .md-typeset .g-cap__info:is(:hover, :focus-visible),
-.md-typeset .g-cap__info:has(+ .g-cap__note:popover-open) {
+.md-typeset .g-cap__status:has(+ .g-cap__note:popover-open) > .g-cap__info {
   color: var(--guide-accent-fg);
   border-color: var(--guide-accent);
   background: var(--guide-accent);
