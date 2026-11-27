@@ -15,7 +15,7 @@ Use this crosswalk to align controls across 4 OWASP lists:
 
 !!! note "Maintainer crosswalk"
 
-    This crosswalk is a maintainer mapping, not an official OWASP publication. OWASP publishes official LLM and Agentic mappings in Appendix A of those lists, but no MCP Top 10 crosswalk as of 2026-11-26.
+    This crosswalk is a maintainer mapping by this guide's authors, not an official OWASP publication. OWASP publishes official LLM and Agentic mappings in Appendix A of those lists, but no MCP Top 10 crosswalk as of 2026-11-26.
 
 ## Why both LLM 2025 and LLM 2026 appear
 
@@ -43,7 +43,8 @@ OWASP merged [Client-side tool risk gating](https://github.com/OWASP/www-project
 
 Upstream defines this risk scope:
 
-- Maps to [[risk:MCP02]], [[risk:MCP03]], and [[risk:MCP06]] for blast radius reduction only.
+- Maps to [[risk:MCP02]] and [[risk:MCP03]].
+- Maps to [[risk:MCP06]] for blast radius reduction only.
 - Maps to [[risk:MCP08]], [[risk:MCP09]], and [[risk:MCP10]].
 - Excludes [[risk:MCP01]] and [[risk:MCP04]].
 - Excludes [[risk:MCP05]] and [[risk:MCP07]].
