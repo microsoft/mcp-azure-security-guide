@@ -6,7 +6,7 @@ Readers move through the guide with header tabs on tablet and desktop screens an
 
 This journey covers seven behaviors:
 
-- `nav-tabs` shows one header tab for each top-level section in `mkdocs.yml`.
+- `nav-tabs` shows one header tab for each top-level section in `properdocs.yml`.
 - `nav-tab-open` opens a section from its tab and marks that tab active.
 - `nav-phone-drawer` reaches a page in two taps on a phone, first the menu button and then the page link.
 - `nav-redirect` redirects an old risk URL, such as `/mcp/mcp03/`, to the current page.
@@ -32,12 +32,12 @@ Preconditions:
 
 The journey runs seven steps in order:
 
-1. **Header tabs.** Open `/` at 1280 by 800. The links in the navigation named `Tabs` match the top-level `nav` labels in `mkdocs.yml`: `Home`, `Start here`, `Adoption`, `OWASP MCP Top 10`, and `Workshop`.
+1. **Header tabs.** Open `/` at 1280 by 800. The links in the navigation named `Tabs` match the top-level `nav` labels in `properdocs.yml`: `Home`, `Start here`, `Adoption`, `OWASP MCP Top 10`, and `Workshop`.
 2. **Open a tab.** Choose the `OWASP MCP Top 10` tab. `/mcp/` opens, and `.md-tabs__item--active` reads `OWASP MCP Top 10`.
 3. **Two taps on a phone.** Open the MCP03 page at 390 by 844. Tap `header label[for='__drawer']`, then tap the link to `/adoption/build/testing/` in the navigation named `Navigation`. That page opens.
 4. **Old URL.** Open `/mcp/mcp03/`. The redirect sends the browser to `/mcp/mcp03-tool-poisoning/`.
 5. **Moved anchor.** Open the first `index.md#...` entry in `moved_anchors.yml` on the home page, currently `/#what-is-the-model-context-protocol-mcp`. The browser lands on `/adoption/when-to-use-mcp/#overview`.
-6. **Specification bar.** Open `/`. `.g-specbar` reads `Aligned with MCP specification 2026-07-28`, using `spec_version` under `extra.guide_site` in `mkdocs.yml`.
+6. **Specification bar.** Open `/`. `.g-specbar` reads `Aligned with MCP specification 2026-07-28`, using `spec_version` under `extra.guide_site` in `properdocs.yml`.
 7. **Dismiss the bar.** Click the button named `Don't show this again`, then open `/mcp/`. `.g-specbar` stays hidden.
 
 ## Gotchas

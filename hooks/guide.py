@@ -4,13 +4,12 @@ import posixpath
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-import material
-from mkdocs.config.defaults import MkDocsConfig
-from mkdocs.exceptions import PluginError
-from mkdocs.structure.files import Files
-from mkdocs.structure.nav import Navigation
-from mkdocs.structure.pages import Page
-from mkdocs.utils.meta import get_data
+from properdocs.config.defaults import ProperDocsConfig
+from properdocs.exceptions import PluginError
+from properdocs.structure.files import Files
+from properdocs.structure.nav import Navigation
+from properdocs.structure.pages import Page
+from properdocs.utils.meta import get_data
 
 from guide_lib import GuideError
 from guide_lib.context import Context, PageContext, Site
@@ -22,7 +21,7 @@ from guide_lib.source import expand, scan_page
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = ROOT / "schema"
 PARTIALS_DIR = ROOT / "overrides" / "partials" / "guide"
-ICONS_DIR = Path(material.__file__).parent / "templates" / ".icons" / "material"
+ICONS_DIR = ROOT / "icons"
 DATA_FOLDER = "data"
 
 _build: dict = {}
@@ -36,7 +35,7 @@ def _icon_exists(name: str) -> bool:
     return (ICONS_DIR / f"{name}.svg").is_file()
 
 
-def on_config(config: MkDocsConfig) -> None:
+def on_config(config: ProperDocsConfig) -> None:
     docs = Path(config.docs_dir)
     try:
         guide = load_guide(
@@ -52,7 +51,7 @@ def on_config(config: MkDocsConfig) -> None:
     _build.update(guide=guide, render=renderer(PARTIALS_DIR, icon_lookup(ICONS_DIR)), pages={})
 
 
-def on_nav(nav: Navigation, config: MkDocsConfig, files: Files) -> None:
+def on_nav(nav: Navigation, config: ProperDocsConfig, files: Files) -> None:
     guide = _build["guide"]
     sections = {page.file.src_uri: page.parent.title for page in nav.pages if page.parent is not None}
     infos, errors = {}, []
@@ -73,7 +72,7 @@ def on_nav(nav: Navigation, config: MkDocsConfig, files: Files) -> None:
     _build.update(site=Site(infos, nav=frozenset(page.file.src_uri for page in nav.pages)), sections=sections)
 
 
-def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Files) -> str:
+def on_page_markdown(markdown: str, page: Page, config: ProperDocsConfig, files: Files) -> str:
     meta = dict(page.meta)
     ctx = Context(
         guide=_build["guide"],
@@ -100,7 +99,7 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
     return expansion.markdown
 
 
-def on_page_content(html: str, page: Page, config: MkDocsConfig, files: Files) -> str:
+def on_page_content(html: str, page: Page, config: ProperDocsConfig, files: Files) -> str:
     ctx, placeholders = _build["pages"].pop(page.file.src_uri)
     try:
         return decorate(html, ctx, placeholders, asset=lambda src: _asset(src, page, files))
@@ -120,7 +119,7 @@ def _linker(page: Page, files: Files):
 
 
 def _asset(src: str, page: Page, files: Files) -> Path | None:
-    """The source file of a local img src, which MkDocs has already made relative to the page URL."""
+    """The source file of a local img src, which ProperDocs has already made relative to the page URL."""
     parts = urlsplit(src)
     if parts.scheme or parts.netloc or not parts.path:
         return None

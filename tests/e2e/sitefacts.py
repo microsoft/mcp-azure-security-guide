@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 import yaml
-from mkdocs.utils.meta import get_data
+from properdocs.utils.meta import get_data
 
 from siteserver import BASE_PATH, REPO
 
@@ -36,7 +36,7 @@ EnvAndPythonTagsAsNoneLoader.add_multi_constructor("tag:yaml.org,2002:python/", 
 
 @functools.cache
 def config() -> dict:
-    return yaml.load((REPO / "mkdocs.yml").read_text(encoding="utf-8"), Loader=EnvAndPythonTagsAsNoneLoader)
+    return yaml.load((REPO / "properdocs.yml").read_text(encoding="utf-8"), Loader=EnvAndPythonTagsAsNoneLoader)
 
 
 @functools.cache

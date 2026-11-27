@@ -29,7 +29,7 @@ jobs:
 
       - run: pip install -r requirements-docs.txt
 
-      - run: mkdocs build
+      - run: properdocs build
 
       # Lychee exits with 2 when it finds broken links.
       - id: lychee

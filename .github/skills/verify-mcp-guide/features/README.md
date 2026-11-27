@@ -8,7 +8,7 @@ Confirm these conditions before driving any feature:
 
 - An instance started by `verify.py launch` passes `verify.py doctor` and serves a strict build of this checkout at `http://127.0.0.1:<port>/mcp-azure-security-guide/`.
 - Chromium for the pinned Playwright version is installed with `python -m playwright install chromium`.
-- No seed data is required. The journeys read expected values from `mkdocs.yml`, `docs/data/*.yml`, `docs/diagrams/manifest.json`, and the Markdown files through `tests/e2e/sitefacts.py`.
+- No seed data is required. The journeys read expected values from `properdocs.yml`, `docs/data/*.yml`, `docs/diagrams/manifest.json`, and the Markdown files through `tests/e2e/sitefacts.py`.
 - Target only an instance your own run launched, named with `--run <run>`.
 
 ## Driving conventions

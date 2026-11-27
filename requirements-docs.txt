@@ -1,9 +1,11 @@
 # Python packages that build the docs site. CI installs exactly these versions.
+# ProperDocs builds the site. Nothing runs mkdocs. It stays installed only because mkdocs-material,
+# mkdocs-redirects, and mkdocs-git-revision-date-localized-plugin require it.
+properdocs==1.6.7
 mkdocs==1.6.1
 mkdocs-material==9.8.1
 mkdocs-glightbox==0.5.2
-# 1.2.3 only adds a ProperDocs dependency and a console banner.
-mkdocs-redirects==1.2.2
+mkdocs-redirects==1.2.3
 mkdocs-git-revision-date-localized-plugin==1.7.0
 pymdown-extensions==13.1
 # The guide hook (hooks/guide.py): JSON Schema validation of data files and front matter, and image dimensions.

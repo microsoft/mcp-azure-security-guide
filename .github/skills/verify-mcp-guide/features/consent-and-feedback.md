@@ -8,7 +8,7 @@ This journey covers five behaviors:
 
 - `consent-blocked` keeps analytics, the feedback prompt, and `Manage cookies` hidden when the WCP library cannot load.
 - `consent-required` shows `Accept` and `Manage cookies`, hides the feedback prompt, and sends nothing to Google before consent.
-- `consent-accept` loads Google Analytics for the property in `mkdocs.yml` and shows the feedback prompt.
+- `consent-accept` loads Google Analytics for the property in `properdocs.yml` and shows the feedback prompt.
 - `feedback-vote` hides the vote buttons, thanks the reader with a link to open a GitHub issue, and pushes a `feedback` event.
 - `consent-manage` opens the WCP consent manager from the footer and scrolls to the top.
 
@@ -32,7 +32,7 @@ The journey runs five steps in order:
 
 1. **Consent library blocked.** Open the MCP03 page without the stub and wait for network idle. `form.g-feedback` and the button named `Manage cookies` stay hidden, and no request matches `test_consent.GOOGLE`.
 2. **Consent required.** Open the same page with the stub. The button named `Accept` shows in `#cookie-banner`, `Manage cookies` shows in the footer, `form.g-feedback` stays hidden, and no request goes to Google.
-3. **Accept.** Choose `Accept`. The page requests `googletagmanager.com/gtag/js?id=G-830273XQ9E`, which matches `analytics_property` in `mkdocs.yml`. The journey records and blocks that request, and `form.g-feedback` shows.
+3. **Accept.** Choose `Accept`. The page requests `googletagmanager.com/gtag/js?id=G-830273XQ9E`, which matches `analytics_property` in `properdocs.yml`. The journey records and blocks that request, and `form.g-feedback` shows.
 4. **Vote.** Choose `Yes`. The vote buttons hide. `.g-feedback__thanks` shows a link named `Open a GitHub issue` whose URL starts with `https://github.com/microsoft/mcp-azure-security-guide/issues/new?title=`. `window.dataLayer` holds one `feedback` event with `{"page": "/mcp-azure-security-guide/mcp/mcp03-tool-poisoning/", "data": 1}`.
 5. **Manage cookies.** Wrap the stub's `WcpConsent.siteConsent.manageConsent` to count calls, then choose `Manage cookies` in the footer. The stub records one call, and the page scrolls to `window.scrollY === 0`.
 
