@@ -18,6 +18,14 @@ SITEMAP_LOC = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 TOKEN = re.compile(r"\[\[(svc|cap):([\w-]+)\]\]")
 CATALOG_MARKER = "<!-- guide:service-catalog -->"
 
+# Handles from the theme and its search that no role, accessible name, or g- hook reaches. A theme change updates
+# them here. ProperDocs' search writes its answer into SEARCH_RESULTS: one article per result, or a paragraph that
+# reads NO_SEARCH_RESULTS. ACTIVE_TAB matches a header tab marked as the open section, by aria-current or by shadcn's
+# data-active, as on its sidebar links.
+SEARCH_RESULTS = "#properdocs-search-results"
+NO_SEARCH_RESULTS = "No results found"
+ACTIVE_TAB = "a[aria-current]:not([aria-current='false']), a[data-active='true']"
+
 UrlPath = NewType("UrlPath", str)
 
 

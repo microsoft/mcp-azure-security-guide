@@ -22,14 +22,14 @@ import sitefacts
 import siteserver
 from conftest import Tab, new_tab
 from test_consent import GOOGLE, STUBS
-from test_layout import click_failure_reason
+from test_layout import click_failure_reason, open_menu
 from test_print import CHROME
+from test_search import open_search
 
 T = TypeVar("T")
 PHONE = {"width": 390, "height": 844}
 # A diagram switches to its narrow drawing when its figure is narrower than 42rem, which it is at 1280 px.
 WIDE = {"width": 1440, "height": 900}
-SEARCH_PLACEHOLDERS = ("Initializing search", "Type to start searching")
 
 
 class StepFailed(Exception):
@@ -156,25 +156,36 @@ def covering_risks(service_id: str) -> list[str]:
     )
 
 
-def search_results(page: Page) -> tuple[str, list[str]]:
-    """The search result count line and the result pages, once the search has finished."""
+def search_for(page: Page, box: Locator, query: str) -> tuple[str, list[str]]:
+    """Clear the box, type the query key by key, and return the search's answer: the message it shows when nothing
+    matches, and the result pages. The last answer stays on screen until a new one replaces it, so this waits for
+    the new answer before reading it."""
+    results = page.locator(sitefacts.SEARCH_RESULTS)
+    previous = results.evaluate_handle("results => results.firstElementChild")
+    box.fill("")
+    box.press_sequentially(query)
+    page.wait_for_function(
+        "([results, previous]) => results.firstElementChild && results.firstElementChild !== previous",
+        arg=[results.element_handle(), previous],
+    )
 
     def read() -> tuple[str, list[str]]:
-        meta = words(page.locator(".md-search-result__meta"))
-        links = page.locator(".md-search-result__link").evaluate_all("links => links.map(link => link.href)")
-        return meta, [sitefacts.page_of(link) for link in links]
+        links = results.get_by_role("link").evaluate_all("links => links.map(link => link.href)")
+        return ("" if links else words(results)), [sitefacts.page_of(link) for link in links]
 
-    return settled(read, ready=lambda value: value[0] not in SEARCH_PLACEHOLDERS)
+    return settled(read)
 
 
 def search(journey: Journey) -> None:
-    page = journey.open("/").page
-    box = page.get_by_role("textbox", name="Search")
-    page.keyboard.press("/")
-    focused = box.evaluate("box => box === document.activeElement")
+    # Search drops a query that arrives before its index has loaded, so the page settles before the first query.
+    page = journey.open("/", wait="networkidle").page
+    dialog = page.get_by_role("dialog", name="Search")
+    box = page.get_by_role("searchbox", name="Search documentation")
+    page.keyboard.press("ControlOrMeta+k")
+    focused = box.is_visible() and box.evaluate("box => box === document.activeElement")
     journey.step(
-        "Keyboard entry", page, want="pressing / puts focus in the search box",
-        saw=f"search box {'has' if focused else 'lacks'} focus", ok=focused, region=page.locator(".md-search"),
+        "Keyboard entry", page, want="pressing Ctrl+K opens search with focus in the search box",
+        saw=f"search box {shown(box)}, {'focused' if focused else 'not focused'}", ok=focused, region=dialog,
     )
 
     services = dict(sitefacts.service_queries())
@@ -184,29 +195,22 @@ def search(journey: Journey) -> None:
         ("Azure service", "Azure Key Vault", services["Azure Key Vault"]),
     ]
     for name, query, expected in queries:
-        box.fill("")
-        box.press_sequentially(query)
-        meta, pages = search_results(page)
+        _, pages = search_for(page, box, query)
         first = pages[0] if pages else "no result"
         journey.step(
             name, page, want=f"typing {query!r} lists one of {sorted(expected)} first",
-            saw=f"{meta}; first {first}", ok=first in expected, region=page.locator(".md-search-result"),
+            saw=f"{len(pages)} results; first {first}", ok=first in expected, region=dialog,
         )
 
-    box.fill("")
-    box.press_sequentially("zzqxv")
-    meta, pages = search_results(page)
+    message, pages = search_for(page, box, "zzqxv")
     journey.step(
-        "No match", page, want="typing 'zzqxv' shows 'No matching documents' and no result",
-        saw=f"{meta}; {len(pages)} results", ok=meta == "No matching documents" and not pages,
-        region=page.locator(".md-search-result"),
+        "No match", page, want=f"typing 'zzqxv' shows {sitefacts.NO_SEARCH_RESULTS!r} and no result",
+        saw=f"{message!r}; {len(pages)} results", ok=message == sitefacts.NO_SEARCH_RESULTS and not pages, region=dialog,
     )
 
     target = sitefacts.risk_page("MCP07")
-    box.fill("")
-    box.press_sequentially("MCP07")
-    search_results(page)
-    page.locator(".md-search-result__link").first.click()
+    search_for(page, box, "MCP07")
+    dialog.get_by_role("link").first.click()
     page.wait_for_url(on(target))
     heading = words(page.locator("h1").first)
     journey.step(
@@ -214,24 +218,26 @@ def search(journey: Journey) -> None:
         saw=f"{sitefacts.page_of(page.url)} with heading {heading!r}", ok=heading.startswith("MCP07"),
     )
 
-    shared = journey.open("/?q=MCP05").page
-    meta, pages = search_results(shared)
-    value = shared.get_by_role("textbox", name="Search").input_value()
-    first = pages[0] if pages else "no result"
-    journey.step(
-        "Shared search link", shared, want=f"/?q=MCP05 fills the box and lists {sitefacts.risk_page('MCP05')} first",
-        saw=f"box {value!r}; first {first}", ok=value == "MCP05" and first == sitefacts.risk_page("MCP05"),
-        region=shared.locator(".md-search-result"),
-    )
-
     phone = journey.open("/", **PHONE).page
-    phone.locator("header label.md-header__button[for='__search']").click()
-    box = phone.get_by_role("textbox", name="Search")
-    box.wait_for()
+    box = open_search(phone)
     focused = box.evaluate("box => box === document.activeElement")
     journey.step(
         "Phone entry", phone, want="the header search button on a 390 px phone opens the search box with focus",
         saw=f"search box {shown(box)}, {'focused' if focused else 'not focused'}", ok=box.is_visible() and focused,
+    )
+
+    expected = sitefacts.risk_page("MCP05")
+    shared = journey.open("/?q=MCP05", wait="networkidle").page
+    dialog = shared.get_by_role("dialog", name="Search")
+    box = shared.get_by_role("searchbox", name="Search documentation")
+    links = dialog.get_by_role("link")
+    hrefs = settled(lambda: links.evaluate_all("links => links.map(link => link.href)"), ready=bool, timeout=4)
+    value = box.input_value() if box.is_visible() else ""
+    first = sitefacts.page_of(hrefs[0]) if hrefs else "no result"
+    journey.step(
+        "Shared search link", shared, want=f"/?q=MCP05 opens search with MCP05 in the box and lists {expected} first",
+        saw=f"search {shown(dialog)}, box {value!r}; first {first}", ok=value == "MCP05" and first == expected,
+        region=dialog,
     )
 
 
@@ -371,8 +377,12 @@ def azure_services(journey: Journey) -> None:
     service = next(entry for entry in catalog["services"] if entry["id"] == "key-vault")
     page = journey.open(f"{path}#key-vault").page
     heading = page.locator("h3#key-vault")
-    top = heading.evaluate("heading => heading.getBoundingClientRect().top")
-    in_view = 0 <= top < page.viewport_size["height"]
+    height = page.viewport_size["height"]
+    # The theme scrolls smoothly, so the heading's place is read once the scroll stops.
+    top = settled(
+        lambda: heading.evaluate("heading => heading.getBoundingClientRect().top"), ready=lambda y: 0 <= y < height
+    )
+    in_view = 0 <= top < height
     journey.step(
         "Deep link", page, want="#key-vault scrolls the Azure Key Vault heading into view",
         saw=f"heading {words(heading)!r} at {top:.0f} px", ok=words(heading) == service["name"] and in_view,
@@ -405,27 +415,20 @@ def azure_services(journey: Journey) -> None:
 
 def navigation(journey: Journey) -> None:
     page = journey.open("/").page
+    banner = page.get_by_role("banner")
     tabs = page.get_by_role("navigation", name="Tabs")
     labels = [" ".join(label.split()) for label in tabs.get_by_role("link").all_inner_texts()]
-    expected = [next(iter(entry)) for entry in sitefacts.config()["nav"]]
+    expected = sitefacts.nav_sections()
+    title = banner.get_by_role("link", name=sitefacts.config()["site_name"], exact=True)
+    home = sitefacts.page_of(title.evaluate("link => link.href")) if title.is_visible() else "nothing"
     journey.step(
-        "Header tabs", page, want=f"one tab per nav section at 1280 px: {expected}", saw=str(labels),
-        ok=labels == expected, region=tabs,
-    )
-
-    tabs.get_by_role("link", name="OWASP MCP Top 10").click()
-    page.wait_for_url(on("/mcp/"))
-    active = words(tabs.locator(".md-tabs__item--active"))
-    journey.step(
-        "Open a tab", page, want="the OWASP MCP Top 10 tab opens /mcp/ and stays marked active",
-        saw=f"{sitefacts.page_of(page.url)}; active tab {active!r}", ok=active == "OWASP MCP Top 10", region=tabs,
+        "Header tabs", page, want=f"one tab per nav section at 1280 px, {expected}, and the site title linking /",
+        saw=f"tabs {labels}; the site title links {home}", ok=labels == expected and home == "/", region=banner,
     )
 
     target = sitefacts.page_path("adoption/build/testing.md")
     phone = journey.open(sitefacts.risk_page("MCP03"), **PHONE).page
-    phone.locator("header label[for='__drawer']").click()
-    menu = phone.get_by_role("navigation", name="Navigation")
-    menu.wait_for()
+    menu = open_menu(phone)
     hrefs = menu.locator("a[href]").evaluate_all("links => links.map(link => link.href)")
     index = next(i for i, href in enumerate(hrefs) if sitefacts.page_of(href) == target and "#" not in href)
     menu.locator("a[href]").nth(index).click()
@@ -472,6 +475,16 @@ def navigation(journey: Journey) -> None:
     journey.step(
         "Dismiss the bar", page, want="clicking the X hides the bar, and it stays hidden on the next page",
         saw=f"{clicked}; bar {shown(page.locator('.g-specbar'))} on /mcp/", ok=not page.locator(".g-specbar").is_visible(),
+    )
+
+    page = journey.open("/").page
+    tabs = page.get_by_role("navigation", name="Tabs")
+    tabs.get_by_role("link", name="OWASP MCP Top 10").click()
+    page.wait_for_url(on("/mcp/"))
+    active = [words(tab) for tab in tabs.locator(sitefacts.ACTIVE_TAB).all()]
+    journey.step(
+        "Open a tab", page, want="the OWASP MCP Top 10 tab opens /mcp/ and stays marked active",
+        saw=f"{sitefacts.page_of(page.url)}; tabs marked active {active}", ok=active == ["OWASP MCP Top 10"], region=tabs,
     )
 
 
@@ -534,7 +547,9 @@ def consent_and_feedback(journey: Journey) -> None:
     page.evaluate(count_calls)
     cookies.scroll_into_view_if_needed()
     cookies.click()
-    calls, top = page.evaluate("() => [window.manageCalls, window.scrollY]")
+    calls = page.evaluate("() => window.manageCalls")
+    # The theme scrolls smoothly, so the position is read once the scroll stops.
+    top = settled(lambda: page.evaluate("() => window.scrollY"))
     journey.step(
         "Manage cookies", page, want="the footer button opens the WCP consent manager and scrolls to the top",
         saw=f"manageConsent called {calls} times; scrollY {top}", ok=calls == 1 and top == 0,

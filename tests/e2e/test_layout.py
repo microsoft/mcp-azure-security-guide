@@ -23,7 +23,7 @@ def click_failure_reason(error: Error) -> str:
 
 
 def open_menu(page: Page) -> Locator:
-    """Tap the header's Menu button and return the menu's navigation."""
+    """Tap the header's Menu button and return the menu's navigation. The verify-mcp-guide skill uses it too."""
     page.get_by_role("button", name="Toggle Menu").click()
     menu = page.get_by_role("dialog", name="Menu").get_by_role("navigation", name="Navigation")
     menu.wait_for()

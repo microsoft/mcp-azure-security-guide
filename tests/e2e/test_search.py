@@ -16,7 +16,7 @@ KNOWN_MISSES = {
 
 
 def open_search(page: Page) -> Locator:
-    """Choose the header's search button and return the search box."""
+    """Choose the header's search button and return the search box. The verify-mcp-guide skill uses it too."""
     page.get_by_role("banner").get_by_role("button", name="Search").click()
     box = page.get_by_role("searchbox", name="Search documentation")
     box.wait_for()
