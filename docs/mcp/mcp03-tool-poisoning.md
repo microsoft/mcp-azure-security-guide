@@ -282,7 +282,7 @@ Use these checks during design and pre-release reviews. Control IDs align with t
 - [ ] Compute canonicalized SHA-256 hash pins over `tools/list` definitions and require human re-approval on any drift (`MCP-12`).
 - [ ] Validate all tool arguments server-side against JSON Schema 2020-12 with `additionalProperties: false` (`MCP-04`).
 - [ ] Disable automatic network `$ref` dereferencing and bound composition keywords in schemas that MCP servers return (`MCP-11`).
-- [ ] Register every approved MCP server and pinned version in [[svc:api-center]], and forbid `latest` tags.
+- [ ] Register every approved MCP server and pinned version in [[svc:api-center]] and avoid `latest` tags.
 - [ ] Configure explicit non-empty `allowed_tools` lists in [[svc:foundry]] and per-server allowlists in [[svc:ai-gateway]].
 - [ ] Send MCP tool outputs and dynamic tool metadata to [[svc:prompt-shields]] in the `documents` field from your own agent pipeline.
 - [ ] Restrict MCP server egress with [[svc:azure-firewall]] FQDN allowlists and alert on unexpected outbound HTTP calls in [[svc:app-insights]].
