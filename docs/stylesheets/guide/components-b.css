@@ -31,29 +31,27 @@
 
 /* ---------------------------------------------------------------- Specification bar */
 
-/* The specification bar above the header. */
+/* The specification bar above the header, on the banner's deep blue, with a dismiss button at its end. */
 .g-announce {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
   color: rgb(255 255 255 / 0.88);
   background: var(--guide-banner-from);
 }
 
-.g-specbar {
-  color: rgb(255 255 255 / 0.88);
-}
-
-.g-specbar {
-  margin: 0.375rem auto;
-  font-size: var(--g-text-xs);
-}
-
-.g-announce__dismiss {
-  color: #ffffff;
+.g-announce > .g-specbar {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
    separator width and clipped there, so a separator that starts a line is never visible. */
 .g-specbar {
-  margin-left: -1.625rem;
+  margin: 0.375rem auto 0.375rem -1.625rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: var(--g-text-xs);
   line-height: 1.5;
   clip-path: inset(-0.375rem -0.375rem -0.375rem 1.625rem);
 }
@@ -75,6 +73,21 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.g-announce__dismiss {
+  display: inline-flex;
+  padding: 0.25rem;
+  color: #ffffff;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.g-announce__dismiss svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
 }
 
 /* On a phone the bar keeps one line: the specification version and the What's new link. */
@@ -930,32 +943,4 @@
   .g-feedback__button {
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
-}
-
-/* ---------------------------------------------------------------- Specification bar */
-
-.g-announce {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-inline: 1.5rem;
-}
-
-.g-announce > .g-specbar {
-  flex: 1;
-  min-width: 0;
-}
-
-.g-announce__dismiss {
-  display: inline-flex;
-  padding: 0.25rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.g-announce__dismiss svg {
-  width: 1rem;
-  height: 1rem;
-  fill: currentColor;
 }
