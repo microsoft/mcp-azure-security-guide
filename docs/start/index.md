@@ -1,5 +1,5 @@
 ---
-summary: "Choose a reading path by role to navigate Model Context Protocol (MCP) security guidance, Azure controls, and hands-on Sherpa labs."
+summary: "Choose a role-based reading path through Model Context Protocol (MCP) security guidance, Azure controls, and Sherpa labs."
 icon: compass-outline
 hide:
   - toc
@@ -7,14 +7,14 @@ hide:
 
 # Start here
 
-Select your role below to follow an ordered reading path through this guide. Each path lists the pages to read, an estimated reading time, and a concrete next action.
+Select your role to follow an ordered reading path. Each tab lists the pages in order, estimated reading times, and a next step.
 
 <!-- guide:reader-paths -->
 
 ## Other starting points
 
-Use these reference pages at any point while you read:
+Use these reference pages alongside any reading path:
 
-- [Minimum safe baseline](baseline.md) for a printable checklist before your first production deployment.
-- [What's new](../whats-new.md) for security changes across MCP specification releases through 2026-07-28.
-- [Glossary](../glossary.md) for definitions of protocol, OWASP, and Azure security terms used across the guide.
+- [Minimum safe baseline](baseline.md) gives you a printable checklist before your first production deployment.
+- [What's new](../whats-new.md) lists security changes across MCP specification releases through 2026-07-28.
+- [Glossary](../glossary.md) defines the protocol, OWASP, and Azure security terms used in this guide.

@@ -1,11 +1,11 @@
 ---
-summary: "Use this guide to design, build, and govern Model Context Protocol (MCP) servers on Microsoft Azure using the OWASP MCP Top 10, 2025 edition."
+summary: "Design, build, and govern Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition."
 hide:
   - navigation
   - toc
 hero:
   title: "OWASP MCP Top 10 Security Guidance for Azure"
-  promise: "Design, build, and govern Model Context Protocol (MCP) servers on Microsoft Azure using the OWASP MCP Top 10, 2025 edition and MCP specification 2026-07-28."
+  promise: "Secure Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition, aligned with MCP specification 2026-07-28."
   primary:
     label: "Browse the Top 10"
     page: mcp/index.md
@@ -18,31 +18,31 @@ hero:
 
 ## Choose a path
 
-Pick your role to follow a step-by-step reading path through the guide.
+Select your role for an ordered reading path.
 
 <!-- guide:path-cards -->
 
 ## OWASP MCP Top 10
 
-Each risk page pairs the attack mechanism with Azure controls, checked configuration examples, and a review checklist.
+Each risk page covers the attack mechanism, Azure controls, checked configuration examples, and a review checklist.
 
 <!-- guide:risk-grid -->
 
 ### Azure implementation coverage
 
-Coverage badges show where generally available Azure services enforce a risk's core controls. Read the [risk matrix and coverage method](mcp/index.md#coverage-method) for scoring criteria, and [Azure services](mcp/azure-services.md) for capability statuses.
+Coverage badges show where generally available Azure services enforce core controls. Read the [risk matrix and coverage method](mcp/index.md#coverage-method) for scoring rules and [Azure services](mcp/azure-services.md) for capability statuses.
 
 ## MCP adoption strategy
 
-Follow six stages from deciding whether MCP fits your workload to governing extensions in production.
+Move through six stages, starting with workload fit and ending with extension governance.
 
 <!-- guide:journey -->
 
 ### Minimum safe baseline for new MCP deployments
 
-Review six baseline controls in the [printable minimum safe baseline](start/baseline.md) before you expose write, delete, or execution tools.
+Review the six controls in the [printable minimum safe baseline](start/baseline.md) before you expose write, delete, or execution tools.
 
 ## Contributors
 
-Maintained by [David Barkol](https://github.com/dbarkol) (author) and [Jitesh Thakur](https://github.com/Jitha-afk) (co-author).
+Author [David Barkol](https://github.com/dbarkol) and co-author [Jitesh Thakur](https://github.com/Jitha-afk) maintain this guide.
 
