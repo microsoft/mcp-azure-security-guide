@@ -1,5 +1,5 @@
 ---
-summary: "Visual reference of every custom component, token, admonition, and Markdown block rendered by the guide hook for contributors."
+summary: "Visual reference of every guide component and token, plus the Material blocks the guide uses."
 eyebrow: "Reference · Components"
 icon: "palette-swatch-outline"
 search:
@@ -32,6 +32,10 @@ search:
 - [[cap:apim-mcp-content-safety]]
 
 Accept only tokens issued for your MCP server. Acquire separate downstream tokens through [[cap:entra-obo]] to enforce the token passthrough ban.
+
+| Service | Note |
+|---|---|
+| [[svc:entra-id]] | [[capnote:entra-obo]] |
 
 ## Risk cards
 
@@ -74,7 +78,7 @@ Accept only tokens issued for your MCP server. Acquire separate downstream token
 
 !!! info
 
-    JSON Schema 2020-12 became the default dialect for MCP tool schemas in MCP specification 2025-11-25 under Specification Enhancement Proposal (SEP) SEP-1613.
+    JSON Schema 2020-12 became the default dialect for MCP tool schemas in Model Context Protocol (MCP) specification 2025-11-25 under Specification Enhancement Proposal (SEP) SEP-1613.
 
 !!! tip
 
@@ -122,7 +126,7 @@ Accept only tokens issued for your MCP server. Acquire separate downstream token
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under SEP-2567 and SEP-2575. Servers that need state across requests now mint an opaque state handle instead of keeping a protocol session. Read the [What's new](../whats-new.md) summary for the full list of 2026-07-28 changes.
+    MCP specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under SEP-2567 and SEP-2575. MCP servers that need state across requests now mint an opaque state handle instead of keeping a protocol session. Read [What's new](../whats-new.md) for the full list of 2026-07-28 changes.
 
 ## Collapsible blocks
 

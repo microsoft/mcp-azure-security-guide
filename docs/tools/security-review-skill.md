@@ -6,9 +6,9 @@ icon: "clipboard-check-outline"
 
 # MCP implementation security review skill
 
-The MCP implementation security review skill audits Model Context Protocol (MCP) server, MCP client, and tool handler source code inside your AI coding agent. It checks repositories against 12 baseline controls aligned with [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28), 7 remote code execution (RCE) categories, and all 10 risks in the [OWASP MCP Top 10, 2025 edition](../mcp/index.md). Each finding cites file and line evidence and separates code issues from manual follow-up checks.
+The MCP implementation security review skill audits Model Context Protocol (MCP) server, MCP client, and tool handler source code inside your AI coding agent. It checks repositories against 12 baseline controls aligned with [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28), 7 remote code execution (RCE) categories, and all 10 risks in the [OWASP MCP Top 10, 2025 edition](../mcp/index.md). The report cites file and line evidence for each finding and separates code findings from manual follow-up checks.
 
-Read the complete rule set in the [MCP implementation security review skill definition](https://github.com/microsoft/mcp-azure-security-guide/blob/main/skills/mcp-implementation-security-review/SKILL.md).
+Read the full rule set in the [MCP implementation security review skill definition](https://github.com/microsoft/mcp-azure-security-guide/blob/main/skills/mcp-implementation-security-review/SKILL.md).
 
 ## Install the skill
 
@@ -24,16 +24,16 @@ Follow these steps to audit an MCP repository:
 
 1. Open your MCP server or MCP client repository in an AI coding agent that supports Agent Skills.
 2. Ask the agent to review the codebase, for example: "Review this MCP server for security against MCP-01 through MCP-12 and the OWASP MCP Top 10."
-3. Inspect the protocol and transport, control, RCE, and OWASP tables in the generated report, then check every item marked `NEEDS INVESTIGATION` against your deployment configuration and identity provider.
+3. Review the protocol and transport, control, RCE, and OWASP tables in the generated report. Check every item marked `NEEDS INVESTIGATION` against your deployment configuration and identity provider.
 
 The skill classifies the target before scoring controls:
 
-- Network-exposed HTTP servers are scored against `MCP-01` through `MCP-07`, applicable `MCP-09` through `MCP-12`, all 7 RCE categories, and all 10 OWASP risks. The skill marks `MCP-08` as `N/A`.
-- Localhost HTTP servers are scored against `Origin` validation under `MCP-01`, `MCP-06`, `MCP-07`, and applicable `MCP-09`, `MCP-11`, and `MCP-12`, with best-practice notes for the remaining network controls, plus all 7 RCE categories and OWASP checks.
-- Local stdio servers receive `N/A` with best-practice notes for `MCP-01` through `MCP-07`, `N/A` for `MCP-08`, and `N/A` for `MCP-10` unless the server implements tasks. The skill evaluates `MCP-09`, `MCP-11`, `MCP-12`, and all 7 RCE categories, and marks network-dependent OWASP risks (`MCP07:2025` and `MCP09:2025`) as `N/A`.
-- MCP clients are scored against `MCP-08`, `MCP-09`, `MCP-11`, `MCP-12`, `MCP-07` cache isolation when the client caches results, received-token handling, and refusal to trust server-provided legacy session IDs.
-- Gateways or proxies are scored against `MCP-01` (audience validation and no token passthrough), `MCP-06` (intermediary header validation rule), `MCP-07` (cache rules), `MCP-11`, and `MCP-12`.
-- Servers that target only MCP specification 2025-11-25 or earlier get a Low finding, and servers that use HTTP plus Server-Sent Events get a Medium finding. Servers that accept both revisions are reviewed under both branches. When a server targets only 2025-11-25 or earlier, the review continues under the legacy branch of `MCP-02` and marks 2026-07-28-only controls (`MCP-06` and `MCP-07`) as `N/A`. See [What's new](../whats-new.md) for the specification changes.
+- **Network-exposed HTTP servers.** The skill scores `MCP-01` through `MCP-07`, applicable `MCP-09` through `MCP-12`, all 7 RCE categories, and all 10 OWASP risks, and marks `MCP-08` as `N/A`.
+- **Localhost HTTP servers.** The skill scores `Origin` validation under `MCP-01`, `MCP-06`, `MCP-07`, applicable `MCP-09`, `MCP-11`, and `MCP-12`, all 7 RCE categories, and OWASP checks. It adds best-practice notes for the remaining network controls.
+- **Local stdio servers.** The skill marks `MCP-01` through `MCP-07` as `N/A` with best-practice notes, marks `MCP-08` as `N/A`, and marks `MCP-10` as `N/A` unless the server implements tasks. It evaluates `MCP-09`, `MCP-11`, `MCP-12`, and all 7 RCE categories, and marks network-dependent OWASP risks (`MCP07:2025` and `MCP09:2025`) as `N/A`.
+- **MCP clients.** The skill evaluates `MCP-08`, `MCP-09`, `MCP-11`, `MCP-12`, received-token handling, refusal to trust server-provided legacy session IDs, and `MCP-07` cache isolation when the client caches results.
+- **Gateways or proxies.** The skill evaluates `MCP-01` for audience validation and the token passthrough ban, `MCP-06` for intermediary header validation, `MCP-07` for cache rules, `MCP-11`, and `MCP-12`.
+- **Older protocol revisions.** MCP servers that target only MCP specification 2025-11-25 or earlier receive a Low finding, and those using HTTP plus Server-Sent Events receive a Medium finding. The skill reviews servers that accept both revisions under both branches. When a server targets only 2025-11-25 or earlier, the review continues under the legacy branch of `MCP-02` and marks 2026-07-28-only controls (`MCP-06` and `MCP-07`) as `N/A`. See [What's new](../whats-new.md) for the specification changes.
 
 ## Baseline controls
 
@@ -43,25 +43,25 @@ The skill evaluates each repository against 12 baseline controls:
 |---|---|---|
 | `MCP-01` | Identity isolation | Authenticates every inbound request, validates the audience (`aud`) claim, rejects invalid `Origin` headers with HTTP 403, and blocks token passthrough. |
 | `MCP-02` | State handles and legacy sessions | Mints random opaque state handles bound to the verified principal, returns HTTP 405 on `GET` and `DELETE`, and ignores incoming `Mcp-Session-Id` headers. |
-| `MCP-03` | Rate limits | Enforces per-identity and per-handle rate limits inside the server runtime on discovery and invocation, returning HTTP 429 with `Retry-After`. |
+| `MCP-03` | Rate limits | Enforces per-identity and per-handle rate limits inside the server runtime on discovery and invocation, and returns HTTP 429 with `Retry-After`. |
 | `MCP-04` | Schema validation | Validates all tool arguments server-side against strict JSON Schema 2020-12 definitions that reject unspecified properties. |
 | `MCP-05` | SDK-first | Builds remote MCP servers on an official MCP SDK rather than a custom transport stack, and keeps the SDK patched. |
-| `MCP-06` | Request header and body consistency | Verifies `MCP-Protocol-Version`, `Mcp-Method`, applicable `Mcp-Name`, and `Mcp-Param-*` headers against the JSON-RPC body, returning HTTP 400 and `-32020` on mismatch. |
-| `MCP-07` | Cache scope on cacheable results | Emits `ttlMs` and `cacheScope` on the six cacheable methods, sets `cacheScope: "private"` on user-scoped or tenant-scoped results, and never caches Multi Round-Trip Requests (MRTR) retries. |
+| `MCP-06` | Request header and body consistency | Verifies `MCP-Protocol-Version`, `Mcp-Method`, applicable `Mcp-Name`, and `Mcp-Param-*` headers against the JSON-RPC body, and returns HTTP 400 with `-32020` on mismatch. |
+| `MCP-07` | Cache scope on cacheable results | Emits `ttlMs` and `cacheScope` on the 6 cacheable methods, sets `cacheScope: "private"` on user-scoped or tenant-scoped results, and never caches Multi Round-Trip Requests (MRTR) retries. |
 | `MCP-08` | Client issuer validation and credential binding | Applies RFC 9207 `iss` validation in MCP clients, binds pre-registered and legacy Dynamic Client Registration (DCR) credentials to the `issuer`, enforces PKCE `S256`, and sends the RFC 8707 `resource` parameter. |
-| `MCP-09` | Elicitation secret isolation and MRTR state integrity | Uses URL-mode elicitation for secrets, verifies the authenticated user, and integrity-protects `requestState` and enforces single use wherever it affects authorization, resource access, or business logic. |
+| `MCP-09` | Elicitation secret isolation and MRTR state integrity | Uses URL-mode elicitation for secrets and verifies the authenticated user. Wherever `requestState` affects authorization, resource access, or business logic, the MCP server protects its integrity and enforces single use. |
 | `MCP-10` | Task handle entropy and per-request authorization | Generates unguessable task IDs and verifies caller ownership on every `tasks/get`, `tasks/update`, and `tasks/cancel` call. |
 | `MCP-11` | JSON Schema `$ref` and composition bounds | Disables automatic network `$ref` dereferencing, rejects unresolved external references, and bounds recursive or composed schemas supplied by another party. A server that validates only its own static schemas is `N/A` for composition bounds. |
-| `MCP-12` | Static tool-poisoning indicators | Scans tool, prompt, and resource metadata for the five OWASP MCP03 static indicators and treats tool annotations as untrusted unless they come from trusted servers. Marks `FAIL` at Critical for indicator 4 or 5 or a confirmed adversarial match, `NEEDS INVESTIGATION` when ambiguous, and `PASS` for benign usage hints. |
+| `MCP-12` | Static tool-poisoning indicators | Scans tool, prompt, and resource metadata for the 5 OWASP MCP03 static indicators and treats tool annotations as untrusted unless they come from trusted servers. Reports `FAIL` at Critical for indicator 4, indicator 5, or a confirmed adversarial match, `NEEDS INVESTIGATION` when ambiguous, and `PASS` for benign usage hints. |
 
 ## RCE and OWASP coverage
 
-After checking the baseline controls, the skill inspects every tool handler for 7 RCE categories: command injection (CWE-78), dynamic code evaluation (CWE-94 and CWE-95), unsafe deserialization (CWE-502), path traversal (CWE-22), server-side template injection (CWE-1336), dependency hijacking (CWE-829), and server-side request forgery (CWE-918). It then maps observable evidence to all 10 risks in the [OWASP MCP Top 10, 2025 edition](../mcp/index.md), assigning `PASS`, `FAIL`, `NEEDS INVESTIGATION`, or `N/A` and reusing control results where they already cover a risk.
+After checking the baseline controls, the skill inspects every tool handler for 7 RCE categories: command injection (CWE-78), dynamic code evaluation (CWE-94 and CWE-95), unsafe deserialization (CWE-502), path traversal (CWE-22), server-side template injection (CWE-1336), dependency hijacking (CWE-829), and server-side request forgery (CWE-918). It then maps observable evidence to all 10 risks in the [OWASP MCP Top 10, 2025 edition](../mcp/index.md), assigns `PASS`, `FAIL`, `NEEDS INVESTIGATION`, or `N/A`, and reuses baseline control results where they already cover a risk.
 
 ## Sample review output
 
 !!! note "Illustrative example"
-    The excerpt below is an illustrative example for a fictional remote Streamable HTTP server (`inventory-mcp-server`). All file paths, line numbers, and statuses are fictional placeholders that show the structure of a completed report.
+    This excerpt shows the structure of a completed report for a fictional remote Streamable HTTP MCP server (`inventory-mcp-server`). All file paths, line numbers, and statuses are placeholders.
 
 ### Protocol and transport (example)
 
@@ -98,20 +98,20 @@ After checking the baseline controls, the skill inspects every tool handler for 
 
 | Risk | Status | Justification |
 |---|---|---|
-| `MCP01:2025` | PASS | No hardcoded secrets found. Outbound clients use managed identities in `src/clients/storage.ts:12`. |
+| `MCP01:2025` | PASS | No hardcoded secrets found. Outbound clients use managed identities for Azure resources in `src/clients/storage.ts:12`. |
 | `MCP05:2025` | FAIL | Shell command injection in `src/tools/export.ts:88` lets tool input reach `exec()`. |
 | `MCP07:2025` | FAIL | Missing header-body verification (`MCP-06`) in `src/http/router.ts:61`. |
 
 ### Manual follow-ups (example)
 
-- Confirm whether runtime rate limiting is enforced by a sidecar or middleware outside `src/server.ts` (`MCP-03`).
+- Confirm whether a sidecar or middleware outside `src/server.ts` enforces runtime rate limiting (`MCP-03`).
 - Verify Microsoft Entra ID app registration scopes and Conditional Access assignments in the target tenant (`MCP02:2025`, `MCP07:2025`).
 
 ## Next steps
 
 Use these pages after a review:
 
-- Review the [OWASP MCP Top 10](../mcp/index.md) pages for Azure mitigations matching any failed control.
-- Check [What's new](../whats-new.md) if the review flags 2025-11-25 legacy protocol behavior.
-- Complete the [minimum safe baseline](../start/baseline.md) before promoting a new MCP server to production.
+- Read the [OWASP MCP Top 10](../mcp/index.md) pages for Azure mitigations that address failed controls.
+- Check [What's new](../whats-new.md) when the review flags 2025-11-25 legacy protocol behavior.
+- Complete the [minimum safe baseline](../start/baseline.md) before you promote a new MCP server to production.
 
