@@ -1631,13 +1631,15 @@ body {
   box-shadow: var(--g-shadow-md);
 }
 
+/* The note spans under the whole row its button sits in, centered on the button where it fits and pushed in
+   from a screen edge where it does not; with no room below it opens above. It never covers its button. */
 @supports (position-area: bottom) {
   .md-typeset .g-cap__note[popover] {
     inset: auto;
     margin: 0.4rem;
-    position-area: bottom span-right;
-    position-try-order: most-width;
-    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    position-area: bottom span-all;
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
   }
 }
 
