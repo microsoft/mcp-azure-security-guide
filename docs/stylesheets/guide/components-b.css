@@ -614,8 +614,9 @@
   margin-top: 0.25rem;
 }
 
+/* The documented cases keep the theme's list indent, so their bullets stay inside the column. */
 .typography .g-next__incidents {
-  margin: 0.5rem 0 1rem;
+  margin-block: 0.5rem 1rem;
 }
 
 .typography .g-next > p:last-child {
