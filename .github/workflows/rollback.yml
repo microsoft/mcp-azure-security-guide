@@ -42,7 +42,11 @@ jobs:
             pip install mkdocs==1.6.1 mkdocs-material==9.7.0 mkdocs-glightbox==0.5.2
           fi
 
-      - run: mkdocs build --strict
+      # Refs from before the move to ProperDocs do not pin it. ProperDocs builds their mkdocs.yml unchanged.
+      - name: Install ProperDocs when the ref does not pin it
+        run: pip show properdocs > /dev/null 2>&1 || pip install properdocs==1.6.7
+
+      - run: properdocs build --strict
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

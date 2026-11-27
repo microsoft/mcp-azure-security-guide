@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from mkdocs.config import load_config
-
-from conftest import ICONS, PAGES, ROOT, SCHEMAS
+from conftest import ICONS, PAGES, SCHEMAS, SITE_CONFIG
 from guide_lib import GuideError
 from guide_lib.data import front_matter_errors, slug
 
@@ -125,7 +123,7 @@ def test_other_pages_need_a_summary_and_known_references(site):
     ]
 
 def test_reader_path_ids_use_the_slug_the_start_page_tabs_use():
-    tab_slug = load_config(str(ROOT / "mkdocs.yml")).mdx_configs["pymdownx.tabbed"]["slugify"]
+    tab_slug = SITE_CONFIG.mdx_configs["pymdownx.tabbed"]["slugify"]
 
     for label in ("Security reviewer", "Ops & SRE: on-call", "Workshop attendee (Camp 3)"):
         assert slug(label, "-") == tab_slug(label, "-")

@@ -54,7 +54,7 @@ exclude_docs: |
   /diagrams/manifest.json
 
 nav:
-  # The home page keeps a label: inside a section, MkDocs no longer treats it as the
+  # The home page keeps a label: inside a section, ProperDocs no longer treats it as the
   # homepage, which repeats the site name in its <title>.
   - Home: index.md
   - Start here:

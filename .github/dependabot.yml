@@ -19,8 +19,10 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      - dependency-name: "mkdocs"
+      - dependency-name: "properdocs"
         update-types: ["version-update:semver-major"]
+      # mkdocs is installed only because plugins require it, and they allow nothing newer than 1.6.1.
+      - dependency-name: "mkdocs"
       - dependency-name: "mkdocs-material"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "pip"

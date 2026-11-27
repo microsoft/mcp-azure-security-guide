@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
-SITE_URL = re.search(r"^site_url:\s*(\S+)", (REPO / "mkdocs.yml").read_text(encoding="utf-8"), re.M)[1]
+SITE_URL = re.search(r"^site_url:\s*(\S+)", (REPO / "properdocs.yml").read_text(encoding="utf-8"), re.M)[1]
 BASE_PATH = urlsplit(SITE_URL).path
 LIGHTHOUSE_COLLECT = json.loads((REPO / "lighthouserc.json").read_text(encoding="utf-8"))["ci"]["collect"]
 LIGHTHOUSE_READY_TEXT = LIGHTHOUSE_COLLECT["startServerReadyPattern"]
@@ -92,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def build_site_leaving_warnings_to_run_all(site: Path, **run_options: Any) -> subprocess.CompletedProcess:
-    build = [sys.executable, "-m", "mkdocs", "build", "--quiet", "-d", str(site)]
+    build = [sys.executable, "-m", "properdocs", "build", "--quiet", "-d", str(site)]
     return subprocess.run(build, cwd=REPO, **run_options)
 
 

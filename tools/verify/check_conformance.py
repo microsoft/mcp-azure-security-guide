@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 import material
-from mkdocs.utils.meta import get_data
+from properdocs.utils.meta import get_data
 
 import sitecheck
 

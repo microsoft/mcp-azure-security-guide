@@ -5,7 +5,7 @@ description: Build the MCP Azure Security Guide strictly, serve it under its pro
 
 # Verify the MCP Azure Security Guide
 
-Readers use the static site that `mkdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the six modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `mkdocs.yml` and `docs/data/`.
+Readers use the static site that `properdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the six modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `properdocs.yml` and `docs/data/`.
 
 Two other commands check what a browser journey cannot see. Run them when your change touches their scope:
 
@@ -20,7 +20,7 @@ Complete these setup steps before you run `verify.py`:
 2. Install Chromium for the pinned Playwright version with `python -m playwright install chromium`.
 3. Run every command from the repository root. In this skill, `python` means that interpreter and `verify.py` means `.github/skills/verify-mcp-guide/scripts/verify.py`.
 
-`verify.py` sets `PYTHONIOENCODING=utf-8` and `NO_MKDOCS_2_WARNING=1` for the build, so you do not need to set them.
+`verify.py` sets `PYTHONIOENCODING=utf-8` for the build, so you do not need to set it.
 
 ## Launch
 
@@ -32,7 +32,7 @@ python .github/skills/verify-mcp-guide/scripts/verify.py launch
 
 `launch` runs four steps in order:
 
-1. Build the site strictly with `python -m mkdocs build --strict` into `test-results/verify-instances/<run>/site`. The run id is a timestamp such as `20261127-024015`, and the build takes about 15 seconds.
+1. Build the site strictly with `python -m properdocs build --strict` into `test-results/verify-instances/<run>/site`. The run id is a timestamp such as `20261127-024015`, and the build takes about 15 seconds.
 2. Start `tests/e2e/siteserver.py` detached on a free port so the server outlives your shell.
 3. Wait for the server's `ready on http://127.0.0.1:<port>/mcp-azure-security-guide/` line.
 4. Run the doctor.
@@ -57,7 +57,7 @@ python .github/skills/verify-mcp-guide/scripts/verify.py doctor --run <run>
 |---|---|---|
 | `server process` | The PID in `instance.json` runs `siteserver.py` for this run's site | Run `cleanup`, then `launch`. |
 | `serves this build` | The URL answers 200 with this run's `index.html`, byte for byte | Another process owns the port. Run `cleanup`, then `launch`. |
-| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `mkdocs.yml`, and `requirements-docs.txt` match the launch hash | You edited site sources after launch. Run `cleanup`, then `launch`. |
+| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `properdocs.yml`, and `requirements-docs.txt` match the launch hash | You edited site sources after launch. Run `cleanup`, then `launch`. |
 | `Chromium` | Playwright launches Chromium | Run `python -m playwright install chromium`. |
 
 `drive` and `snap` run the doctor first. They append its output to `doctor.log` in the evidence folder and exit 2 without driving if any check fails.
@@ -123,7 +123,7 @@ Hold every proof to these standards:
 - Drive the real reader path without setting page state through scripts. Only two exceptions sit at the boundary with Microsoft's WCP consent script. `test_consent.STUBS` replaces that script, and the consent journey counts calls to the stub's `manageConsent`.
 - Capture both the action and the resulting state. A final screenshot alone is not proof.
 - Verify side effects beside visible state, including the `gtag` request, the `feedback` event in `window.dataLayer`, clipboard text, generated PDFs, redirect targets, and the SVG response.
-- Keep Google blocked. The analytics property in `mkdocs.yml` is the production property, so an unblocked run sends test hits to production.
+- Keep Google blocked. The analytics property in `properdocs.yml` is the production property, so an unblocked run sends test hits to production.
 - Report a failing step as a failure with its `journey.md` row. Never weaken a journey to make it pass. Keep a known product bug failing and list it under the feature's Gotchas.
 
 ## Cleanup

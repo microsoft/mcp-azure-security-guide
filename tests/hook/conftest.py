@@ -9,9 +9,11 @@ from pathlib import Path
 
 import markdown
 import material
+# Plugins import mkdocs.*. As the properdocs CLI does, send those imports to ProperDocs before loading the config.
+import properdocs.replacement  # noqa: F401
 import pytest
 import yaml
-from mkdocs.config import load_config
+from properdocs.config import load_config
 from selectolax.lexbor import LexborHTMLParser
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +28,7 @@ from guide_lib.source import WORDS_PER_MINUTE, expand, scan_page  # noqa: E402
 SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
 ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
-MKDOCS_CONFIG = load_config(str(ROOT / "mkdocs.yml"))
+SITE_CONFIG = load_config(str(ROOT / "properdocs.yml"))
 
 DATA = {
     "risks": {
@@ -250,8 +252,8 @@ class GuideSite:
         with contextlib.chdir(ROOT):
             html = markdown.markdown(
                 expansion.markdown,
-                extensions=MKDOCS_CONFIG.markdown_extensions,
-                extension_configs=MKDOCS_CONFIG.mdx_configs,
+                extensions=SITE_CONFIG.markdown_extensions,
+                extension_configs=SITE_CONFIG.mdx_configs,
             )
         return LexborHTMLParser(decorate(html, ctx, expansion.placeholders, asset))
 

@@ -54,7 +54,7 @@ def built_site(config: pytest.Config) -> Path:
                 site, capture_output=True, text=True, encoding="utf-8"
             )
             if result.returncode:
-                raise pytest.UsageError(f"mkdocs build failed:\n{result.stderr}")
+                raise pytest.UsageError(f"properdocs build failed:\n{result.stderr}")
         elif not (site / "index.html").is_file():
             raise pytest.UsageError(f"--site {site} has no index.html")
         config.stash[SITE] = site.resolve()

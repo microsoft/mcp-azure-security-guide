@@ -57,8 +57,8 @@ def build(tmp_path, pages: dict[str, str], data: dict = DATA, config: str = CONF
     for name, content in data.items():
         (docs / "data" / f"{name}.yml").write_text(yaml.safe_dump(content), encoding="utf-8")
     Image.new("RGB", (64, 48)).save(docs / "photo.png")
-    (tmp_path / "mkdocs.yml").write_text(config, encoding="utf-8")
-    command = [sys.executable, "-m", "mkdocs", "build", "--strict", "-q", "-f", str(tmp_path / "mkdocs.yml")]
+    (tmp_path / "properdocs.yml").write_text(config, encoding="utf-8")
+    command = [sys.executable, "-m", "properdocs", "build", "--strict", "-q", "-f", str(tmp_path / "properdocs.yml")]
     return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
 
 

@@ -39,7 +39,7 @@ from conftest import new_tab  # noqa: E402
 EVIDENCE = REPO / "test-results" / "verify"
 INSTANCES = REPO / "test-results" / "verify-instances"
 # Everything the build reads from the checkout. A change to any of them after launch makes the instance stale.
-SOURCES = ("mkdocs.yml", "requirements-docs.txt", "docs", "overrides", "hooks", "schema")
+SOURCES = ("properdocs.yml", "requirements-docs.txt", "docs", "overrides", "hooks", "schema")
 READY = re.compile(re.escape(siteserver.LIGHTHOUSE_READY_TEXT) + r" (http://\S+)")
 BREAKAWAY_FROM_JOB = 0x01000000
 
@@ -159,7 +159,7 @@ def diagnose(instance: Instance) -> list[Check]:
     if fingerprint() == instance.fingerprint:
         checks.append(Check("build is current", True, f"the build matches this checkout at {instance.head}"))
     else:
-        changed = "docs, overrides, hooks, schema, mkdocs.yml, or requirements-docs.txt changed since launch"
+        changed = "docs, overrides, hooks, schema, properdocs.yml, or requirements-docs.txt changed since launch"
         checks.append(Check("build is current", False, f"{changed}. Run cleanup, then launch."))
 
     try:
@@ -242,8 +242,8 @@ def launch(args: argparse.Namespace) -> int:
     instance.folder.mkdir(parents=True)
     instance.evidence.mkdir(parents=True, exist_ok=True)
     print(f"Run {run}: building the site strictly into {rel(instance.site)}", flush=True)
-    build = [sys.executable, "-m", "mkdocs", "build", "--strict", "-d", instance.site]
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "NO_MKDOCS_2_WARNING": "1"}
+    build = [sys.executable, "-m", "properdocs", "build", "--strict", "-d", instance.site]
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     with open(instance.evidence / "build.log", "w", encoding="utf-8") as log:
         code = subprocess.run(build, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
     if code:
