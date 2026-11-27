@@ -106,7 +106,7 @@ The engine routes every edge automatically:
 
 ### Narrow layout
 
-Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall even at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `358px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
+Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `332px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 
@@ -120,7 +120,7 @@ Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px`
 
 `docs/diagrams/manifest.json` maps each diagram name to `{title, description, wide: {width, height}, narrow: {width, height}}`. The `<!-- guide:diagram NAME -->` marker renders `overrides/partials/guide/diagram.html`, which wraps both inline SVGs in `<figure class="g-diagram" id="diagram-NAME">` with a caption, a collapsible text description, and a link to the full-size SVG. The hook fails the build if the manifest entry or its `description` is missing.
 
-`docs/stylesheets/guide.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
+`docs/stylesheets/guide/components-b.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
 
 ```css
 .typography .g-diagram__art--narrow { display: none; }
