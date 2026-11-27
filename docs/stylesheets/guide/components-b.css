@@ -423,7 +423,8 @@
   font-size: 0.9375rem;
 }
 
-/* The Azure mitigations list one capability to an item. */
+/* The Azure mitigations list one capability to an item, keeping shadcn's list indent so the bullets sit inside the
+   card's text. */
 .typography .g-incident__controls {
   font-size: var(--g-text-sm);
   line-height: 1.6;
@@ -434,7 +435,7 @@
 }
 
 .typography .g-incident__controls > ul {
-  margin: 0.25rem 0 0;
+  margin-block: 0.25rem 0;
 }
 
 .typography .g-incident__controls > ul > li {
