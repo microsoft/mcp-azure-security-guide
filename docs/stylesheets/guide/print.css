@@ -29,13 +29,38 @@
     --guide-border-strong: #8b8b94;
     --guide-surface: #ffffff;
     --guide-surface-2: #ffffff;
-    /* These resolve to the theme's palette, which a page printed from the dark scheme keeps. */
     --guide-accent: #000000;
-    --guide-accent-strong: #000000;
     --guide-accent-fg: #ffffff;
     --guide-accent-surface: #ffffff;
     --guide-focus: #000000;
     --g-code-bg: #ffffff;
+  }
+
+  /* Paper takes the theme's light palette. A page printed from the dark scheme keeps the theme's dark variables
+     otherwise, and they paint the page and its cards dark and the admonition titles and page dates near white. */
+  .dark {
+    --background: oklch(100% 0 0);
+    --foreground: oklch(14.5% 0 0);
+    --card: oklch(100% 0 0);
+    --card-foreground: oklch(14.5% 0 0);
+    --popover: oklch(100% 0 0);
+    --popover-foreground: oklch(14.5% 0 0);
+    --primary: oklch(20.5% 0 0);
+    --primary-foreground: oklch(98.5% 0 0);
+    --secondary: oklch(97% 0 0);
+    --secondary-foreground: oklch(20.5% 0 0);
+    --muted: oklch(97% 0 0);
+    --muted-foreground: oklch(55.6% 0 0);
+    --accent: oklch(97% 0 0);
+    --accent-foreground: oklch(20.5% 0 0);
+    --destructive: oklch(57.7% 0.245 27.325);
+    --border: oklch(92.2% 0 0);
+    --input: oklch(92.2% 0 0);
+    --ring: oklch(70.8% 0 0);
+    --surface: oklch(98% 0 0);
+    --surface-foreground: var(--foreground);
+    --code-highlight: oklch(96% 0 0);
+    --code-number: oklch(56% 0 0);
   }
 
   html,
@@ -206,6 +231,21 @@
 
   .typography .g-handson .g-chip--camp::before {
     margin-right: 0.4em;
+  }
+
+  /* In a table cell a camp keeps its box, and its printed address takes a line of its own under the name instead
+     of a column a few characters wide beside it. */
+  .typography :is(th[scope="row"], td) .g-chip--camp {
+    flex-wrap: wrap;
+  }
+
+  .typography :is(th[scope="row"], td) .g-chip--camp > .g-chip__label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .typography :is(th[scope="row"], td) .g-chip--camp[href^="http"]::after {
+    flex-basis: 100%;
   }
 
   .typography :is(.admonition, details:not(.g-diagram__desc), .g-handson, .g-incident, .g-diagram) {
