@@ -55,7 +55,7 @@ Block unapproved MCP extensions by default across all production environments:
 
 ## Inventory extensions in Azure API Center
 
-Use API Center as your private registry of approved remote and local MCP servers. Follow the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) to register each MCP server. Because the registration workflow does not include owner or extension fields, define those properties in [[cap:api-center-custom-metadata]] and assign them to APIs first. Then record each server's owner and the `extensions` advertised in its `server/discover` response.
+Use API Center as your private registry of approved remote and local MCP servers. Follow the [Azure API Center MCP registration guide](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) to register each MCP server. Because the MCP registration steps do not list owner or extension fields, define those properties in [[cap:api-center-custom-metadata]] and assign them to APIs first. Then record each server's owner and the `extensions` advertised in its `server/discover` response.
 
 Pair the inventory with catalog discovery and runtime enforcement:
 

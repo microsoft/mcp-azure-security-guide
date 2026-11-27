@@ -184,7 +184,7 @@ Plan for five operational tradeoffs before moving remote MCP servers to producti
 | Consideration | Impact | Mitigation |
 |---|---|---|
 | Infrastructure operations | Gateways, certificates, and scaling add maintenance | Start with managed services such as [[svc:ai-gateway]], [[svc:container-apps]], or [[svc:functions]] |
-| Multi-tenant isolation | Shared hosts risk confused deputy calls or cross-user data leakage | Use the On-Behalf-Of OAuth flow with [[svc:entra-id]], row-level security, and principal-bound opaque state handles ([[risk:MCP10]]) |
+| Multi-tenant isolation | Risk of confused deputy calls or cross-user data leakage | Use the On-Behalf-Of OAuth flow with [[svc:entra-id]], row-level security, and principal-bound opaque state handles ([[risk:MCP10]]) |
 | Versioning and rollouts | Breaking tool changes affect every connected agent | Use staged deployments, semantic tool versions, and `server/discover` |
 | Discovery | Agents cannot find approved endpoints safely | Register approved servers in [[cap:api-center-mcp-registry]] ([[risk:MCP09]]) |
 | Network latency | Remote hops add latency compared to local `stdio` | Design coarse-grained tools, deploy regionally, and avoid unsafe gateway caching |
@@ -197,7 +197,7 @@ Use this checklist before promoting an MCP deployment to production:
 - [ ] Front servers with [[svc:ai-gateway]] or [[svc:apim]] and account for each gateway's documented MCP limits.
 - [ ] Verify 2026-07-28 readiness for your chosen host and gateway, including `server/discover`, `405` on `GET` and `DELETE`, and retry idempotency.
 - [ ] Disable static pool keys on Container Apps dynamic sessions and replace `mcp_extension` keys on Functions with Entra ID OAuth where supported.
-- [ ] Account for the Container Apps EasyAuth PRM gap before exposing Container Apps directly to OAuth MCP clients.
+- [ ] Address the Container Apps EasyAuth PRM gap before exposing Container Apps directly to OAuth MCP clients.
 - [ ] Register approved servers in [[svc:api-center]] and start with read-only tools before enabling write operations.
 - [ ] If you approve any local MSIX-packaged `stdio` server, keep Windows testing settings disabled on production workstations.
 
