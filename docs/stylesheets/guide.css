@@ -1689,6 +1689,13 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
 }
 
+/* Ten cards in rows of three leave one alone in the last row, so the width that fits three gets two. */
+@container g-content (min-width: 34.6rem) and (max-width: 46.35rem) {
+  .md-typeset ul.g-risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .md-typeset .g-risk-card {
   position: relative;
   display: grid;
