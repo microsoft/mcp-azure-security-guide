@@ -992,7 +992,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   }
 
   .typography .g-hero__title {
-    font-size: var(--g-text-3xl);
+    font-size: 1.8rem;
   }
 
   .typography .g-hero__promise {
