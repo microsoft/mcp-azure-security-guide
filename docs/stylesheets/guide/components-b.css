@@ -250,6 +250,11 @@
   background: var(--guide-card);
 }
 
+/* Without a step count, as on the home page and the adoption overview, the steps take the whole card. */
+.typography .g-journey:not(:has(> .g-journey__bar)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .typography .g-journey > ol {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);

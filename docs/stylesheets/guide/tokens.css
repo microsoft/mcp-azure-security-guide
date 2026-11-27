@@ -44,14 +44,16 @@
   --guide-sherpa: #5eead4;
 
   /* Admonition accents, one per type, in both schemes: Sherpa's for the types it colors, the same family for the
-     rest. The accent draws a block's edge and the tint of its card or summary; its text stays the article's. */
+     rest. The accent draws a block's edge and the tint of its card or summary; its text stays the article's. A warning
+     takes shadcn's own warning color, which Sherpa's warnings use: a soft amber on the light page and a deep brown on
+     the dark one, where the bright amber of the other accents would muddy the block. */
   --g-adm-note: #3b82f6;
   --g-adm-abstract: #06b6d4;
   --g-adm-info: #0ea5e9;
   --g-adm-tip: #14b8a6;
   --g-adm-success: #10b981;
   --g-adm-question: #a855f7;
-  --g-adm-warning: #f59e0b;
+  --g-adm-warning: var(--warning);
   --g-adm-failure: #f43f5e;
   --g-adm-danger: #ef4444;
   --g-adm-bug: #ec4899;
