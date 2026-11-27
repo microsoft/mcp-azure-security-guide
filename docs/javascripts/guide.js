@@ -136,6 +136,16 @@
     }
   }
 
+  // A shared search link such as /?q=MCP05 opens search with its query in the box. ProperDocs' search/main.js puts
+  // the same query there and lists the results once its index has loaded.
+  function openSharedSearch() {
+    var query = new URLSearchParams(location.search).get("q");
+    if (!query) return;
+    var dialog = document.getElementById("search-dialog");
+    dialog.querySelector("input[type=search]").value = query;
+    dialog.showModal();
+  }
+
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
     "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
@@ -409,6 +419,7 @@
       button.hidden = !navigator.clipboard;
     });
     followMovedAnchor();
+    openSharedSearch();
   }
 
   document.addEventListener("click", function (event) {
