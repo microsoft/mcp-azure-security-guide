@@ -1,5 +1,5 @@
 ---
-summary: "Design, build, and govern Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition."
+summary: "Secure Model Context Protocol (MCP) servers on Microsoft Azure against the OWASP MCP Top 10, 2025 edition."
 hide:
   - navigation
   - toc
@@ -18,29 +18,29 @@ hero:
 
 ## Choose a path
 
-Select your role for an ordered reading path.
+Select your role for an ordered path.
 
 <!-- guide:path-cards -->
 
 ## OWASP MCP Top 10
 
-Each risk page covers the attack mechanism, Azure controls, checked configuration examples, and a review checklist.
+Each page covers the attack mechanism, Azure controls, checked configurations, and a checklist.
 
 <!-- guide:risk-grid -->
 
 ### Azure implementation coverage
 
-Coverage badges show where generally available Azure services enforce core controls. Read the [risk matrix and coverage method](mcp/index.md#coverage-method) for scoring rules and [Azure services](mcp/azure-services.md) for capability statuses.
+Badges show where generally available Azure services enforce core controls. See the [coverage method](mcp/index.md#coverage-method) for rules and [Azure services](mcp/azure-services.md) for capability statuses.
 
 ## MCP adoption strategy
 
-Move through six stages, starting with workload fit and ending with extension governance.
+Follow six stages from workload fit to extension governance.
 
 <!-- guide:journey -->
 
-### Minimum safe baseline for new MCP deployments
+## Minimum safe baseline for new MCP deployments
 
-Review the six controls in the [printable minimum safe baseline](start/baseline.md) before you expose write, delete, or execution tools.
+Review the six-control [printable baseline](start/baseline.md) before you expose write, delete, or execution tools.
 
 ## Contributors
 
