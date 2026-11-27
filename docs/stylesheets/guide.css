@@ -867,6 +867,19 @@ body {
   margin-right: 0.1em;
 }
 
+/* A badge without a date, such as coverage, has nothing to move to a second line: its dot stays on the first
+   line and the label wraps inside the badge in a narrow column. */
+.md-typeset td > .g-badge:only-child:not(:has(.g-badge__date)) {
+  flex-wrap: nowrap;
+  white-space: normal;
+}
+
+.md-typeset td > .g-badge:only-child:not(:has(.g-badge__date))::before {
+  flex: none;
+  align-self: flex-start;
+  margin-top: calc((1.5em - 0.45em) / 2);
+}
+
 .md-typeset td .g-badge__date {
   white-space: nowrap;
 }
@@ -926,6 +939,14 @@ body {
 
   .md-typeset .g-table--crosswalk {
     min-width: 44rem;
+  }
+}
+
+/* The auto layout gives the matrix's coverage column its narrowest width, so a coverage label keeps one line
+   only where the matrix has room for it (39rem); a squeezed matrix wraps it after its first word. */
+@container g-table (min-width: 39rem) {
+  .md-typeset .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
+    white-space: nowrap;
   }
 }
 
