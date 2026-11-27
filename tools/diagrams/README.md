@@ -1,10 +1,12 @@
 # Diagram engine
 
-`tools/diagrams` generates the guide's diagrams from data specs in `specs/`. Each spec produces two SVG files in `docs/diagrams/`: `<name>.svg` for wide screens and `<name>.narrow.svg` for phones, plus an entry in `docs/diagrams/manifest.json`. The engine runs on Node 22 ESM with zero dependencies.
+`tools/diagrams` builds the guide's diagrams from JavaScript data specs in `specs/`. Each spec produces two SVG files in `docs/diagrams/`: `<name>.svg` for wide layouts and `<name>.narrow.svg` for narrow layouts, plus an entry in `docs/diagrams/manifest.json`. The engine runs on Node.js 22 ES modules with zero dependencies.
 
-For strokes, corner radii, palette token mappings, and visual conventions, read the [diagram style guide](../../CONTRIBUTING.md#diagrams-and-the-diagram-style-guide).
+Read the [diagram style guide](../../CONTRIBUTING.md#diagrams-and-the-diagram-style-guide) for strokes, corner radii, palette token mappings, and visual conventions.
 
 ## Build, check, and test
+
+Run these commands from the repository root to regenerate, verify, and test diagrams:
 
 ```sh
 node tools/diagrams/build.mjs             # write the SVG files and manifest.json
@@ -12,16 +14,17 @@ node tools/diagrams/build.mjs --check     # exit 1 if the committed files are ou
 node --test "tools/diagrams/*.test.mjs"   # run the tests
 ```
 
-Commit the generated SVGs and `manifest.json` together with the spec. Because output is deterministic, `--check` fails only when a spec or the engine changed, or when an SVG file has no matching spec. The build writes only `.svg` files and `manifest.json`.
+Commit the generated SVGs and `manifest.json` with the spec. Output is deterministic, so `--check` fails only when a generated file is missing or out of date, or when an SVG in `docs/diagrams/` has no matching spec. The build writes only `.svg` files and `manifest.json`.
 
 ## Write a spec
 
-A spec is an ES module whose default export is plain data. Name the file with lowercase letters, digits, and hyphens. This example shows `specs/mcp07-solution.mjs`:
+A spec is an ES module whose default export is a plain object. Name the file with lowercase letters, digits, and hyphens. This example is `specs/mcp07-solution.mjs`:
 
 ```js
 export default {
   title: 'Token audience validation at the MCP gateway',
-  description: '',
+  description:
+    'An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the request with that token to Azure API Management. Azure API Management validates the audience claim and forwards the call to the HR MCP server inside a private network. When a caller sends the HR token to the Finance MCP server, Azure API Management blocks the request because the audience claim does not match.',
   grid: `
     client   entra
     apim     hr
@@ -34,47 +37,49 @@ export default {
     hr       finance
   `,
   nodes: [
-    { id: 'client', label: 'Client / Agent', role: 'actor' },
-    { id: 'entra', label: 'Entra ID', sublabel: 'Identity Provider', role: 'control' },
-    { id: 'apim', label: 'API Management (MCP Gateway)', role: 'control' },
-    { id: 'hr', label: 'MCP Server - HR' },
-    { id: 'finance', label: 'MCP Server - Finance' },
+    { id: 'client', label: 'MCP client', role: 'actor' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Identity provider', role: 'control' },
+    { id: 'apim', label: 'Azure API Management', sublabel: 'MCP gateway', role: 'control' },
+    { id: 'hr', label: 'HR MCP server' },
+    { id: 'finance', label: 'Finance MCP server' },
   ],
-  zones: [{ label: 'Private Network', nodes: ['hr', 'finance'] }],
+  zones: [{ label: 'Private network', nodes: ['hr', 'finance'] }],
   edges: [
-    { from: 'client', to: 'entra', label: 'Request token for HR' },
-    { from: 'entra', to: 'client', label: 'JWT (aud=HR)' },
-    { from: 'client', to: 'apim', label: 'API call with HR token' },
-    { from: 'apim', to: 'hr', label: 'aud validated' },
-    { from: 'apim', to: 'finance', label: 'aud mismatch', kind: 'control' },
+    { from: 'client', to: 'entra', label: 'Request HR token' },
+    { from: 'entra', to: 'client', label: 'Token with HR audience' },
+    { from: 'client', to: 'apim', label: 'Call with HR token' },
+    { from: 'apim', to: 'hr', label: 'Audience validated' },
+    { from: 'apim', to: 'finance', label: 'Audience mismatch', kind: 'blocked' },
   ],
 };
 ```
 
+Each spec accepts these fields:
+
 | Field | Meaning |
 |---|---|
-| `title` | Short diagram title. Becomes the SVG `<title>` and the manifest title. |
-| `description` | Full-sentence text description. Becomes the SVG `<desc>`. Published diagrams must not leave this empty. |
+| `title` | Short diagram title. Becomes the SVG `<title>`, the manifest title, and the figure caption. |
+| `description` | Full-sentence text description. Becomes the SVG `<desc>` and the collapsible text description. Published diagrams must not leave this empty. |
 | `grid` | Node layout for wide screens. See [Place nodes on the grid](#place-nodes-on-the-grid). |
 | `narrow` | Optional grid for narrow screens. Without it, the engine transposes `grid`. |
-| `nodes[].id` | Identifier used in grids, zones, and edges. Must start with a letter. |
+| `nodes[].id` | Identifier used in grids, zones, and edges. Must start with a letter and use letters, digits, and hyphens. |
 | `nodes[].label` | Bold title of the node. |
 | `nodes[].sublabel` | Optional secondary text as a string or array of strings. Each array item starts a new line. |
-| `nodes[].items` | Optional array of strings drawn as a bulleted list with left-aligned text. |
-| `nodes[].role` | Visual role of the node (`actor`, `attacker`, `component`, `control`, `data`, or `boundary-note`). Defaults to `component`. |
+| `nodes[].items` | Optional non-empty array of strings drawn as a left-aligned bulleted list. |
+| `nodes[].role` | Visual role (`actor`, `attacker`, `component`, `control`, `data`, or `boundary-note`). Defaults to `component`. |
 | `zones[].label` | Text on the zone tab. |
-| `zones[].nodes` | Node IDs enclosed by the zone. |
-| `edges[].from`, `edges[].to` | Connected node IDs. The arrowhead points to `to`. |
+| `zones[].nodes` | Non-empty array of node IDs enclosed by the zone. |
+| `edges[].from`, `edges[].to` | Connected node IDs, which must differ. The arrowhead or stop bar sits at `to`. |
 | `edges[].label` | Optional text drawn in a pill on the line. |
-| `edges[].kind` | Edge kind (`flow`, `attack`, `blocked`, `control`, or `telemetry`). Defaults to `flow`. |
+| `edges[].kind` | Edge kind (`flow`, `attack`, `blocked`, `control`, or `telemetry`). Defaults to `flow`. A `blocked` edge ends in a stop bar instead of an arrowhead. |
 | `edges[].twoWay` | Set to `true` to draw arrowheads at both ends. A `blocked` edge cannot be two-way. |
-| `edges[].step` | Optional step number (whole number starting at 1) for `attack` and `blocked` edges. |
+| `edges[].step` | Optional whole number starting at `1` for `attack` and `blocked` edges. |
 
-The build rejects unknown fields, unknown IDs, and duplicate IDs with an error naming the problem.
+The build rejects unknown fields, unknown IDs, and duplicate IDs with an error that names the problem.
 
 ### Step numbers
 
-`attack` and `blocked` edges mark attack steps with a numbered circle in the risk color. On a labeled edge, the circle sits at the start of the label pill. On an unlabeled edge, it sits on the line near the source node.
+`attack` and `blocked` edges mark attack steps with a numbered circle in the risk color. On a labeled edge, the circle sits at the start of the label pill. On an unlabeled edge, the circle sits on the line near the source node.
 
 An edge uses its `step` field when set. Otherwise it takes its 1-based position among all `attack` and `blocked` edges in the spec. Setting `step` on any other edge kind fails the build.
 
@@ -84,53 +89,60 @@ The grid works like CSS `grid-template-areas`:
 
 - Each line is a row with space-separated cells.
 - A `.` marks an empty cell.
-- Repeat a node ID across a rectangle (such as `telem telem telem telem`) to span cells.
-- Place every node in the grid once.
+- Repeat a node ID across a solid rectangle, such as `telem telem telem telem`, to span cells.
+- Place every node in the grid.
 
 All node columns share one width, and all nodes in a row share one height. Edges travel through cell gaps and empty cells without leaving the grid. An empty row or column becomes a narrow routing corridor, so add one when an edge needs space to go around a node.
 
-A zone wraps the cells of its listed nodes and must not cover an unlisted node. Two zones must either stay separate or nest completely inside one another.
+A zone wraps the cells of its listed nodes and must not cover an unlisted node. Two zones must stay separate or nest completely inside one another.
 
 The engine routes every edge automatically:
 
 - Edges run straight between facing sides when the path is clear.
-- Unlabeled edges of the same kind leaving the same side share a trunk before splitting.
-- Edges exit in the reading direction: left to right in wide layouts, top to bottom in narrow layouts.
-- A straight vertical edge between nodes at least 200 units wide enters a zone top edge at three quarters of their shared width, keeping the top-left corner clear for the zone tab.
+- Unlabeled one-way edges of the same kind on the same side share a trunk before splitting.
+- Edges prefer the reading direction, left to right in wide layouts and top to bottom in narrow layouts.
+- A straight vertical edge between nodes at least 200 units wide enters a zone top edge at three quarters of their shared width to keep the top-left corner clear for the zone tab.
 - A zone tab sits in the top-left corner. If an edge crosses that corner, the tab shifts along the top edge or wraps to another line. If neither fits, edges route around the tab.
 
 ### Narrow layout
 
-Phones use the narrow layout (`360` units wide with `15px` text, keeping rendered text at least `14px` tall at a `390px` viewport). Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well; write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
+Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall even at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `358px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 
-A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at most 2. The engine balances lines and keeps a lone `/`, `&`, or hyphen with the preceding word. If a single word exceeds its box width or text exceeds its line limit, the build fails and reports the node, text, and available width. Shorten the text or span more grid columns.
+A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at most 2. The engine balances lines and keeps a lone `/`, `&`, or dash with the preceding word. If a single word exceeds its box width or text exceeds its line limit, the build fails and reports the node, text, and available width. Shorten the text or span more grid columns.
 
-Edge labels sit on the longest straight segment, clear of arrowheads and bends. When space is tight, the engine widens surrounding gaps and recalculates. If a label still does not fit after 16 passes, the build fails and names the label.
+Edge labels sit on the longest straight segment, clear of arrowheads and bends. When space is tight, the engine widens surrounding gaps and recalculates. If a label or step number still does not fit after 16 passes, the build fails and names the edge.
 
-Wide layouts target `800` units (`15px` labels, `14px` body text), which draws at 0.85 scale in the guide's `680px` content column at a `1280px` viewport. A five-column wide grid with labeled edges grows to about `980` units (0.7 scale). Keep wide grids with labeled edges to four columns or split them across two rows.
+Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px` zone tabs. A five-column wide grid with labeled edges grows past `900` units and triggers the `42rem` container breakpoint earlier. Keep wide grids with labeled edges to four columns or split them across two rows.
 
 ## How the hook uses the output
 
-`docs/diagrams/manifest.json` maps each diagram name to `{title, description, wide: {width, height}, narrow: {width, height}}`. The `<!-- guide:diagram NAME -->` marker inlines both SVGs into one `<figure>`. Each SVG root carries `dg-wide` or `dg-narrow` so CSS displays one at a time:
+`docs/diagrams/manifest.json` maps each diagram name to `{title, description, wide: {width, height}, narrow: {width, height}}`. The `<!-- guide:diagram NAME -->` marker renders `overrides/partials/guide/diagram.html`, which wraps both inline SVGs in `<figure class="g-diagram" id="diagram-NAME">` with a caption, a collapsible text description, and a link to the full-size SVG. The hook fails the build if the manifest entry or its `description` is missing.
+
+`docs/stylesheets/guide.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
 
 ```css
-.dg-figure svg { display: block; max-width: 100%; height: auto; }
-.dg-figure svg.dg-narrow { display: none; }
-@media (max-width: 599px) {
-  .dg-figure svg.dg-wide { display: none; }
-  .dg-figure svg.dg-narrow { display: block; }
+.md-typeset .g-diagram__art--narrow { display: none; }
+@container g-figure (max-width: 35rem) {
+  .md-typeset .g-diagram__art--wide { display: none; }
+  .md-typeset .g-diagram__art--narrow { display: block; }
+}
+@container g-figure (max-width: 42rem) {
+  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) { display: none; }
+  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow { display: block; }
 }
 ```
 
-Each SVG carries `role="img"`, `<title>`, and `<desc>`. Hiding the inactive SVG with `display: none` removes it from the accessibility tree.
+Each SVG root carries `class="dg-root dg-wide"` or `class="dg-root dg-narrow"`, `role="img"`, `<title>`, and `<desc>`. Hiding the inactive wrapper with `display: none` removes the hidden SVG from the accessibility tree.
 
-Inline `<style>` blocks apply page-wide, so all classes use the `dg-` prefix and share identical rules. Element and marker IDs include the diagram name and layout (such as `dg-mcp07-solution-w-title` and `dg-attack-flow-w-stop`) so multiple diagrams coexist safely on one page.
+Inline `<style>` blocks apply page-wide, so all classes use the `dg-` prefix and share identical rules. Element and marker IDs include the diagram name and layout, such as `dg-mcp07-solution-w-title` and `dg-attack-flow-w-stop`, so multiple diagrams coexist on one page.
 
-Every color uses a `--dg-*` CSS variable with a light fallback and a `prefers-color-scheme: dark` fallback block for standalone viewing on GitHub. See [CONTRIBUTING.md](../../CONTRIBUTING.md#diagram-palette-token-mapping) for the full variable-to-token table.
+Every color uses a `--dg-*` CSS variable with a light fallback and a `prefers-color-scheme:dark` fallback block for standalone viewing on GitHub. See [Diagram palette token mapping](../../CONTRIBUTING.md#diagram-palette-token-mapping) for the full variable-to-token table.
 
 ## Files
+
+This directory contains the engine, specs, fixtures, and unit tests:
 
 | File | Contents |
 |---|---|

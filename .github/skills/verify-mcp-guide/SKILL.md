@@ -5,93 +5,101 @@ description: Build the MCP Azure Security Guide strictly, serve it under its pro
 
 # Verify the MCP Azure Security Guide
 
-Readers use the static site that `mkdocs build` writes. This skill builds the site from your checkout, serves it as GitHub Pages does, drives it in Chromium, and saves evidence that survives cleanup. It reuses three tools from this repository. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `mkdocs.yml` and `docs/data/`.
+Readers use the static site that `mkdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the six modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `mkdocs.yml` and `docs/data/`.
 
-Two other checks cover what a browser cannot see. Run them when your change touches their area:
+Two other commands check what a browser journey cannot see. Run them when your change touches their scope:
 
-- `python tools/verify/run_all.py` runs the strict build, anchors, links, parity, images, conformance, snippets, hook tests, and diagram tests.
+- `python tools/verify/run_all.py` runs the strict build, anchors, links, parity, images, conformance, snippets, contrast, hook tests, diagram tests, and diagram freshness.
 - `python -m pytest tests/e2e --site <site>` runs the full browser suite for accessibility, page weight, layout budgets, print, consent, redirects, and search. Visual baselines run only in `python tests/e2e/container.py`.
 
 ## Set up once
 
-1. Use the Python interpreter that has `requirements-docs.txt` and `tools/verify/requirements.txt` installed. In this checkout that is `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` elsewhere. A worktree under `.scratch/wt/<name>/` has no venv, so use `..\..\..\.venv\Scripts\python.exe` from the worktree root.
-2. Install Chromium for the pinned Playwright with `python -m playwright install chromium`.
-3. Run every command from the repository root. In this file, `python` means that interpreter and `verify.py` means `.github/skills/verify-mcp-guide/scripts/verify.py`.
+Complete these setup steps before you run `verify.py`:
 
-`verify.py` sets `PYTHONIOENCODING=utf-8` and `NO_MKDOCS_2_WARNING=1` for the build. You do not need to set them.
+1. Use the Python interpreter with `requirements-docs.txt` and `tools/verify/requirements.txt` installed. In the main checkout, use `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` elsewhere. A worktree under `.scratch/wt/<name>/` has no `.venv`, so use `..\..\..\.venv\Scripts\python.exe` from the worktree root.
+2. Install Chromium for the pinned Playwright version with `python -m playwright install chromium`.
+3. Run every command from the repository root. In this skill, `python` means that interpreter and `verify.py` means `.github/skills/verify-mcp-guide/scripts/verify.py`.
+
+`verify.py` sets `PYTHONIOENCODING=utf-8` and `NO_MKDOCS_2_WARNING=1` for the build, so you do not need to set them.
 
 ## Launch
+
+Start a verified instance with `launch`:
 
 ```powershell
 python .github/skills/verify-mcp-guide/scripts/verify.py launch
 ```
 
-Launch runs four steps in order:
+`launch` runs four steps in order:
 
-1. Run `python -m mkdocs build --strict` into `test-results/verify-instances/<run>/site`. This build takes about 15 seconds. The run id is a timestamp such as `20261127-024015`.
+1. Build the site strictly with `python -m mkdocs build --strict` into `test-results/verify-instances/<run>/site`. The run id is a timestamp such as `20261127-024015`, and the build takes about 15 seconds.
 2. Start `tests/e2e/siteserver.py` detached on a free port so the server outlives your shell.
 3. Wait for the server's `ready on http://127.0.0.1:<port>/mcp-azure-security-guide/` line.
 4. Run the doctor.
 
-The instance is ready when launch exits 0 and prints `Run <run> serves <url>`. Pass `--port 8700` to pin the port when you want to open the URL in another browser.
+The instance is ready when `launch` exits 0 and prints `Run <run> serves <url>`. Pass `--port 8700` to pin a port when you want to open the URL in another browser.
 
-If the strict build fails, launch exits 1, prints the end of the log, and keeps the full log at `test-results/verify/<run>/build.log`. CI runs the same strict build, so fix the build before you verify anything.
+If the strict build fails, `launch` exits 1, prints the end of the log, and saves the full log at `test-results/verify/<run>/build.log`. CI runs the same strict build, so fix the build before you verify the site.
 
-Each launch creates a new run with its own build, port, and folders. Several instances can run side by side. The other commands take `--run <run>`. Without `--run`, they use the only instance and refuse to choose when several instances exist. Always pass `--run` when another agent may be verifying in the same checkout.
+Each `launch` creates a new run with its own build, port, and folders, so several instances can run side by side. The other commands accept `--run <run>`. Without `--run`, they target the sole running instance and exit with an error if more than one exists. Always pass `--run` when another agent may be verifying in the same checkout.
 
 ## Doctor
+
+Check an instance without modifying it by running `doctor`:
 
 ```powershell
 python .github/skills/verify-mcp-guide/scripts/verify.py doctor --run <run>
 ```
 
-The doctor is read-only. Run it first whenever anything looks wrong. It prints one line per check and exits 1 when any check fails.
+`doctor` is read-only. Run it first whenever anything looks wrong. It prints one line per check and exits 1 when any check fails:
 
-| Check | It passes when | When it fails |
+| Check | Passes when | Recovery |
 |---|---|---|
-| `server process` | the PID in `instance.json` runs `siteserver.py` for this run's site | Run cleanup, then launch. |
-| `serves this build` | the URL answers 200 with this run's `index.html`, byte for byte | Another program owns the port. Run cleanup, then launch. |
-| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `mkdocs.yml`, and `requirements-docs.txt` hash to the launch value | You edited the site after launch. Run cleanup, then launch. |
+| `server process` | The PID in `instance.json` runs `siteserver.py` for this run's site | Run `cleanup`, then `launch`. |
+| `serves this build` | The URL answers 200 with this run's `index.html`, byte for byte | Another process owns the port. Run `cleanup`, then `launch`. |
+| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `mkdocs.yml`, and `requirements-docs.txt` match the launch hash | You edited site sources after launch. Run `cleanup`, then `launch`. |
 | `Chromium` | Playwright launches Chromium | Run `python -m playwright install chromium`. |
 
-`drive` and `snap` run the doctor first. They append its output to `doctor.log` in the evidence folder and exit 2 without driving when a check fails.
+`drive` and `snap` run the doctor first. They append its output to `doctor.log` in the evidence folder and exit 2 without driving if any check fails.
 
 ## Drive
+
+Run one or more feature journeys, or pass `all` to run every journey:
 
 ```powershell
 python .github/skills/verify-mcp-guide/scripts/verify.py drive risk-page --run <run>
 python .github/skills/verify-mcp-guide/scripts/verify.py drive all --run <run>
 ```
 
-Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`. Read [the feature map](features/README.md) before you drive. Drive every feature that your change can reach.
+Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`. Read [the feature map](features/README.md) before you drive, then drive every feature your change can affect:
 
-| Feature | It proves | Recipe |
+| Feature | Verifies | Recipe |
 |---|---|---|
-| `search` | `/` opens search; risk ids, titles, and service names find the right page; no match; shared `?q=` links; phone entry | [search.md](features/search.md) |
-| `risk-page` | the MCP03 banner, wide and narrow diagrams, text description, full-size SVG, capability note popover, and related risks | [risk-page.md](features/risk-page.md) |
-| `azure-services` | the catalog link, one section per service, `#key-vault` deep link, service details, and covering risks | [azure-services.md](features/azure-services.md) |
-| `navigation` | header tabs, two taps on a phone, old URL redirects, moved anchors, and the specification bar | [navigation.md](features/navigation.md) |
-| `consent-and-feedback` | no Google request before consent, Google Analytics after Accept, the feedback vote, and Manage cookies | [consent-and-feedback.md](features/consent-and-feedback.md) |
+| `search` | `/` opens search; risk ids, titles, and service names return the right page; no match; shared `?q=` links; phone entry | [search.md](features/search.md) |
+| `risk-page` | The MCP03 banner, wide and narrow diagrams, text description, full-size SVG, capability note popover, and related risks | [risk-page.md](features/risk-page.md) |
+| `azure-services` | The catalog link, one section per service, `#key-vault` deep link, service details, and covering risks | [azure-services.md](features/azure-services.md) |
+| `navigation` | Header tabs, two taps on a phone, old URL redirects, moved anchors, and the specification bar | [navigation.md](features/navigation.md) |
+| `consent-and-feedback` | No Google request before consent, Google Analytics after Accept, the feedback vote, and Manage cookies | [consent-and-feedback.md](features/consent-and-feedback.md) |
 | `copy-and-print` | Copy page as Markdown, printing a risk page, and the printable baseline checklist | [copy-and-print.md](features/copy-and-print.md) |
 
-A journey opens every page in a fresh browser context through `conftest.new_tab`. That context blocks every host except the local server and records each blocked request. Steps click, type key by key, press keys, and open URLs as a reader does. Each step checks the page against the data files and stops the journey at the first mismatch. `drive` exits 0 when every step passes and 1 when a step fails.
+A journey opens every page in a fresh browser context through `conftest.new_tab`. That context blocks every host except the local server and records each blocked request. Steps click, type key by key, press keys, and open URLs as a reader does. Each step compares the page against the repository data files and stops the journey at the first mismatch. `drive` exits 0 when every step passes and 1 when a step fails.
 
-To capture a page that no journey covers, run `snap`:
+To capture a page that no journey covers, run `snap` with optional `--width`, `--height`, `--scheme`, `--full-page`, and `--name` flags:
 
 ```powershell
 python .github/skills/verify-mcp-guide/scripts/verify.py snap /mcp/azure-services/ --width 390 --scheme dark --full-page --run <run>
 ```
 
-To verify a new behavior, follow these steps:
+To verify a new behavior, update the journey and map together:
 
 1. Add a function to `FEATURES` in `scripts/journeys.py`.
-2. Call `journey.open(path, width=..., stubs=...)` to open each page and call `journey.step(name, page, want=..., saw=..., ok=..., region=...)` once per observable result.
-3. Add or update the matching feature file in the same change.
+2. Call `journey.open(path, width=..., stubs=...)` to open each page and `journey.step(name, page, want=..., saw=..., ok=..., region=...)` once per observable result.
+3. Add or update the matching feature file in `features/` in the same change.
 4. Drive the journey until it passes.
 
-When a behavior changes on purpose, update the journey and its feature file together.
+When a behavior changes on purpose, update its journey and feature file together.
 
-Use these handles instead of coordinates. They come from `overrides/`, `hooks/guide_lib/`, and `docs/javascripts/guide.js`:
+Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javascripts/guide.js` instead of coordinates:
 
 - Search uses the textbox named `Search`, result links `.md-search-result__link`, and count line `.md-search-result__meta`.
 - Navigation landmarks are named `Tabs`, `Navigation`, and `Related pages`. The phone menu button is `header label[for='__drawer']`.
@@ -101,37 +109,41 @@ Use these handles instead of coordinates. They come from `overrides/`, `hooks/gu
 
 ## Evidence
 
-Evidence for a run goes to `test-results/verify/<run>/`. The `test-results/` entry in `.gitignore` keeps it out of git.
+Evidence for a run lives in `test-results/verify/<run>/`, which `.gitignore` excludes from git. Each run records these files:
 
-- `run.json` records the run id, URL, PID, site folder, `HEAD`, and source hash at launch.
+- `run.json` stores the run id, URL, PID, site folder, `HEAD`, and source hash at launch.
 - `build.log` stores the strict build output.
-- `doctor.log` records one entry each time `drive` or `snap` checks the instance.
-- `<feature>/journey.md` pairs each step's expected and observed result and lists blocked requests to other hosts. A second drive of the same feature in one run writes `<feature>-2/`.
-- `<feature>/NN-<step>.png` captures the viewport after the step. `NN-<step>.aria.yml` captures the ARIA snapshot of the step's region.
-- `copy-and-print/` also stores `copied-page.md`, `risk-page.pdf`, and `baseline.pdf`. `snaps/` stores `snap` output.
+- `doctor.log` appends one block each time `drive` or `snap` checks the instance.
+- `<feature>/journey.md` pairs each step's expected and observed result and lists blocked or stubbed requests to other hosts. Driving the same feature again in one run writes `<feature>-2/`.
+- `<feature>/NN-<step>.png` captures the viewport after each step, and `NN-<step>.aria.yml` captures the ARIA snapshot of the step's region.
+- `copy-and-print/` also writes `copied-page.md`, `risk-page.pdf`, and `baseline.pdf`. `snaps/` stores `snap` output.
 
 Hold every proof to these standards:
 
-- Drive the real reader path. Do not set page state through scripts. Only two exceptions sit at the boundary with Microsoft's WCP consent script. `test_consent.STUBS` stands in for that script, and the consent journey counts calls to the stub's `manageConsent`.
-- Capture both the action and the state it produced. A final screenshot alone is not proof.
-- Check side effects next to the visible state. Verify the gtag request, the `feedback` event in `window.dataLayer`, the clipboard text, the PDFs, the redirect target, and the SVG response.
-- Keep Google blocked. The analytics property in `mkdocs.yml` is the production property, so an unblocked run sends test hits to it.
-- Report a failing step as a failure with its `journey.md` row. Never weaken a journey to make it pass. A known product bug keeps its step failing and stays listed under the feature's Gotchas.
+- Drive the real reader path without setting page state through scripts. Only two exceptions sit at the boundary with Microsoft's WCP consent script. `test_consent.STUBS` replaces that script, and the consent journey counts calls to the stub's `manageConsent`.
+- Capture both the action and the resulting state. A final screenshot alone is not proof.
+- Verify side effects beside visible state, including the `gtag` request, the `feedback` event in `window.dataLayer`, clipboard text, generated PDFs, redirect targets, and the SVG response.
+- Keep Google blocked. The analytics property in `mkdocs.yml` is the production property, so an unblocked run sends test hits to production.
+- Report a failing step as a failure with its `journey.md` row. Never weaken a journey to make it pass. Keep a known product bug failing and list it under the feature's Gotchas.
 
 ## Cleanup
+
+Stop the server and remove the temporary site directory with `cleanup`:
 
 ```powershell
 python .github/skills/verify-mcp-guide/scripts/verify.py cleanup --run <run>
 ```
 
-Cleanup reads only the PID in `instance.json` and never stops processes by name. It checks the command line of that PID and stops the process only when it runs `siteserver.py` for this run's site. It then waits for the process to exit, checks that the URL no longer answers, and deletes `test-results/verify-instances/<run>/`. If the process does not exit within 15 seconds, cleanup keeps that folder and exits 1. Stop that PID yourself, then rerun cleanup.
+`cleanup` reads only the PID in `instance.json` and never stops processes by name. It checks the command line of that PID and stops the process only when it runs `siteserver.py` for this run's site. It waits up to 15 seconds for exit, checks that the URL no longer answers, and deletes `test-results/verify-instances/<run>/`. If the process does not exit within 15 seconds, `cleanup` keeps that folder and exits 1. Stop that PID yourself, then rerun `cleanup`.
 
-Cleanup never touches `test-results/verify/`. It prints `Evidence kept: test-results/verify/<run> (<n> files)`. Read that line to confirm the proof survived.
+`cleanup` never touches `test-results/verify/`. Read its `Evidence kept: test-results/verify/<run> (<n> files)` line to confirm the proof survived.
 
-Cleanup is safe to repeat, including after a failed run. With nothing left, it prints `No instance to clean up.` and exits 0. Run `cleanup --all` to clean every instance in this checkout, including instances that another agent launched and folders left by a crashed launch.
+`cleanup` is safe to repeat, including after a failed run. With no instance left, it prints `No instance to clean up.` and exits 0. Pass `--all` to clean every instance in this checkout, including instances launched by another agent and folders left by a crashed launch.
 
 ## Helpers
 
+The skill relies on two scripts and six modules from `tests/e2e/`:
+
 - `scripts/verify.py` runs `launch`, `doctor`, `drive`, `snap`, and `cleanup`. Run `verify.py <command> --help` to list every option.
 - `scripts/journeys.py` defines the `Journey` recorder and one function per feature.
-- The scripts import modules from `tests/e2e/`. They import `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` for `STUBS` and `GOOGLE`, `test_print` for `CHROME`, and `test_layout` for `click_failure_reason`. If you rename any of them, update the scripts in the same change.
+- The scripts import `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` (`STUBS` and `GOOGLE`), `test_print` (`CHROME`), and `test_layout` (`click_failure_reason`) from `tests/e2e/`. If you rename any of them, update these scripts in the same change.

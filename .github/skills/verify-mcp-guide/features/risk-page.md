@@ -1,11 +1,13 @@
 # Risk page
 
-Each OWASP MCP Top 10 risk page opens with a banner built from `risks.yml`, renders attack and solution diagrams, explains Azure capabilities with popover notes, and links to related risks. The journey drives the MCP03 page.
+Each OWASP MCP Top 10 risk page opens with a banner built from `risks.yml`, renders attack and solution diagrams, explains Azure capabilities with popover notes, and links to related risks. This journey drives the MCP03 page.
 
 ## Sub-features
 
+This journey covers six behaviors:
+
 - `risk-banner` shows the section label, risk id and title, summary, coverage badge with its old anchor, and service chips.
-- `risk-diagram` shows the wide drawing on a wide screen and the narrow drawing on a phone.
+- `risk-diagram` shows the wide drawing on wide screens and the narrow drawing on phones.
 - `risk-diagram-text` opens a text description of the diagram.
 - `risk-diagram-full` opens the diagram as a full-size SVG file.
 - `risk-capability-note` opens a capability note popover from its `i` button and closes it with Escape.
@@ -13,8 +15,10 @@ Each OWASP MCP Top 10 risk page opens with a banner built from `risks.yml`, rend
 
 ## How to get to it (user POV)
 
+Readers reach a risk page in four ways:
+
 - Choose the `OWASP MCP Top 10` tab, then choose a risk in the menu.
-- Choose a risk card on the home page or a risk in the matrix on `/mcp/`.
+- Choose a risk card on the home page or a risk row in the matrix on `/mcp/`.
 - Search for the risk id or title.
 - Open an old URL such as `/mcp/mcp03/`, which redirects to the risk page. The navigation journey covers redirects.
 
@@ -25,21 +29,23 @@ Preconditions:
 - `verify.py doctor --run <run>` passes.
 - Run `verify.py drive risk-page --run <run>`.
 
-The journey runs these steps in order:
+The journey runs nine steps in order:
 
-1. **Banner.** Open `/mcp/mcp03-tool-poisoning/` at 1440 by 900. In `header.g-banner--risk`, verify that `.g-banner__eyebrow` reads `OWASP MCP Top 10`, the h1 reads `MCP03: Tool Poisoning`, and `.g-banner__summary` holds the MCP03 `summary`. Verify that `.g-badge` reads the `coverage_levels` label `Partial` with id `legacy_coverage_slug`, and `.g-chip--service` labels match the `short` names of MCP03 `services` in order.
+1. **Banner.** Open `/mcp/mcp03-tool-poisoning/` at 1440 by 900. In `header.g-banner--risk`, check that `.g-banner__eyebrow` reads `OWASP MCP Top 10`, the h1 reads `MCP03: Tool Poisoning`, and `.g-banner__summary` holds the MCP03 `summary`. Check that `.g-badge` reads the `coverage_levels` label `Partial` with id `legacy_coverage_slug`, and `.g-chip--service` labels match the `short` names of MCP03 `services` in order.
 2. **Diagram.** Inspect `figure#diagram-mcp03-attack`. Its `figcaption` reads the `title` from `docs/diagrams/manifest.json`. `.g-diagram__art--wide` shows and `.g-diagram__art--narrow` stays hidden.
 3. **Text description.** Choose the `Text description` summary. `details.g-diagram__desc` opens and shows the manifest `description`.
 4. **Full-size diagram.** Choose the link named `Open full-size diagram`. The browser opens `diagrams/mcp03-attack.svg`, which answers 200 with `image/svg+xml`.
 5. **Diagram on a phone.** Open `/mcp/mcp03-tool-poisoning/` at 390 by 844. `.g-diagram__art--narrow` shows and `.g-diagram__art--wide` stays hidden.
 6. **Capability note.** Return to the 1440 px page. Choose the first `button.g-cap__info`, named `Note on Agent guardrail tool-call and tool-response scanning`. The `span.g-cap__note[popover]` whose id matches `popovertarget` opens and shows that capability's `note` from `azure_services.yml`.
 7. **Close the note.** Press Escape. The popover closes.
-8. **Related risks.** Inspect the navigation named `Related pages`. `.g-next__risks .g-chip__id` reads the MCP03 `related` list in order, which is `MCP04`, `MCP06`, and `MCP08`.
+8. **Related risks.** Inspect the navigation named `Related pages`. `.g-next__risks .g-chip__id` reads the MCP03 `related` list in order: `MCP04`, `MCP06`, and `MCP08`.
 9. **Open a related risk.** Choose the first related chip. The MCP04 page opens, and its h1 starts with `MCP04`.
 
 ## Gotchas
 
-- A figure switches to its narrow drawing below 42rem. At 1280 px the MCP03 figures are 792 px wide, so desktop readers at 1280 px also see the narrow drawing. Use 1440 px to check the wide drawing.
+Watch for these rendering details on risk pages:
+
+- In `docs/stylesheets/guide.css`, a figure whose wide SVG is 900 to 1299 units wide switches to its narrow drawing below `42rem` (840 px), while narrower diagrams switch below `35rem` (700 px). At 1280 px the MCP03 figures are 792 px wide, so `mcp03-attack` (916 units wide) shows its narrow drawing at 1280 px. Use 1440 px to check the wide drawing.
 - CSS transforms the banner eyebrow to uppercase. Compare `text_content()`, not `inner_text()`.
 - The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog.
 - The full-size SVG page has no `body` element. Take its ARIA snapshot from `:root`.
