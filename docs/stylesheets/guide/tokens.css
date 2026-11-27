@@ -62,6 +62,10 @@
   --g-adm-example: #8b5cf6;
   --g-adm-quote: #71717a;
   --g-adm-spec: #6366f1;
+  /* How much of the accent an admonition's edge and tint take: a strong edge on a pale tint in the light scheme,
+     a softer edge on a deeper tint in the dark one, as shadcn draws its info block. */
+  --g-adm-edge: 100%;
+  --g-adm-tint: 7%;
 }
 
 /* The page palette is shadcn's. These resolve on <html>, where the theme's dark class switches its variables,
@@ -134,6 +138,8 @@
     --g-code-special: #ff7b72;
     --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    --g-adm-edge: 50%;
+    --g-adm-tint: 22%;
 
     --dg-accent: #8c9eff;
     --dg-accent-surface: #1a1f3d;

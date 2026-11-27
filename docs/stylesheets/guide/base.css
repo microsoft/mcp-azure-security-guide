@@ -415,8 +415,8 @@ article .typography table:not([class]) :is(th, td) {
 .typography .spec { --g-adm-accent: var(--g-adm-spec); }
 
 article .typography .admonition {
-  border-color: var(--g-adm-accent);
-  background-color: color-mix(in srgb, var(--g-adm-accent) 7%, var(--guide-bg));
+  border-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-edge), var(--guide-bg));
+  background-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-tint), var(--guide-bg));
 }
 
 /* The title is a line of its own; shadcn runs it into the first paragraph. */

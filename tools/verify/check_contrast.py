@@ -27,8 +27,8 @@ TEXT, LARGE, UI = 4.5, 3.0, 3.0
 
 # Surfaces that text and badges sit on, as the stylesheets draw them.
 ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
-SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) 7%, var(--guide-bg))"
-WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 7%, var(--guide-bg))"
+SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) var(--g-adm-tint), var(--guide-bg))"
+WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--guide-bg))"
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
@@ -236,6 +236,8 @@ class Scheme:
             raise ContrastError(f"color-mix needs two colors: {arguments!r}")
         colors, weights = [], []
         for part in parts:
+            # A percentage may come from a token, as in color-mix(in srgb, A var(--tint), B).
+            part = re.sub(r"\s+var\(\s*(--[\w-]+)\s*\)$", lambda m: " " + self.values.get(m[1], m[0]), part.strip())
             match = re.match(r"^(.*?)(?:\s+([\d.]+)%)?$", part)
             colors.append(self.color(match[1], seen))
             weights.append(float(match[2]) / 100 if match[2] else None)
