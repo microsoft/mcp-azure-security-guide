@@ -233,6 +233,21 @@
     margin-right: 0.4em;
   }
 
+  /* In a table cell a camp keeps its box, and its printed address takes a line of its own under the name instead
+     of a column a few characters wide beside it. */
+  .typography :is(th[scope="row"], td) .g-chip--camp {
+    flex-wrap: wrap;
+  }
+
+  .typography :is(th[scope="row"], td) .g-chip--camp > .g-chip__label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .typography :is(th[scope="row"], td) .g-chip--camp[href^="http"]::after {
+    flex-basis: 100%;
+  }
+
   .typography :is(.admonition, details:not(.g-diagram__desc), .g-handson, .g-incident, .g-diagram) {
     border: 1pt solid #8b8b94 !important;
     background: #ffffff !important;
