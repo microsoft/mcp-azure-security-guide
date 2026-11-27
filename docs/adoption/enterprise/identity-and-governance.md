@@ -90,6 +90,6 @@ Confirm these controls before rollout:
 
 ## Related risks and next steps
 
-Related risks: [[risk:MCP01]] [[risk:MCP02]] [[risk:MCP07]] [[risk:MCP08]]
+Related risks: [[risk:MCP01]], [[risk:MCP02]], [[risk:MCP07]], [[risk:MCP08]]
 
 Continue to [Lessons on access control and data protection](lessons-access-and-data.md), or return to [Enterprise patterns](../enterprise-patterns.md).

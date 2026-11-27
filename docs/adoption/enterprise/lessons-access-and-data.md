@@ -146,6 +146,6 @@ Confirm these controls before production rollout:
 
 ## Related risks and next steps
 
-Related risks: [[risk:MCP01]] [[risk:MCP02]] [[risk:MCP05]] [[risk:MCP06]] [[risk:MCP07]] [[risk:MCP08]] [[risk:MCP10]]
+Related risks: [[risk:MCP01]], [[risk:MCP02]], [[risk:MCP05]], [[risk:MCP06]], [[risk:MCP07]], [[risk:MCP08]], [[risk:MCP10]]
 
 Continue to [Lessons on governance, telemetry, and testing](lessons-operations.md), or return to [Enterprise patterns](../enterprise-patterns.md).

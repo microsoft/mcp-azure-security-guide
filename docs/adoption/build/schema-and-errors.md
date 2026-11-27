@@ -263,7 +263,7 @@ Verify before you expose tools:
 
 ## Related risks and next steps
 
-OWASP MCP Top 10, 2025 edition risks: [[risk:MCP05]] [[risk:MCP08]] [[risk:MCP10]]
+OWASP MCP Top 10, 2025 edition risks: [[risk:MCP05]], [[risk:MCP08]], [[risk:MCP10]]
 
 - Continue to [Tasks extension security](tasks-security.md).
 - Return to [Tool design principles](tool-design.md).

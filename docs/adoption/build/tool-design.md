@@ -148,7 +148,7 @@ Verify before schema design:
 
 ## Related risks and next steps
 
-OWASP MCP Top 10, 2025 edition risks: [[risk:MCP02]] [[risk:MCP03]] [[risk:MCP05]]
+OWASP MCP Top 10, 2025 edition risks: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP05]]
 
 - Continue to [Schema design and error handling](schema-and-errors.md).
 - Return to [Development best practices](../development-best-practices.md).
