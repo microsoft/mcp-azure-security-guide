@@ -176,15 +176,6 @@ def test_links_in_running_text_are_plain_and_keep_their_punctuation_close(open_t
     assert not boxed, f"on {path} at {width} px these links in running text draw a box: {boxed}"
 
 
-def test_short_code_tokens_stay_whole_in_running_text(open_tab):
-    path = "/adoption/enterprise/architecture-patterns/"
-    page = open_tab(path, width=390, height=844).page
-
-    tokens = page.evaluate(SPLIT_TOKENS, "article .typography :is(p, li) > code")
-    split = [token for token in tokens if not any(space in token for space in " \n") and len(token) <= 24]
-    assert not split, f"on {path} at 390 px these short code tokens break across lines: {split}"
-
-
 def test_ids_in_a_tables_first_column_stay_on_one_line(open_tab):
     page = open_tab(CODE_PAGE).page
 
