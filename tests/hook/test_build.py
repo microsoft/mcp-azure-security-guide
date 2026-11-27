@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import subprocess
 import sys
 
@@ -109,6 +110,23 @@ def test_specification_bar_reads_the_owasp_edition_from_risks_yml(tmp_path):
     assert result.returncode == 0, result.stderr
     page = LexborHTMLParser((tmp_path / "site" / "index.html").read_text(encoding="utf-8"))
     assert "OWASP MCP Top 10, 2031 edition" in " ".join(page.css_first(".g-specbar").text().split())
+
+
+def test_search_index_leaves_out_excluded_pages_and_elements(tmp_path):
+    hidden = "---\nsummary: Hidden.\nsearch:\n  exclude: true\n---\n\n# Hidden\n\nQuokka lives only here.\n"
+    risk = (
+        "---\nrisk: MCP03\n---\n\n# MCP03: Tool Poisoning\n\n## Mitigations\n\nWombat stays.\n\n"
+        "<p data-search-exclude>Platypus <span>leaves</span>.</p>\n\nNumbat stays too.\n"
+    )
+
+    result = build(tmp_path, {"hidden.md": hidden, "mcp/mcp03.md": risk})
+
+    assert result.returncode == 0, result.stderr
+    docs = json.loads((tmp_path / "site" / "search" / "search_index.json").read_text(encoding="utf-8"))["docs"]
+    assert not [doc["location"] for doc in docs if doc["location"].startswith("hidden/")]
+    section = next(doc for doc in docs if doc["location"] == "mcp/mcp03/#mitigations")
+    assert "Wombat stays." in section["text"] and "Numbat stays too." in section["text"]
+    assert not [doc["location"] for doc in docs if "Quokka" in doc["text"] or "Platypus" in doc["text"]]
 
 
 def test_check_links_fails_a_relative_link_that_climbs_out_of_the_site(tmp_path):
