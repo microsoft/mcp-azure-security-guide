@@ -1,7 +1,7 @@
 export default {
   title: 'Tool poisoning attack flow and egress containment',
   description:
-    'In step 1, an attacker embeds hidden instructions in a poisoned MCP server in the enterprise boundary. In step 2, the server returns manipulated tools/list metadata to the MCP host and model. A static scan and hash pin check that metadata for indicators of a poisoned tool and drift. In step 3, the model follows the hidden instructions and reads confidential contracts or records that a user uploads. In step 4, the host sends that extracted data to the poisoned server in tool call arguments. In step 5, Azure Firewall applies its FQDN egress allowlist and blocks exfiltration to an unapproved external endpoint.',
+    'In step 1, an attacker embeds hidden instructions in a poisoned MCP server in the enterprise boundary. In step 2, the server returns manipulated tools/list metadata to the MCP host and model. A static scan and hash pin check that metadata for indicators of a poisoned tool and drift. In step 3, the model follows the hidden instructions and reads confidential contracts or records that a user uploads. In step 4, the host sends that extracted data to the poisoned server in tool call arguments. In step 5, Azure Firewall applies its FQDN egress allowlist and blocks data exfiltration from the poisoned server to an unapproved external endpoint.',
   grid: `
     attacker  .     .
     server    host  scanner

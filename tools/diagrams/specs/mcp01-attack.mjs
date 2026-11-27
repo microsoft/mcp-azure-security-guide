@@ -1,7 +1,7 @@
 export default {
   title: 'Credential and contextual secret leaks in an MCP deployment',
   description:
-    'In step 1, an automated scanner finds a hardcoded database password in a public source repository. In step 2, the attacker uses that password to exfiltrate data from the customer database in the target environment. In step 3, the attacker extracts a leaked token from model context, logs, or a state store with a crafted prompt. In step 4, the attacker replays that token against an over-scoped MCP server. In step 5, the server reads records from the customer database.',
+    'In step 1, an automated scanner finds a hardcoded database password in a public source repository. In step 2, the attacker uses that password to exfiltrate data from the customer database in the target environment. In step 3, on a second path, the attacker extracts a leaked token from model context, logs, or a state store with a crafted prompt. In step 4, the attacker replays that token against an over-scoped MCP server. In step 5, the server reads records from the customer database.',
   grid: `
     attacker  repo     db
     attacker  context  mcp

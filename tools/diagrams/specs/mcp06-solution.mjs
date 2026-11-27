@@ -1,7 +1,7 @@
 export default {
   title: 'Layered Azure controls for intent flow subversion',
   description:
-    'The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests (MRTR). The host calls Azure AI Content Safety Prompt Shields to scan untrusted MCP tool outputs and retrieved documents before further actions. Goal-aligned calls go to Azure AI Gateway, which enforces per-server tool allowlists and blocklists. The gateway forwards only allowed tools to an MCP server in a private virtual network. It also sends audit and drift telemetry to Azure Monitor Log Analytics and Microsoft Sentinel. In that virtual network, Azure Firewall enforces FQDN egress rules and blocks step 1 to stop exfiltration to an unapproved external endpoint.',
+    'The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests (MRTR). The host calls Azure AI Content Safety Prompt Shields to scan untrusted MCP tool outputs and retrieved documents before further actions. Goal-aligned calls go to Azure AI Gateway, which enforces per-server tool allowlists and blocklists. The gateway forwards only allowed tools to an MCP server in a private virtual network. The gateway also sends audit and drift telemetry to Azure Monitor Log Analytics and Microsoft Sentinel. In that virtual network, Azure Firewall enforces FQDN egress rules and blocks step 1 to stop exfiltration to an unapproved external endpoint.',
   grid: `
     user     gateway   server
     shields  sentinel  firewall

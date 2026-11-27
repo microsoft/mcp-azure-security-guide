@@ -1,7 +1,7 @@
 export default {
   title: 'Multi-tenant MCP context isolation across Azure layers',
   description:
-    'An MCP client for Tenant A or Tenant B gets a token with tenant and user claims from Microsoft Entra ID. The client sends MCP POST calls to Azure API Management, which validates JWTs and forwards verified claims to the server without caching private responses. In a private virtual network, the MCP server calls Azure AI Content Safety Prompt Shields to scan untrusted context and outputs. The server stores ephemeral state handles in Azure Managed Redis with short TTLs under keys scoped to tenant, user, and handle. It persists data in Azure Cosmos DB with hierarchical tenant partition keys and Entra ID data-plane access control. The server sends read and purge audit logs to Azure Monitor, while Microsoft Purview monitors data security posture separately.',
+    'An MCP client for Tenant A or Tenant B gets a token with tenant and user claims from Microsoft Entra ID. The client sends MCP POST calls to Azure API Management, which validates JWTs and forwards verified claims to the server without caching private responses. The MCP server, in a private virtual network, calls Azure AI Content Safety Prompt Shields to scan untrusted context and outputs. In that network, the server stores ephemeral state handles in Azure Managed Redis with short TTLs under keys scoped to tenant, user, and handle. It persists data there in Azure Cosmos DB with hierarchical tenant partition keys and Entra ID data-plane access control. The server sends read and purge audit logs to Azure Monitor, while Microsoft Purview monitors data security posture separately.',
   grid: `
     caller    entra     safety
     apim      server    redis
