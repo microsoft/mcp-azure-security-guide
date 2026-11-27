@@ -583,6 +583,22 @@ article .typography h1 {
   }
 }
 
+/* A page whose front matter hides its navigation or its table of contents, such as the home page, would leave
+   that column empty; the column closes instead, and the page centers in the width left. */
+@media (min-width: 64rem) {
+  [data-slot="sidebar-wrapper"]:not(:has(> [data-slot="sidebar"] nav)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-slot="sidebar"]:not(:has(nav)) {
+    display: none;
+  }
+}
+
+[data-slot="docs"] > .sticky:not(:has(#toc)) {
+  display: none;
+}
+
 /* ---------------------------------------------------------------- Skip link */
 
 .g-skip {
