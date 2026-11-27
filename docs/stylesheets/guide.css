@@ -854,7 +854,7 @@ body {
 }
 
 /* A badge alone in its cell (a status column) may put its checked date on a second line instead of widening the
-   column. A badge inside a sentence in a cell hides its date, as in running text. */
+   column. */
 .md-typeset td > .g-badge:only-child {
   display: inline-flex;
   flex-wrap: wrap;
@@ -869,15 +869,6 @@ body {
 
 .md-typeset td .g-badge__date {
   white-space: nowrap;
-}
-
-.md-typeset td > .g-badge:not(:only-child) .g-badge__date {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .md-typeset .md-typeset__scrollwrap {
@@ -1567,8 +1558,10 @@ body {
   font-weight: 450;
 }
 
-/* In running text the date stays for screen readers but leaves the line; tables and the service catalog show it. */
-.md-typeset :is(p, li, dd):not(.g-service__capabilities > li) .g-badge__date {
+/* The date shows on a status: a badge alone in a table cell, or a capability in the service catalog. In
+   running text, and in a sentence or capability inside a cell, it stays for screen readers but leaves the
+   line. */
+.md-typeset .g-badge__date:not(td > .g-badge:only-child > *, .g-service__capabilities *) {
   position: absolute;
   width: 1px;
   height: 1px;
