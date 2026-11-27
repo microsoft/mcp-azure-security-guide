@@ -27,6 +27,7 @@
   .g-header,
   .g-announce,
   [data-slot="sidebar"],
+  [data-slot="docs"] > .sticky,
   .g-footer,
   #bottom-navigation,
   #page-header,
