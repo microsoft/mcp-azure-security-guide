@@ -202,6 +202,13 @@ article article {
 
 /* ---------------------------------------------------------------- Sidebar */
 
+/* The theme fades the top of the sidebar's list with a blurred gradient, and overrides/templates/sidebar.html leaves
+   out its fade at the bottom. The guide's sections run past the screen, so the fades sat over links the sidebar shows
+   whole, washing them out and taking their clicks. Every link shows at full contrast, as on Sherpa. */
+[data-slot="sidebar"] > .blur-xs {
+  display: none;
+}
+
 /* A long page title wraps inside its item instead of running into the next one; shadcn fixes items at 30px.
    Sherpa's sidebar does the same. */
 [data-sidebar="menu"] [data-sidebar="menu-button"],

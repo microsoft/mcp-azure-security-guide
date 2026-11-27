@@ -1,6 +1,7 @@
 {#- shadcn's sidebar, in the nav's declared order. With header sections, it shows the active section. The section
     label links to the section's index page, as Material's navigation.indexes did, and the index page is not
-    listed again. Front matter hide: [navigation] leaves the sidebar empty. -#}
+    listed again. Front matter hide: [navigation] leaves the sidebar empty. The theme's blurred fade under the list is
+    left out: the guide's sections run past the screen, and it covered the last links in view. -#}
 {%- set hidden = (page.meta.hide or []) if page else [] -%}
 {% if "navigation" not in hidden and nav|length > 1 %}
 
@@ -40,6 +41,3 @@
 </nav>
 
 {% endif %}
-<div
-    class="sticky -bottom-1 z-10 h-16 shrink-0 bg-gradient-to-t from-background via-background/80 to-background/50 blur-xs">
-</div>
