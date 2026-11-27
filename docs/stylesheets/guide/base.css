@@ -1,10 +1,10 @@
 /*
  * Shared primitives for the MCP Azure Security Guide on mkdocs-shadcn, at the look of the Sherpa workshop docs:
- * focus, the page column and the guide's chrome (skip link, site title, header tabs, sidebar items, page header and
- * dates, bottom navigation), typography, code, tables and their scroll cue, admonitions and collapsible blocks, content
- * tabs, task lists, and the reduced-motion rule. Text, links, lists, inline code, and buttons keep shadcn's article
- * styles, as Sherpa's do; these rules set the rhythm and the parts the theme leaves out. The component files build on
- * these. Every color and size comes from tokens.css.
+ * focus, the page column and the guide's chrome (skip link, site title, header tabs, search dialog, sidebar items, page
+ * header and dates, bottom navigation), typography, code, tables and their scroll cue, admonitions and collapsible
+ * blocks, content tabs, task lists, and the reduced-motion rule. Text, links, lists, inline code, and buttons keep
+ * shadcn's article styles, as Sherpa's do; these rules set the rhythm and the parts the theme leaves out. The component
+ * files build on these. Every color and size comes from tokens.css.
  *
  * Portions adapted from Sherpa, the MCP Security Summit Workshop (https://github.com/Azure-Samples/sherpa): the
  * page width and spacing, the header tab colors, the section rhythm, code blocks, card admonitions with one accent
@@ -189,6 +189,15 @@ article article {
 .g-header nav[aria-label="Tabs"] a[aria-current] {
   color: var(--guide-fg);
   background-color: var(--guide-accent-surface);
+}
+
+/* ---------------------------------------------------------------- Search */
+
+/* The browser keeps a dialog 38px narrower than the screen, so below 552px the search dialog is narrower than
+   shadcn's 32rem search panel and clipped its sides. The panel takes at most the dialog's width, and the search box
+   and the results show whole. */
+#search-dialog > div {
+  max-width: 100%;
 }
 
 /* ---------------------------------------------------------------- Sidebar */
