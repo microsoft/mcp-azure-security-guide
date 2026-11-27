@@ -376,8 +376,37 @@
     }
   }
 
+  // A risk chip in a Markdown table cell stays inline so punctuation beside it keeps its line. Each page view joins
+  // the chip and any bracket or punctuation touching it into one run that never breaks, so the stylesheet can show
+  // the chip as one box without a comma or bracket starting or ending a line on its own.
+  var LEADING = /[([]+$/;
+  var TRAILING = /^[,.;:!?)\]]+/;
+
+  function joinCellChips() {
+    document.querySelectorAll(".md-typeset table:not([class]) td .g-chip--risk").forEach(function (chip) {
+      if (chip.parentNode.classList.contains("g-chip-run")) return;
+      var before = chip.previousSibling;
+      var after = chip.nextSibling;
+      var lead = before && before.nodeType === Node.TEXT_NODE ? before.data.match(LEADING) : null;
+      var tail = after && after.nodeType === Node.TEXT_NODE ? after.data.match(TRAILING) : null;
+      var run = document.createElement("span");
+      run.className = "g-chip-run";
+      chip.parentNode.insertBefore(run, chip);
+      if (lead) {
+        before.data = before.data.slice(0, -lead[0].length);
+        run.appendChild(document.createTextNode(lead[0]));
+      }
+      run.appendChild(chip);
+      if (tail) {
+        after.data = after.data.slice(tail[0].length);
+        run.appendChild(document.createTextNode(tail[0]));
+      }
+    });
+  }
+
   function onPage() {
     render();
+    joinCellChips();
     watchScrollers();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {
       button.hidden = !navigator.clipboard;

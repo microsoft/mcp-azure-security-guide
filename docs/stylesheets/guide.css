@@ -1484,6 +1484,23 @@ body {
   min-width: 0;
 }
 
+/* A risk chip in a Markdown table sits in the cell's prose, and a line may break on either side of a box, so it
+   stays inline and keeps the punctuation beside it on its line. The page script (guide.js) joins the chip and any
+   punctuation touching it into one run that never breaks; inside that run the chip is one box that wraps within
+   its border, and punctuation beside a full-width box sits in the cell's padding. */
+.md-typeset table:not([class]) td .g-chip--risk {
+  display: inline;
+}
+
+.md-typeset .g-chip-run {
+  white-space: nowrap;
+}
+
+.md-typeset table:not([class]) td .g-chip-run > .g-chip--risk {
+  display: inline-block;
+  white-space: normal;
+}
+
 .md-typeset .g-chip--service {
   white-space: nowrap;
 }
