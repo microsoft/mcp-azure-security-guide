@@ -6,7 +6,7 @@ icon: shield-check
 
 # OWASP MCP Top 10
 
-Each risk page maps one item in the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services under [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the risk matrix to compare Azure coverage levels and find the services for each risk.
+Each risk page maps one item in the [OWASP MCP Top 10, 2025 edition](https://owasp.org/projects/mcp-top-10) to Microsoft Azure services, aligned with [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Use the risk matrix to compare Azure coverage levels and find the services for each risk.
 
 ## Coverage method
 

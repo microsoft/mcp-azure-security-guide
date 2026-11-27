@@ -7,7 +7,7 @@ coverage_levels:
     definition: "Generally available Azure services enforce the risk's core mitigations without preview capabilities or custom security middleware."
   - id: partial
     label: Partial
-    definition: "Generally available Azure services cover part of the risk. Full mitigation requires preview capabilities, custom application code, or manual governance."
+    definition: "Generally available Azure services cover part of the risk. Complete mitigation requires preview capabilities, custom application code, or manual governance."
   - id: new
     label: New guidance
     definition: "No generally available Azure service enforces the risk's core MCP-specific mitigations. Defense relies on preview capabilities, build-time tooling, or emerging architecture patterns."
