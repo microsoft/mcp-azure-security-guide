@@ -6,9 +6,9 @@ risk: MCP09
 
 ## Key takeaways
 
-- Catalog approved remote and local MCP servers in [[svc:api-center]] as one allowlist.
+- Catalog every approved remote and local MCP server in [[svc:api-center]] as one allowlist source.
 - Assign [[cap:azure-policy-foundry-mcp-tools]]. Add custom deny rules for approval tags.
-- Deny public MCP server access by default and require approved virtual networks.
+- Deny public network access to MCP servers by default and require approved virtual networks.
 - Run weekly [[svc:resource-graph]] queries. Add Azure Resource Manager checks for Azure API Management MCP APIs and Azure Functions MCP triggers.
 - Review [[svc:defender-for-cloud]] MCP recommendations and enforce a GitHub Copilot enterprise allowlist.
 
@@ -44,7 +44,7 @@ Use pre-deployment governance, subscription-wide discovery, and network controls
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
-| Private MCP inventory and allowlist | [[svc:api-center]] | [[status:api-center-mcp-registry]] | Governance |
+| Private MCP inventory and allowlist source | [[svc:api-center]] | [[status:api-center-mcp-registry]] | Governance |
 | Foundry private tool catalog | [[svc:foundry]] | [[status:foundry-private-tool-catalog]] | Governance |
 | Built-in Foundry MCP endpoint policies | [[svc:azure-policy]] | [[status:azure-policy-foundry-mcp-tools]] | Deployment |
 | Custom deny rules for tags and settings | [[svc:azure-policy]] | [[status:azure-policy-deny]] | Deployment |
@@ -56,7 +56,7 @@ Use pre-deployment governance, subscription-wide discovery, and network controls
 
 ### Catalog approved servers in API Center
 
-Register approved remote and local MCP servers in [[svc:api-center]] with an owner, risk classification, and security review date. Connect that catalog to [[svc:foundry]] for developer discovery:
+Register every approved remote and local MCP server in [[svc:api-center]] with an owner, risk classification, and security review date. Connect that catalog to [[svc:foundry]] for developer discovery:
 
 - [[cap:api-center-mcp-registry]]
 - [[cap:foundry-private-tool-catalog]]
@@ -65,18 +65,18 @@ API Center cannot block unregistered endpoints. Pair it with client allowlists a
 
 !!! warning "Tenant allow-all settings live in clients, not Azure"
 
-    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json` aligned with API Center. GitHub recommends this generally available control over its public-preview registry policy. Use one method, not both.
+    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json` and keep it aligned with API Center. GitHub recommends this generally available control over its public-preview registry policy. Use one GitHub method, not both. With an allowlist, GitHub recommends that you set the public-preview **Restrict MCP access to registry servers** policy to **Allow all**. That keeps the allowlist as the single source of truth.
 
-    With an allowlist, set **Restrict MCP access to registry servers** to **Allow all**. In Visual Studio Code, `chat.mcp.access` accepts `all`, `registry`, or `none`, and `none` overrides `allowedMcpServers`.
+    In Visual Studio Code, `chat.mcp.access` accepts `all`, `registry`, or `none`, and a policy setting of `none` overrides `allowedMcpServers`.
 
 ### Enforce deployment standards and lifecycle ownership
 
-Use [[svc:azure-policy]] to block unapproved MCP deployments and restrict Foundry MCP endpoints:
+Use [[svc:azure-policy]] to block known MCP deployment patterns and limit the MCP endpoints Foundry agents call:
 
 - [[cap:azure-policy-foundry-mcp-tools]]
 - [[cap:azure-policy-deny]]
 
-Require `mcp-server-approved`, `owner`, and `security-review-date` tags on compute resources. Deny rules return HTTP 403 before the resource provider processes a deployment and flag non-compliant resources.
+Require `mcp-server-approved`, `owner`, and `security-review-date` tags on compute resources. Deny rules return HTTP 403 before the resource provider processes a non-compliant deployment and flag existing ones.
 
 Publish an acceptable-use policy that requires security sign-off before an MCP server accesses internal data, plus developer education and onboarding docs. Provide secure-by-default templates with Microsoft Entra ID authentication, team-bound service identities, logging, and rate limits, plus sanctioned sandbox subscriptions. Alert on untagged deployments to assign an owner and start review or shutdown.
 
@@ -106,7 +106,7 @@ Enforce approved endpoints, block untagged deployments, and inventory MCP server
 
 === "Built-in Azure Policy"
 
-    Assign these Foundry built-in Azure Policy definitions:
+    Assign these Foundry built-in Azure Policy definitions for agents and toolboxes:
 
     - `e7352ad2-6c86-4a07-9573-47f67b557ba8`: allows only approved tool types, MCP endpoints, and MCP connectors (`Audit`, `Deny`, or `Disabled`).
     - `7740c22b-07ef-4bac-9f5a-e38d188f80b7`: blocks denied tools and MCP endpoints (`Audit`, `Deny`, or `Disabled`).
@@ -173,7 +173,7 @@ Enforce approved endpoints, block untagged deployments, and inventory MCP server
     }
     ```
 
-    Apply this rule to [[cap:container-apps-dynamic-sessions-mcp]]. It denies pools where the default API key stays active:
+    Apply this rule to [[cap:container-apps-dynamic-sessions-mcp]]. It denies MCP-enabled pools where the default API key stays active:
 
     ```json
     {
@@ -206,7 +206,7 @@ Enforce approved endpoints, block untagged deployments, and inventory MCP server
 
 === "Kusto"
 
-    Run these Azure Resource Graph queries across subscriptions.
+    Run these Azure Resource Graph queries across all subscriptions.
 
     Find untagged Container Apps with `mcp` in the image name:
 
@@ -284,7 +284,7 @@ Follow these steps when you find an unapproved or forgotten MCP server:
 1. **Contain network access.** Block public ingress or add a deny network security group rule before deletion to cut off attackers and keep evidence.
 2. **Preserve forensic state.** Export the resource configuration, image digest, environment variables, and diagnostic logs to an isolated store.
 3. **Revoke and rotate credentials.** Disable managed identities and service principals the server can use. Rotate reachable API keys and database passwords, and check audit logs for unauthorized reads or writes.
-4. **Decommission or onboard.** Delete unapproved servers. For valid business needs, redeploy from an approved template with Entra ID authentication, private networking, required tags, and API Center registration. Track time to detect and decommission in your threat-hunting reviews.
+4. **Decommission or onboard.** Delete forgotten and unapproved servers. For valid business needs, redeploy from an approved template with Entra ID authentication, private networking, required tags, and API Center registration. Track time to detect and decommission in your threat-hunting reviews.
 
 ## Review checklist
 
@@ -293,13 +293,13 @@ Run these checks before deployment approval and during shadow-server audits. IDs
 - [ ] Register every MCP server in API Center with an owner, risk classification, and security review date (`MCP09:2025`).
 - [ ] Confirm internal and external scans find no undocumented MCP endpoints or exposed non-standard ports (`MCP09:2025`).
 - [ ] Isolate development, demo, and staging MCP servers from production virtual networks and credentials (`MCP09:2025`).
-- [ ] Authenticate remote MCP requests with Entra ID, enforce server-side authorization, and block anonymous production endpoints (`MCP-01`).
+- [ ] Authenticate every remote MCP request with Entra ID, enforce server-side authorization, and block anonymous production endpoints (`MCP-01`).
 - [ ] Build remote MCP servers from approved templates with an official MCP SDK (`MCP-05`).
-- [ ] On MCP specification 2026-07-28, verify `MCP-Protocol-Version`, `Mcp-Method`, and required `Mcp-Name` (`tools/call`, `resources/read`, `prompts/get`) match the JSON-RPC body (`MCP-06`).
+- [ ] On MCP specification 2026-07-28, verify `MCP-Protocol-Version` and `Mcp-Method` on every request, and required `Mcp-Name` (`tools/call`, `resources/read`, `prompts/get`), match the JSON-RPC body (`MCP-06`).
 - [ ] Assign Azure Policy deny rules for approval tags, private networking, and approved Foundry MCP endpoints (`MCP09:2025`).
 - [ ] Schedule weekly Resource Graph and Azure Resource Manager checks for Container Apps, App Service, session pools, API Management, and Functions (`MCP09:2025`).
 - [ ] Enforce client allowlists such as GitHub Copilot `managed-settings.json` and Visual Studio Code `chat.mcp.access` for approved MCP servers (`MCP09:2025`).
-- [ ] Bind OAuth client credentials to the authorization server `issuer` that issued them. Never reuse them with another server (`MCP-08`).
+- [ ] Bind OAuth client credentials to the authorization server `issuer` that issued them. Never reuse them with another authorization server (`MCP-08`).
 
 ## Try it hands-on
 
