@@ -803,10 +803,11 @@
   mask: var(--g-icon-external) center / contain no-repeat;
 }
 
-/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. Measured: an 800-unit wide
-   layout keeps its smallest text (13 units) at 11.4px or more above that width, and the narrow layout
-   draws 15-unit text at 15px from 360px up. The art keeps a 0.75rem side inset (the caption and description
-   keep 1.375rem), so a 768px tablet has 710px of drawing width and shows the wide layout at 11.5px. */
+/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. An 800-unit wide layout keeps its
+   smallest text (13 units) at 11.4px or more above that width. The art keeps a 0.75rem side inset (the caption and
+   description keep 1.375rem). Measured in Chromium, where the root's stable scrollbar gutter takes 10px, a 768px
+   tablet has 716px of drawing width and draws the wide layout's smallest text at 11.6px. At 1280px the drawing is
+   780px wide and that text 12.7px. */
 @container g-figure (max-width: 43.75rem) {
   .typography .g-diagram__art--wide {
     display: none;
@@ -829,11 +830,22 @@
   }
 }
 
+/* On a phone the figure is a band between two rules. The rules, caption, and links stay in the text column, as
+   Sherpa keeps its code blocks, tables, and rules. The drawing alone runs into the page's side gutters, which are
+   the article's 1rem padding and the 0.5rem padding of the theme's main wrapper. Only a figure placed directly in
+   the column has those gutters beside it, so only its drawing bleeds. The narrow layout's 15-unit text needs 336px
+   of its 360px to reach the 14px floor for diagram text on a phone. Measured the same way at 390px, the column gave
+   the drawing 332px (13.8px text) and the gutters give it 360px (15px). At 360px it gets 350px (14.6px). A phone's
+   scrollbar takes no room, so there the drawing keeps 360px from a 360px screen up. */
 @media screen and (max-width: 29.984375em) {
   .typography .g-diagram {
     padding: 1rem 0 0.5rem;
     border-width: 1px 0;
     border-radius: 0;
+  }
+
+  .typography > .g-diagram > .g-diagram__art {
+    margin-inline: -1.5rem;
   }
 
   .typography .g-diagram__caption,
