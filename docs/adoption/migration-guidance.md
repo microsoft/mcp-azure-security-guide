@@ -1,5 +1,5 @@
 ---
-summary: "Wrap REST APIs with MCP patterns and plan MCP specification 2026-07-28 deprecations."
+summary: "Wrap REST APIs with MCP patterns and plan for MCP specification 2026-07-28 deprecations."
 eyebrow: "Adoption · Migrate"
 icon: "swap-horizontal"
 journey: migrate
@@ -9,7 +9,7 @@ journey: migrate
 
 <!-- guide:journey -->
 
-**Who this is for.** Architects and API owners. Pick a pattern, check Azure gateway limits, and plan Model Context Protocol (MCP) specification 2026-07-28 deprecations.
+**Who this is for.** Architects and API owners. Pick a pattern and check Azure gateway limits. Upgrade older MCP servers and plan for Model Context Protocol (MCP) specification 2026-07-28 deprecations.
 
 ## Overview
 
@@ -44,8 +44,8 @@ Parse the OpenAPI specification to extract endpoints, parameters, and response s
 Check three tradeoffs:
 
 - **Single source of truth.** OpenAPI stays authoritative during incremental rollouts.
-- **Translation limits.** Streaming, file uploads, and cross-parameter rules rarely map cleanly.
-- **Route authorization.** Azure App Service built-in MCP skips route authorization. Enforce it in your gateway or app.
+- **Translation limits.** Streaming, file uploads, and complex cross-parameter rules rarely map cleanly.
+- **Route authorization.** Azure App Service built-in MCP skips route authorization. Enforce authentication and authorization in your gateway or app.
 
 ## Pattern 2: selective exposure
 
@@ -53,7 +53,7 @@ Use this when only a curated subset of a large API is safe for agents.
 
 ### How it works {#architecture_1}
 
-Build an MCP server for approved operations, proxy it, and register it in Azure API Center. Enforce controls with:
+Build an MCP server for approved operations only, proxy it, and register it in Azure API Center. Enforce controls with:
 
 - [[cap:apim-mcp-passthrough]]
 - [[cap:ai-gateway-mcp]]
@@ -64,7 +64,7 @@ Build an MCP server for approved operations, proxy it, and register it in Azure 
 Apply three layers of control:
 
 - **Per-tool controls.** Filter tools with AI Gateway allowlists and blocklists, where block rules win.
-- **Layered authorization.** Define Microsoft Entra ID scopes or roles such as `Orders.Read` and `Orders.Write`. Validate the audience (`aud`) claim and scopes at the gateway and server.
+- **Layered authorization.** Define Microsoft Entra ID scopes or app roles such as `Orders.Read` and `Orders.Write`. Validate the audience (`aud`) claim and scopes at the gateway and server.
 - **Approval gates.** Require human approval before destructive or high-impact writes.
 
 ## Pattern 3: MCP-first design
@@ -78,7 +78,7 @@ Put the MCP server over business logic and data behind API Management or AI Gate
 Apply three rules:
 
 - **Action-oriented tools.** Give each tool one job, a verb-noun name, a description, and a strict JSON Schema.
-- **Gateway enforcement.** Use a gateway for token validation, rate limits, and Azure Monitor Application Insights telemetry.
+- **Gateway enforcement.** Put every production MCP server behind a gateway for token validation, rate limits, and Azure Monitor Application Insights telemetry.
 - **Backend access.** Call downstream APIs with separate tokens or managed identities for Azure resources. Never forward caller tokens:
     - [[cap:managed-identities-uami]]
     - [[cap:entra-obo]]
@@ -95,7 +95,7 @@ Use this for legacy backends with inconsistent schemas, sparse documentation, or
 
 !!! note "Do not wrap a poorly structured legacy API directly"
 
-    MCP does not fix weak APIs. Models cannot infer undocumented dependencies, and inconsistent endpoints are harder to govern and easier to exploit.
+    MCP does not fix weak APIs. Models cannot infer undocumented dependencies better than developers can, and inconsistent endpoints are harder to govern and easier to exploit.
 
 Choose one path:
 
@@ -104,7 +104,7 @@ Choose one path:
 
 ## Protocol version and deprecation plan
 
-Upgrade MCP specification 2025-11-25 or earlier servers to [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) during migration.
+Plan to upgrade servers on MCP specification 2025-11-25 or earlier to [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) during API migration.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -114,12 +114,12 @@ Follow seven steps:
 
 1. **Implement `server/discover`.** Every 2026-07-28 server must return `supportedVersions`, `capabilities`, `instructions`, `ttlMs`, and `cacheScope` on [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover).
 2. **Test `UnsupportedProtocolVersionError`.** Pin supported versions. Verify unsupported ones return HTTP `400` and JSON-RPC `-32022` with `data.supported` and `data.requested` per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
-3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 drops server-initiated requests. Use MRTR for elicitation, and for Sampling and Roots until step 7.
+3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 drops server-initiated requests. Use MRTR for elicitation, and for Sampling and Roots until you replace them in step 7.
 4. **Validate mirrored headers.** Require `Mcp-Method` on all requests, plus `Mcp-Name` on `tools/call`, `resources/read`, `prompts/get`, and Tasks `tasks/*`. Reject mismatches with HTTP `400` and JSON-RPC `-32020`.
-5. **Reject legacy transports.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE`. Ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint session IDs.
-6. **Leave HTTP plus Server-Sent Events.** The specification deprecated it on 2025-03-26, and removal eligibility began three months after SEP-2596 reached Final on 2026-05-18. Move to Streamable HTTP.
-7. **Plan 2027-07-28 deprecations.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Support lasts at least 12 months, and revisions on or after 2027-07-28 may remove them per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). Active security risks can cut this window to 90 days. Replace each:
-    - **Roots.** Pass directories or files in parameters, resource URIs, or server configuration.
+5. **Handle legacy requests.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint session IDs.
+6. **Leave HTTP plus Server-Sent Events now.** The specification deprecated it on 2025-03-26, and removal eligibility began three months after SEP-2596 reached Final on 2026-05-18. Move to Streamable HTTP now.
+7. **Plan removals from 2027-07-28.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Support lasts at least 12 months, and revisions on or after 2027-07-28 may remove them per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). Active security risks can cut this window to 90 days. Replace each:
+    - **Roots.** Pass directories or files in tool parameters, resource URIs, or server configuration.
     - **Sampling.** Call LLM provider APIs directly.
     - **Logging.** Log to `stderr` for `stdio` and use OpenTelemetry.
     - **Dynamic Client Registration (DCR).** Use pre-registered credentials or Client ID Metadata Documents (CIMD). Entra ID offers [[cap:entra-cimd]].
@@ -137,8 +137,8 @@ Cover four areas:
 
 - **Identity.** Validate Entra ID tokens at the gateway and server. Use Entra ID On-Behalf-Of or managed identities downstream, never client tokens.
 - **Rate limits.** Set per-caller gateway limits against high-volume agent loops. Watch anomalies in Application Insights.
-- **Data transformation.** Flatten verbose or nested payloads to return only needed fields.
-- **Versioning and rollout.** Version routes like `/v1/` and `/v2/`. Deprecate before incompatible tool schema changes.
+- **Data transformation.** In the MCP server, flatten verbose or nested payloads to return only needed fields.
+- **Versioning and rollout.** Version backend routes like `/v1/` and `/v2/`. Give a deprecation window before breaking changes to tool schemas.
 
 ## Migration checklist
 
@@ -150,7 +150,7 @@ Verify before rollout:
 - [ ] Validate [[svc:entra-id]] tokens with separate downstream authentication, never passthrough.
 - [ ] Pin protocol versions and implement `server/discover`.
 - [ ] Test HTTP `400` and JSON-RPC `-32022` `UnsupportedProtocolVersionError`.
-- [ ] Move HTTP plus Server-Sent Events to Streamable HTTP.
+- [ ] Move HTTP plus Server-Sent Events to Streamable HTTP now.
 - [ ] Replace Roots, Sampling, Logging, and DCR before 2027-07-28.
 - [ ] Set rate limits, [[svc:app-insights]] telemetry, and agent tests before wider scope.
 
