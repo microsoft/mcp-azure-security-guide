@@ -27,7 +27,7 @@ risk: MCP07
 
 ## Understanding the risk
 
-Remote MCP servers authorize callers with OAuth 2.1 and Resource Indicators (RFC 8707). [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) keeps this requirement, which became mandatory for MCP clients in MCP specification 2025-06-18. MCP servers are peers, not interchangeable resources. If an MCP server verifies only the token signature and issuer and skips audience (`aud`) claim validation, it accepts tokens issued for other MCP servers. An attacker can then replay a valid token from one MCP server against another across trust boundaries.
+MCP authorization for remote MCP servers uses OAuth 2.1 with Resource Indicators (RFC 8707). [Model Context Protocol (MCP) specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) keeps this requirement, which became mandatory for MCP clients in MCP specification 2025-06-18. MCP servers are peers, not interchangeable resources. If an MCP server verifies only the token signature and issuer and skips audience (`aud`) claim validation, it accepts tokens issued for other MCP servers. An attacker can then replay a valid token from one MCP server against another across trust boundaries.
 
 Other authentication and authorization failures also expose MCP deployments:
 
@@ -91,7 +91,7 @@ Apply these OAuth 2.1 requirements across your MCP clients and authorization ser
 - **Legacy DCR `application_type` (2026-07-28, SEP-837).** MCP clients using legacy DCR must set `application_type`. Native applications should set `"native"`, and remote web applications should set `"web"`. Under OpenID Connect, an omitted value defaults to `"web"`.
 - **PKCE with `S256` (2025-06-18, clarified 2025-11-25).** MCP clients must implement PKCE, verify that `code_challenge_methods_supported` is present in authorization server metadata, refuse to proceed if it is absent, and use `S256` when technically capable.
 - **Step-up consent via `WWW-Authenticate` (2025-11-25, SEP-835).** MCP clients must treat scopes in a `WWW-Authenticate` challenge as authoritative for the current operation. On step-up, MCP clients should request the union of the new and earlier scopes. MCP servers should include `scope` in the challenge.
-- **Refresh token rotation (2025-06-18, updated by SEP-2207 in 2026-07-28).** The authorization server, not the MCP client or MCP server, rotates refresh tokens for public clients. MCP clients must not assume refresh tokens are issued, and MCP servers should not include `offline_access` in `WWW-Authenticate` challenges or `scopes_supported`.
+- **Refresh token rotation (2025-06-18, updated by SEP-2207 in 2026-07-28).** The authorization server, not the MCP client or MCP server, must rotate refresh tokens for public clients. MCP clients must not assume refresh tokens are issued, and MCP servers should not include `offline_access` in `WWW-Authenticate` challenges or `scopes_supported`.
 
 ### Downstream API calls without token passthrough
 
@@ -105,7 +105,7 @@ Since April 2026, every Entra ID tenant can create [[cap:entra-agent-id-platform
 
 For [[cap:entra-local-agent-signin]], configure public-client agents in single-instance mode, one of the [[cap:entra-agent-blueprint-modes]]. Set `isSingleInstance` through Microsoft Graph beta. You cannot change it afterward.
 
-Follow [Secure autonomous agents with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents) to configure [[cap:entra-ca-agent-identities]], allowlist approved agents, and block high-risk agents. Blocking high-risk agents requires [[cap:entra-ca-agent-risk]]. Extending Entra ID security features to agents requires [[cap:agent-365-commercial]], which is included with Microsoft 365 E7 or available as an add-on to Microsoft 365 E5, A5, and Business Premium. Conditional Access for agent identities requires Microsoft 365 E7, or Agent 365 with Microsoft Entra ID P1 or Microsoft 365 E3. The Agent risk condition requires Entra ID P2 or Microsoft 365 E5. For licensing, Enterprise-Managed Authorization, and blueprint governance, read [Identity and governance for enterprise MCP](../adoption/enterprise/identity-and-governance.md).
+Follow [Secure autonomous agents with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents) to configure [[cap:entra-ca-agent-identities]], allowlist approved agents, and block high-risk agents. Blocking high-risk agents requires [[cap:entra-ca-agent-risk]]. Extending Microsoft Entra security features to agents requires [[cap:agent-365-commercial]], which is included with Microsoft 365 E7 or available as an add-on to Microsoft 365 E5, A5, and Business Premium. Conditional Access for agent identities requires Microsoft 365 E7, or Agent 365 with Microsoft Entra ID P1 or Microsoft 365 E3. The Agent risk condition requires Entra ID P2 or Microsoft 365 E5. For licensing, Enterprise-Managed Authorization, and blueprint governance, read [Identity and governance for enterprise MCP](../adoption/enterprise/identity-and-governance.md).
 
 ### Network security
 
