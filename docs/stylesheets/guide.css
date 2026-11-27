@@ -2768,6 +2768,21 @@ body {
   padding: 0.8rem 0.6rem 1rem;
 }
 
+/* On a phone the copyright, the footer links, and the social icon start on the content's 16px edge. */
+@media screen and (max-width: 44.984375em) {
+  .md-footer-meta__inner {
+    padding-inline: 0.8rem;
+  }
+
+  .md-footer-meta__inner > .md-copyright {
+    margin-inline: 0;
+  }
+
+  .md-footer-meta__inner > .md-social {
+    margin-inline: -0.4rem 0;
+  }
+}
+
 .md-copyright {
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
