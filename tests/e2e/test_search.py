@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import Locator, Page, TimeoutError
+from playwright.sync_api import ConsoleMessage, Locator, Page, TimeoutError
 
 import sitefacts
+from test_consent import STUBS
 
 QUERIES = sitefacts.risk_queries() + sitefacts.service_queries()
 
@@ -49,3 +50,31 @@ def test_search_returns_the_right_page_first(open_tab, query, expected):
 
     found = sitefacts.page_of(first.evaluate("link => link.href"))
     assert found in expected, f"searching {query!r} lists {found} first. Expected one of {sorted(expected)}"
+
+
+def test_shared_search_link_opens_search_with_its_results(open_blank_tab, base_url):
+    # The consent script is stubbed, so a request the browser suite blocks does not log an error of its own.
+    page = open_blank_tab(stubs=STUBS).page
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def log(message: ConsoleMessage) -> None:
+        if message.type == "error":
+            errors.append(message.text)
+
+    page.on("console", log)
+    query, expected = "MCP05", sitefacts.risk_page("MCP05")
+
+    page.goto(f"{base_url}?q={query}")
+    dialog = page.get_by_role("dialog", name="Search")
+    first = dialog.get_by_role("link").first
+    try:
+        first.wait_for(timeout=5000)
+    except TimeoutError:
+        shown = "open" if dialog.is_visible() else "closed"
+        pytest.fail(f"?q={query} lists no result. The search dialog is {shown}. Errors: {errors}")
+    box = page.get_by_role("searchbox", name="Search documentation")
+    assert box.input_value() == query, f"?q={query} leaves {box.input_value()!r} in the search box"
+    found = sitefacts.page_of(first.evaluate("link => link.href"))
+    assert found == expected, f"?q={query} lists {found} first. Expected {expected}"
+    assert not errors, f"?q={query} logs errors: {errors}"
