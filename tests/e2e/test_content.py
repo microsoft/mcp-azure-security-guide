@@ -89,6 +89,21 @@ INCIDENT_LINES = """riskId => [...document.querySelectorAll("article article")].
   }
   return [card.querySelector("h3").textContent.trim(), beside, shared];
 })"""
+# For each incident card that lists Azure mitigations: its title, and the strip of its left padding beside the list, from
+# the inside of its border to the left edge of its text, in page coordinates.
+MITIGATION_GUTTERS = """() => [...document.querySelectorAll("article article")].flatMap((card) => {
+  const label = [...card.querySelectorAll("p")].find((p) => p.textContent.trim() === "Azure mitigations:");
+  if (!label) return [];
+  const style = getComputedStyle(card);
+  const list = label.nextElementSibling.getBoundingClientRect();
+  const clip = {
+    x: card.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + scrollX,
+    y: list.top + scrollY,
+    width: parseFloat(style.paddingLeft),
+    height: list.height,
+  };
+  return [[card.querySelector("h3").textContent.replace("\u00b6", "").trim(), clip]];
+})"""
 # For each service whose card says where the guide covers it: the risk links and the page links that share a line.
 COVERED_LINES = """riskId => [...document.querySelectorAll("article section")].map((service) => {
   const covered = [...service.querySelectorAll("p, div")].find((block) => block.textContent.trim().startsWith("Covered in"));
@@ -237,6 +252,20 @@ def test_incident_cards_give_risks_and_mitigations_lines_of_their_own(open_tab, 
     shared = [(title, pairs) for title, _, pairs in cards if pairs]
     assert not beside, f"at {width} px these cards run risks into their date line: {beside}"
     assert not shared, f"at {width} px these cards run Azure mitigations together on one line: {shared}"
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_incident_mitigation_bullets_sit_inside_the_cards_text(open_tab, width):
+    page = open_tab(INCIDENTS, width=width).page
+
+    gutters = page.evaluate(MITIGATION_GUTTERS)
+    assert gutters, f"no incident card on {INCIDENTS} lists Azure mitigations"
+    marked = []
+    for title, clip in gutters:
+        low, high = Image.open(io.BytesIO(page.screenshot(clip=clip, full_page=True))).convert("L").getextrema()
+        if high - low > 32:
+            marked.append(title)
+    assert not marked, f"at {width} px these cards draw their mitigation bullets in the padding left of their text: {marked}"
 
 
 @pytest.mark.parametrize("width", [390, 1280])
