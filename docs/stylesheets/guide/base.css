@@ -176,17 +176,16 @@ article article {
   fill: currentColor;
 }
 
-/* The header tabs, as Sherpa's header navigation draws its links: muted, with the open section's tab, which the
-   template marks aria-current, in the text color. That tab also takes the accent fill that Sherpa gives a tab under
-   the pointer, because the two text colors are close in the dark scheme. These rules come after the theme's, so the
-   open tab keeps its fill under the pointer too. */
+/* The header tabs, as Sherpa's header navigation draws them: muted text on no fill, with the open section's tab, which
+   the template marks aria-current, in the text color. The two text colors are close in the dark scheme, so that tab
+   is semibold too. */
 .g-header nav[aria-label="Tabs"] a {
   color: var(--guide-muted);
 }
 
 .g-header nav[aria-label="Tabs"] a[aria-current] {
   color: var(--guide-fg);
-  background-color: var(--guide-accent-surface);
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- Search */
