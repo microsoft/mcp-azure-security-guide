@@ -39,6 +39,9 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text", "--guide-muted", "--guide-bg", TEXT),
     ("secondary text on a surface", "--guide-muted", "--guide-surface", TEXT),
     ("text on a surface (chips, table headers)", "--guide-fg", "--guide-surface", TEXT),
+    ("text on a card (risk and path cards, coverage legend)", "--guide-fg", "--guide-card", TEXT),
+    ("secondary text on a card", "--guide-muted", "--guide-card", TEXT),
+    ("risk card title, hover", "--guide-accent", "--guide-card", TEXT),
     ("link", "--guide-accent", "--guide-bg", TEXT),
     ("link on a table row hover", "--guide-accent", "--guide-surface-2", TEXT),
     ("link in an attack scenario", "--guide-accent", ATTACK_BG, TEXT),
@@ -109,6 +112,7 @@ BADGES = {
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {
     "page": "--guide-bg",
+    "card": "--guide-card",
     "table row hover": "--guide-surface-2",
     "surface": "--guide-surface",
     "attack scenario": ATTACK_BG,
