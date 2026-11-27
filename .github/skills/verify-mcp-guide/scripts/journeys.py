@@ -28,7 +28,7 @@ from test_search import open_search
 
 T = TypeVar("T")
 PHONE = {"width": 390, "height": 844}
-# A diagram switches to its narrow drawing when its figure is narrower than 42rem, which it is at 1280 px.
+# Wide diagrams switch to narrow below 52.5rem (840 px) for 900 to 1299 unit SVGs and 43.75rem (700 px) for narrower ones. At 1440 px the content box is 870 px, so all show wide.
 WIDE = {"width": 1440, "height": 900}
 
 

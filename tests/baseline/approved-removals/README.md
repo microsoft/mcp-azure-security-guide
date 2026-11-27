@@ -29,6 +29,6 @@ Set each key as follows:
 To check one page, build the site and pass the page path or page key to `--page`:
 
 ```
-python -m mkdocs build --strict -d .scratch/site
+python -m properdocs build --strict -d .scratch/site
 python tools/verify/check_parity.py .scratch/site --page /mcp/mcp03-tool-poisoning/
 ```
