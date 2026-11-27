@@ -3,12 +3,15 @@ from __future__ import annotations
 import re
 
 import pytest
-from playwright.sync_api import Error
+from playwright.sync_api import Error, Locator, Page
 
 import sitefacts
 
 HOME_BUDGETS = [(1280, 800, 3), (390, 844, 5)]
 PHONE = {"width": 390, "height": 844}
+# The header shows the section tabs from shadcn's lg breakpoint and the Menu button below it. Measured: at 1023 px the
+# tabs are hidden and the Menu button shows, and at 1024 px the tabs show, the last one ending at 718 px.
+TABS_FROM = 1024
 START = sitefacts.risk_page("MCP03")
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
 
@@ -17,6 +20,14 @@ def click_failure_reason(error: Error) -> str:
     problems = CLICK_PROBLEM.findall(str(error))
     reason = problems[-1] if problems else str(error).splitlines()[0]
     return " ".join(reason.replace("\u21b5", " ").split())
+
+
+def open_menu(page: Page) -> Locator:
+    """Tap the header's Menu button and return the menu's navigation."""
+    page.get_by_role("button", name="Toggle Menu").click()
+    menu = page.get_by_role("dialog", name="Menu").get_by_role("navigation", name="Navigation")
+    menu.wait_for()
+    return menu
 
 
 @pytest.mark.parametrize(("width", "height", "screens"), HOME_BUDGETS, ids=["1280", "390"])
@@ -36,19 +47,29 @@ def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width):
     overflow = tab.page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 0, f"{sitemap_page} scrolls {overflow} px sideways at {width} px wide"
 
-def test_header_tabs_fit_at_768(open_tab):
-    tab = open_tab("/", width=768, height=1024)
+def test_header_tabs_fit_where_they_appear(open_tab):
+    tab = open_tab("/", width=TABS_FROM, height=800)
     tabs = tab.page.get_by_role("navigation", name="Tabs")
 
-    assert tabs.is_visible(), "the header tabs are hidden at 768 px"
+    assert tabs.is_visible(), f"the header tabs are hidden at {TABS_FROM} px"
     links = tabs.get_by_role("link").all()
-    assert len(links) == sitefacts.nav_sections(), f"{len(links)} tabs for {sitefacts.nav_sections()} nav sections"
+    sections = sitefacts.nav_sections()
+    assert len(links) == len(sections), f"{len(links)} tabs for {len(sections)} nav sections"
     clipped = []
     for link in links:
         box = link.bounding_box()
-        if box is None or box["x"] < 0 or box["x"] + box["width"] > 768:
+        if box is None or box["x"] < 0 or box["x"] + box["width"] > TABS_FROM:
             clipped.append(f"{link.inner_text().strip()!r} at {box}")
-    assert not clipped, "tabs overflow the 768 px header: " + ", ".join(clipped)
+    assert not clipped, f"tabs overflow the {TABS_FROM} px header: " + ", ".join(clipped)
+
+
+def test_menu_names_every_section_just_below_the_tabs(open_tab):
+    width = TABS_FROM - 1
+    tab = open_tab("/", width=width, height=800)
+
+    menu = open_menu(tab.page)
+    missing = [section for section in sitefacts.nav_sections() if not menu.get_by_text(section, exact=True).count()]
+    assert not missing, f"at {width} px the header's menu does not name the sections {missing}"
 
 
 @pytest.mark.parametrize("target", sitefacts.nav_pages())
@@ -56,8 +77,7 @@ def test_nav_page_is_two_taps_away_on_a_phone(open_tab, base_url, target):
     tab = open_tab(START if target != START else "/", **PHONE)
     page = tab.page
 
-    page.locator("header label[for='__drawer']").click()
-    menu = page.get_by_role("navigation", name="Navigation")
+    menu = open_menu(page)
     hrefs = menu.locator("a[href]").evaluate_all("links => links.map(link => link.href)")
     candidates = [index for index, href in enumerate(hrefs) if sitefacts.page_of(href) == target and "#" not in href]
     assert candidates, f"the menu has no link to {target}"

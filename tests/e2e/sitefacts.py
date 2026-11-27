@@ -70,9 +70,11 @@ def nav_pages() -> list[UrlPath]:
     return pages
 
 
-def nav_sections() -> int:
-    """Number of top-level nav entries, which become the header tabs."""
-    return len(config()["nav"])
+def nav_sections() -> list[str]:
+    """Labels of the top-level nav sections, which become the header tabs. A top-level page such as Home is not a
+    section, and the site title links it."""
+    entries = [entry for entry in config()["nav"] if isinstance(entry, dict)]
+    return [label for entry in entries for label, item in entry.items() if isinstance(item, list)]
 
 
 def redirects() -> dict[str, str]:
