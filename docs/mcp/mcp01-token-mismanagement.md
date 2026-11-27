@@ -40,7 +40,7 @@ Secrets can also leak into model context, a failure called contextual secret lea
 Three protocol rules govern secret handling in MCP specification 2026-07-28:
 
 - **Token passthrough ban and confused deputy defense.** An MCP server must validate the audience (`aud`) claim and accept only tokens issued for itself. This rule from the [MCP authorization security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) dates from 2025-06-18 and is unchanged in 2026-07-28. The MCP server must not pass the caller's inbound token to an upstream API. Passing a caller's token upstream or proxying requests with a static client ID without per-client consent creates a confused deputy vulnerability.
-- **No secrets in form-mode elicitation.** MCP servers must not use form-mode elicitation to request passwords, API keys, access tokens, or payment credentials. Revision 2025-06-18 banned sensitive information in elicitation. Revision 2025-11-25 added URL mode and narrowed that ban to form mode. The [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) keep that limit. Form inputs pass through the MCP client and can enter model context or logs. Use URL-mode elicitation for sensitive inputs, but never use URL mode to authorize the MCP client's access to the MCP server. In 2026-07-28 [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), `requestState` is attacker-controlled input. Protect its integrity with HMAC or AEAD whenever it affects authorization, resource access, or business logic.
+- **No secrets in form-mode elicitation.** MCP servers must not use form-mode elicitation to request passwords, API keys, access tokens, or payment credentials. Revision 2025-06-18 barred MCP servers from requesting sensitive information through elicitation. Revision 2025-11-25 added URL mode and narrowed that ban to form mode. The [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) keep that limit. Form inputs pass through the MCP client and can enter model context or logs. Use URL-mode elicitation for sensitive inputs, but never use URL mode to authorize the MCP client's access to the MCP server. In 2026-07-28 [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), `requestState` is attacker-controlled input. Protect its integrity with HMAC or AEAD whenever it affects authorization, resource access, or business logic.
 - **No secrets in mirrored headers.** MCP servers should not annotate passwords, keys, tokens, or personal data with `x-mcp-header` because gateways and intermediaries inspect HTTP headers.
 
 <!-- guide:diagram mcp01-attack -->
@@ -83,7 +83,7 @@ For an Azure API Management `validate-azure-ad-token` policy example, see [Imple
 
 ### Network security
 
-Isolate Key Vault and MCP server egress on private networks:
+Keep Key Vault traffic private and restrict MCP server egress:
 
 - Deploy [[svc:key-vault]] with a [[svc:private-link]] so secrets never traverse the public internet.
 - Set `publicNetworkAccess` to `Disabled` on Key Vault to block public connections.

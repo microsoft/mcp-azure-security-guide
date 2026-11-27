@@ -146,10 +146,11 @@ Apply these controls together. Enforce server-wide token and scope checks at the
 
     Validate `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and any `Mcp-Param-*` headers against the parsed JSON-RPC body before checking per-tool scopes. Pass `headers` as a case-insensitive mapping and pass the tool's `inputSchema`. The helper normalizes header names to lowercase, resolves each `x-mcp-header` annotation, formats booleans as lowercase `"true"` or `"false"`, and decodes Base64 sentinel values (`=?base64?...?=`).
 
-    The helper enforces three rejection rules:
+    The helper rejects a request in four cases:
 
     - Returns HTTP 400 and `-32602` when `_meta` lacks a protocol version.
     - Returns HTTP 400 and `-32020` on any header-body mismatch or missing annotated header.
+    - Returns HTTP 403 with no challenge when the tool has no entry in `TOOL_REQUIRED_SCOPES`. The helper denies unlisted tools by default.
     - Returns HTTP 403 with a `WWW-Authenticate` step-up challenge when the caller lacks the required scope.
 
     ```python
