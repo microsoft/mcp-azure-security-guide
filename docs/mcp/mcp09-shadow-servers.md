@@ -65,7 +65,7 @@ API Center catalogs approved MCP servers, but it cannot block MCP clients from c
 
 !!! warning "Tenant allow-all settings live in clients, not Azure"
 
-    No Azure or Foundry documentation defines a tenant-wide allow-all setting for MCP servers. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json`. GitHub recommends this generally available control over its policy setting. Use one GitHub method, not both. When you define an allowlist, GitHub recommends setting the public-preview **Restrict MCP access to registry servers** policy to **Allow all** so the allowlist stays the sole enforcement list. Keep the allowlist aligned with the MCP servers you approve in API Center. In Visual Studio Code, `chat.mcp.access` supports `all`, `registry`, or `none`, and a policy setting of `none` overrides `allowedMcpServers`.
+    No Azure or Foundry documentation defines a tenant-wide allow-all setting for MCP servers. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json`. GitHub recommends this generally available control over its public-preview registry policy. Use one GitHub method, not both. When you define an allowlist, GitHub recommends setting the public-preview **Restrict MCP access to registry servers** policy to **Allow all** so the allowlist stays the single source of truth. Keep the allowlist aligned with the MCP servers you approve in API Center. In Visual Studio Code, `chat.mcp.access` supports `all`, `registry`, or `none`, and a policy setting of `none` overrides `allowedMcpServers`.
 
 ### Enforce deployment standards and lifecycle ownership
 
@@ -252,7 +252,7 @@ Use these configurations to enforce approved MCP endpoints, block untagged deplo
         https://<api-center-name>.data.<region>.azure-apicenter.ms/workspaces/default
         ```
 
-    4. In GitHub Copilot, list the MCP servers you approved in API Center under `allowedMcpServers` in your enterprise `managed-settings.json`, matching by `serverUrl` or `serverCommand`. When you use an allowlist, set **Restrict MCP access to registry servers** to **Allow all** so GitHub Copilot clients block every unlisted MCP server. If you instead use GitHub's public-preview **Restrict MCP access to registry servers** policy, omit the allowlist and set the policy to **Registry only** with the URL from step 3. **Registry only** blocks Copilot connectors and is not GitHub's recommended control.
+    4. In GitHub Copilot, list the MCP servers you approved in API Center under `allowedMcpServers` in your enterprise `managed-settings.json`, matching by `serverUrl` or `serverCommand`, so GitHub Copilot clients block every unlisted MCP server. When you use an allowlist, set **Restrict MCP access to registry servers** to **Allow all**. If you instead use GitHub's public-preview **Restrict MCP access to registry servers** policy, omit the allowlist and set the policy to **Registry only** with the URL from step 3. **Registry only** blocks Copilot connectors and is not GitHub's recommended control.
     5. In Visual Studio Code, set `chat.mcp.access` to `registry` to allow only connected registry servers, or set it to `none` to disable MCP support.
 
 ## Detect and respond

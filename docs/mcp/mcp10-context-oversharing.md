@@ -28,16 +28,16 @@ risk: MCP10
 
 Some MCP servers keep application state across requests, such as retrieved data, tool outputs, and intermediate results, and look it up by state handle. The MCP host keeps the conversation history. When context isolation fails, an MCP server can return one user's, workflow's, or tenant's data to another caller. In multi-tenant MCP systems, that failure can expose customer data, PII, intellectual property, or confidential business information even without an attacker.
 
-Context injection compounds over-sharing when an MCP server stores untrusted or instruction-like content in shared memory, retrieval indexes, or vector stores. Later tool calls from another user or workflow then pull that poisoned content into a new model context.
+Context injection compounds over-sharing when untrusted or instruction-like content persists in shared memory, retrieval indexes, or vector stores. Later tool calls from another user or workflow then pull that poisoned content into a new model context.
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under Specification Enhancement Proposal (SEP) documents SEP-2567 and SEP-2575. Applications now manage multi-request state by minting opaque state handles and passing them as tool arguments. MCP specification 2026-07-28 also adds `ttlMs` and `cacheScope` to cacheable results under SEP-2549. See [What's new](../whats-new.md) for the full list of specification changes.
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under Specification Enhancement Proposal (SEP) documents SEP-2567 and SEP-2575. Applications now manage multi-request state with server-minted opaque state handles that MCP clients pass as tool arguments. MCP specification 2026-07-28 also adds `ttlMs` and `cacheScope` to cacheable results under SEP-2549. See [What's new](../whats-new.md) for the full list of specification changes.
 
 Two mechanisms affect context isolation under MCP specification 2026-07-28. The [MCP specification 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) lists both:
 
 - **Application state handles.** Because MCP specification 2026-07-28 is stateless, an MCP server that needs state across requests mints an opaque state handle and accepts it as a tool argument. According to the [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), an MCP server must never treat possession of a state handle as authentication. MCP servers should generate cryptographically random handles and bind every lookup to the verified caller principal from the inbound token. Without tenant and user binding, a mixed-up or stolen handle exposes another tenant's working memory.
-- **Shared intermediary caching.** Under the [MCP caching specification](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching), MCP servers must include `ttlMs` (an integer greater than or equal to 0) and `cacheScope` (`"public"` or `"private"`) on `resultType: "complete"` results of six methods: `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read`. Results of `tools/call` carry neither field. Intermediaries must never cache Multi Round-Trip Requests (MRTR) retries that carry `inputResponses` or `requestState`. Setting `cacheScope: "public"` on a private `resources/read` result or a per-user list lets a shared intermediary cache serve one caller's data to another. Shared caches must never span authorization contexts, and MCP servers must never rely on `cacheScope` alone for access control.
+- **Shared intermediary caching.** Under the [MCP caching specification](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching), MCP servers must include `ttlMs` (an integer greater than or equal to 0) and `cacheScope` (`"public"` or `"private"`) on `resultType: "complete"` results of six methods: `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read`. Results of `tools/call` carry neither field. Multi Round-Trip Requests (MRTR) retries that carry `inputResponses` or `requestState` must never be cached. Setting `cacheScope: "public"` on a private `resources/read` result or a per-user list lets a shared intermediary cache serve one caller's data to another. Caches must never be shared across authorization contexts, and MCP servers must never rely on `cacheScope` alone for access control.
 
 <!-- guide:diagram mcp10-attack -->
 
@@ -62,7 +62,7 @@ Preventing cross-tenant context leakage requires strict isolation at every layer
 
 ### State-handle isolation and ephemeral context
 
-Keep working contexts ephemeral per task, and delete them when the task ends unless your team approves persistent memory. In Managed Redis, prefix every state-handle key with the verified tenant and user identifiers, such as `{tenantId}:{userId}:{handleId}`. Set a short TTL, such as 30 minutes, and never more than 24 hours. Purge expired contexts and retrieval embeddings on schedule.
+Keep working contexts ephemeral per task, and delete them when the task ends unless persistent memory is explicitly approved. In Managed Redis, prefix every state-handle key with the verified tenant and user identifiers, such as `{tenantId}:{userId}:{handleId}`. Set a short TTL, such as 30 minutes, and never more than 24 hours. Purge expired contexts and retrieval embeddings on schedule.
 
 ### Storage-level tenant separation and classification
 
