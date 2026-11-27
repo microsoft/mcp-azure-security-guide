@@ -77,7 +77,7 @@ Each tool call spends tokens and adds a decision. Composite tools cut steps and 
 
 ??? tip "5. Write clear descriptions"
 
-    Write 2 to 3 sentences so models know when and how to call the tool. Start with an action verb and state automatic side effects:
+    Write 2 to 3 sentences so models know when and how to call the tool. Start with an action verb, state automatic side effects, and say when to use the tool:
 
     ```json
     {
@@ -122,7 +122,7 @@ Each tool call spends tokens and adds a decision. Composite tools cut steps and 
 
 ??? warning "Returning unstructured text"
 
-    HTML, Markdown, or prose forces the model to parse text and raises extraction errors.
+    HTML, Markdown, or long prose forces the model to parse text and raises extraction errors.
 
     Return JSON with explicit fields that the agent can reference directly.
 
@@ -144,7 +144,7 @@ Verify before schema design:
 - [ ] Name tools for user tasks, not database or CRUD calls.
 - [ ] Enforce rules and authorization in server code, never prompt text alone (MCP-04).
 - [ ] Write 2 to 3 sentence descriptions with action, automatic side effects, and trigger.
-- [ ] Enforce per-caller rate limits on the server and gateway (MCP-03).
+- [ ] Enforce per-caller rate limits in the MCP server (MCP-03), with gateway limits as a second layer.
 
 ## Related risks and next steps
 

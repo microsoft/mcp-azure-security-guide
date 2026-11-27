@@ -30,7 +30,7 @@ Test each tool as a pure function with mocked databases and APIs:
 - **Input validation.** Enforce required fields, reject invalid values, and test edge cases.
 - **Business logic.** Verify refund limits, permissions, and data transforms.
 - **Output structure.** Confirm results match your schema and include every required field.
-- **Error conditions.** Confirm network, not-found, and rate-limit failures return sanitized errors.
+- **Error conditions.** Confirm network, not-found, and rate-limit failures return sanitized tool errors.
 
 Unit tests are fast and deterministic. Run them on every commit before server start.
 
@@ -81,14 +81,14 @@ Verify stateless specification 2026-07-28 requests, JSON-RPC format, and authent
 
 !!! spec "Changed in 2026-07-28"
 
-    Specification 2026-07-28 removes `initialize` and sessions. Servers must implement `server/discover`. Every request sends `MCP-Protocol-Version`, `Mcp-Method`, `_meta["io.modelcontextprotocol/protocolVersion"]`, and `_meta["io.modelcontextprotocol/clientCapabilities"]`. Requests to `tools/call`, `resources/read`, and `prompts/get` also send `Mcp-Name`. See [What's new](../../whats-new.md).
+    Specification 2026-07-28 removes `initialize` and protocol sessions. Servers must implement `server/discover`. Every request sends `MCP-Protocol-Version`, `Mcp-Method`, `_meta["io.modelcontextprotocol/protocolVersion"]`, and `_meta["io.modelcontextprotocol/clientCapabilities"]`. Requests to `tools/call`, `resources/read`, and `prompts/get` also send `Mcp-Name`. See [What's new](../../whats-new.md).
 
 Verify 6 protocol areas:
 
 - **Discovery and versioning.** Confirm `server/discover` returns versions and capabilities, and unsupported versions fail with HTTP 400 and `-32022` (`UnsupportedProtocolVersion`).
 - **Request metadata.** Confirm requests without `_meta["io.modelcontextprotocol/protocolVersion"]` or `_meta["io.modelcontextprotocol/clientCapabilities"]` fail with HTTP 400 and `-32602`.
-- **Tool discovery.** Confirm `tools/list` returns valid JSON Schema 2020-12 `inputSchema` definitions.
-- **Tool invocation.** Confirm `tools/call` accepts `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and returns `resultType`.
+- **Tool discovery.** Confirm `tools/list` returns valid tool definitions with JSON Schema 2020-12 `inputSchema` objects.
+- **Tool invocation.** Confirm `tools/call` accepts the required `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and returns valid results with `resultType`.
 - **Header and method errors.** Confirm header-body mismatches return HTTP 400 and `-32020` (`HeaderMismatch`), and `GET` and `DELETE` return `405 Method Not Allowed`.
 - **Authentication.** Confirm absent, invalid, or wrong-audience (`aud`) tokens fail with HTTP 401. Confirm insufficient scope fails with HTTP 403.
 
@@ -251,7 +251,7 @@ On agent failure, check unit and protocol tests first. If both pass, inspect des
 Verify before production release:
 
 - [ ] Run unit tests per commit for validation, guardrails, and sanitized errors.
-- [ ] Test `server/discover`, `_meta`, `-32020`, `-32022`, and HTTP 405 on `GET` and `DELETE` (MCP-06).
+- [ ] Test `server/discover`, `_meta`, `-32020`, `-32022`, and HTTP 405 on `GET` and `DELETE` (MCP-02, MCP-06).
 - [ ] Test HTTP 401 on absent or wrong-audience tokens and HTTP 403 on insufficient scope (MCP-01, MCP-02).
 - [ ] Run agent tests for tool selection, parameters, and error recovery.
 
