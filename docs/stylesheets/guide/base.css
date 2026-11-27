@@ -225,6 +225,12 @@ article article {
 
 /* ---------------------------------------------------------------- Bottom navigation */
 
+/* The row under the page takes the page column's width, as Sherpa's does; shadcn caps it at 42rem, its own column's
+   width, so at 768px and up it sat inside the guide's wider column. */
+#bottom-navigation {
+  max-width: min(100%, 56rem);
+}
+
 /* The theme truncates the titles in its previous and next buttons under the page, but its button rule keeps the
    buttons from shrinking, so two long titles pushed the next button past the screen's edge at 768 and 1024px. The
    buttons shrink to share the row, and a title that does not fit ends in an ellipsis. */
