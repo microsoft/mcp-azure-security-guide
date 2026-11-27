@@ -118,3 +118,16 @@ def test_check_links_fails_a_relative_link_that_climbs_out_of_the_site(tmp_path)
     assert result.returncode == 1
     outside = f"https://microsoft.github.io/sherpa/ is outside {SITE_URL}"
     assert result.stdout.splitlines()[:-1] == [f"  index.html: ../sherpa/ ({outside})"]
+
+
+def test_check_links_fails_a_moved_anchor_whose_target_id_is_missing(tmp_path):
+    data = copy.deepcopy(DATA)
+    data["moved_anchors"] = {"index.md#owasp-mcp-top-10": "mcp/index.md#no-such-section"}
+
+    result = check_links(tmp_path, {}, data=data)
+
+    assert result.returncode == 1
+    missing = "no id 'no-such-section' in mcp/index.html"
+    assert result.stdout.splitlines()[:-1] == [
+        f"  index.html: moved anchor #owasp-mcp-top-10 points to mcp/#no-such-section ({missing})"
+    ]
