@@ -38,7 +38,7 @@ Follow six stages from workload fit to extension governance.
 
 <!-- guide:journey -->
 
-### Minimum safe baseline for new MCP deployments
+## Minimum safe baseline for new MCP deployments
 
 Review the six-control [printable baseline](start/baseline.md) before you expose write, delete, or execution tools.
 
