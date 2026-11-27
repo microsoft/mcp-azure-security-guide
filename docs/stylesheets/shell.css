@@ -1,0 +1,153 @@
+/*
+ * The guide's rules for shadcn's chrome and for the guide's theme templates in overrides/templates/: the content
+ * column, the skip link, the specification bar's layout, the header's site title, the sidebar items, the page
+ * dates, the footer layout, and print. guide.css styles the guide's components. Every color and size comes from
+ * tokens.css.
+ */
+
+/* ---------------------------------------------------------------- Content column */
+
+/* shadcn hides the h1s of the content and titles the page itself. The guide's h1 is in the content, in the
+   banner, the hero, or the Markdown, and overrides/templates/page.html draws no other. */
+article .typography h1 {
+  display: block;
+}
+
+/* The diagrams and the risk matrix were drawn for a 792px column at 1280px. Like Sherpa's layout, the sidebar
+   narrows from 1024px and the table of contents from 1280px, and the article takes up to 56rem; shadcn caps it at
+   42rem (672px). The sidebar width needs !important because the theme sets it in a style attribute. */
+.g-page {
+  max-width: min(100%, 56rem);
+}
+
+@media (min-width: 64rem) {
+  [data-slot="sidebar-wrapper"] {
+    --sidebar-width: 15rem !important;
+  }
+
+  [data-slot="sidebar"] {
+    --sidebar-menu-width: 13.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-slot="docs"] > .sticky {
+    width: 13rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Skip link */
+
+.g-skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  padding: 0.5rem 0.75rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-sm);
+  border-radius: var(--g-radius);
+  background: var(--guide-bg);
+  transform: translateY(-200%);
+}
+
+.g-skip:focus {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- Specification bar */
+
+.g-announce {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+}
+
+.g-announce > .g-specbar {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-announce__dismiss {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.g-announce__dismiss svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- Header */
+
+/* The site title gives way first when the header runs out of room, so the header never scrolls sideways. */
+.g-site-title {
+  min-width: 0;
+}
+
+.g-site-title > .button {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.g-site-title__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Sidebar */
+
+/* A long page title wraps inside its item instead of running into the next one; shadcn fixes items at 30px.
+   Sherpa's sidebar does the same. */
+[data-sidebar="menu"] [data-sidebar="menu-button"],
+[data-sidebar="menu-sub"] [data-sidebar="menu-button"] {
+  align-items: flex-start;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 1.875rem;
+  padding: 0.375rem 0.5rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+/* ---------------------------------------------------------------- Page dates and footer */
+
+.g-page-date {
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.g-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.g-footer__inner > .g-footer__credit {
+  margin: 0;
+}
+
+.g-footer-links {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------- Print */
+
+@media print {
+  /* Every tab prints: shadcn shows only the selected tab's panel, after all the labels. */
+  .typography .tabbed-set > :is(label, .tabbed-content) {
+    order: 0;
+  }
+
+  .typography .tabbed-set > .tabbed-content {
+    display: block !important;
+  }
+}

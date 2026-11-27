@@ -94,6 +94,7 @@ hooks:
 extra_css:
   - stylesheets/tokens.css
   - stylesheets/guide.css
+  - stylesheets/shell.css
   - stylesheets/print.css
 
 extra:
