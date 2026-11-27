@@ -194,14 +194,14 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=527626
-    note: "This mode exposes tools only, without resources, prompts, or workspaces, and applies policies to every tool on the server. API Management cache policies cache only GET requests, and MCP calls use POST."
+    note: "This mode exposes tools only, without resources or prompts, does not support API Management workspaces, and applies policies to every tool on the server. API Management cache policies cache only GET requests, and MCP calls use POST."
   - id: apim-mcp-passthrough
     service: apim
     name: "Expose existing MCP server"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server
-    note: "This mode supports tools and resources without prompts or workspaces, and requires a backend on MCP 2025-06-18 or later. API Management forbids reading context.Response.Body at MCP scope."
+    note: "This mode supports tools and resources without prompts, does not support API Management workspaces, and requires a backend on MCP 2025-06-18 or later. API Management forbids reading context.Response.Body at MCP scope."
   - id: apim-mcp-content-safety
     service: apim
     name: "MCP and A2A content safety"
@@ -513,7 +513,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai
-    note: "This recommendation applies to Foundry AI agents flagged as exposed to indirect prompt injection. Starting 2026-07-01, Foundry agent posture requires a Microsoft Agent 365 license, though Microsoft Learn does not confirm which individual recommendations require it."
+    note: "This recommendation applies to Foundry AI agents flagged as exposed to indirect prompt injection. A Microsoft Agent 365 license is likely required starting 2026-07-01, though Microsoft Learn does not confirm which recommendations require it."
   - id: defender-containers-vulnerability-assessment
     service: defender-for-cloud
     name: "Agentless container vulnerability assessment"
@@ -738,7 +738,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources
-    note: "Azure Artifacts caches package versions pulled from upstream registries. The per-package Allow External Versions setting is off by default and does not change versions already saved to the feed."
+    note: "Azure Artifacts caches the package versions developers pull from upstream registries, which gives an inventory of versions in use."
   - id: azure-firewall-fqdn
     service: azure-firewall
     name: "FQDN egress filtering rules"
@@ -785,7 +785,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control
-    note: "This control uses native Cosmos DB for NoSQL role definitions instead of Azure RBAC roles, and the Azure portal does not manage them. Set disableLocalAuth to disable key-based access."
+    note: "This control uses native Cosmos DB for NoSQL role definitions instead of Azure RBAC roles. The Azure portal cannot manage data-plane role-based access control. Set disableLocalAuth to disable key-based access."
   - id: cosmos-db-hierarchical-partition-keys
     service: cosmos-db
     name: "Hierarchical partition keys"
