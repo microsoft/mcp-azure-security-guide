@@ -57,7 +57,7 @@ python .github/skills/verify-mcp-guide/scripts/verify.py doctor --run <run>
 |---|---|---|
 | `server process` | The PID in `instance.json` runs `siteserver.py` for this run's site | Run `cleanup`, then `launch`. |
 | `serves this build` | The URL answers 200 with this run's `index.html`, byte for byte | Another process owns the port. Run `cleanup`, then `launch`. |
-| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `properdocs.yml`, and `requirements-docs.txt` match the launch hash | You edited site sources after launch. Run `cleanup`, then `launch`. |
+| `build is current` | `HEAD`, uncommitted changes, and untracked files under `docs`, `overrides`, `hooks`, `schema`, `icons`, `properdocs.yml`, and `requirements-docs.txt` match the launch hash | You edited site sources after launch. Run `cleanup`, then `launch`. |
 | `Chromium` | Playwright launches Chromium | Run `python -m playwright install chromium`. |
 
 `drive` and `snap` run the doctor first. They append its output to `doctor.log` in the evidence folder and exit 2 without driving if any check fails.

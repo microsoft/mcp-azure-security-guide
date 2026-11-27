@@ -71,7 +71,7 @@ def check_links(tmp_path, pages: dict[str, str], data: dict = DATA) -> subproces
 
 def test_risk_page_builds_with_relative_links_banner_and_description(tmp_path):
     risk = "---\nrisk: MCP03\n---\n\n# MCP03: Tool Poisoning\n\nSee [[risk:MCP04]] and [[cap:apim-mcp]].\n"
-    home = "---\nsummary: The guide home.\nicon: shield-key\n---\n\n# Home\n\n![A photo](photo.png)\n"
+    home = "---\nsummary: The guide home.\nicon: shield-check\n---\n\n# Home\n\n![A photo](photo.png)\n"
 
     result = build(tmp_path, {"mcp/mcp03.md": risk, "index.md": home})
 

@@ -16,7 +16,6 @@ import re
 import sys
 from pathlib import Path
 
-import material
 from properdocs.utils.meta import get_data
 
 import sitecheck
@@ -39,7 +38,7 @@ TEMPLATE = (
 )
 KEPT_IDS = ("understanding-the-risk", "the-azure-solution", "next-steps")
 SCHEMA_DIR = sitecheck.REPO / "schema"
-ICONS_DIR = Path(material.__file__).parent / "templates" / ".icons" / "material"
+ICONS_DIR = sitecheck.REPO / "icons"
 H2 = re.compile(r"^##[ \t]+(?P<title>.+?)(?:[ \t]*\{[^}]*\})?[ \t]*#*[ \t]*$")
 
 

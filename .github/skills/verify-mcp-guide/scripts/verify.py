@@ -39,7 +39,7 @@ from conftest import new_tab  # noqa: E402
 EVIDENCE = REPO / "test-results" / "verify"
 INSTANCES = REPO / "test-results" / "verify-instances"
 # Everything the build reads from the checkout. A change to any of them after launch makes the instance stale.
-SOURCES = ("properdocs.yml", "requirements-docs.txt", "docs", "overrides", "hooks", "schema")
+SOURCES = ("properdocs.yml", "requirements-docs.txt", "docs", "overrides", "hooks", "schema", "icons")
 READY = re.compile(re.escape(siteserver.LIGHTHOUSE_READY_TEXT) + r" (http://\S+)")
 BREAKAWAY_FROM_JOB = 0x01000000
 
@@ -159,7 +159,7 @@ def diagnose(instance: Instance) -> list[Check]:
     if fingerprint() == instance.fingerprint:
         checks.append(Check("build is current", True, f"the build matches this checkout at {instance.head}"))
     else:
-        changed = "docs, overrides, hooks, schema, properdocs.yml, or requirements-docs.txt changed since launch"
+        changed = "docs, overrides, hooks, schema, icons, properdocs.yml, or requirements-docs.txt changed since launch"
         checks.append(Check("build is current", False, f"{changed}. Run cleanup, then launch."))
 
     try:

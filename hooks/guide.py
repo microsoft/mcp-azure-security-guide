@@ -4,7 +4,6 @@ import posixpath
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-import material
 from properdocs.config.defaults import ProperDocsConfig
 from properdocs.exceptions import PluginError
 from properdocs.structure.files import Files
@@ -22,7 +21,7 @@ from guide_lib.source import expand, scan_page
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = ROOT / "schema"
 PARTIALS_DIR = ROOT / "overrides" / "partials" / "guide"
-ICONS_DIR = Path(material.__file__).parent / "templates" / ".icons" / "material"
+ICONS_DIR = ROOT / "icons"
 DATA_FOLDER = "data"
 
 _build: dict = {}

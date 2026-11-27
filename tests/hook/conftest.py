@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import markdown
-import material
 # Plugins import mkdocs.*. As the properdocs CLI does, send those imports to ProperDocs before loading the config.
 import properdocs.replacement  # noqa: F401
 import pytest
@@ -27,7 +26,7 @@ from guide_lib.source import WORDS_PER_MINUTE, expand, scan_page  # noqa: E402
 
 SCHEMAS = ROOT / "schema"
 PARTIALS = ROOT / "overrides" / "partials" / "guide"
-ICONS = Path(material.__file__).parent / "templates" / ".icons" / "material"
+ICONS = ROOT / "icons"
 SITE_CONFIG = load_config(str(ROOT / "properdocs.yml"))
 
 DATA = {
