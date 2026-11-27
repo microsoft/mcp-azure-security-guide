@@ -25,10 +25,10 @@ Route all MCP clients through one gateway for authentication, authorization, rat
 
 Azure offers four gateway options:
 
-- **Azure API Management.** Proxy MCP servers with [[cap:apim-mcp-passthrough]]. Wrap REST APIs with [[cap:apim-rest-to-mcp]].
+- **Azure API Management.** Proxy remote MCP servers with [[cap:apim-mcp-passthrough]]. Wrap REST APIs with [[cap:apim-rest-to-mcp]].
 - **Azure AI Gateway.** Route MCP servers with [[cap:ai-gateway-mcp]]. Filter tools with [[cap:ai-gateway-tool-controls]].
 - **Application Gateway for Containers.** Route Kubernetes MCP servers with [[cap:app-gateway-containers-mcp]].
-- **Microsoft Foundry.** Connect your gateway with [[cap:foundry-byo-mcp-gateway]].
+- **Microsoft Foundry bring-your-own gateway.** Connect your gateway to Foundry agents with [[cap:foundry-byo-mcp-gateway]].
 
 !!! warning "API Management policy and workspace limits"
 
@@ -50,7 +50,7 @@ Split tools by department:
 Isolate each unit across four Azure boundaries:
 
 - **Resource group.** Assign per-unit Azure role-based access control (RBAC) roles.
-- **Azure Virtual Network.** Peer each unit's dedicated virtual network to the platform virtual network.
+- **Azure Virtual Network.** Place each unit's MCP servers in a dedicated virtual network peered to the platform virtual network.
 - **Managed identity.** Assign [[cap:managed-identities-uami]] with least-privilege access to unit data.
 - **Telemetry.** Route logs to one central [[svc:log-analytics]] workspace.
 
@@ -58,11 +58,11 @@ Enforce shared authentication and logging standards across all units.
 
 ## Tenant-based isolation
 
-Isolate multi-tenant SaaS and strict data residency deployments by customer or environment, such as development, test, and production.
+Isolate multi-tenant SaaS and strict data residency deployments by customer or environment, such as development, staging, and production.
 
 Choose between two models:
 
-- **Separate Azure subscriptions per tenant.** Give each tenant a subscription for full resource, network, and invoice isolation, with higher cost and operational overhead.
+- **Separate Azure subscriptions per tenant.** Give each tenant a subscription for full resource, network, and billing isolation, with higher cost and operational overhead.
 - **Shared infrastructure with data isolation.** Run shared MCP servers and enforce tenant boundaries in application and data tiers. Validate the tenant `tid` claim on every request. Enforce per-item authorization in data access code. Scope managed identities to tenant resources.
 
 ## Internal MCP catalog
@@ -80,7 +80,7 @@ Three managed Azure options reduce custom MCP server code.
 
 ### Microsoft Foundry Toolboxes
 
-[[cap:foundry-toolboxes]] groups versioned tools behind one centrally authenticated MCP endpoint for prompt agents. In `azure-ai-projects` 2.3.0 and later, toolbox methods moved to `.toolboxes` without `allow_preview=True` on `AIProjectClient`.
+[[cap:foundry-toolboxes]] groups versioned tools behind one centrally authenticated MCP endpoint for prompt agents. In `azure-ai-projects` 2.3.0 and later, toolbox methods moved to `.toolboxes` and no longer need `allow_preview=True` on `AIProjectClient`.
 
 Toolboxes support [[cap:foundry-mcp-tasks]] and [[cap:foundry-toolboxes-preview]].
 
@@ -90,7 +90,7 @@ Toolboxes support [[cap:foundry-mcp-tasks]] and [[cap:foundry-toolboxes-preview]
 
 ### Microsoft Foundry browser automation
 
-[[cap:foundry-browser-automation]] runs browser workflows through Azure Playwright Workspaces. Record sessions with [[cap:foundry-browser-session-recordings]]. Preview options include [[cap:foundry-browser-vnet-injection]]. Additional options include [[cap:foundry-browser-preview-features]].
+[[cap:foundry-browser-automation]] runs browser workflows through Azure Playwright Workspaces. Record sessions with [[cap:foundry-browser-session-recordings]]. Other options include [[cap:foundry-browser-vnet-injection]] and [[cap:foundry-browser-preview-features]].
 
 Validate the isolation boundary and target sites first. Enable opt-in "Run JavaScript or Playwright code" tools only for reviewed scenarios.
 
@@ -100,7 +100,7 @@ Validate the isolation boundary and target sites first. Enable opt-in "Run JavaS
 
 !!! warning "Pin stable versions and scope exposed tools"
 
-    Pin `@azure/mcp` to a 3.0 or later stable version in automation and developer configurations. The npm `latest` tag resolves to a 4.0 beta, not the 3.0 stable line. The "more than 500 tools" claim holds only for 4.0 beta with `--mode all`. Maintainers measured 577 tools over stdio `tools/list` in `4.0.0-beta.9` on 2026-11-26, compared to 410 in `3.0.0` `--mode all` and 69 in `3.0.0` default mode.
+    Pin `@azure/mcp` to a 3.0 or later stable version in automation and developer configurations. The npm `latest` tag resolves to a 4.0 beta, not the 3.0 stable line. The "more than 500 tools" claim holds only for 4.0 beta with `--mode all`. Guide maintainers measured 577 tools over stdio `tools/list` in `4.0.0-beta.9` on 2026-11-26, compared to 410 in `3.0.0` `--mode all` and 69 in `3.0.0` default mode.
 
 Limit `azmcp server start` to required tools:
 

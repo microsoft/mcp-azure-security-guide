@@ -22,7 +22,7 @@ Unlike predictable web, mobile, or backend API callers, MCP agents pick tools an
 Authentication alone does not stop an authorized agent that uses tainted context. Verify five dimensions before each sensitive operation:
 
 - **Identity.** Identify the user, agent, and MCP client.
-- **Authorization.** Confirm required tool and data scopes.
+- **Authorization.** Confirm the caller holds the required tool and data scopes.
 - **Context.** Inspect the data the agent read and its prior tool calls.
 - **Intent.** Confirm the tool call matches the user's task.
 - **Approval.** Check whether a high-impact action needs human confirmation.
@@ -35,11 +35,11 @@ Entra ID agent security and observability require [[cap:agent-365-commercial]].
 
 ### Agent identity blueprints
 
-An agent identity blueprint is a template for credentials and settings of one or more agent identities. Follow three rules:
+An agent identity blueprint is a template that holds credentials and settings for one or more agent identities. Follow three rules:
 
 - Target blueprints in Conditional Access so each policy covers all current and future identities from that blueprint.
 - Authenticate production blueprints with a managed identity federated credential, never client secrets.
-- [[cap:entra-agent-blueprint-modes]] and [[cap:entra-local-agent-signin]] configure local public-client agents.
+- Configure local public-client agents with [[cap:entra-agent-blueprint-modes]] and [[cap:entra-local-agent-signin]].
 
 ### Conditional Access for agents
 
@@ -53,7 +53,7 @@ Allow only approved agents and blueprints with [[cap:entra-ca-agent-identities]]
 
 !!! note "Extension status"
 
-    `io.modelcontextprotocol/enterprise-managed-authorization` is a Stable official MCP extension outside the core specification. It began as Specification Enhancement Proposal (SEP), SEP-990, with MCP specification 2025-11-25. The MCP project declared it stable on 2026-06-18 and published revision 2026-07-28 on 2026-10-23. See [What's new](../../whats-new.md).
+    `io.modelcontextprotocol/enterprise-managed-authorization` is a Stable official MCP extension outside the core specification. It began as a Specification Enhancement Proposal (SEP), SEP-990, with MCP specification 2025-11-25. The MCP project declared it stable on 2026-06-18 and published revision 2026-07-28 on 2026-10-23. See [What's new](../../whats-new.md).
 
 Enterprise-Managed Authorization lets an enterprise identity provider govern MCP OAuth grants and revocation centrally without per-server prompts:
 
