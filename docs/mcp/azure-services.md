@@ -9,6 +9,6 @@ search:
 
 # Azure services
 
-Each capability shows its status, checked date, and source link, usually Microsoft Learn or Azure Updates. Check Microsoft Learn before you use a Preview or Not yet verified capability in production.
+Each capability shows its status, checked date, and source link, usually Microsoft Learn or Azure Updates. Check the status on Microsoft Learn before you use a Preview or Not yet verified capability in production.
 
 <!-- guide:service-catalog -->

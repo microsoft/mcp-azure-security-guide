@@ -201,7 +201,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server
-    note: "It supports tools and resources, not prompts, and lacks workspace support. Backends need MCP 2025-06-18 or later, and policies cannot read context.Response.Body at MCP scope."
+    note: "It supports tools and resources, not prompts, and lacks workspace support. Backends need MCP 2025-06-18 or later, and policies must not read context.Response.Body at MCP scope."
   - id: apim-mcp-content-safety
     service: apim
     name: "MCP and A2A content safety"
@@ -227,7 +227,7 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers
-    note: "Header forwarding and policy branching lack documentation. Run a live test."
+    note: "Header forwarding and policy branching on Mcp-Method and Mcp-Name lack documentation. Run a live test."
   - id: ai-gateway-mcp
     service: ai-gateway
     name: "MCP gateway"
@@ -241,7 +241,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://github.com/Azure/aigateway/blob/main/labs/04-federate-mcp-tools/README.md
-    note: "It returns HTTP 400 and error -32602 without MCP-Protocol-Version, Mcp-Method, params._meta, or a required Mcp-Name header. Include Mcp-Name on tools/call, resources/read, prompts/get, and tasks/* with the Tasks extension."
+    note: "It returns HTTP 400 and error -32602 for requests without MCP-Protocol-Version, Mcp-Method, params._meta, or a required Mcp-Name header. Requests need Mcp-Name on tools/call, resources/read, and prompts/get, and on tasks/* with the Tasks extension."
   - id: ai-gateway-tool-controls
     service: ai-gateway
     name: "Per-server tool allowlists and blocklists"
@@ -281,7 +281,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-center/metadata
-    note: "It applies to APIs, environments, deployments, and MCP servers registered as API type MCP. Keep sensitive text out of property names."
+    note: "They apply to APIs, environments, and deployments, including MCP servers registered as API type MCP. Keep sensitive text out of property names."
   - id: functions-mcp-tool-trigger
     service: functions
     name: "MCP tool trigger"
@@ -371,7 +371,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-mcp
-    note: "The page predates 2026-07-28 and still references an initialization request."
+    note: "The Microsoft Learn page predates 2026-07-28 and still references an initialization request."
   - id: app-service-mcp-2026-07-28
     service: app-service
     name: "Stateless MCP 2026-07-28 support"
@@ -413,7 +413,7 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://login.microsoftonline.com/organizations/oauth21/2026-08/.well-known/openid-configuration
-    note: "Microsoft Learn does not document it. Live /oauth21/2026-08 metadata advertises it on tenant, organizations, and consumers endpoints, while common responses were inconsistent."
+    note: "Microsoft Learn does not document it. Live /oauth21/2026-08 metadata advertises it on tenant, organizations, and consumers endpoints, while the common endpoint answered inconsistently."
   - id: entra-rfc8693-token-exchange
     service: entra-id
     name: "RFC 8693 token exchange grant"
@@ -461,7 +461,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents
-    note: "It requires Entra ID P2 or Microsoft 365 E5 plus Agent 365 licensing."
+    note: "It requires Agent 365 licensing and either Entra ID P2 or Microsoft 365 E5."
   - id: key-vault-rbac
     service: key-vault
     name: "RBAC secret management"
@@ -554,7 +554,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields
-    note: "It is off by default and works only for Chat Completions API models, not Foundry agents."
+    note: "It is off by default and works only through the Chat Completions API, not in Foundry agents."
   - id: prompt-shields-tool-metadata
     service: prompt-shields
     name: "Managed tool-metadata scanning"
@@ -697,7 +697,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources
-    note: "Child MCP types lack Resource Graph support. It cannot discover API Management child MCP APIs or Functions MCP triggers."
+    note: "It cannot discover API Management child MCP APIs or Functions MCP triggers because Resource Graph does not support those child types."
   - id: purview-dspm
     service: purview
     name: "Data Security Posture Management (DSPM)"
@@ -738,7 +738,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources
-    note: "It caches upstream package versions developers pull to inventory versions in use."
+    note: "It caches the upstream package versions developers pull. That cache gives an inventory of versions in use."
   - id: azure-firewall-fqdn
     service: azure-firewall
     name: "FQDN egress filtering rules"
@@ -771,7 +771,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/sentinel/overview
-    note: "Azure portal support retires on 2027-03-31. After that, Sentinel runs only in the Microsoft Defender portal."
+    note: "Azure portal support retires on 2027-03-31. After that, Sentinel is available only in the Microsoft Defender portal."
   - id: storage-immutable-blobs
     service: storage
     name: "Immutable blob storage"
@@ -812,7 +812,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
-    note: "Network security group flow logs retire on 2027-09-30 and allow no new logs. Use virtual network flow logs instead."
+    note: "Network security group flow logs retire on 2027-09-30, and you cannot create new ones. Use virtual network flow logs instead."
   - id: private-link-endpoint
     service: private-link
     name: "Private network connectivity"
