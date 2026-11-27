@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 from playwright.sync_api import ConsoleMessage, Locator, Page, TimeoutError
 
@@ -8,6 +10,7 @@ from test_consent import STUBS
 from test_layout import PHONE
 
 QUERIES = sitefacts.risk_queries() + sitefacts.service_queries()
+GLOSSARY = sitefacts.page_path("glossary.md")
 
 # Search weighs a whole page twice as much as a section. "Azure MCP Server" lists Testing MCP servers and MCP09, Shadow
 # MCP Servers, whole pages with MCP and server in their titles, before the Azure services section named for the
@@ -64,6 +67,10 @@ FOCUS_RING_CUT_OFF = """focused => {
   return cuts;
 }"""
 PILCROW = "\u00b6"
+# Each result: the page it opens, and the text it shows under its title.
+RESULT_TEXTS = """results => results.map((result) => [result.querySelector("a").href, result.querySelector("p").textContent])"""
+# A space that running text does not have: before a closing mark, or after an opening bracket.
+LOOSE_MARK = re.compile(r"\w\s+[.,;:!?)\]](?=\s|$)|[(\[]\s+\w")
 
 
 def open_search(page: Page) -> Locator:
@@ -140,6 +147,31 @@ def test_search_results_leave_out_the_headings_permalink_marks(open_tab):
     results = page.locator(f"{sitefacts.SEARCH_RESULTS} article").all_inner_texts()
     marked = [result.splitlines()[0] for result in results if PILCROW in result]
     assert not marked, f"searching MCP03 lists results whose text shows the headings' {PILCROW} links: {marked}"
+
+
+def test_a_pages_search_result_opens_with_its_title_and_summary(open_tab):
+    risk = next(risk for risk in sitefacts.data("risks")["risks"] if risk["id"] == "MCP03")
+    path = sitefacts.risk_page(risk["id"])
+    page = open_tab("/").page
+    first_result(page, open_search(page), risk["title"])
+
+    results = page.locator(f"{sitefacts.SEARCH_RESULTS} article").evaluate_all(RESULT_TEXTS)
+    text = next(text for href, text in results if sitefacts.page_of(href) == path and "#" not in href)
+    opening = f"{risk['id']}: {risk['title']} {risk['summary']} "
+    assert text.startswith(opening) and risk["owasp_id"] not in text, (
+        f"the search result for {path} reads {text!r}, not its title and summary {opening!r} and then its text"
+    )
+
+
+def test_search_results_keep_punctuation_next_to_the_words_it_follows(open_tab):
+    page = open_tab("/").page
+    first_result(page, open_search(page), "tool poisoning")
+
+    results = page.locator(f"{sitefacts.SEARCH_RESULTS} article").evaluate_all(RESULT_TEXTS)
+    terms = [(href, text) for href, text in results if sitefacts.page_of(href) == GLOSSARY]
+    assert terms, "searching tool poisoning lists no glossary term"
+    loose = {href.partition("#")[2]: LOOSE_MARK.findall(text) for href, text in terms if LOOSE_MARK.search(text)}
+    assert not loose, f"searching tool poisoning lists glossary terms whose text puts a space at a mark: {loose}"
 
 
 def test_shared_search_link_opens_search_with_its_results(open_blank_tab, base_url):
