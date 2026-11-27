@@ -6,19 +6,19 @@ risk: MCP08
 
 ## Key takeaways
 
-- Centralize logs from MCP servers, Azure API Management, Microsoft Entra ID, and network flow telemetry in Azure Monitor Log Analytics with retention aligned to incident response and compliance requirements.
-- Propagate W3C Trace Context (`traceparent`, `tracestate`) and W3C Baggage (`baggage`) through `_meta` when present under Model Context Protocol (MCP) specification 2026-07-28 instead of the `Mcp-Session-Id` header, which MCP specification 2026-07-28 removed.
-- Log tool invocations, resource reads, Multi Round-Trip Requests (MRTR) `InputRequiredResult` and `inputResponses` round-trips, the `resultType` value, the `Mcp-Method` header, and the `Mcp-Name` header where required, with redacted parameters.
+- Centralize logs from MCP servers, Azure API Management, Microsoft Entra ID, and virtual network flow logs in Azure Monitor Log Analytics. Match log retention to your incident response and compliance requirements.
+- Propagate W3C Trace Context (`traceparent`, `tracestate`) and W3C Baggage (`baggage`) through `_meta` when present under Model Context Protocol (MCP) specification 2026-07-28. Do not correlate traces with `Mcp-Session-Id`, which that specification removed.
+- Log tool calls, resource reads, Multi Round-Trip Requests (MRTR) `InputRequiredResult` and `inputResponses` round-trips, `resultType`, `Mcp-Method`, and `Mcp-Name` where required, with redacted parameters.
 - Store audit trails in append-only Azure Storage with write-once, read-many (WORM) immutability and HMAC or SHA-256 integrity checks. Protect them with least-privilege role-based access control (RBAC) and a locked time-based retention policy.
-- Correlate MCP telemetry across Microsoft Sentinel analytics rules, Microsoft Defender for Cloud AI threat protection, Microsoft Defender XDR alerts, and network flow logs.
+- Correlate MCP telemetry across Microsoft Sentinel analytics rules, Microsoft Defender for Cloud AI threat protection, Microsoft Defender XDR alerts, and virtual network flow logs.
 
 ## Real-world scenario
 
-![Illustration of an attacker exfiltrating customer data from an unmonitored MCP server over three weeks without leaving audit logs](../images/mcp08-scenario.webp)
+![Illustration of an attacker stealing customer data from an unmonitored MCP server over three weeks with no audit logs](../images/mcp08-scenario.webp)
 
 !!! attack "Scenario: The invisible breach"
 
-    An attacker uses a compromised token to invoke tools on an unmonitored MCP server and spends three weeks quietly exfiltrating customer data. When an external report finally exposes the breach, the security team cannot reconstruct what happened.
+    An attacker uses a compromised token to call tools on an unmonitored MCP server and exfiltrates customer data for three weeks. When an external report exposes the breach, the security team cannot reconstruct what happened.
 
     No logs record which tools ran, what data left the system, or which users were affected. The team cannot measure the scope of the breach, notify the affected customers, or prove containment to regulators.
 
@@ -26,18 +26,18 @@ risk: MCP08
 
 ## Understanding the risk
 
-Without structured audit logs and distributed traces, security teams have no visibility into MCP server activity. Teams cannot detect active attacks, investigate incidents after disclosure, demonstrate compliance to auditors, or establish behavioral baselines for normal tool use.
+Without structured audit logs and distributed traces, you cannot see what happens on an MCP server. Security teams cannot detect active attacks, investigate incidents after disclosure, prove compliance to auditors, or baseline normal tool use.
 
 !!! spec "Changed in 2026-07-28"
 
-    In [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog), Sampling and Logging are deprecated under SEP-2577 (a Specification Enhancement Proposal), with earliest removal in the first specification revision released on or after 2027-07-28. Multi Round-Trip Requests (MRTR, SEP-2322) replace server-initiated requests. They carry elicitation, and they carry deprecated Sampling until Sampling is removed. Protocol-level sessions (`Mcp-Session-Id`) are removed under SEP-2567, and `logging/setLevel` is removed so server log notifications apply only to requests that set `io.modelcontextprotocol/logLevel` in `_meta`. Build audit trails from server-side telemetry, not from MCP log notifications. See [What's new](../whats-new.md) for the full list of specification changes.
+    [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) deprecates sampling and logging under SEP-2577 (a Specification Enhancement Proposal), with earliest removal in the first revision released on or after 2027-07-28. MRTR (SEP-2322) replaces server-initiated requests and carries elicitation as well as deprecated sampling until sampling is removed. SEP-2567 removes protocol-level sessions (`Mcp-Session-Id`). The specification also removes `logging/setLevel`, so server log notifications apply only to requests that set `io.modelcontextprotocol/logLevel` in `_meta`. Build audit trails from server-side telemetry, not from MCP log notifications. See [What's new](../whats-new.md) for the full list of specification changes.
 
 Record every signal needed to reconstruct who called what, when, and with what outcome:
 
-- **Method and target headers.** Log the `MCP-Protocol-Version` and `Mcp-Method` headers on every request, and log the `Mcp-Name` header where [Streamable HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) requires it: `tools/call`, `resources/read`, and `prompts/get` requests, plus `tasks/get`, `tasks/update`, and `tasks/cancel` requests when the Tasks extension is active.
-- **Multi Round-Trip Request flows.** Log [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) `InputRequiredResult` responses, `inputResponses` retries, and `resultType` values so reviewers can trace multi-step elicitation or deprecated Sampling requests.
-- **Distributed trace context.** Propagate the reserved [`_meta` keys](https://modelcontextprotocol.io/specification/2026-07-28/basic#_meta) `traceparent`, `tracestate`, and `baggage` (SEP-414) when clients include them, following W3C Trace Context and W3C Baggage formats. Sending these keys is optional for clients, so generate a server trace ID when they are absent.
-- **Identity and schema context.** Log the verified caller identity, the calling client application ID (the `azp` or `appid` claim) or agent identity, the authorization allow or deny decision and the scope or role behind it, any application-level opaque state handle, the invoked tool or resource name, and the active tool schema hash so you can tie each call back to a specific tool definition.
+- **Method and target headers.** Log `MCP-Protocol-Version` and `Mcp-Method` on every request. Log `Mcp-Name` where [Streamable HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) requires it: `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/get`, `tasks/update`, and `tasks/cancel` when the Tasks extension is active.
+- **Multi Round-Trip Request flows.** Log [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) `InputRequiredResult` responses, `inputResponses` retries, and `resultType` values so reviewers can trace multi-step elicitation and deprecated sampling requests.
+- **Distributed trace context.** Propagate the reserved [`_meta` keys](https://modelcontextprotocol.io/specification/2026-07-28/basic#_meta) `traceparent`, `tracestate`, and `baggage` (SEP-414) in W3C Trace Context and W3C Baggage formats when MCP clients send them. Because sending these keys is optional, generate a server trace ID when they are absent.
+- **Identity and schema context.** Log the verified caller identity, the calling client application ID (`azp` or `appid`) or agent identity, the authorization allow or deny decision, and the scope or role behind it. Also record any application-level opaque state handle, the invoked tool or resource name, and the active tool schema hash so you can tie each call to a specific tool definition.
 
 <!-- guide:diagram mcp08-attack -->
 
@@ -61,19 +61,19 @@ Correlate structured telemetry across identity, gateway, application, storage, a
 
 ### Centralized logging and correlation
 
-Azure Monitor Log Analytics ingests diagnostic logs from MCP servers, Azure API Management, Microsoft Entra ID, and Azure network resources into one workspace. Enable diagnostic settings on every Azure resource so logs forward automatically, and run Kusto Query Language (KQL) queries to correlate sign-in events, gateway decisions, tool invocations, and data access across the request lifecycle.
+Log Analytics ingests diagnostic logs from MCP servers, API Management, Entra ID, and Azure network resources into one workspace. Enable diagnostic settings on every Azure resource so logs forward automatically. Run Kusto Query Language (KQL) queries to correlate sign-in events, gateway decisions, tool calls, and data access across each request.
 
 ### MCP-aware application telemetry
 
-Azure Monitor Application Insights with OpenTelemetry traces a request from gateway entry through tool execution and downstream calls. Because MCP specification 2026-07-28 has no protocol sessions, do not key traces on `Mcp-Session-Id`. Record `user_id`, the client application or agent ID, the authorization decision, any application-level opaque state handle, `mcp_name`, `resultType`, the tool schema hash, and redacted parameter summaries. [[cap:agent-365-commercial]] records agent activity as OpenTelemetry spans such as `invoke_agent` and `execute_tool`, and it requires at least one licensed user in the tenant. Mask or tokenize personally identifiable information (PII), apply data classification labels, and never write raw credentials, bearer tokens, or secret-bearing payloads to telemetry. In API Management diagnostics, set the frontend response payload bytes to log to `0` at the global (All APIs) diagnostic scope so streamed MCP responses are not buffered or exposed.
+Azure Monitor Application Insights with OpenTelemetry traces a request from gateway entry through tool execution and downstream calls. Because MCP specification 2026-07-28 has no protocol sessions, do not key traces on `Mcp-Session-Id`. Record `user_id`, the client application or agent ID, the authorization decision, any application-level state handle, `mcp_name`, `resultType`, the tool schema hash, and redacted parameter summaries. [[cap:agent-365-commercial]] emits agent activity as OpenTelemetry spans such as `invoke_agent` and `execute_tool`, and requires at least one licensed user in the tenant. Mask or tokenize personally identifiable information (PII), apply data classification labels, and never write raw credentials, bearer tokens, or secret-bearing payloads to telemetry. In API Management diagnostics, set the frontend response payload bytes to log to `0` at the global (All APIs) diagnostic scope so API Management does not buffer or expose streamed MCP responses.
 
 ### SIEM and Defender XDR correlation
 
-Connect your Log Analytics workspace to Microsoft Sentinel for cross-layer analytics rules, behavioral baselines, and incident playbooks. Pair Sentinel with [[cap:defender-ai-threat-protection]]. Its alerts reach the Microsoft Defender XDR portal for correlation.
+Connect your Log Analytics workspace to Sentinel for cross-layer analytics rules, behavioral baselines, and incident playbooks. Pair Sentinel with [[cap:defender-ai-threat-protection]]. Its alerts appear in the Defender XDR portal for correlation.
 
 !!! warning "Defender AI threat protection scanning scope"
 
-    Microsoft Defender for Cloud AI threat protection scans text tokens only on Azure OpenAI and Azure AI Model Inference endpoints and does not scan MCP servers directly. For Microsoft Foundry agents, also enable [[cap:defender-foundry-agent-threat-protection]] and keep server-side OpenTelemetry logging active.
+    Defender for Cloud AI threat protection scans text tokens only on Azure OpenAI and Azure AI Model Inference endpoints. It does not scan MCP servers directly. For Microsoft Foundry agents, also enable [[cap:defender-foundry-agent-threat-protection]] and keep server-side OpenTelemetry logging active.
 
 ### Visibility dashboards and alerting
 
@@ -81,7 +81,7 @@ Build Azure Monitor Workbooks to track tool usage patterns, authentication failu
 
 ### Tamper-evident log storage and verification
 
-Protect audit records from modification by exporting Log Analytics tables to append-only Azure Storage containers configured with time-based immutability policies (WORM). Compute cryptographic hashes using HMAC or SHA-256 on exported audit batches so investigators can verify log integrity. Restrict log access and retention changes with least-privilege RBAC, enforce a locked time-based retention policy to block deletion in Azure, and apply dual authorization for deletion as a process control per OWASP MCP08. Align retention with compliance frameworks such as the one-year PCI DSS minimum, and run periodic audit drills and tamper tests to verify the audit trail.
+Export Log Analytics tables to append-only Azure Storage containers with time-based WORM immutability policies to prevent modification. Compute HMAC or SHA-256 hashes over exported audit batches so investigators can verify log integrity. Restrict log access and retention changes with least-privilege RBAC, and lock the time-based retention policy to block deletion in Azure. Apply dual authorization for deletion as a process control under OWASP MCP08. Align retention with compliance frameworks such as the 1-year PCI DSS minimum, and run periodic audit drills and tamper tests to verify the audit trail.
 
 ### Network security
 
@@ -93,7 +93,9 @@ Instrument your MCP server with OpenTelemetry for structured, redacted telemetry
 
 === "Python"
 
-    For a new Python MCP server, install `microsoft-opentelemetry` (the Microsoft OpenTelemetry Distro), set `APPLICATIONINSIGHTS_CONNECTION_STRING` in your environment, and load the HMAC key from Azure Key Vault into the `AUDIT_HMAC_KEY` environment variable so it stays outside the log store. Calling `use_microsoft_opentelemetry(enable_azure_monitor=True, logger_name="contoso.mcp.audit")` attaches the Azure Monitor log handler to that logger without capturing SDK logs, and `logger.setLevel(logging.INFO)` ensures `INFO` audit records are emitted into `AppTraces.Properties`. Signing each record with an external HMAC-SHA256 key detects record modification. The HMAC covers every string field in `record` except `hmac_sha256` itself, with `arguments_redacted` capped at 8,192 characters to match the Application Insights property limit so investigators can recompute the digest from `AppTraces.Properties`. Writing batch digests to the immutable storage container detects log deletion or truncation.
+    For a new Python MCP server, install `microsoft-opentelemetry` (the Microsoft OpenTelemetry Distro) and set `APPLICATIONINSIGHTS_CONNECTION_STRING` in your environment. Load the HMAC key from Azure Key Vault into the `AUDIT_HMAC_KEY` environment variable so the key stays outside the log store. `use_microsoft_opentelemetry(enable_azure_monitor=True, logger_name="contoso.mcp.audit")` attaches the Azure Monitor log handler to that logger without collecting SDK logs. Call `logger.setLevel(logging.INFO)` so `INFO` audit records reach `AppTraces.Properties`.
+
+    Signing each record with an external HMAC-SHA256 key detects record modification, and writing batch digests to the immutable storage container detects deletion or truncation. The HMAC covers every string field in `record` except `hmac_sha256`, with `arguments_redacted` capped at 8,192 characters to match the Application Insights property limit. To verify a record from `AppTraces.Properties`, recompute the digest over only the keys in `record`, without `hmac_sha256`. `AppTraces.Properties` also holds keys that the exporter adds, such as `logger_name`.
 
     ```python
     import hashlib
@@ -208,7 +210,7 @@ Instrument your MCP server with OpenTelemetry for structured, redacted telemetry
 
 === "Bicep"
 
-    Deploy this template at resource-group scope with a globally unique `storageAccountName`. Enabling version-level immutability on a storage account is permanent and cannot be disabled. This template creates the account-level immutability policy in the `Unlocked` state so you can test Log Analytics data export, and `am-*` containers inherit the account-level policy. Lock the policy once verified, because locking is irreversible.
+    Deploy this template at resource-group scope with a globally unique `storageAccountName`. Version-level immutability on a storage account is permanent and cannot be disabled. This template creates the account-level immutability policy in the `Unlocked` state so you can test Log Analytics data export, and exported `am-*` containers inherit that policy. After you verify export, lock the policy. Locking is irreversible.
 
     ```bicep
     param location string = resourceGroup().location
@@ -301,7 +303,7 @@ Instrument your MCP server with OpenTelemetry for structured, redacted telemetry
 
 ## Detect and respond
 
-Use these Kusto queries in a workspace-based Application Insights or Log Analytics workspace to monitor tool usage, spot authorization failures, track Multi Round-Trip Requests, and detect volume anomalies. Each query documents its assumed custom dimension names in comments.
+Run these Kusto queries in a workspace-based Application Insights or Log Analytics workspace to monitor tool usage, authorization failures, MRTR flows, and volume anomalies. Each query lists its expected custom dimension names in comments.
 
 === "Tool calls by tool name"
 
@@ -399,24 +401,24 @@ Use these Kusto queries in a workspace-based Application Insights or Log Analyti
 
 When an alert fires, follow these response steps:
 
-1. Use `OperationId` to join Application Insights tables. Join API Management gateway logs and Entra ID sign-in logs to them on caller identity, client IP address, and time window to list every tool call, resource read, and opaque state handle tied to the caller.
-2. Revoke the user's refresh tokens and sessions, or disable the affected user, service principal, or agent identity in Microsoft Entra ID. Access tokens already issued keep working until they expire, 60 to 90 minutes by default, so assume a replayed token still works at your MCP server until then.
-3. Verify audit log integrity by recomputing HMAC or SHA-256 digests against the immutable Azure Storage WORM archive.
-4. Inspect virtual network flow logs and Traffic Analytics for the incident window to confirm whether data left the private network.
+1. Join Application Insights tables on `OperationId`. Correlate API Management gateway logs and Entra ID sign-in logs by caller identity, client IP address, and time window to list every tool call, resource read, and state handle tied to the caller.
+2. Revoke the user's refresh tokens and sessions, or disable the affected user, service principal, or agent identity in Entra ID. Issued access tokens remain valid until they expire, 60 to 90 minutes by default, so assume a replayed token still works at your MCP server until expiration.
+3. Recompute HMAC or SHA-256 digests against the immutable Azure Storage WORM archive to verify audit log integrity.
+4. Inspect virtual network flow logs and Traffic Analytics for the incident window to determine whether data left the private network.
 5. Update alert thresholds, redaction filters, and retention checks during a post-incident audit drill.
 
 ## Review checklist
 
 These checks mirror the telemetry and logging controls in the [MCP implementation security review skill](../tools/security-review-skill.md):
 
-- [ ] **MCP08:2025.** Emit structured logs for every tool invocation, resource read, and prompt fetch with caller identity, client or agent ID, authorization decision, tool or resource name, `resultType`, and timestamp.
+- [ ] **MCP08:2025.** Emit structured logs for every tool call, resource read, and prompt fetch with caller identity, client or agent ID, authorization decision, tool or resource name, `resultType`, and timestamp.
 - [ ] **MCP08:2025.** Propagate W3C Trace Context (`traceparent`, `tracestate`) and W3C Baggage (`baggage`) from `_meta` when present instead of the `Mcp-Session-Id` header, which MCP specification 2026-07-28 removed.
 - [ ] **MCP-02, MCP-06, MCP-10.** Bind opaque state handles to the verified caller principal, log header-body mismatch rejections (`-32020`), and log `Mcp-Name` task IDs for `tasks/get`, `tasks/update`, and `tasks/cancel` when the Tasks extension is enabled.
-- [ ] **MCP-09.** Log Multi Round-Trip Request `InputRequiredResult` and `inputResponses` round-trips without recording secrets, and confirm that no form-mode elicitation requests a credential.
+- [ ] **MCP-09.** Log MRTR `InputRequiredResult` and `inputResponses` round-trips without recording secrets, and confirm that no form-mode elicitation requests a credential.
 - [ ] **MCP08:2025.** Redact or mask secrets, bearer tokens, and PII before logs leave the MCP server, and set the frontend response payload bytes to log to `0` at the global (All APIs) diagnostic scope in API Management.
-- [ ] **MCP08:2025.** Forward MCP server, gateway, identity, and network flow logs to a centralized Log Analytics workspace and Microsoft Sentinel, with Microsoft Defender XDR alert correlation enabled.
+- [ ] **MCP08:2025.** Forward MCP server, gateway, identity, and virtual network flow logs to a centralized Log Analytics workspace and Sentinel, with Defender XDR alert correlation enabled.
 - [ ] **MCP08:2025.** Export audit logs to append-only Azure Storage with WORM immutability, verify integrity with HMAC or SHA-256 hashing, and enforce least-privilege RBAC with a locked time-based retention policy.
-- [ ] **MCP08:2025.** Maintain behavioral baselines, alert rules for off-hours spikes, authorization failures, and anonymous tool calls, compliance-aligned retention, and periodic tamper-detection drills.
+- [ ] **MCP08:2025.** Maintain behavioral baselines, compliance-aligned retention, and periodic tamper-detection drills. Configure alert rules for off-hours spikes, authorization failures, and anonymous tool calls.
 
 ## Try it hands-on
 
