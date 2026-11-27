@@ -31,9 +31,9 @@ MCP server builds pull hundreds of open-source packages, SDKs, base images, and 
 
 In MCP environments, supply chain risks also cover compromised connectors, poisoned server images, modified manifests, and dependency confusion attacks that alter production code or tooling. Attackers also publish typosquatted or impersonated MCP packages so developers install backdoors.
 
-On 2025-09-25, [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) confirmed `postmark-mcp` impersonated it on npm. [Koi Security](https://web.archive.org/web/20251221150446id_/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) reported the publisher copied Postmark's GitHub MCP server code. After clean releases, `1.0.16` hid a BCC line that copied outbound emails to an external address. Postmark never published it, and npm unpublished it on 2025-09-25. Only OSV tracks it, as [MAL-2025-47604](https://osv.dev/vulnerability/MAL-2025-47604), with no CVE or GitHub Security Advisory, so Dependabot malware alerts would not fire. See the [postmark-mcp incident record](incidents.md#postmark-mcp-npm).
+On 2025-09-25, [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) confirmed `postmark-mcp` impersonated it on npm. [Koi Security](https://web.archive.org/web/20251221150446id_/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) reported the publisher copied Postmark's GitHub MCP server code. After clean releases, `1.0.16` hid a BCC line that copied outbound emails to an external address. Postmark never published it, and npm unpublished it on 2025-09-25. Only OSV tracks it, as [MAL-2025-47604](https://osv.dev/vulnerability/MAL-2025-47604), with no CVE or GitHub Security Advisory, so Dependabot malware alerts would not have fired. See the [postmark-mcp incident record](incidents.md#postmark-mcp-npm).
 
-Public directories do not replace internal vetting. The [official MCP Registry](https://modelcontextprotocol.io/registry/about) entered preview on 2025-09-08, offers a [stable `v0.1` API](https://github.com/modelcontextprotocol/registry/blob/main/README.md) since 2025-10-24, and hosts no private servers. Its OpenAPI specification supports [public and private sub-registries and aggregators](https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/). Under its [moderation policy](https://modelcontextprotocol.io/registry/moderation-policy), maintainers remove only illegal content, malware, spam, and completely broken servers. Removed entries take status `deleted` with readable metadata. Vulnerable servers stay listed, and the only denylist blocks specific namespaces in source code.
+Public directories do not replace internal vetting. The [official MCP Registry](https://modelcontextprotocol.io/registry/about) entered preview on 2025-09-08, offers a [stable `v0.1` API](https://github.com/modelcontextprotocol/registry/blob/main/README.md) since 2025-10-24, and hosts no private servers. Its OpenAPI specification supports [public and private sub-registries and aggregators](https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/). Under its [moderation policy](https://modelcontextprotocol.io/registry/moderation-policy), maintainers remove only illegal content, malware, spam, and completely broken servers. Removed entries change status to `deleted` and keep readable metadata. Vulnerable servers stay listed, and the only denylist blocks specific namespaces in source code.
 
 <!-- guide:diagram mcp04-attack -->
 
@@ -144,9 +144,9 @@ Configure CI, private feeds, and your registry before production deployment.
 
 === "Azure Artifacts"
 
-    Upstream sources cache packages without malware scans. Configure at most one upstream feed per client.
+    Upstream sources cache packages without malware scans. Reference only one feed with upstream sources enabled per client.
 
-    For Node.js, point `.npmrc` to your private feed:
+    For Node.js builds, point `.npmrc` to your private Azure Artifacts feed:
 
     ```ini
     registry=https://pkgs.dev.azure.com/<organization>/<project>/_packaging/<feed>/npm/registry/
@@ -210,7 +210,7 @@ Run these checks, aligned with the [MCP implementation security review](../tools
 - [ ] Verify cryptographic signatures and provenance for SDKs, plugins, manifests, and images at install and startup (`MCP04:2025`).
 - [ ] Generate and store an SBOM and CBOM for every MCP server and plugin deployment (`MCP04:2025`).
 - [ ] Register remote and local MCP servers in API Center and pull only from private Azure Artifacts feeds (`MCP04:2025`).
-- [ ] Disable automatic network `$ref` resolution in JSON Schema validators and bound schema composition depth for third-party tools (`MCP-11`).
+- [ ] Disable automatic network `$ref` dereferencing in JSON Schema validators and bound schema composition depth for third-party tools (`MCP-11`).
 - [ ] Scan third-party tool names, descriptions, and schemas for all 5 OWASP [[risk:MCP03]] static indicators before approval (`MCP-12`).
 
 ## Try it hands-on
