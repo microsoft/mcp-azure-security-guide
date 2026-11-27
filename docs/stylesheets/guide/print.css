@@ -125,7 +125,7 @@
     text-decoration: underline;
   }
 
-  .typography a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service)::after {
+  .typography a[href^="http"]:not(.g-banner a, .g-risk-card a, .g-chip--service, .g-ref--service, .g-cap__service)::after {
     content: " (" attr(href) ")";
     display: inline;
     width: auto;
@@ -185,6 +185,9 @@
   .typography .g-banner .g-badge {
     --g-badge-on-dark: currentColor;
     color: var(--g-badge);
+  }
+
+  .typography .g-banner .g-badge__label {
     border-color: var(--g-badge);
     background: none;
   }
@@ -259,7 +262,7 @@
     box-shadow: none;
   }
 
-  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-control > input) {
+  .typography :is(.g-badge, .g-badge__label, .g-chip--camp::before, .g-seen::before, .task-list-control > input) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

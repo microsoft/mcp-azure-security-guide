@@ -335,7 +335,7 @@ article .typography :is(h3, h4)#summary {
 }
 
 /* Component lists drop shadcn's list indent, bullets, and item spacing. */
-.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__sources),
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources),
 .typography :is(.g-journey, .g-handson) > :is(ul, ol) {
   margin-left: 0;
   margin-right: 0;
@@ -343,7 +343,7 @@ article .typography :is(h3, h4)#summary {
   list-style: none;
 }
 
-.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__sources) > li,
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources) > li,
 .typography :is(.g-journey, .g-handson) > :is(ul, ol) > li {
   margin: 0;
 }

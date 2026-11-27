@@ -4,12 +4,25 @@
 
 ### {{ incident.title | md_escape }} { #{{ incident.id }} .g-incident__title }
 
-<p class="g-incident__meta"><time datetime="{{ incident.date }}">{{ incident.date }}</time>{% if incident.kind != "research" %} ·&nbsp;<span>{{ incident_kinds[incident.kind] }}</span>{% endif %} ·&nbsp;<span>{{ evidence_labels[incident.evidence] | capitalize }}</span>{% for chip in incident.risks %} {% include "chip.html" %}{% endfor %}</p>
+<p class="g-incident__meta"><time datetime="{{ incident.date }}">{{ incident.date }}</time>{% if incident.kind != "research" %} ·&nbsp;<span>{{ incident_kinds[incident.kind] }}</span>{% endif %} ·&nbsp;<span>{{ evidence_labels[incident.evidence] | capitalize }}</span></p>
+
+<ul class="g-incident__risks">
+{% for chip in incident.risks %}
+<li>{% include "chip.html" %}</li>
+{% endfor %}
+</ul>
 
 <p class="g-incident__summary">{{ incident.summary | e }}</p>
 
 {% if incident.controls %}
-<p class="g-incident__controls" data-search-exclude><span class="g-incident__label">Azure mitigations:</span> {% for cap in incident.controls %}{% include "cap.html" %}{% if not loop.last %} {% endif %}{% endfor %}</p>
+<div class="g-incident__controls" data-search-exclude>
+<p class="g-incident__label">Azure mitigations:</p>
+<ul>
+{% for cap in incident.controls %}
+<li>{% include "cap.html" %}</li>
+{% endfor %}
+</ul>
+</div>
 
 {% endif %}
 <ul class="g-incident__sources">
