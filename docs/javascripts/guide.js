@@ -347,7 +347,7 @@
 
   // A block that scrolls needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code blocks,
   // which scroll down past their maximum height as well as sideways, or to its table wrappers, so each page view
-  // marks both. Sizes change as fonts load and screens rotate.
+  // marks both.
   var SCROLLERS = ".typography .codehilite pre, .typography .table-wrapper";
 
   // Reads every size before it writes any tab stop, so marking a long page costs one layout, not one per block.
@@ -371,16 +371,19 @@
       })
     : null;
 
-  // A ResizeObserver reports each element once when observing starts, so that first report does the marking.
+  // A ResizeObserver reports each block when observing starts and whenever its box resizes, as when a screen rotates
+  // or a content tab opens. A font that arrives widens the text in a block without resizing the block, so the load
+  // event, which waits for the fonts the page has asked for, marks every block again.
   function watchScrollers() {
     var elements = Array.prototype.slice.call(document.querySelectorAll(SCROLLERS));
     if (resizes) {
       elements.forEach(function (element) {
         resizes.observe(element);
       });
-    } else {
-      markScrollers(elements);
     }
+    window.addEventListener("load", function () {
+      markScrollers(elements);
+    });
   }
 
   // A risk chip in a Markdown table cell stays inline so punctuation beside it keeps its line. Each page view joins
