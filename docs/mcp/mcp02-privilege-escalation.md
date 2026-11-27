@@ -31,7 +31,7 @@ Teams add permissions for new capabilities and rarely revoke them when capabilit
 
 Model Context Protocol (MCP) specification 2026-07-28 defines request metadata headers under Specification Enhancement Proposal (SEP) SEP-2243 for [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). MCP clients send `MCP-Protocol-Version` and `Mcp-Method` on every request. They send `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/get`, `tasks/update`, and `tasks/cancel` when the server enables the Tasks extension. Servers that process the body must reject header-body mismatches with HTTP 400 and JSON-RPC error `-32020` (`HeaderMismatchError`). Gateway checks without server-side body verification let callers spoof headers to bypass per-tool rules.
 
-Default-open hosts worsen scope creep. In Microsoft Foundry's MCP tool, empty `allowed_tools` (`[]`) permits every tool instead of zero.
+Default-open hosts worsen scope creep. In Microsoft Foundry's MCP tool, an empty `allowed_tools` list (`[]`) permits every tool instead of zero.
 
 <!-- guide:diagram mcp02-attack -->
 
@@ -73,9 +73,9 @@ Intermediaries that enforce policy on mirrored MCP headers should check that `MC
 
 ### Server and host tool scoping
 
-Pin [[svc:azure-mcp-server]] to stable 3.0 or later because npm `latest` points to a 4.0 beta. Pair `--namespace` or `--tool` and `--read-only` with Azure RBAC so callers reach only authorized Azure resources.
+Pin [[svc:azure-mcp-server]] to stable version 3.0 or later because the npm `latest` tag points to a 4.0 beta. Pair `--namespace` or `--tool` and `--read-only` with Azure RBAC so callers reach only authorized Azure resources.
 
-In the [[svc:foundry]] MCP tool, list approved tools in `allowed_tools` and set `require_approval` for write or state-change operations. Track servers without allowlists with [[cap:defender-mcp-allowed-tools]].
+In the [[svc:foundry]] MCP tool, list approved tools in `allowed_tools` and set `require_approval` for state-changing operations. Track servers without allowlists with [[cap:defender-mcp-allowed-tools]].
 
 ### Policy-as-code, change management, and access reviews
 
@@ -91,7 +91,7 @@ Place MCP servers and downstream data stores in a [[svc:virtual-network]] and ex
 
 Set the MCP server subnet network security group by gateway tier:
 
-- **Azure API Management.** Classic Developer and Premium support virtual network injection, and Premium v2 injects into a delegated subnet. Standard v2 and Premium v2 support outbound-only virtual network integration. With either option, allow inbound traffic only from that subnet. Without virtual network connectivity, allow the static public IP of classic Developer, Basic, Standard, or Premium. Consumption and v2 tiers lack deterministic IPs, so allow only the Azure region's IP ranges.
+- **Azure API Management.** Classic Developer and Premium tiers support virtual network injection, and Premium v2 injects into a delegated subnet. Standard v2 and Premium v2 support outbound-only virtual network integration. With either option, allow inbound traffic only from that subnet. Without virtual network connectivity, allow the static public IP of the classic Developer, Basic, Standard, or Premium tier. Consumption and v2 tiers lack deterministic IPs, so allow only the Azure region's IP ranges.
 - **Azure AI Gateway.** Azure AI Gateway is separate from API Management and documents no outbound IP or service tag. Allow inbound traffic only from the delegated subnet after you enable [[cap:ai-gateway-vnet-integration]].
 
 ## Implement
@@ -126,7 +126,7 @@ Enforce server-wide gateway token checks and restrict MCP server tools. Verify h
 
 === "Bash"
 
-    Pin Azure MCP Server to stable 3.0.0 and limit exposed namespaces or tools. Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
+    Pin Azure MCP Server to the stable 3.0.0 release and limit exposed namespaces or tools. Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
 
     ```bash
     # Run only read-only storage tools (7 tools with --namespace storage alone)
@@ -142,12 +142,12 @@ Enforce server-wide gateway token checks and restrict MCP server tools. Verify h
 
 === "Python"
 
-    Validate `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `Mcp-Param-*` against the JSON-RPC body before per-tool scope checks. Pass case-insensitive `headers` and `inputSchema`. The helper lowercases headers, resolves `x-mcp-header`, formats booleans as `"true"` or `"false"`, and decodes Base64 sentinels (`=?base64?...?=`).
+    Validate `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `Mcp-Param-*` headers against the JSON-RPC body before per-tool scope checks. Pass `headers` as a case-insensitive mapping and pass the tool's `inputSchema`. The helper lowercases header names, resolves `x-mcp-header`, formats booleans as `"true"` or `"false"`, and decodes Base64 sentinels (`=?base64?...?=`).
 
     The helper rejects requests in four cases:
 
     - HTTP 400 and `-32602` when `_meta` lacks a protocol version.
-    - HTTP 400 and `-32020` on a header-body mismatch or absent annotated header.
+    - HTTP 400 and `-32020` on a header-body mismatch or missing annotated header.
     - HTTP 403 with no challenge when `TOOL_REQUIRED_SCOPES` omits the tool. It denies unlisted tools by default.
     - HTTP 403 with a `WWW-Authenticate` step-up challenge when the caller lacks the required scope.
 
@@ -347,9 +347,9 @@ Run these checks with the [MCP implementation security review](../tools/security
 - [ ] Confirm least-privilege delegated scopes and App Roles, with no wildcard or broad admin scopes unless documented and approved (skill `MCP02:2025` test).
 - [ ] Verify tools cannot expand their own permissions or register privileged capabilities at runtime (skill `MCP02:2025` test).
 - [ ] Confirm autonomous agents use dedicated Entra Agent ID identities under blueprints and Conditional Access, not shared service principals (`MCP-01`).
-- [ ] Confirm Azure AI Gateway or MCP server code enforces per-tool allowlists, not server-wide API Management policies or empty Foundry `allowed_tools`.
-- [ ] Verify 2026-07-28 Streamable HTTP servers validate `MCP-Protocol-Version`, `Mcp-Method`, applicable `Mcp-Name`, and `Mcp-Param-*` against the body and reject mismatches with HTTP 400 and `-32020` (`MCP-06`).
-- [ ] Confirm Azure MCP Server pins stable 3.0 or later, scopes tools with `--namespace`, `--tool`, or `--read-only`, and omits `--dangerously-disable-*` flags.
+- [ ] Confirm Azure AI Gateway or MCP server code enforces per-tool allowlists, not server-wide API Management policies or an empty Foundry `allowed_tools` list.
+- [ ] Verify 2026-07-28 Streamable HTTP servers validate `MCP-Protocol-Version`, `Mcp-Method`, applicable `Mcp-Name`, and `Mcp-Param-*` headers against the body and reject mismatches with HTTP 400 and `-32020` (`MCP-06`).
+- [ ] Confirm Azure MCP Server pins stable version 3.0 or later, scopes tools with `--namespace`, `--tool`, or `--read-only`, and omits all `--dangerously-disable-*` flags.
 - [ ] Confirm teams store permissions as policy-as-code with pull request review, time-bound elevated roles, and scheduled Entra ID access reviews.
 
 ## Try it hands-on
