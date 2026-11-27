@@ -72,7 +72,7 @@ Covered in: [[risk:MCP08]], [Development best practices](adoption/development-be
 
 ### Extensions and Tasks
 
-MCP specification 2026-07-28 adds the `extensions` capability field under `_meta["io.modelcontextprotocol/clientCapabilities"].extensions` and moves Tasks into the `io.modelcontextprotocol/tasks` MCP extension. Task endpoints require unguessable task IDs plus per-request authentication and authorization on every request, and this revision removes `tasks/list`.
+MCP specification 2026-07-28 adds the `extensions` capability field under `_meta["io.modelcontextprotocol/clientCapabilities"].extensions` and moves Tasks into the `io.modelcontextprotocol/tasks` MCP extension. The Tasks extension requires unguessable task IDs and per-request authentication and authorization on every task request, and removes `tasks/list`.
 
 Reference: SEP-2133, SEP-2663.
 
@@ -127,8 +127,8 @@ Read the [2025-06-18 changelog](https://modelcontextprotocol.io/specification/20
 
 - **OAuth resource server model.** MCP servers became OAuth 2.1 resource servers using RFC 9728 Protected Resource Metadata (PR #338), and MCP clients had to implement RFC 8707 resource indicators (PR #734). Covered in [[risk:MCP07]] and [[risk:MCP01]].
 - **Token protections and security guidance.** The new Security Best Practices page banned token passthrough and documented confused deputy and session hijacking attacks. The revision also required PKCE and required authorization servers to rotate refresh tokens for public clients. Covered in [[risk:MCP01]] and [[risk:MCP07]].
-- **Protocol version header and batching removal.** Requests required the `MCP-Protocol-Version` HTTP header (PR #548), and JSON-RPC batching was removed (PR #416). Covered in [Deployment architecture](adoption/deployment-architecture.md).
-- **Elicitation secret rule.** Elicitation (PR #382) prohibited MCP servers from requesting sensitive information through elicitation. Since 2025-11-25, that rule applies to form mode, and secrets use URL mode. Covered in [[risk:MCP01]] and [[risk:MCP06]].
+- **Protocol version header and batching removal.** The revision required the `MCP-Protocol-Version` HTTP header (PR #548) and removed JSON-RPC batching (PR #416). Covered in [Deployment architecture](adoption/deployment-architecture.md).
+- **Elicitation secret rule.** This revision introduced elicitation (PR #382) and prohibited MCP servers from using it to request sensitive information. Since 2025-11-25, that rule applies to form mode, and secrets use URL mode. Covered in [[risk:MCP01]] and [[risk:MCP06]].
 
 ## MCP specification 2025-03-26
 
