@@ -1,9 +1,9 @@
 """Material's search behavior on ProperDocs search, which shadcn's search dialog uses.
 
 ProperDocs indexes every page and every element and ranks a title word like any other word. Material left out a page
-whose front matter sets search: exclude: true and an element that carries data-search-exclude, ranked a title match
-and a whole-page match above a section match, and applied a page's search: boost. After the build, SearchPlan
-rewrites search/search_index.json and the search worker to do the same.
+whose front matter sets search: exclude: true, an element that carries data-search-exclude, and the permalink mark
+of each heading, ranked a title match and a whole-page match above a section match, and applied a page's search:
+boost. After the build, SearchPlan rewrites search/search_index.json and the search worker to do the same.
 """
 
 from __future__ import annotations
@@ -20,6 +20,9 @@ from properdocs.contrib.search.search_index import SearchIndex
 from guide_lib import GuideError
 
 EXCLUDED_START = re.compile(r"<([a-zA-Z][\w-]*)\b[^>]*?\sdata-search-exclude\b[^>]*>")
+# The toc extension's permalink in each heading, whose text is a pilcrow. ProperDocs indexes it as page text, so a
+# whole page's result showed a pilcrow after each heading.
+PERMALINK = re.compile(r'<a\b[^>]*\bclass="headerlink"[^>]*>[^<]*</a>')
 # Measured on the search tests' 53 queries: with these weights 52 find the right page first, as with Material,
 # and the miss is the one Material had. Any title weight from 5 to 20 and page weight from 2 to 3 gives the same.
 TITLE_BOOST = 10
@@ -60,8 +63,10 @@ class SearchPlan:
             return
         if "boost" in search:
             self.boosts[page.url] = float(search["boost"])
-        if "data-search-exclude" in page.content:
-            content = without_excluded_elements(page.content)
+        content = PERMALINK.sub("", page.content)
+        if "data-search-exclude" in content:
+            content = without_excluded_elements(content)
+        if content != page.content:
             self.reindexed[page.url] = SimpleNamespace(url=page.url, title=page.title, toc=page.toc, content=content)
 
     def apply(self, site_dir: Path) -> None:

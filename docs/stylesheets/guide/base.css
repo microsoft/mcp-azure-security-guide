@@ -200,6 +200,17 @@ article article {
   max-width: 100%;
 }
 
+/* The search box is taller than its row, and the panel around the row clips its content, so the box's focus ring
+   lost its top and bottom and showed as two bars at its ends. The row draws the ring inside its own edges instead. */
+#search-dialog [data-slot="command-input"]:focus-visible {
+  outline: none !important;
+}
+
+#search-dialog [data-slot="command-input-wrapper"]:focus-within {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: calc(-1 * var(--g-focus-width));
+}
+
 /* ---------------------------------------------------------------- Sidebar */
 
 /* The theme fades the top of the sidebar's list with a blurred gradient, and overrides/templates/sidebar.html leaves
