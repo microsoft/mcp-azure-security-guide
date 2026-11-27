@@ -5,27 +5,12 @@
  * tools/verify/check_contrast.py reads the color values from this file, so a color change is one edit
  * here plus a passing contrast check.
  *
- * Fonts: Geist and Geist Mono 1.9.2, variable woff2 from the npm package "geist"
- * (https://github.com/vercel/geist-font), files unchanged. SIL Open Font License 1.1: ../../assets/fonts/OFL.txt.
+ * Fonts: Geist and Geist Mono come with the theme, which declares them in css/geist.css and serves them from
+ * fonts/; overrides/templates/extra_head.html preloads fonts/Geist.woff2. SIL Open Font License 1.1:
+ * ../../assets/fonts/OFL.txt.
  *
  * Icons in data URIs are from Material Design Icons (Pictogrammers), Apache License 2.0.
  */
-
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("../../assets/fonts/Geist-Variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Geist Mono";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("../../assets/fonts/GeistMono-Variable.woff2") format("woff2");
-}
 
 /* Scheme-independent tokens. shadcn keeps the browser's 16px root font size, so 1rem = 16px here. */
 :root {

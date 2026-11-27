@@ -46,17 +46,12 @@
   font-size: var(--g-text-xs);
 }
 
-/* The bar's clip-path makes it a stacking context painted above Material's floated close button, so the
-   button needs its own layer to receive clicks. */
 .g-announce__dismiss {
-  position: relative;
-  z-index: 1;
   color: #ffffff;
 }
 
 /* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
-   separator width and clipped there, so a separator that starts a line is never visible. The bar stays a
-   plain block: a flex box beside Material's floated close button would drop its negative margin. */
+   separator width and clipped there, so a separator that starts a line is never visible. */
 .g-specbar {
   margin-left: -1.625rem;
   line-height: 1.5;

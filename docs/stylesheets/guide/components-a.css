@@ -165,10 +165,6 @@
   background: rgb(255 255 255 / 0.12);
 }
 
-.typography .g-banner .g-badge__date {
-  color: inherit;
-}
-
 .typography .g-banner .g-badge::before {
   background: var(--g-badge-on-dark);
 }
@@ -252,8 +248,8 @@
   background: var(--guide-surface);
 }
 
-/* Material lets links break anywhere; an id or a label word never splits mid-word. A chip that wraps in running
-   text closes its border on each line. */
+/* A long chip breaks between words, never inside an id or a label word. A chip that wraps in running text closes
+   its border on each line. */
 .typography .g-chip {
   word-break: normal;
   overflow-wrap: break-word;
@@ -315,10 +311,6 @@
   font-family: var(--g-font-mono);
   font-size: max(0.92em, var(--g-text-xs));
   font-weight: 650;
-}
-
-.typography .g-banner .g-chip__id {
-  color: inherit;
 }
 
 .typography .g-chip--camp::before {

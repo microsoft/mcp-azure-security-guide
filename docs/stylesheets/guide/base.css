@@ -42,9 +42,9 @@ body {
   background: color-mix(in srgb, var(--guide-accent) 24%, transparent);
 }
 
-/* Visible focus on every interactive element. Material removes outlines on some controls, so this wins. */
-:focus-visible,
-.focus-visible {
+/* Visible focus on every interactive element. shadcn's buttons and sidebar items set outline: none and draw a faint
+   ring instead, so this wins. */
+:focus-visible {
   outline: var(--g-focus-width) solid var(--guide-focus) !important;
   outline-offset: 2px !important;
 }
@@ -83,8 +83,7 @@ body {
   font-weight: 650;
 }
 
-.typography :is(.g-banner, .g-hero, .g-journey) + h2,
-.typography > h2:first-child {
+.typography :is(.g-banner, .g-hero, .g-journey) + h2 {
   margin-top: 2rem;
   padding-top: 0;
   border-top: 0;
@@ -100,15 +99,6 @@ body {
   margin: 1.75rem 0 0.625rem;
   font-size: var(--g-text-base);
   font-weight: 620;
-  letter-spacing: 0;
-}
-
-.typography :is(h5, h6) {
-  margin: 1.5rem 0 0.5rem;
-  font-size: var(--g-text-sm);
-  font-weight: 620;
-  color: var(--guide-muted);
-  text-transform: none;
   letter-spacing: 0;
 }
 
@@ -144,17 +134,6 @@ body {
   text-decoration: none;
 }
 
-.typography hr {
-  margin: 2.5rem 0;
-  border-bottom: 1px solid var(--guide-border);
-}
-
-.typography blockquote {
-  padding: 0.125rem 0 0.125rem 1.125rem;
-  border-left: 3px solid var(--guide-border-strong);
-  color: var(--guide-muted);
-}
-
 .typography :is(ul, ol) li::marker {
   color: var(--guide-muted);
 }
@@ -169,18 +148,11 @@ body {
   border-bottom: 0;
 }
 
-.typography kbd {
-  padding: 0.0625rem 0.4375rem;
-  border-radius: var(--g-radius-sm);
-  font-family: var(--g-font-mono);
-}
-
 .typography img {
   border-radius: var(--g-radius);
 }
 
-/* Component lists drop Material's list indent and bullets. The element in each selector matches the
-   specificity of Material's own list rules, so these win by order. */
+/* Component lists drop shadcn's list indent, bullets, and item spacing. */
 .typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__sources),
 .typography :is(.g-journey, .g-handson) > :is(ul, ol) {
   margin-left: 0;
@@ -321,7 +293,7 @@ body {
 /* ---------------------------------------------------------------- Admonitions and collapsible blocks */
 
 /* One accent per type. The default sits at the lowest specificity so every type rule below wins, and the
-   doubled .admonition class ties Material's per-type border rules, which this later stylesheet then wins. */
+   doubled .admonition class outranks shadcn's per-type rules such as article .admonition.info. */
 .typography :where(.admonition, details) {
   --g-adm-accent: var(--g-adm-note);
 }
@@ -394,11 +366,7 @@ body {
   margin-top: 0.5rem;
 }
 
-.typography :is(.admonition, details:not(.g-diagram__desc)) :is(.admonition, details) {
-  background-color: color-mix(in srgb, var(--g-adm-accent) 4%, var(--guide-bg));
-}
-
-.typography :is(.note) { --g-adm-accent: var(--g-adm-note); }
+.typography .note { --g-adm-accent: var(--g-adm-note); }
 .typography :is(.abstract, .summary, .tldr) { --g-adm-accent: var(--g-adm-abstract); }
 .typography :is(.info, .todo) { --g-adm-accent: var(--g-adm-info); }
 .typography :is(.tip, .hint, .important) { --g-adm-accent: var(--g-adm-tip); }
