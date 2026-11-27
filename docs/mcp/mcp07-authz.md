@@ -10,7 +10,7 @@ risk: MCP07
 - Validate `aud` and required scopes on every request in [[svc:apim]] and your MCP server.
 - Enforce deny-by-default authorization per tool or operation. Never use opaque state handles as authentication.
 - Use [[cap:entra-obo]] for downstream APIs, not token passthrough.
-- Use Client ID Metadata Documents (CIMD) instead of deprecated Dynamic Client Registration (DCR) where supported, such as [[cap:entra-cimd]]. Enforce RFC 9207 `iss` validation and credential binding in MCP clients.
+- Use Client ID Metadata Documents (CIMD) instead of deprecated Dynamic Client Registration (DCR) where your authorization server supports it, such as [[cap:entra-cimd]]. Enforce RFC 9207 `iss` validation and credential binding in MCP clients.
 - Deploy MCP servers in private subnets without public IP addresses. Limit inbound traffic to the gateway subnet when your gateway supports virtual network injection or integration.
 
 ## Real-world scenario
@@ -32,8 +32,8 @@ Remote MCP servers use OAuth 2.1 with Resource Indicators (RFC 8707). [Model Con
 Other flaws expose MCP deployments:
 
 - **Token passthrough and confused deputy.** Under [MCP specification 2026-07-28 security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations), an MCP server must accept only tokens issued for itself and never pass them to upstream APIs. An MCP proxy server with a static client ID must get user consent per dynamically registered client to stop confused-deputy abuse.
-- **OAuth mix-up and unbound credentials.** Proof Key for Code Exchange (PKCE) and RFC 8707 do not stop mix-up attacks. Without RFC 9207 `iss` checks on authorization responses and issuer-bound credentials, an MCP client can send an authorization code or saved credential to the wrong server.
-- **DNS rebinding on Streamable HTTP.** Without `Origin` checks, a malicious web page can call a local or internal Streamable HTTP MCP server. MCP required `Origin` checks from 2024-11-05 for HTTP plus Server-Sent Events and 2025-03-26 for Streamable HTTP, and HTTP 403 Forbidden since 2025-11-25.
+- **OAuth mix-up and unbound credentials.** Proof Key for Code Exchange (PKCE) and RFC 8707 do not stop mix-up attacks. Without RFC 9207 `iss` checks on authorization responses and issuer-bound credentials, MCP clients can send an authorization code or saved credential to the wrong authorization server.
+- **DNS rebinding on Streamable HTTP.** Without `Origin` checks, a malicious web page can call a local or internal Streamable HTTP MCP server. MCP required `Origin` checks from 2024-11-05 for HTTP plus Server-Sent Events and 2025-03-26 for Streamable HTTP, and HTTP 403 Forbidden for invalid origins since 2025-11-25.
 
 <!-- guide:diagram mcp07-attack -->
 
@@ -48,7 +48,7 @@ Layer identity, gateway, and network controls so one misconfiguration cannot gra
 | Downstream tokens without passthrough | [[svc:entra-id]] | [[status:entra-obo]] | Identity |
 | Client ID Metadata Documents | [[svc:entra-id]] | [[status:entra-cimd]] | Identity |
 | Agent identities and blueprints | [[svc:entra-agent-id]] | [[status:entra-agent-id-platform]] | Identity |
-| Conditional Access for agents and blueprints | [[svc:entra-agent-id]] | [[status:entra-ca-agent-identities]] | Identity |
+| Conditional Access for agent identities and blueprints | [[svc:entra-agent-id]] | [[status:entra-ca-agent-identities]] | Identity |
 | Conditional Access Agent risk condition | [[svc:entra-agent-id]] | [[status:entra-ca-agent-risk]] | Identity |
 | Built-in MCP authorization and Protected Resource Metadata | [[svc:app-service]] | [[status:app-service-mcp-auth-prm]] | Hosting |
 | Built-in MCP authorization and Protected Resource Metadata | [[svc:functions]] | [[status:functions-mcp-auth-prm]] | Hosting |
@@ -59,13 +59,13 @@ Layer identity, gateway, and network controls so one misconfiguration cannot gra
 
 Give each MCP server its own Microsoft Entra ID app registration with a unique Application ID URI. MCP clients must request tokens with the RFC 8707 `resource` parameter for the specific MCP server they call.
 
-On [[cap:entra-cimd]] (`/oauth21/2026-08`), clients send the canonical URL as `resource` (`https://mcp.contoso.com/mcp`) and a fully qualified delegated `scope` (`https://mcp.contoso.com/mcp/mcp.finance.read`). Set the Application ID URI to that exact URL, with a non-empty path and no trailing slash.
+On [[cap:entra-cimd]] (`/oauth21/2026-08`), clients send the MCP server's canonical URL as `resource` (`https://mcp.contoso.com/mcp`) and a fully qualified delegated `scope` (`https://mcp.contoso.com/mcp/mcp.finance.read`). Set the Application ID URI to that exact URL, with a non-empty path and no trailing slash.
 
-In v2.0 tokens, validate the Application (client) ID GUID in `aud`, not the URL. On `/oauth2/v2.0`, Microsoft Learn documents only `scope` (`api://<app-id>/.default`), not `resource`.
+In v2.0 tokens, validate the MCP server app's Application (client) ID GUID in `aud`, not the URL. On `/oauth2/v2.0`, Microsoft Learn documents only `scope` (`api://<app-id>/.default`), not `resource`.
 
-Validate `aud` in [[svc:apim]] and your MCP server so a gateway failure or bypass still rejects wrong-audience tokens. Enforce deny-by-default role-based or attribute-based access control on every request and tool. Never authenticate only once or treat a state handle as identity.
+Validate `aud` in [[svc:apim]] and your MCP server. The MCP server still rejects wrong-audience tokens after a gateway failure or bypass. Enforce deny-by-default role-based or attribute-based access control on every request and tool. Never authenticate only once or treat a state handle as identity.
 
-[[svc:ai-gateway]] rejects 2026-07-28 requests without `MCP-Protocol-Version`, `Mcp-Method`, `params._meta`, or a required `Mcp-Name` header (HTTP 400, `-32602`). Send `Mcp-Name` on `tools/call`, `resources/read`, `prompts/get`, and `tasks/*` when you enable the Tasks extension. AI Gateway enforces per-server tool allowlists and blocklists. Microsoft Learn documents the Entra ID policy below for API Management.
+[[svc:ai-gateway]] rejects 2026-07-28 requests without `MCP-Protocol-Version`, `Mcp-Method`, `params._meta`, or a required `Mcp-Name` header (HTTP 400, `-32602`). Send `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, and on `tasks/*` when you enable the Tasks extension. AI Gateway enforces per-server tool allowlists and blocklists. Microsoft Learn documents the Entra ID policy below for API Management.
 
 Publish Protected Resource Metadata (PRM) at `/.well-known/oauth-protected-resource` (RFC 9728) to advertise required audiences and scopes. Clients then request scoped tokens.
 
@@ -84,7 +84,7 @@ Apply these OWASP MCP Top 10, 2025 edition defaults:
 
 [[cap:entra-cimd]] registers clients by URL. Set PRM `authorization_servers` to `https://login.microsoftonline.com/{tenant}/oauth21/2026-08` or `https://login.microsoftonline.com/organizations/oauth21/2026-08`, not `/v2.0`. Check the [Entra ID CIMD documentation](https://learn.microsoft.com/en-us/entra/agent-id/client-id-metadata-documents) for the current `2026-08` version label.
 
-The MCP client hosts HTTPS JSON metadata with `client_id` set to that URL and `token_endpoint_auth_method` set to `none`. Before the client sends a CIMD client ID, it checks `client_id_metadata_document_supported` and runs the authorization code flow with PKCE `S256`. This preview does not support client secrets or `private_key_jwt`.
+The MCP client hosts JSON metadata at an HTTPS URL, with `client_id` set to that URL and `token_endpoint_auth_method` set to `none`. Before the client sends a CIMD client ID, it checks `client_id_metadata_document_supported` and runs the authorization code flow with PKCE `S256`. This preview does not support client secrets or `private_key_jwt`.
 
 Entra ID has no tenant allowlist or blocklist for CIMD domains. Control clients with [Entra ID consent policies and admin-added clients](https://learn.microsoft.com/en-us/entra/agent-id/manage-client-id-metadata-document-clients). By default, users grant only `openid` and `User.Read`. For a strict posture, block user consent to unverified apps and add approved CIMD URLs. Add them in **Entra ID** > **Agents** > **Agent identities** > **Add agent identity**, or via `POST /beta/servicePrincipals/microsoft.graph.agentIdentity` with `clientIdMetadataDocumentUrl`.
 
@@ -94,19 +94,19 @@ CIMD uses a user-present delegated flow without client credentials, so Condition
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 deprecates DCR and adds RFC 9207 `iss` validation (SEP-2468) and credential binding (SEP-2352). It also updates legacy DCR `application_type` (SEP-837) and refresh tokens (SEP-2207). See [What's new](../whats-new.md).
+    MCP specification 2026-07-28 deprecates DCR and adds RFC 9207 `iss` validation (SEP-2468) and credential binding (SEP-2352). It also adds legacy DCR `application_type` (SEP-837) and refresh token guidance (SEP-2207). See [What's new](../whats-new.md).
 
 Enforce these OAuth 2.1 rules on MCP clients and authorization servers:
 
-- **RFC 9207 `iss` validation (2026-07-28, SEP-2468).** Authorization servers should return `iss` on responses and errors and must advertise `authorization_response_iss_parameter_supported: true` when they do. MCP clients must record `issuer` from validated metadata before redirect. Before a client sends an authorization code to a token endpoint, apply RFC 9207 Section 2.4 exact string match without normalization:
+- **RFC 9207 `iss` validation (2026-07-28, SEP-2468).** Authorization servers should return `iss` on authorization responses and errors and must advertise `authorization_response_iss_parameter_supported: true` when they do. MCP clients must record `issuer` from validated metadata before redirect. Before a client sends an authorization code to a token endpoint, apply RFC 9207 Section 2.4 exact string match without normalization:
     - If metadata advertises `true`, compare `iss` to the recorded issuer and reject an absent or mismatched value.
     - Otherwise, reject a mismatched `iss` when present, and proceed when absent.
     - For [[cap:entra-rfc9207-iss]], `/v2.0` omits that flag, so `/v2.0` clients take the second branch.
-- **Credential binding (2026-07-28, SEP-2352).** MCP clients must bind pre-registered and DCR credentials to the authorization server's `issuer` and re-register if it changes. Portable CIMD client IDs need no re-registration.
+- **Credential binding (2026-07-28, SEP-2352).** MCP clients must bind pre-registered and DCR credentials to the authorization server's `issuer` and re-register if it changes. CIMD client IDs are portable and need no re-registration.
 - **Legacy DCR `application_type` (2026-07-28, SEP-837).** Legacy DCR clients must set `application_type`. Native apps should set `"native"` and remote web apps should set `"web"`. Omitted values default to `"web"` under OpenID Connect.
-- **PKCE `S256` (2025-06-18, clarified 2025-11-25).** MCP clients must use PKCE, verify that `code_challenge_methods_supported` appears in server metadata or refuse to proceed, and use `S256` when technically capable.
+- **PKCE `S256` (2025-06-18, clarified 2025-11-25).** MCP clients must use PKCE, verify that `code_challenge_methods_supported` appears in authorization server metadata or refuse to proceed, and use `S256` when technically capable.
 - **Step-up consent (2025-11-25, SEP-835).** MCP clients must treat `WWW-Authenticate` scopes as authoritative for the current operation. On step-up, clients should request the union of earlier and new scopes. MCP servers should include `scope`.
-- **Refresh token rotation (2025-06-18, SEP-2207 in 2026-07-28).** The authorization server, not MCP clients or servers, must rotate public-client refresh tokens. MCP clients must not assume the server issues refresh tokens. MCP servers should omit `offline_access` from `WWW-Authenticate` and `scopes_supported`.
+- **Refresh token rotation (2025-06-18, SEP-2207 in 2026-07-28).** The authorization server, not MCP clients or servers, must rotate public-client refresh tokens. MCP clients must not assume the authorization server issues refresh tokens. MCP servers should omit `offline_access` from `WWW-Authenticate` and `scopes_supported`.
 
 ### Downstream API calls without token passthrough
 
@@ -135,9 +135,9 @@ Even with a valid token, network isolation limits who can reach your MCP server:
 - Deploy MCP servers in private subnets of a [[svc:virtual-network]] with no public IP addresses.
 - Expose MCP servers only through [[svc:apim]] or [[svc:ai-gateway]].
 - Restrict inbound traffic to the gateway subnet with network security group rules.
-- Validate `Origin` on Streamable HTTP requests and return HTTP 403 Forbidden for untrusted origins.
+- Validate `Origin` on every Streamable HTTP request and return HTTP 403 Forbidden for untrusted origins.
 
-That rule requires virtual network injection or integration in API Management. In AI Gateway, enable [[cap:ai-gateway-vnet-integration]]. Even with a stolen token, attackers cannot call the MCP server from the internet. See [network security in MCP02](mcp02-privilege-escalation.md#network-security).
+The subnet rule requires virtual network injection or integration in API Management, or [[cap:ai-gateway-vnet-integration]] in AI Gateway. Even with a stolen token, attackers cannot call the MCP server from the internet. See [network security in MCP02](mcp02-privilege-escalation.md#network-security).
 
 ## Implement
 
@@ -145,11 +145,11 @@ Validate the token signature, issuer, audience, and scopes at the gateway. Repea
 
 === "API Management policy"
 
-    Attach this `<inbound>` [`validate-azure-ad-token`](https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy) policy to reject wrong audiences or scopes:
+    Attach this `<inbound>` [`validate-azure-ad-token`](https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy) policy to your MCP API to reject wrong audiences or scopes:
 
     1. Create the `{{tenant-id}}`, `{{client-app-id}}`, and `{{mcp-audience}}` named values in API Management.
-    2. Set `{{mcp-audience}}` to the MCP server's Application (client) ID for v2.0 tokens. For v1.0 tokens, list both the client ID and the Application ID URI in `<audience>`, or set `requestedAccessTokenVersion` to `2`.
-    3. The optional `client-application-ids` element admits only listed MCP client IDs, not the server ID. Omit it to rely on `audiences` and `required-claims`.
+    2. Set `{{mcp-audience}}` to the MCP server's Application (client) ID for v2.0 tokens. For v1.0 tokens, list both the client ID and the Application ID URI as `<audience>` elements, or set `requestedAccessTokenVersion` to `2`.
+    3. The optional `client-application-ids` element admits only listed MCP client IDs, not the server ID. Keep it for known clients, or omit it to rely on `audiences` and `required-claims`.
     4. Test the `scp` claim check with a real tenant token before you deploy.
 
     ```xml
@@ -193,7 +193,7 @@ Validate the token signature, issuer, audience, and scopes at the gateway. Repea
     This sample enforces `Origin`, `aud`, and deny-by-default per-tool scopes so a gateway bypass cannot grant access:
 
     1. Set `requestedAccessTokenVersion` to `2` for v2.0 tokens on the MCP server app and install `pyjwt[crypto]`.
-    2. Replace the placeholder tenant and client IDs, and set `JWKS_URI` to the `jwks_uri` value from your tenant's `/v2.0/.well-known/openid-configuration` document.
+    2. Replace the placeholder tenant and client IDs with your MCP server's values. Set `JWKS_URI` to the `jwks_uri` value from your tenant's `/v2.0/.well-known/openid-configuration` document.
     3. Map `jwt.InvalidTokenError` and `jwt.PyJWKClientError` to HTTP 401 so an unknown or missing `kid` never returns HTTP 500.
 
     ```python
@@ -286,9 +286,9 @@ SigninLogs
 
 When an alert fires or you suspect token replay:
 
-1. Revoke refresh tokens or disable the compromised agent identity in Entra ID. Access tokens stay valid 60 to 90 minutes by default, so assume replay works until expiry.
-2. Rotate client credentials and federated trust settings for the affected MCP client or MCP server.
-3. Audit recent tool and downstream API calls by that principal in [[svc:log-analytics]] and [[svc:defender-xdr]] for data exposure.
+1. Revoke the affected user's refresh tokens or disable the compromised agent identity in Entra ID. Access tokens stay valid 60 to 90 minutes by default, so assume replay works until expiry.
+2. Rotate client credentials and federated credential settings for the affected MCP client or MCP server.
+3. Audit recent tool and downstream API calls by the compromised principal in [[svc:log-analytics]] and [[svc:defender-xdr]] for data exposure.
 4. Confirm the gateway and MCP server enforce `aud`, per-tool scopes, and `Origin` allowlists before you restore access.
 
 ## Review checklist
@@ -299,7 +299,7 @@ Run these [MCP implementation security review skill](../tools/security-review-sk
 - [ ] **MCP-02.** Confirm opaque state handles and legacy `Mcp-Session-Id` values never replace per-request authentication. Bind them to the verified caller principal.
 - [ ] **MCP-06.** Confirm 2026-07-28 Streamable HTTP MCP servers reject mismatches across `Mcp-Method`, `Mcp-Name`, `MCP-Protocol-Version`, and the JSON-RPC body with HTTP 400 and error `-32020`.
 - [ ] **MCP-08.** Confirm MCP client OAuth callbacks enforce all four RFC 9207 `iss` branches and PKCE `S256`. Bind pre-registered and DCR credentials to `issuer`, and reject dangerous authorization URL schemes.
-- [ ] **MCP-10.** With the Tasks extension, authenticate and authorize `tasks/get`, `tasks/update`, and `tasks/cancel` against the task owner.
+- [ ] **MCP-10.** With the Tasks extension, authenticate and authorize every `tasks/get`, `tasks/update`, and `tasks/cancel` request against the task owner.
 - [ ] **MCP07:2025.** Call the MCP server directly with no token, an expired token, and another server's token. Confirm it rejects each request without the gateway.
 
 ## Try it hands-on
