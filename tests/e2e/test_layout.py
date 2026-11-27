@@ -68,6 +68,18 @@ SIDEBAR_FILLS = """nav => [...nav.querySelectorAll("a[href]")].map((link) => {
 # The links under the page to the previous and the next page, which name the page they open.
 PREVIOUS_PAGE = re.compile(r"^Previous: ")
 NEXT_PAGE = re.compile(r"^Next: ")
+# What a reader meets in the page column before the page's title: each control, by its text or else its label, and
+# each date.
+BEFORE_TITLE = """article => {
+  const title = article.querySelector("h1");
+  const before = (element) =>
+    element.checkVisibility() && title.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING;
+  return {
+    controls: [...article.querySelectorAll("a[href], button")].filter(before)
+      .map((control) => control.innerText.trim() || control.getAttribute("aria-label") || control.title),
+    dates: [...article.querySelectorAll("time")].filter(before).map((time) => time.parentElement.innerText.trim()),
+  };
+}"""
 # Widths from a phone to a desktop, on both sides of each width where the specification bar leaves out items.
 SPEC_BAR_WIDTHS = [375, 390, 480, 540, 600, 640, 700, 768, 820, 864, 960, 1024, 1280]
 # The top of each line of text in the element.
@@ -299,3 +311,19 @@ def test_specification_bar_keeps_to_one_line(open_tab):
         if len(lines) != 1:
             wrapped[width] = lines
     assert not wrapped, f"the specification bar runs to more than one line at these widths, by line tops: {wrapped}"
+
+
+def test_home_page_opens_on_its_title(open_tab):
+    article = open_tab("/", width=1280, height=800).page.locator("main article").first
+
+    before = article.evaluate(BEFORE_TITLE)
+    assert before == {"controls": [], "dates": []}, f"the home page shows these above its hero's title: {before}"
+
+
+def test_page_labels_its_copy_button_and_shows_one_date(open_tab):
+    article = open_tab(START, width=1280, height=800).page.locator("main article").first
+
+    label = article.get_by_role("button", name="Copy page as Markdown").inner_text().strip()
+    assert label == "Copy page as Markdown", f"at 1280 px the copy button on {START} reads {label!r}"
+    dates = article.evaluate(BEFORE_TITLE)["dates"]
+    assert len(dates) == 1, f"{START} shows {len(dates)} dates above its title: {dates}"
