@@ -443,7 +443,7 @@
   margin: 0 0.125rem 0 0.25rem;
   padding: 0;
   color: var(--guide-muted);
-  font: 700 0.6875rem / 1 var(--g-font-sans);
+  font: 700 var(--g-text-xs) / 1 var(--g-font-sans);
   font-style: normal;
   vertical-align: 0.05em;
   border: 1.5px solid currentColor;
