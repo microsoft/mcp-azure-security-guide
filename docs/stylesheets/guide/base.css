@@ -208,6 +208,52 @@ article .typography h4 {
   overflow-wrap: anywhere;
 }
 
+/* Code blocks as on Sherpa: a muted block with a border, and room on the right for the theme's copy button. */
+article .codehilite {
+  background: var(--g-code-bg);
+  border: 1px solid var(--guide-border);
+}
+
+article .codehilite pre {
+  padding: 1rem 3.25rem 1rem 1.1rem;
+  background: transparent;
+}
+
+/* Highlighting takes the guide's code colors, which meet 4.5:1 on the code background in both schemes; the comments
+   of the theme's light Pygments style do not. The Pygments stylesheets load before this one, so these win at equal
+   weight. */
+.codehilite {
+  color: var(--guide-fg);
+}
+
+.codehilite :is(.c, .ch, .cm, .c1, .cs, .cpf, .p, .pm, .gp, .go) {
+  color: var(--guide-muted);
+}
+
+.codehilite :is(.k, .kd, .kn, .kp, .kr, .kt, .ow, .cp, .ne) {
+  color: var(--g-code-keyword);
+}
+
+.codehilite :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .nt, .gi) {
+  color: var(--g-code-string);
+}
+
+.codehilite :is(.nf, .fm, .nc, .nd, .na, .py, .no, .kc, .nb, .bp, .gh, .gu) {
+  color: var(--g-code-function);
+}
+
+.codehilite :is(.m, .mb, .mf, .mh, .mi, .mo, .il, .l, .ld) {
+  color: var(--g-code-number);
+}
+
+.codehilite :is(.err, .gr, .gt, .gd, .se, .ni) {
+  color: var(--g-code-special);
+}
+
+.codehilite :is(.n, .nn, .nx, .nl, .nv, .vc, .vg, .vi, .vm, .o, .w, .esc, .g, .x) {
+  color: inherit;
+}
+
 /* ---------------------------------------------------------------- Tables */
 
 /* Tables are transparent so the scroll cue painted by their scrolling wrapper shows through the rows. */
