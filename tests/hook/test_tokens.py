@@ -85,6 +85,20 @@ def test_tokens_work_in_table_cells(site):
     assert text(page.css_first("td .g-badge")) == "Preview · checked 2026-11-26"
 
 
+@pytest.mark.parametrize("body", ["Related risks: [[risk:MCP03]] [[risk:MCP04]]\n", "- [[svc:apim]]  [[cap:apim-mcp]]\n"])
+def test_references_in_a_row_without_a_separator_fail_with_a_message(site, body):
+    # Plain links in a row read as one long link, so the build asks for a comma between them.
+    with pytest.raises(GuideError, match="comma"):
+        site.page(body)
+
+
+def test_references_in_a_row_with_commas_render_as_separate_links(site):
+    page = site.page("Related risks: [[risk:MCP03]], [[risk:MCP04]]\n")
+
+    assert len(page.css("p a")) == 2
+    assert ", MCP04" in text(page.css_first("p"))
+
+
 @pytest.mark.parametrize(
     ("body", "named"),
     [
