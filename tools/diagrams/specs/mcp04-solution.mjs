@@ -1,7 +1,7 @@
 export default {
   title: 'Azure supply chain controls across governance, build, and runtime',
   description:
-    'In the governance zone, platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. In the build boundary, pipelines pull cached, pinned packages from private Azure Artifacts feeds, audit dependencies, verify signatures, and generate Software Bill of Materials (SBOM) records before deploying signed container images. Inside an Azure Virtual Network, the MCP server uses a user-assigned managed identity with scoped RBAC roles for Azure resource access, and Azure Firewall filters outbound traffic with an FQDN egress allowlist.',
+    'In the governance zone, platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. In the build boundary, pipelines pull cached, pinned packages from private Azure Artifacts feeds, audit dependencies, verify signatures, and generate Software Bill of Materials (SBOM) records before deploying signed container images to the MCP server. Inside an Azure Virtual Network, the MCP server uses a user-assigned managed identity with scoped RBAC roles for Azure resource access, and Azure Firewall filters outbound traffic with an FQDN egress allowlist.',
   grid: `
     apic     artifacts  pipeline
     foundry  uami       server
