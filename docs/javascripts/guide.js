@@ -84,7 +84,7 @@
       document.body.insertBefore(banner, document.body.firstChild);
     }
     var themes = WcpConsent.themes || {};
-    var dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+    var dark = document.documentElement.classList.contains("dark");
     try {
       WcpConsent.init(
         "en-US",
@@ -139,8 +139,7 @@
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
     "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
-    "[aria-hidden='true'], .headerlink, .md-source-file, .md-annotation, .tabbed-control, .footnote-backref, " +
-    ".g-copy-page__status, .g-banner__eyebrow";
+    "[aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow";
 
   function tidy(text) {
     return text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim();
@@ -231,7 +230,7 @@
 
   function codeBlock(pre) {
     var code = (pre.querySelector("code") || pre).cloneNode(true);
-    code.querySelectorAll(".md-annotation, .linenos, button").forEach(function (node) {
+    code.querySelectorAll(".linenos, button").forEach(function (node) {
       node.remove();
     });
     var text = code.textContent.replace(/\n$/, "");
@@ -294,9 +293,9 @@
   }
 
   function tabs(element) {
-    var panels = element.querySelectorAll(":scope > .tabbed-content > .tabbed-block");
+    var panels = element.querySelectorAll(":scope > .tabbed-content");
     var out = [];
-    element.querySelectorAll(":scope > .tabbed-labels > label").forEach(function (label, index) {
+    element.querySelectorAll(":scope > label").forEach(function (label, index) {
       out.push("**" + tidy(label.textContent) + "**");
       if (panels[index]) out.push.apply(out, blocks(panels[index]));
     });
@@ -304,7 +303,7 @@
   }
 
   function pageMarkdown() {
-    var markdown = blocks(document.querySelector("article.md-content__inner")).join("\n\n");
+    var markdown = blocks(document.querySelector("article .typography")).join("\n\n");
     var source = "Source: " + location.href.split("#")[0];
     var title = markdown.match(/^# .*$/m);
     if (!title) return source + "\n\n" + markdown + "\n";
@@ -336,10 +335,9 @@
     );
   }
 
-  // A block that scrolls sideways needs a tab stop, or a keyboard cannot scroll it. Material gives one to code
-  // blocks only on devices with hover and none to its table wrappers, so each page view marks both. Sizes change
-  // as fonts load and screens rotate; the resize check waits a frame so it lands after Material's own.
-  var SCROLLERS = ".md-typeset pre > code, .md-typeset__scrollwrap";
+  // A block that scrolls sideways needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code
+  // blocks or its table wrappers, so each page view marks both. Sizes change as fonts load and screens rotate.
+  var SCROLLERS = ".typography .codehilite pre, .typography .table-wrapper";
 
   // Reads every width before it writes any tab stop, so marking a long page costs one layout, not one per block.
   function markScrollers(elements) {
@@ -354,13 +352,11 @@
 
   var resizes = window.ResizeObserver
     ? new ResizeObserver(function (entries) {
-        requestAnimationFrame(function () {
-          markScrollers(
-            entries.map(function (entry) {
-              return entry.target;
-            })
-          );
-        });
+        markScrollers(
+          entries.map(function (entry) {
+            return entry.target;
+          })
+        );
       })
     : null;
 
@@ -383,7 +379,7 @@
   var TRAILING = /^[,.;:!?)\]]+/;
 
   function joinCellChips() {
-    document.querySelectorAll(".md-typeset table:not([class]) td .g-chip--risk").forEach(function (chip) {
+    document.querySelectorAll(".typography table:not([class]) td .g-chip--risk").forEach(function (chip) {
       if (chip.parentNode.classList.contains("g-chip-run")) return;
       var before = chip.previousSibling;
       var after = chip.nextSibling;
@@ -425,7 +421,7 @@
 
   document.addEventListener("focusout", function (event) {
     var input = event.target;
-    if (input instanceof HTMLInputElement && input.classList.contains("md-search__input") && input.value) {
+    if (input instanceof HTMLInputElement && input.closest("#search-dialog") && input.value) {
       track("event", "search", { search_term: input.value });
     }
   });
@@ -433,7 +429,6 @@
   window.addEventListener("hashchange", followMovedAnchor);
 
   initConsent();
-  if (window.document$) window.document$.subscribe(onPage);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
   else onPage();
 })();
