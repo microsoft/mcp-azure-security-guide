@@ -622,6 +622,35 @@
   margin-top: 1.25rem;
 }
 
+/* The way back is Sherpa's previous-page button: shadcn's secondary button with a leading arrow. */
+.typography .g-next > p:last-child > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+  color: var(--guide-fg);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--g-radius);
+  background: var(--guide-surface);
+}
+
+.typography .g-next > p:last-child > a:hover {
+  background: color-mix(in srgb, var(--guide-surface) 80%, transparent);
+}
+
+.typography .g-next > p:last-child > a::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
+  mask: var(--g-icon-arrow) center / contain no-repeat;
+  transform: scaleX(-1);
+}
+
 /* ---------------------------------------------------------------- Seen in production (inside the attack card) */
 
 .typography .g-seen {
