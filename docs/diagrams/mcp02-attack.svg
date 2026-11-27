@@ -1,77 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 798 300" width="798" height="300" role="img" aria-labelledby="dg-mcp02-attack-w-title dg-mcp02-attack-w-desc">
-<title id="dg-mcp02-attack-w-title">Scope creep privilege escalation attack flow</title>
-<desc id="dg-mcp02-attack-w-desc">An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).</desc>
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 798 319" width="798" height="319" role="img" aria-labelledby="dg-mcp02-attack-w-title dg-mcp02-attack-w-desc">
+<title id="dg-mcp02-attack-w-title">Privilege escalation through stale scopes and unused MCP tools</title>
+<desc id="dg-mcp02-attack-w-desc">In step 1, an attacker with stolen developer credentials acquires an access token that inherits a stale write scope. In step 2, the attacker attempts to call an unused mutating tool on a shared MCP server, and a tool allowlist blocks the request. That block stops step 3 before the MCP server can modify production repositories and build pipelines inside the production boundary.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp02-attack-w-arrow-attack" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp02-attack-w-stop" viewBox="0 0 3 14" refX="1.5" refY="7" markerWidth="3" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><rect class="dg-stop" width="3" height="14" rx="1"/></marker><marker id="dg-mcp02-attack-w-arrow-control" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M642 113H772A12 12 0 0 1 784 125V274A12 12 0 0 1 772 286H642A12 12 0 0 1 630 274V125A12 12 0 0 1 642 113Z" pathLength="633" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="637" y="120" width="88" height="38" rx="5"/>
-<text class="dg-tab-text" x="644" y="135.6" font-size="13" font-weight="600">Production</text>
-<text class="dg-tab-text" x="644" y="151.6" font-size="13" font-weight="600">boundary</text>
+<path class="dg-zone" d="M650 132H772A12 12 0 0 1 784 144V293A12 12 0 0 1 772 305H650A12 12 0 0 1 638 293V144A12 12 0 0 1 650 132Z" pathLength="622" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="645" y="139" width="88" height="38" rx="5"/>
+<text class="dg-tab-text" x="652" y="154.6" font-size="13" font-weight="600">Production</text>
+<text class="dg-tab-text" x="652" y="170.6" font-size="13" font-weight="600">boundary</text>
 </g>
-<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="token" d="M144 54L348 54" marker-end="url(#dg-mcp02-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-blocked" data-from="token" data-to="mcp" d="M413 93L413 162" pathLength="70" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-w-stop)"/>
-<path class="dg-edge dg-edge-control" data-from="control" data-to="mcp" d="M144 221L348 221" pathLength="199" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-attack-w-arrow-control)"/>
-<path class="dg-edge dg-edge-blocked" data-from="mcp" data-to="repos" d="M478 221L636 221" pathLength="150" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-w-stop)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="token" d="M136 63L329 63" marker-end="url(#dg-mcp02-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-blocked" data-from="token" data-to="mcp" d="M390 112L390 181" pathLength="70" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-w-stop)"/>
+<path class="dg-edge dg-edge-control" data-from="control" data-to="mcp" d="M136 240L329 240" pathLength="199" stroke-dasharray="7 5" marker-end="url(#dg-mcp02-attack-w-arrow-control)"/>
+<path class="dg-edge dg-edge-blocked" data-from="mcp" data-to="repos" d="M451 240L644 240" pathLength="190" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp02-attack-w-stop)"/>
 <g class="dg-node dg-role-attacker" data-node="attacker">
-<rect class="dg-box" data-node="attacker" x="14" y="14" width="130" height="79" rx="18"/>
-<text class="dg-label" x="79" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Phished user</text>
-<text class="dg-sub" x="79" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Stolen</text>
-<text class="dg-sub" x="79" y="77.9" font-size="14" font-weight="400" text-anchor="middle">developer login</text>
+<rect class="dg-box" data-node="attacker" x="14" y="14" width="122" height="98" rx="18"/>
+<text class="dg-label" x="75" y="48.8" font-size="15" font-weight="600" text-anchor="middle">Phished</text>
+<text class="dg-label" x="75" y="67.8" font-size="15" font-weight="600" text-anchor="middle">developer</text>
+<text class="dg-sub" x="75" y="87.9" font-size="14" font-weight="400" text-anchor="middle">Stolen login</text>
 </g>
 <g class="dg-node dg-role-component" data-node="token">
-<rect class="dg-box" data-node="token" x="348" y="14" width="130" height="79" rx="10"/>
-<text class="dg-label" x="413" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Access token</text>
-<text class="dg-sub" x="413" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Stale write</text>
-<text class="dg-sub" x="413" y="77.9" font-size="14" font-weight="400" text-anchor="middle">scope</text>
+<rect class="dg-box" data-node="token" x="329" y="14" width="122" height="98" rx="10"/>
+<text class="dg-label" x="390" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Access</text>
+<text class="dg-label" x="390" y="58.8" font-size="15" font-weight="600" text-anchor="middle">token</text>
+<text class="dg-sub" x="390" y="78.9" font-size="14" font-weight="400" text-anchor="middle">Stale write</text>
+<text class="dg-sub" x="390" y="96.9" font-size="14" font-weight="400" text-anchor="middle">scope</text>
 </g>
 <g class="dg-node dg-role-component" data-node="mcp">
-<rect class="dg-box" data-node="mcp" x="348" y="168" width="130" height="106" rx="10"/>
-<text class="dg-label" x="413" y="197.8" font-size="15" font-weight="600" text-anchor="middle">Shared</text>
-<text class="dg-label" x="413" y="216.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="413" y="236.9" font-size="14" font-weight="400" text-anchor="middle">Unused</text>
-<text class="dg-sub" x="413" y="254.9" font-size="14" font-weight="400" text-anchor="middle">write tool</text>
+<rect class="dg-box" data-node="mcp" x="329" y="187" width="122" height="106" rx="10"/>
+<text class="dg-label" x="390" y="216.8" font-size="15" font-weight="600" text-anchor="middle">Shared</text>
+<text class="dg-label" x="390" y="235.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="390" y="255.9" font-size="14" font-weight="400" text-anchor="middle">Unused</text>
+<text class="dg-sub" x="390" y="273.9" font-size="14" font-weight="400" text-anchor="middle">write tool</text>
 </g>
 <g class="dg-node dg-role-control" data-node="control">
-<rect class="dg-box" data-node="control" x="14" y="168" width="130" height="106" rx="10"/>
-<text class="dg-label" x="79" y="207.3" font-size="15" font-weight="600" text-anchor="middle">Tool allowlist</text>
-<text class="dg-sub" x="79" y="227.4" font-size="14" font-weight="400" text-anchor="middle">Blocks unused</text>
-<text class="dg-sub" x="79" y="245.4" font-size="14" font-weight="400" text-anchor="middle">write tool</text>
+<rect class="dg-box" data-node="control" x="14" y="187" width="122" height="106" rx="10"/>
+<text class="dg-label" x="75" y="216.8" font-size="15" font-weight="600" text-anchor="middle">Tool</text>
+<text class="dg-label" x="75" y="235.8" font-size="15" font-weight="600" text-anchor="middle">allowlist</text>
+<text class="dg-sub" x="75" y="255.9" font-size="14" font-weight="400" text-anchor="middle">Approved</text>
+<text class="dg-sub" x="75" y="273.9" font-size="14" font-weight="400" text-anchor="middle">tools only</text>
 </g>
 <g class="dg-node dg-role-data" data-node="repos">
-<rect class="dg-box" data-node="repos" x="642" y="168" width="130" height="106" rx="10"/>
-<path class="dg-lid" d="M643 173Q707 181 771 173"/>
-<text class="dg-label" x="707" y="201.8" font-size="15" font-weight="600" text-anchor="middle">Production</text>
-<text class="dg-label" x="707" y="220.8" font-size="15" font-weight="600" text-anchor="middle">repos</text>
-<text class="dg-sub" x="707" y="240.9" font-size="14" font-weight="400" text-anchor="middle">Code and</text>
-<text class="dg-sub" x="707" y="258.9" font-size="14" font-weight="400" text-anchor="middle">pipelines</text>
+<rect class="dg-box" data-node="repos" x="650" y="187" width="122" height="106" rx="10"/>
+<path class="dg-lid" d="M651 192Q711 200 771 192"/>
+<text class="dg-label" x="711" y="220.8" font-size="15" font-weight="600" text-anchor="middle">Production</text>
+<text class="dg-label" x="711" y="239.8" font-size="15" font-weight="600" text-anchor="middle">repos</text>
+<text class="dg-sub" x="711" y="259.9" font-size="14" font-weight="400" text-anchor="middle">Code and</text>
+<text class="dg-sub" x="711" y="277.9" font-size="14" font-weight="400" text-anchor="middle">pipelines</text>
 </g>
 <g class="dg-pill" data-from="attacker" data-to="token">
-<rect class="dg-pill-attack" x="156" y="42" width="170" height="24" rx="11"/>
-<text class="dg-pill-text" x="251" y="58.9" font-size="14" font-weight="400" text-anchor="middle">Reuses stale scope</text>
+<rect class="dg-pill-attack" x="148" y="51" width="159" height="24" rx="11"/>
+<text class="dg-pill-text" x="237.5" y="67.9" font-size="14" font-weight="400" text-anchor="middle">Stale scope reuse</text>
 </g>
 <g class="dg-step" data-from="attacker" data-to="token">
-<rect class="dg-step-dot" x="158" y="44" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="168" y="58.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
+<rect class="dg-step-dot" x="150" y="53" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="160" y="67.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
 </g>
 <g class="dg-pill" data-from="token" data-to="mcp">
-<rect class="dg-pill-blocked" x="330" y="114" width="167" height="24" rx="11"/>
-<text class="dg-pill-text" x="423.5" y="130.9" font-size="14" font-weight="400" text-anchor="middle">Calls mutating tool</text>
+<rect class="dg-pill-blocked" x="312" y="133" width="157" height="24" rx="11"/>
+<text class="dg-pill-text" x="400.5" y="149.9" font-size="14" font-weight="400" text-anchor="middle">Mutating tool call</text>
 </g>
 <g class="dg-step" data-from="token" data-to="mcp">
-<rect class="dg-step-dot" x="332" y="116" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="342" y="130.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
+<rect class="dg-step-dot" x="314" y="135" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="324" y="149.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
 </g>
 <g class="dg-pill" data-from="control" data-to="mcp">
-<rect class="dg-pill-control" x="172" y="209" width="139" height="24" rx="11"/>
-<text class="dg-pill-text" x="241.5" y="225.9" font-size="14" font-weight="400" text-anchor="middle">Enforces allowlist</text>
+<rect class="dg-pill-control" x="168" y="228" width="120" height="24" rx="11"/>
+<text class="dg-pill-text" x="228" y="244.9" font-size="14" font-weight="400" text-anchor="middle">Allowlist check</text>
 </g>
 <g class="dg-pill" data-from="mcp" data-to="repos">
-<rect class="dg-pill-blocked" x="490" y="209" width="130" height="24" rx="11"/>
-<text class="dg-pill-text" x="565" y="225.9" font-size="14" font-weight="400" text-anchor="middle">Modifies repo</text>
+<rect class="dg-pill-blocked" x="463" y="228" width="165" height="24" rx="11"/>
+<text class="dg-pill-text" x="555.5" y="244.9" font-size="14" font-weight="400" text-anchor="middle">Repository change</text>
 </g>
 <g class="dg-step" data-from="mcp" data-to="repos">
-<rect class="dg-step-dot" x="492" y="211" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="502" y="225.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
+<rect class="dg-step-dot" x="465" y="230" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="475" y="244.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
 </g>
 </svg>

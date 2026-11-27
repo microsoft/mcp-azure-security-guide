@@ -1,7 +1,7 @@
 export default {
   title: 'Passwordless identity, private Key Vault access, and scoped tokens for MCP servers',
   description:
-    'An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. The MCP server authenticates to Microsoft Entra ID using a user-assigned managed identity or On-Behalf-Of flow instead of storing credentials. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint to Azure Key Vault with RBAC enabled and public access disabled, then calls the downstream service with the runtime credential.',
+    'An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. Instead of storing credentials, the MCP server authenticates to Microsoft Entra ID with a user-assigned managed identity or the On-Behalf-Of flow. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint with public access disabled to Azure Key Vault, which enforces role-based access control and secret rotation. The MCP server then calls the backend database or API with the runtime credential.',
   grid: `
     .       entra   .
     client  mcp     pe
@@ -15,7 +15,7 @@ export default {
   `,
   nodes: [
     { id: 'client', label: 'MCP client', role: 'actor' },
-    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Managed identity and OBO', role: 'control' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Managed identity or OBO', role: 'control' },
     { id: 'mcp', label: 'MCP server', sublabel: 'Managed identity', role: 'component' },
     { id: 'pe', label: 'Private endpoint', sublabel: 'No public access', role: 'control' },
     { id: 'kv', label: 'Azure Key Vault', sublabel: 'RBAC and rotation', role: 'data' },

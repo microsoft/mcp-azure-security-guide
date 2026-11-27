@@ -1,7 +1,7 @@
 export default {
   title: 'Least-privilege Azure architecture for MCP servers',
   description:
-    'A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway, which enforces per-server tool allowlists. Inside a private virtual network, the MCP server verifies the token, header-body consistency, and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.',
+    'Microsoft Entra ID enforces delegated permission scopes, Conditional Access, and access reviews, and issues a short-lived JWT to an MCP client or autonomous agent with a dedicated Microsoft Entra Agent ID. The caller sends the MCP request with that JWT to Azure AI Gateway, which enforces per-server tool allowlists and blocklists and forwards only allowed tools. Inside a private virtual network, the MCP server checks the token, verifies header-body consistency with error -32020 on mismatch, and enforces RBAC before making scoped calls to backend APIs. Both Azure AI Gateway and the MCP server send audit and drift telemetry to Azure Monitor.',
   grid: `
     entra  .        .
     agent  gateway  logs
@@ -24,7 +24,7 @@ export default {
     },
     {
       id: 'agent',
-      label: 'Client or agent',
+      label: 'MCP client or agent',
       sublabel: 'Entra Agent ID',
       role: 'actor',
     },

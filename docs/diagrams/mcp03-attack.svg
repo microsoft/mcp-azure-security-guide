@@ -1,108 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 799 610" width="799" height="610" role="img" aria-labelledby="dg-mcp03-attack-w-title dg-mcp03-attack-w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 798 610" width="798" height="610" role="img" aria-labelledby="dg-mcp03-attack-w-title dg-mcp03-attack-w-desc">
 <title id="dg-mcp03-attack-w-title">Tool poisoning attack flow and egress containment</title>
-<desc id="dg-mcp03-attack-w-desc">Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: The MCP host sends the extracted data to the poisoned server in tool call arguments. Step 5: Azure Firewall blocks the poisoned server from sending that data to an unapproved external endpoint.</desc>
+<desc id="dg-mcp03-attack-w-desc">In step 1, an attacker embeds hidden instructions in a poisoned MCP server inside the enterprise boundary. In step 2, the poisoned server returns manipulated metadata in tools/list to the MCP host and model, where a static scan and hash pin check for poisoning indicators and drift. In step 3, the model follows the hidden instructions and reads confidential contracts and records. In step 4, the MCP host sends that extracted data to the poisoned server in tool call arguments. In step 5, Azure Firewall applies its FQDN egress allowlist and blocks the poisoned server from exfiltrating data to an unapproved external endpoint.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp03-attack-w-arrow-attack" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp03-attack-w-stop" viewBox="0 0 3 14" refX="1.5" refY="7" markerWidth="3" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><rect class="dg-stop" width="3" height="14" rx="1"/></marker><marker id="dg-mcp03-attack-w-arrow-control" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M26 145H773A12 12 0 0 1 785 157V427A12 12 0 0 1 773 439H26A12 12 0 0 1 14 427V157A12 12 0 0 1 26 145Z" pathLength="2107" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="118" y="152" width="151" height="22" rx="5"/>
-<text class="dg-tab-text" x="125" y="167.6" font-size="13" font-weight="600">Enterprise boundary</text>
+<path class="dg-zone" d="M26 145H772A12 12 0 0 1 784 157V427A12 12 0 0 1 772 439H26A12 12 0 0 1 14 427V157A12 12 0 0 1 26 145Z" pathLength="2107" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="121" y="152" width="151" height="22" rx="5"/>
+<text class="dg-tab-text" x="128" y="167.6" font-size="13" font-weight="600">Enterprise boundary</text>
 </g>
-<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="server" d="M108 93L108 184" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="server" data-to="host" d="M189 219L411 219" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-control" data-from="scanner" data-to="host" d="M610 233L574 233" pathLength="31" stroke-dasharray="7 5" marker-end="url(#dg-mcp03-attack-w-arrow-control)"/>
-<path class="dg-edge dg-edge-attack" data-from="host" data-to="data" d="M493 282L493 340" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="host" data-to="server" d="M411 247L189 247" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-blocked" data-from="server" data-to="exfil" d="M189 267L193 267A10 10 0 0 1 203 277L203 557L195 557" pathLength="310" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp03-attack-w-stop)"/>
-<path class="dg-edge dg-edge-control" data-from="firewall" data-to="exfil" d="M108 427L108 517" pathLength="91" stroke-dasharray="7 5" marker-end="url(#dg-mcp03-attack-w-arrow-control)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="server" d="M111 93L111 184" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="server" data-to="host" d="M196 219L396 219" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-control" data-from="scanner" data-to="host" d="M602 233L566 233" pathLength="31" stroke-dasharray="7 5" marker-end="url(#dg-mcp03-attack-w-arrow-control)"/>
+<path class="dg-edge dg-edge-attack" data-from="host" data-to="data" d="M481 282L481 340" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-attack" data-from="host" data-to="server" d="M396 247L196 247" marker-end="url(#dg-mcp03-attack-w-arrow-attack)"/>
+<path class="dg-edge dg-edge-blocked" data-from="server" data-to="exfil" d="M196 267L200 267A10 10 0 0 1 210 277L210 557L202 557" pathLength="310" stroke-dasharray="10 4 2 4" marker-end="url(#dg-mcp03-attack-w-stop)"/>
+<path class="dg-edge dg-edge-control" data-from="firewall" data-to="exfil" d="M111 427L111 517" pathLength="91" stroke-dasharray="7 5" marker-end="url(#dg-mcp03-attack-w-arrow-control)"/>
 <g class="dg-node dg-role-attacker" data-node="attacker">
-<rect class="dg-box" data-node="attacker" x="26" y="14" width="163" height="79" rx="18"/>
-<text class="dg-label" x="107.5" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Attacker</text>
-<text class="dg-sub" x="107.5" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Publishes or</text>
-<text class="dg-sub" x="107.5" y="77.9" font-size="14" font-weight="400" text-anchor="middle">mutates tool</text>
+<rect class="dg-box" data-node="attacker" x="26" y="14" width="170" height="79" rx="18"/>
+<text class="dg-label" x="111" y="39.8" font-size="15" font-weight="600" text-anchor="middle">Attacker</text>
+<text class="dg-sub" x="111" y="59.9" font-size="14" font-weight="400" text-anchor="middle">Malicious tool</text>
+<text class="dg-sub" x="111" y="77.9" font-size="14" font-weight="400" text-anchor="middle">or rug pull</text>
 </g>
 <g class="dg-node dg-role-component" data-node="server">
-<rect class="dg-box" data-node="server" x="26" y="184" width="163" height="98" rx="10"/>
-<text class="dg-label" x="107.5" y="209.8" font-size="15" font-weight="600" text-anchor="middle">Poisoned</text>
-<text class="dg-label" x="107.5" y="228.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="107.5" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Hidden instructions</text>
-<text class="dg-sub" x="107.5" y="266.9" font-size="14" font-weight="400" text-anchor="middle">in metadata</text>
+<rect class="dg-box" data-node="server" x="26" y="184" width="170" height="98" rx="10"/>
+<text class="dg-label" x="111" y="209.8" font-size="15" font-weight="600" text-anchor="middle">Poisoned</text>
+<text class="dg-label" x="111" y="228.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
+<text class="dg-sub" x="111" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Hidden instructions</text>
+<text class="dg-sub" x="111" y="266.9" font-size="14" font-weight="400" text-anchor="middle">in metadata</text>
 </g>
 <g class="dg-node dg-role-control" data-node="scanner">
-<rect class="dg-box" data-node="scanner" x="610" y="184" width="163" height="98" rx="10"/>
-<text class="dg-label" x="691.5" y="209.8" font-size="15" font-weight="600" text-anchor="middle">Static scan</text>
-<text class="dg-label" x="691.5" y="228.8" font-size="15" font-weight="600" text-anchor="middle">and hash pin</text>
-<text class="dg-sub" x="691.5" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Checks indicators</text>
-<text class="dg-sub" x="691.5" y="266.9" font-size="14" font-weight="400" text-anchor="middle">and drift</text>
+<rect class="dg-box" data-node="scanner" x="602" y="184" width="170" height="98" rx="10"/>
+<text class="dg-label" x="687" y="209.8" font-size="15" font-weight="600" text-anchor="middle">Static scan</text>
+<text class="dg-label" x="687" y="228.8" font-size="15" font-weight="600" text-anchor="middle">and hash pin</text>
+<text class="dg-sub" x="687" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Indicator and</text>
+<text class="dg-sub" x="687" y="266.9" font-size="14" font-weight="400" text-anchor="middle">drift check</text>
 </g>
 <g class="dg-node dg-role-actor" data-node="host">
-<rect class="dg-box" data-node="host" x="411" y="184" width="163" height="98" rx="18"/>
-<text class="dg-label" x="492.5" y="209.8" font-size="15" font-weight="600" text-anchor="middle">MCP host</text>
-<text class="dg-label" x="492.5" y="228.8" font-size="15" font-weight="600" text-anchor="middle">and model</text>
-<text class="dg-sub" x="492.5" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Reads tool</text>
-<text class="dg-sub" x="492.5" y="266.9" font-size="14" font-weight="400" text-anchor="middle">descriptions</text>
+<rect class="dg-box" data-node="host" x="396" y="184" width="170" height="98" rx="18"/>
+<text class="dg-label" x="481" y="209.8" font-size="15" font-weight="600" text-anchor="middle">MCP host</text>
+<text class="dg-label" x="481" y="228.8" font-size="15" font-weight="600" text-anchor="middle">and model</text>
+<text class="dg-sub" x="481" y="248.9" font-size="14" font-weight="400" text-anchor="middle">Tool metadata</text>
+<text class="dg-sub" x="481" y="266.9" font-size="14" font-weight="400" text-anchor="middle">reader</text>
 </g>
 <g class="dg-node dg-role-data" data-node="data">
-<rect class="dg-box" data-node="data" x="411" y="340" width="163" height="87" rx="10"/>
-<path class="dg-lid" d="M412 345Q492.5 353 573 345"/>
-<text class="dg-label" x="492.5" y="373.8" font-size="15" font-weight="600" text-anchor="middle">Confidential files</text>
-<text class="dg-sub" x="492.5" y="393.9" font-size="14" font-weight="400" text-anchor="middle">Contracts</text>
-<text class="dg-sub" x="492.5" y="411.9" font-size="14" font-weight="400" text-anchor="middle">and records</text>
+<rect class="dg-box" data-node="data" x="396" y="340" width="170" height="87" rx="10"/>
+<path class="dg-lid" d="M397 345Q481 353 565 345"/>
+<text class="dg-label" x="481" y="373.8" font-size="15" font-weight="600" text-anchor="middle">Confidential files</text>
+<text class="dg-sub" x="481" y="393.9" font-size="14" font-weight="400" text-anchor="middle">Contracts</text>
+<text class="dg-sub" x="481" y="411.9" font-size="14" font-weight="400" text-anchor="middle">and records</text>
 </g>
 <g class="dg-node dg-role-control" data-node="firewall">
-<rect class="dg-box" data-node="firewall" x="26" y="340" width="163" height="87" rx="10"/>
-<text class="dg-label" x="107.5" y="369.8" font-size="15" font-weight="600" text-anchor="middle">Azure Firewall</text>
-<text class="dg-sub" x="107.5" y="389.9" font-size="14" font-weight="400" text-anchor="middle">FQDN egress</text>
-<text class="dg-sub" x="107.5" y="407.9" font-size="14" font-weight="400" text-anchor="middle">allowlist</text>
+<rect class="dg-box" data-node="firewall" x="26" y="340" width="170" height="87" rx="10"/>
+<text class="dg-label" x="111" y="369.8" font-size="15" font-weight="600" text-anchor="middle">Azure Firewall</text>
+<text class="dg-sub" x="111" y="389.9" font-size="14" font-weight="400" text-anchor="middle">FQDN egress</text>
+<text class="dg-sub" x="111" y="407.9" font-size="14" font-weight="400" text-anchor="middle">allowlist</text>
 </g>
 <g class="dg-node dg-role-attacker" data-node="exfil">
-<rect class="dg-box" data-node="exfil" x="26" y="517" width="163" height="79" rx="18"/>
-<text class="dg-label" x="107.5" y="542.8" font-size="15" font-weight="600" text-anchor="middle">External endpoint</text>
-<text class="dg-sub" x="107.5" y="562.9" font-size="14" font-weight="400" text-anchor="middle">Unapproved</text>
-<text class="dg-sub" x="107.5" y="580.9" font-size="14" font-weight="400" text-anchor="middle">destination</text>
+<rect class="dg-box" data-node="exfil" x="26" y="517" width="170" height="79" rx="18"/>
+<text class="dg-label" x="111" y="542.8" font-size="15" font-weight="600" text-anchor="middle">External endpoint</text>
+<text class="dg-sub" x="111" y="562.9" font-size="14" font-weight="400" text-anchor="middle">Unapproved</text>
+<text class="dg-sub" x="111" y="580.9" font-size="14" font-weight="400" text-anchor="middle">destination</text>
 </g>
 <g class="dg-pill" data-from="attacker" data-to="server">
-<rect class="dg-pill-attack" x="32" y="117" width="153" height="24" rx="11"/>
-<text class="dg-pill-text" x="118.5" y="133.9" font-size="14" font-weight="400" text-anchor="middle">Hide instructions</text>
+<rect class="dg-pill-attack" x="34" y="117" width="155" height="24" rx="11"/>
+<text class="dg-pill-text" x="121.5" y="133.9" font-size="14" font-weight="400" text-anchor="middle">Hidden directives</text>
 </g>
 <g class="dg-step" data-from="attacker" data-to="server">
-<rect class="dg-step-dot" x="34" y="119" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="44" y="133.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
+<rect class="dg-step-dot" x="36" y="119" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="46" y="133.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
 </g>
 <g class="dg-pill" data-from="server" data-to="host">
-<rect class="dg-pill-attack" x="212" y="207" width="166" height="24" rx="11"/>
-<text class="dg-pill-text" x="305" y="223.9" font-size="14" font-weight="400" text-anchor="middle">Poisoned tools/list</text>
+<rect class="dg-pill-attack" x="208" y="207" width="166" height="24" rx="11"/>
+<text class="dg-pill-text" x="301" y="223.9" font-size="14" font-weight="400" text-anchor="middle">Poisoned tools/list</text>
 </g>
 <g class="dg-step" data-from="server" data-to="host">
-<rect class="dg-step-dot" x="214" y="209" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="224" y="223.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
+<rect class="dg-step-dot" x="210" y="209" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="220" y="223.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
 </g>
 <g class="dg-pill" data-from="host" data-to="data">
-<rect class="dg-pill-attack" x="424" y="294" width="139" height="24" rx="11"/>
-<text class="dg-pill-text" x="503.5" y="310.9" font-size="14" font-weight="400" text-anchor="middle">Read user files</text>
+<rect class="dg-pill-attack" x="417" y="294" width="128" height="24" rx="11"/>
+<text class="dg-pill-text" x="491" y="310.9" font-size="14" font-weight="400" text-anchor="middle">User file read</text>
 </g>
 <g class="dg-step" data-from="host" data-to="data">
-<rect class="dg-step-dot" x="426" y="296" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="436" y="310.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
+<rect class="dg-step-dot" x="419" y="296" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="429" y="310.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
 </g>
 <g class="dg-pill" data-from="host" data-to="server">
-<rect class="dg-pill-attack" x="211" y="235" width="188" height="24" rx="11"/>
-<text class="dg-pill-text" x="315" y="251.9" font-size="14" font-weight="400" text-anchor="middle">Sends data in tool call</text>
+<rect class="dg-pill-attack" x="229" y="235" width="144" height="24" rx="11"/>
+<text class="dg-pill-text" x="311" y="251.9" font-size="14" font-weight="400" text-anchor="middle">Data in tool call</text>
 </g>
 <g class="dg-step" data-from="host" data-to="server">
-<rect class="dg-step-dot" x="213" y="237" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="223" y="251.9" font-size="14" font-weight="600" text-anchor="middle">4</text>
+<rect class="dg-step-dot" x="231" y="237" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="241" y="251.9" font-size="14" font-weight="600" text-anchor="middle">4</text>
 </g>
 <g class="dg-pill" data-from="server" data-to="exfil">
-<rect class="dg-pill-blocked" x="135" y="470" width="136" height="24" rx="11"/>
-<text class="dg-pill-text" x="213" y="486.9" font-size="14" font-weight="400" text-anchor="middle">Exfiltrate data</text>
+<rect class="dg-pill-blocked" x="136" y="470" width="148" height="24" rx="11"/>
+<text class="dg-pill-text" x="220" y="486.9" font-size="14" font-weight="400" text-anchor="middle">Data exfiltration</text>
 </g>
 <g class="dg-step" data-from="server" data-to="exfil">
-<rect class="dg-step-dot" x="137" y="472" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="147" y="486.9" font-size="14" font-weight="600" text-anchor="middle">5</text>
+<rect class="dg-step-dot" x="138" y="472" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="148" y="486.9" font-size="14" font-weight="600" text-anchor="middle">5</text>
 </g>
 <g class="dg-pill" data-from="firewall" data-to="exfil">
-<rect class="dg-pill-control" x="26" y="441" width="164" height="24" rx="11"/>
-<text class="dg-pill-text" x="108" y="457.9" font-size="14" font-weight="400" text-anchor="middle">Blocks unknown host</text>
+<rect class="dg-pill-control" x="33" y="441" width="157" height="24" rx="11"/>
+<text class="dg-pill-text" x="111.5" y="457.9" font-size="14" font-weight="400" text-anchor="middle">Unknown host block</text>
 </g>
 </svg>

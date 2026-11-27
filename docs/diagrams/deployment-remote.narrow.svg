@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 1008" width="360" height="1008" role="img" aria-labelledby="dg-deployment-remote-n-title dg-deployment-remote-n-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 975" width="360" height="975" role="img" aria-labelledby="dg-deployment-remote-n-title dg-deployment-remote-n-desc">
 <title id="dg-deployment-remote-n-title">Remote MCP server deployment architecture on Azure</title>
-<desc id="dg-deployment-remote-n-desc">Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces rate limits and tool controls. MCP clients discover approved servers in the Azure API Center registry. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.</desc>
+<desc id="dg-deployment-remote-n-desc">An MCP client, such as an IDE or AI agent, requests an OAuth access token from Microsoft Entra ID and discovers approved servers in Azure API Center inside the identity and governance boundary. The MCP client sends stateless Streamable HTTP requests to an Azure gateway, either Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces JWT validation, tool controls, and rate limits. Authorized calls route into the private execution plane to an MCP server host on Azure Functions, Azure Container Apps, or Azure App Service. The host uses managed identities for Azure resources over Streamable HTTP to call downstream Azure APIs, Azure Key Vault, and data stores. Both the gateway and the MCP server host send audit logs and metrics to Azure Monitor Application Insights and Azure Monitor Log Analytics.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-deployment-remote-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-deployment-remote-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-deployment-remote-n-arrow-telemetry" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
 <g class="dg-zone-group">
@@ -9,22 +9,22 @@
 <text class="dg-tab-text" x="49" y="31.3" font-size="15" font-weight="600">Identity and governance</text>
 </g>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M48 598H340A12 12 0 0 1 352 610V889A12 12 0 0 1 340 901H48A12 12 0 0 1 36 889V610A12 12 0 0 1 48 598Z" pathLength="1216" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="42" y="604" width="197" height="24" rx="5"/>
-<text class="dg-tab-text" x="49" y="621.3" font-size="15" font-weight="600">Private execution plane</text>
+<path class="dg-zone" d="M48 565H340A12 12 0 0 1 352 577V856A12 12 0 0 1 340 868H48A12 12 0 0 1 36 856V577A12 12 0 0 1 48 565Z" pathLength="1216" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="42" y="571" width="197" height="24" rx="5"/>
+<text class="dg-tab-text" x="49" y="588.3" font-size="15" font-weight="600">Private execution plane</text>
 </g>
-<path class="dg-edge dg-edge-flow" data-from="client" data-to="gateway" d="M194 362L194 422" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-control" data-from="entra" data-to="gateway" d="M143 165L143 230A10 10 0 0 1 133 240L30 240A10 10 0 0 0 20 250L20 460A10 10 0 0 0 30 470L48 470" pathLength="439" stroke-dasharray="7 5" marker-end="url(#dg-deployment-remote-n-arrow-control)"/>
-<path class="dg-edge dg-edge-control" data-from="client" data-to="entra" d="M115 302L115 165" pathLength="139" stroke-dasharray="7 5" marker-start="url(#dg-deployment-remote-n-arrow-control)" marker-end="url(#dg-deployment-remote-n-arrow-control)"/>
-<path class="dg-edge dg-edge-flow" data-from="client" data-to="apic" d="M273 302L273 165" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="gateway" data-to="host" d="M267 545L267 638" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="host" data-to="backend" d="M194 761L194 821" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="gateway" data-to="telem" d="M48 498L30 498A10 10 0 0 0 20 508L20 951A10 10 0 0 0 30 961L48 961" pathLength="511.5" stroke-dasharray="0 5.5" marker-end="url(#dg-deployment-remote-n-arrow-telemetry)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="host" data-to="telem" d="M48 700L30 700A10 10 0 0 0 20 710L20 951A10 10 0 0 0 30 961L48 961" pathLength="308" stroke-dasharray="0 5.5" marker-end="url(#dg-deployment-remote-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-flow" data-from="client" data-to="gateway" d="M194 329L194 389" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="entra" data-to="gateway" d="M143 165L143 213A10 10 0 0 1 133 223L30 223A10 10 0 0 0 20 233L20 427A10 10 0 0 0 30 437L48 437" pathLength="415" stroke-dasharray="7 5" marker-end="url(#dg-deployment-remote-n-arrow-control)"/>
+<path class="dg-edge dg-edge-control" data-from="client" data-to="entra" d="M115 269L115 165" pathLength="103" stroke-dasharray="7 5" marker-start="url(#dg-deployment-remote-n-arrow-control)" marker-end="url(#dg-deployment-remote-n-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="client" data-to="apic" d="M273 269L273 165" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="gateway" data-to="host" d="M267 512L267 605" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="host" data-to="backend" d="M194 728L194 788" marker-end="url(#dg-deployment-remote-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="gateway" data-to="telem" d="M48 465L30 465A10 10 0 0 0 20 475L20 918A10 10 0 0 0 30 928L48 928" pathLength="511.5" stroke-dasharray="0 5.5" marker-end="url(#dg-deployment-remote-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="host" data-to="telem" d="M48 667L30 667A10 10 0 0 0 20 677L20 918A10 10 0 0 0 30 928L48 928" pathLength="308" stroke-dasharray="0 5.5" marker-end="url(#dg-deployment-remote-n-arrow-telemetry)"/>
 <g class="dg-node dg-role-actor" data-node="client">
-<rect class="dg-box" data-node="client" x="48" y="302" width="292" height="60" rx="18"/>
-<text class="dg-label" x="194" y="326.8" font-size="15" font-weight="600" text-anchor="middle">MCP client</text>
-<text class="dg-sub" x="194" y="347.8" font-size="15" font-weight="400" text-anchor="middle">IDE or AI agent</text>
+<rect class="dg-box" data-node="client" x="48" y="269" width="292" height="60" rx="18"/>
+<text class="dg-label" x="194" y="293.8" font-size="15" font-weight="600" text-anchor="middle">MCP client</text>
+<text class="dg-sub" x="194" y="314.8" font-size="15" font-weight="400" text-anchor="middle">IDE or AI agent</text>
 </g>
 <g class="dg-node dg-role-control" data-node="entra">
 <rect class="dg-box" data-node="entra" x="48" y="48" width="134" height="117" rx="10"/>
@@ -42,60 +42,60 @@
 <text class="dg-sub" x="273" y="141.3" font-size="15" font-weight="400" text-anchor="middle">server catalog</text>
 </g>
 <g class="dg-node dg-role-control" data-node="gateway">
-<rect class="dg-box" data-node="gateway" x="48" y="422" width="292" height="123" rx="10"/>
-<text class="dg-label" x="60" y="446.8" font-size="15" font-weight="600">Azure gateway</text>
-<text class="dg-sub" x="60" y="467.8" font-size="15" font-weight="400">AI Gateway or API Management</text>
-<circle class="dg-dot" cx="63" cy="487.8" r="2"/>
-<text class="dg-sub" x="73" y="492.8" font-size="15" font-weight="400">JWT checks</text>
-<circle class="dg-dot" cx="63" cy="506.8" r="2"/>
-<text class="dg-sub" x="73" y="511.8" font-size="15" font-weight="400">Tool controls</text>
-<circle class="dg-dot" cx="63" cy="525.8" r="2"/>
-<text class="dg-sub" x="73" y="530.8" font-size="15" font-weight="400">Rate limits</text>
+<rect class="dg-box" data-node="gateway" x="48" y="389" width="292" height="123" rx="10"/>
+<text class="dg-label" x="60" y="413.8" font-size="15" font-weight="600">Azure gateway</text>
+<text class="dg-sub" x="60" y="434.8" font-size="15" font-weight="400">AI Gateway or API Management</text>
+<circle class="dg-dot" cx="63" cy="454.8" r="2"/>
+<text class="dg-sub" x="73" y="459.8" font-size="15" font-weight="400">JWT validation</text>
+<circle class="dg-dot" cx="63" cy="473.8" r="2"/>
+<text class="dg-sub" x="73" y="478.8" font-size="15" font-weight="400">Tool controls</text>
+<circle class="dg-dot" cx="63" cy="492.8" r="2"/>
+<text class="dg-sub" x="73" y="497.8" font-size="15" font-weight="400">Rate limits</text>
 </g>
 <g class="dg-node dg-role-component" data-node="host">
-<rect class="dg-box" data-node="host" x="48" y="638" width="292" height="123" rx="10"/>
-<text class="dg-label" x="60" y="662.8" font-size="15" font-weight="600">Compute host</text>
-<text class="dg-sub" x="60" y="683.8" font-size="15" font-weight="400">Functions, Container</text>
-<text class="dg-sub" x="60" y="702.8" font-size="15" font-weight="400">Apps, App Service</text>
-<circle class="dg-dot" cx="63" cy="722.8" r="2"/>
-<text class="dg-sub" x="73" y="727.8" font-size="15" font-weight="400">Streamable HTTP</text>
-<circle class="dg-dot" cx="63" cy="741.8" r="2"/>
-<text class="dg-sub" x="73" y="746.8" font-size="15" font-weight="400">Managed identity</text>
+<rect class="dg-box" data-node="host" x="48" y="605" width="292" height="123" rx="10"/>
+<text class="dg-label" x="60" y="629.8" font-size="15" font-weight="600">MCP server host</text>
+<text class="dg-sub" x="60" y="650.8" font-size="15" font-weight="400">Functions, Container</text>
+<text class="dg-sub" x="60" y="669.8" font-size="15" font-weight="400">Apps, App Service</text>
+<circle class="dg-dot" cx="63" cy="689.8" r="2"/>
+<text class="dg-sub" x="73" y="694.8" font-size="15" font-weight="400">Streamable HTTP</text>
+<circle class="dg-dot" cx="63" cy="708.8" r="2"/>
+<text class="dg-sub" x="73" y="713.8" font-size="15" font-weight="400">Managed identity</text>
 </g>
 <g class="dg-node dg-role-data" data-node="backend">
-<rect class="dg-box" data-node="backend" x="48" y="821" width="292" height="68" rx="10"/>
-<path class="dg-lid" d="M49 826Q194 834 339 826"/>
-<text class="dg-label" x="194" y="853.8" font-size="15" font-weight="600" text-anchor="middle">Azure backends</text>
-<text class="dg-sub" x="194" y="874.8" font-size="15" font-weight="400" text-anchor="middle">APIs, Key Vault, data stores</text>
+<rect class="dg-box" data-node="backend" x="48" y="788" width="292" height="68" rx="10"/>
+<path class="dg-lid" d="M49 793Q194 801 339 793"/>
+<text class="dg-label" x="194" y="820.8" font-size="15" font-weight="600" text-anchor="middle">Azure backends</text>
+<text class="dg-sub" x="194" y="841.8" font-size="15" font-weight="400" text-anchor="middle">APIs, Key Vault, data stores</text>
 </g>
 <g class="dg-node dg-role-component" data-node="telem">
-<rect class="dg-box" data-node="telem" x="48" y="921" width="292" height="79" rx="10"/>
-<text class="dg-label" x="194" y="945.8" font-size="15" font-weight="600" text-anchor="middle">Centralized telemetry</text>
-<text class="dg-sub" x="194" y="966.8" font-size="15" font-weight="400" text-anchor="middle">Application Insights</text>
-<text class="dg-sub" x="194" y="985.8" font-size="15" font-weight="400" text-anchor="middle">and Log Analytics</text>
+<rect class="dg-box" data-node="telem" x="48" y="888" width="292" height="79" rx="10"/>
+<text class="dg-label" x="194" y="912.8" font-size="15" font-weight="600" text-anchor="middle">Centralized telemetry</text>
+<text class="dg-sub" x="194" y="933.8" font-size="15" font-weight="400" text-anchor="middle">Application Insights</text>
+<text class="dg-sub" x="194" y="952.8" font-size="15" font-weight="400" text-anchor="middle">and Log Analytics</text>
 </g>
 <g class="dg-pill" data-from="client" data-to="gateway">
-<rect class="dg-pill-flow" x="121" y="374" width="146" height="25" rx="11"/>
-<text class="dg-pill-text" x="194" y="391.8" font-size="15" font-weight="400" text-anchor="middle">Streamable HTTP</text>
+<rect class="dg-pill-flow" x="121" y="341" width="146" height="25" rx="11"/>
+<text class="dg-pill-text" x="194" y="358.8" font-size="15" font-weight="400" text-anchor="middle">Streamable HTTP</text>
 </g>
 <g class="dg-pill" data-from="entra" data-to="gateway">
-<rect class="dg-pill-control" x="37" y="228" width="76" height="25" rx="11"/>
-<text class="dg-pill-text" x="75" y="245.8" font-size="15" font-weight="400" text-anchor="middle">Validate</text>
+<rect class="dg-pill-control" x="26" y="341" width="90" height="25" rx="11"/>
+<text class="dg-pill-text" x="71" y="358.8" font-size="15" font-weight="400" text-anchor="middle">Validation</text>
 </g>
 <g class="dg-pill" data-from="client" data-to="entra">
-<rect class="dg-pill-control" x="121" y="251" width="62" height="25" rx="11"/>
-<text class="dg-pill-text" x="152" y="268.8" font-size="15" font-weight="400" text-anchor="middle">Token</text>
+<rect class="dg-pill-control" x="47" y="195" width="62" height="25" rx="11"/>
+<text class="dg-pill-text" x="78" y="212.8" font-size="15" font-weight="400" text-anchor="middle">Token</text>
 </g>
 <g class="dg-pill" data-from="client" data-to="apic">
-<rect class="dg-pill-flow" x="233" y="227" width="80" height="25" rx="11"/>
-<text class="dg-pill-text" x="273" y="244.8" font-size="15" font-weight="400" text-anchor="middle">Discover</text>
+<rect class="dg-pill-flow" x="229" y="210" width="89" height="25" rx="11"/>
+<text class="dg-pill-text" x="273.5" y="227.8" font-size="15" font-weight="400" text-anchor="middle">Discovery</text>
 </g>
 <g class="dg-pill" data-from="gateway" data-to="host">
-<rect class="dg-pill-flow" x="204" y="569" width="126" height="25" rx="11"/>
-<text class="dg-pill-text" x="267" y="586.8" font-size="15" font-weight="400" text-anchor="middle">Authorized call</text>
+<rect class="dg-pill-flow" x="204" y="536" width="126" height="25" rx="11"/>
+<text class="dg-pill-text" x="267" y="553.8" font-size="15" font-weight="400" text-anchor="middle">Authorized call</text>
 </g>
 <g class="dg-pill" data-from="host" data-to="backend">
-<rect class="dg-pill-flow" x="122" y="773" width="144" height="25" rx="11"/>
-<text class="dg-pill-text" x="194" y="790.8" font-size="15" font-weight="400" text-anchor="middle">Managed identity</text>
+<rect class="dg-pill-flow" x="122" y="740" width="144" height="25" rx="11"/>
+<text class="dg-pill-text" x="194" y="757.8" font-size="15" font-weight="400" text-anchor="middle">Managed identity</text>
 </g>
 </svg>

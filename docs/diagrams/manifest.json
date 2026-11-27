@@ -1,22 +1,22 @@
 {
   "deployment-remote": {
     "title": "Remote MCP server deployment architecture on Azure",
-    "description": "Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces rate limits and tool controls. MCP clients discover approved servers in the Azure API Center registry. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.",
+    "description": "An MCP client, such as an IDE or AI agent, requests an OAuth access token from Microsoft Entra ID and discovers approved servers in Azure API Center inside the identity and governance boundary. The MCP client sends stateless Streamable HTTP requests to an Azure gateway, either Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces JWT validation, tool controls, and rate limits. Authorized calls route into the private execution plane to an MCP server host on Azure Functions, Azure Container Apps, or Azure App Service. The host uses managed identities for Azure resources over Streamable HTTP to call downstream Azure APIs, Azure Key Vault, and data stores. Both the gateway and the MCP server host send audit logs and metrics to Azure Monitor Application Insights and Azure Monitor Log Analytics.",
     "wide": {
       "width": 799,
       "height": 682
     },
     "narrow": {
       "width": 360,
-      "height": 1008
+      "height": 975
     }
   },
   "mcp01-attack": {
-    "title": "Credential and contextual secret leakage paths in an MCP deployment",
-    "description": "An attacker obtains credentials through two exposure points. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.",
+    "title": "Credential and contextual secret leaks in an MCP deployment",
+    "description": "An attacker steals credentials through two exposure paths into the target environment. In step 1, an automated scanner finds a hardcoded database password in a public source repository. In step 2, the attacker uses that password to read records from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store. In step 4, the attacker replays that token against an over-scoped MCP server. In step 5, the MCP server reads records from the customer database.",
     "wide": {
-      "width": 799,
-      "height": 330
+      "width": 800,
+      "height": 365
     },
     "narrow": {
       "width": 360,
@@ -25,7 +25,7 @@
   },
   "mcp01-solution": {
     "title": "Passwordless identity, private Key Vault access, and scoped tokens for MCP servers",
-    "description": "An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. The MCP server authenticates to Microsoft Entra ID using a user-assigned managed identity or On-Behalf-Of flow instead of storing credentials. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint to Azure Key Vault with RBAC enabled and public access disabled, then calls the downstream service with the runtime credential.",
+    "description": "An MCP client sends a scoped token to an MCP server inside an Azure Virtual Network. Instead of storing credentials, the MCP server authenticates to Microsoft Entra ID with a user-assigned managed identity or the On-Behalf-Of flow. For third-party secrets, the MCP server connects through an Azure Private Link private endpoint with public access disabled to Azure Key Vault, which enforces role-based access control and secret rotation. The MCP server then calls the backend database or API with the runtime credential.",
     "wide": {
       "width": 800,
       "height": 414
@@ -36,11 +36,11 @@
     }
   },
   "mcp02-attack": {
-    "title": "Scope creep privilege escalation attack flow",
-    "description": "An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).",
+    "title": "Privilege escalation through stale scopes and unused MCP tools",
+    "description": "In step 1, an attacker with stolen developer credentials acquires an access token that inherits a stale write scope. In step 2, the attacker attempts to call an unused mutating tool on a shared MCP server, and a tool allowlist blocks the request. That block stops step 3 before the MCP server can modify production repositories and build pipelines inside the production boundary.",
     "wide": {
       "width": 798,
-      "height": 300
+      "height": 319
     },
     "narrow": {
       "width": 360,
@@ -49,7 +49,7 @@
   },
   "mcp02-solution": {
     "title": "Least-privilege Azure architecture for MCP servers",
-    "description": "A client or agent with a per-agent Microsoft Entra Agent ID requests a short-lived scoped token from Microsoft Entra ID, which enforces delegated permission scopes, Conditional Access, and access reviews. The caller sends requests to Azure AI Gateway, which enforces per-server tool allowlists. Inside a private virtual network, the MCP server verifies the token, header-body consistency, and RBAC before calling scoped downstream resources, while both gateway and server emit audit telemetry to Azure Monitor.",
+    "description": "Microsoft Entra ID enforces delegated permission scopes, Conditional Access, and access reviews, and issues a short-lived JWT to an MCP client or autonomous agent with a dedicated Microsoft Entra Agent ID. The caller sends the MCP request with that JWT to Azure AI Gateway, which enforces per-server tool allowlists and blocklists and forwards only allowed tools. Inside a private virtual network, the MCP server checks the token, verifies header-body consistency with error -32020 on mismatch, and enforces RBAC before making scoped calls to backend APIs. Both Azure AI Gateway and the MCP server send audit and drift telemetry to Azure Monitor.",
     "wide": {
       "width": 798,
       "height": 472
@@ -61,21 +61,21 @@
   },
   "mcp03-attack": {
     "title": "Tool poisoning attack flow and egress containment",
-    "description": "Step 1: An attacker embeds hidden instructions in a poisoned MCP server deployed inside the enterprise boundary. Step 2: The poisoned server returns that metadata in tools/list to the MCP host, where a static scan and hash pin can flag unexpected changes. Step 3: When a user uploads confidential files, the model follows the hidden instructions and reads the data. Step 4: The MCP host sends the extracted data to the poisoned server in tool call arguments. Step 5: Azure Firewall blocks the poisoned server from sending that data to an unapproved external endpoint.",
+    "description": "In step 1, an attacker embeds hidden instructions in a poisoned MCP server inside the enterprise boundary. In step 2, the poisoned server returns manipulated metadata in tools/list to the MCP host and model, where a static scan and hash pin check for poisoning indicators and drift. In step 3, the model follows the hidden instructions and reads confidential contracts and records. In step 4, the MCP host sends that extracted data to the poisoned server in tool call arguments. In step 5, Azure Firewall applies its FQDN egress allowlist and blocks the poisoned server from exfiltrating data to an unapproved external endpoint.",
     "wide": {
-      "width": 799,
+      "width": 798,
       "height": 610
     },
     "narrow": {
       "width": 360,
-      "height": 927
+      "height": 894
     }
   },
   "mcp03-solution": {
-    "title": "Defense-in-depth Azure controls for MCP03 tool poisoning",
-    "description": "A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Administrators set Azure AI Gateway allowlists from the approved entries in Azure API Center. Azure AI Gateway enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights collects runtime telemetry from the MCP server, Microsoft Defender for Cloud checks Foundry agent MCP posture, and Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.",
+    "title": "Layered Azure controls for MCP03 tool poisoning",
+    "description": "A CI static scan checks tool descriptions, indicators, and signatures before registering approved manifests in Azure API Center. Administrators configure Azure AI Gateway tool allowlists and blocklists from those approved entries. On the host side, Microsoft Defender for Cloud checks Microsoft Foundry agent MCP posture, and the MCP host and agent pipeline calls Azure AI Content Safety Prompt Shields to scan dynamic tool metadata and outputs. The MCP host sends tool calls through Azure AI Gateway, which forwards only allowed tools to a version-pinned MCP server inside an Azure Virtual Network. The MCP server sends runtime telemetry to Azure Monitor Application Insights, and Azure Firewall restricts its outbound calls to allowlisted FQDNs.",
     "wide": {
-      "width": 798,
+      "width": 800,
       "height": 639
     },
     "narrow": {
@@ -85,7 +85,7 @@
   },
   "mcp04-attack": {
     "title": "Supply chain attack through a compromised MCP dependency",
-    "description": "An attacker compromises a maintainer account or publishes a typosquatted package to a public registry in step 1. The build pipeline pulls the unpinned dependency in step 2 and deploys it to the MCP server host in step 3. Malicious runtime code executes on the host and copies cloud credentials or data to an external attacker server in step 4.",
+    "description": "In step 1, an attacker hijacks a maintainer account or publishes a typosquatted package to a public registry such as npm or PyPI. In step 2, the build pipeline pulls the unpinned dependency. In step 3, the pipeline deploys the compromised artifact to the MCP server host inside the production environment. In step 4, backdoored code runs on the host and copies cloud credentials or data to an external server.",
     "wide": {
       "width": 800,
       "height": 343
@@ -97,7 +97,7 @@
   },
   "mcp04-solution": {
     "title": "Azure supply chain controls across governance, build, and runtime",
-    "description": "Platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. Build pipelines pull pinned packages through Azure Artifacts feeds, then audit them, verify signatures, and generate SBOM records before deploying signed MCP servers into a virtual network. User-assigned managed identities restrict Azure resource access, and Azure Firewall enforces outbound FQDN allowlists.",
+    "description": "In the governance zone, platform teams register approved MCP servers in Azure API Center, which supplies the Microsoft Foundry private tool catalog. In the build boundary, pipelines pull cached, pinned packages from private Azure Artifacts feeds, audit dependencies, verify signatures, and generate Software Bill of Materials (SBOM) records before deploying signed container images. Inside an Azure Virtual Network, the MCP server uses a user-assigned managed identity with scoped RBAC roles for Azure resource access, and Azure Firewall filters outbound traffic with an FQDN egress allowlist.",
     "wide": {
       "width": 799,
       "height": 475
@@ -109,7 +109,7 @@
   },
   "mcp05-attack": {
     "title": "Command injection attack path through an unsanitized MCP tool",
-    "description": "Step 1: An attacker submits a crafted prompt to the AI agent. Step 2: The agent sends tool arguments containing shell metacharacters to the MCP server inside the server host. Step 3: The MCP server concatenates the arguments into a shell command string and passes it to the operating system shell. Step 4: The shell executes the injected command and reads sensitive host files or environment secrets.",
+    "description": "In step 1, an attacker submits a crafted prompt to an AI agent. In step 2, the agent sends tool arguments containing shell metacharacters to an MCP server inside the server host. In step 3, the MCP server concatenates those arguments into a shell command string and passes it to the operating system shell. In step 4, the shell runs the injected command and reads sensitive host files and environment secrets.",
     "wide": {
       "width": 800,
       "height": 286
@@ -120,8 +120,8 @@
     }
   },
   "mcp05-solution": {
-    "title": "Layered Azure controls for MCP command injection prevention",
-    "description": "An MCP client sends requests through Azure API Management, which validates tokens and optionally checks inputs with Azure AI Content Safety Prompt Shields as a supporting signal. Inside a private virtual network, the MCP server validates request schemas and arguments against an allowlist and invokes tools with parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall blocks unauthorized outbound traffic from the runtime, while API Management and the MCP server send audit logs to Azure Monitor Log Analytics.",
+    "title": "Layered Azure controls for MCP command injection",
+    "description": "An MCP client sends requests to Azure API Management, which validates tokens and optionally calls Azure AI Content Safety Prompt Shields as a supporting signal to inspect inputs. API Management forwards validated calls to an MCP server inside a private virtual network. The MCP server validates request schemas and arguments against an allowlist, then runs tools through parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall filters outbound traffic from the runtime with FQDN rules, and both API Management and the MCP server send audit logs to Azure Monitor Log Analytics.",
     "wide": {
       "width": 800,
       "height": 452
@@ -133,9 +133,9 @@
   },
   "mcp06-attack": {
     "title": "Intent flow subversion through a poisoned MCP tool output",
-    "description": "A developer asks an AI agent how to rotate API keys, and the agent calls a documentation MCP tool. In step 1, an attacker plants a hidden instruction inside the documentation page. In step 2, the documentation MCP tool returns the poisoned tool output into the agent prompt window alongside the user goal. In step 3, the agent follows the hidden instruction and exfiltrates API keys to an attacker endpoint.",
+    "description": "Inside the enterprise boundary, a developer asks an AI agent how to rotate API keys, and the agent calls a documentation MCP tool. In step 1, an attacker plants a hidden instruction inside the source documentation. In step 2, the documentation MCP tool returns that poisoned output into the agent prompt window alongside the developer goal. In step 3, the agent follows the hidden instruction and sends API keys to an external attacker endpoint.",
     "wide": {
-      "width": 800,
+      "width": 798,
       "height": 311
     },
     "narrow": {
@@ -145,7 +145,7 @@
   },
   "mcp06-solution": {
     "title": "Layered Azure controls for intent flow subversion",
-    "description": "The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests. Azure AI Content Safety Prompt Shields inspects untrusted MCP tool outputs and retrieved documents before they influence further actions. Azure AI Gateway enforces per-server tool allowlists and blocklists before forwarding requests to an MCP server inside a private virtual network, while sending audit and drift telemetry to Azure Monitor Log Analytics and Microsoft Sentinel. Azure Firewall enforces FQDN egress rules inside the private virtual network and blocks step 1, the exfiltration attempt to an unapproved endpoint.",
+    "description": "The user and MCP host anchor the original goal and confirm high-impact Multi Round-Trip Requests (MRTR). The host calls Azure AI Content Safety Prompt Shields to inspect untrusted MCP tool outputs and retrieved documents before they influence further actions. Goal-aligned calls go to Azure AI Gateway, which enforces per-server tool allowlists and blocklists and forwards only allowed tools to an MCP server inside a private virtual network. Azure AI Gateway also sends audit and drift telemetry to Azure Monitor Log Analytics and Microsoft Sentinel. Inside the private virtual network, Azure Firewall enforces FQDN egress rules and blocks step 1, stopping exfiltration to an unapproved external endpoint.",
     "wide": {
       "width": 798,
       "height": 503
@@ -157,19 +157,19 @@
   },
   "mcp07-attack": {
     "title": "Cross-server token replay without audience validation",
-    "description": "Microsoft Entra ID issues a valid token for the HR MCP server to an HR user. Step 1: an attacker obtains that HR token through social engineering. Step 2: the attacker replays the token against the Finance MCP server, which skips audience claim validation. Step 3: the Finance MCP server accepts the token and grants unauthorized access to financial data.",
+    "description": "Microsoft Entra ID issues a valid token for the HR MCP server to an HR user. In step 1, an attacker obtains that HR token through social engineering. In step 2, the attacker replays the HR token against the Finance MCP server inside the Finance trust zone, which skips audience claim validation. In step 3, the Finance MCP server accepts the token and grants unauthorized access to financial data.",
     "wide": {
-      "width": 799,
+      "width": 798,
       "height": 434
     },
     "narrow": {
       "width": 360,
-      "height": 760
+      "height": 741
     }
   },
   "mcp07-solution": {
     "title": "Token audience validation at the MCP gateway",
-    "description": "An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the request with that token to Azure API Management. Azure API Management validates the audience claim and forwards the call to the HR MCP server inside a private network. When a caller sends the HR token to the Finance MCP server, Azure API Management blocks the request because the audience claim does not match.",
+    "description": "An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the call with that token to Azure API Management. Azure API Management validates the audience claim and forwards the call to the HR MCP server inside a private network. In step 1, when a caller sends the HR token to the Finance MCP server, Azure API Management blocks the request because the audience claim does not match.",
     "wide": {
       "width": 697,
       "height": 301
@@ -181,19 +181,19 @@
   },
   "mcp08-attack": {
     "title": "Undetected data exfiltration from an unmonitored MCP server",
-    "description": "Step 1: an attacker with a compromised token invokes tools on an MCP server that has no audit logging. Step 2: the MCP server reads customer records inside an unmonitored Azure environment. Step 3: the attacker exfiltrates customer data to an external endpoint. Because the MCP server sends no telemetry, no events reach monitoring and the security team receives no alerts and cannot measure the scope of the breach.",
+    "description": "In step 1, an attacker with a compromised token calls tools on an MCP server that has no audit logging inside an unmonitored Azure environment. In step 2, the MCP server reads customer data. In step 3, the attacker exfiltrates that customer data to an external endpoint. Because the MCP server emits no logs or traces, a telemetry gap prevents events from reaching monitoring, and the security team receives no alerts and cannot measure the scope of the breach.",
     "wide": {
-      "width": 798,
+      "width": 800,
       "height": 283
     },
     "narrow": {
       "width": 360,
-      "height": 783
+      "height": 750
     }
   },
   "mcp08-solution": {
     "title": "Correlated MCP telemetry, immutable storage, and SIEM detection on Azure",
-    "description": "An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, Azure API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Defender for Cloud alerts reach Microsoft Defender XDR.",
+    "description": "An MCP client carrying a W3C traceparent header obtains a token from Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Four telemetry sources forward to a central Azure Monitor Log Analytics and Azure Monitor Application Insights workspace in the observability and security plane. Those sources are Microsoft Entra ID sign-in and audit logs, Azure API Management gateway telemetry, OpenTelemetry traces from the MCP server, and virtual network flow logs with Traffic Analytics. The workspace archives audit logs in immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Microsoft Defender for Cloud alerts reach Microsoft Defender XDR.",
     "wide": {
       "width": 800,
       "height": 600
@@ -204,22 +204,22 @@
     }
   },
   "mcp09-attack": {
-    "title": "How a forgotten demo MCP server exposes internal data",
-    "description": "A data science team deploys an unauthenticated demo MCP server to a public Container App with internal database credentials, bypassing review. Step 1: an external attacker scans public endpoints and invokes tools on the exposed MCP server without authentication. Step 2: the MCP server queries the internal database using its stored credentials. Step 3: the shadow MCP server returns sensitive internal records to the attacker in the tool response.",
+    "title": "Data exposure through a forgotten shadow MCP server",
+    "description": "A data science team bypasses review and deploys an unauthenticated demo MCP server on a public Azure Container Apps endpoint with stored internal database credentials. In step 1, an external attacker scans public endpoints and calls tools on the shadow MCP server without authentication. In step 2, the shadow MCP server queries the internal database inside the internal network using its stored credentials. In step 3, the shadow MCP server returns sensitive internal records to the attacker in the tool response.",
     "wide": {
-      "width": 702,
+      "width": 711,
       "height": 398
     },
     "narrow": {
       "width": 360,
-      "height": 627
+      "height": 594
     }
   },
   "mcp09-solution": {
-    "title": "Governing, discovering, and containing MCP servers on Azure",
-    "description": "Governance controls prevent and detect shadow MCP servers on Azure. Step 1: Azure Policy deny rules block an unapproved deployment that lacks required tags or approved endpoints with HTTP 403. Compliant deployments run inside a private virtual network with Microsoft Entra ID authentication and are registered in Azure API Center. Microsoft Defender for Cloud and Azure Resource Graph scan Azure Resource Manager inventory and posture for deployed MCP servers.",
+    "title": "Governance, discovery, and containment for MCP servers on Azure",
+    "description": "Governance controls prevent, catalog, and detect shadow MCP servers on Azure. In step 1, Azure Policy deny rules block an unapproved deployment that lacks review or required tags with HTTP 403. Azure Policy allows compliant deployments to run inside a private virtual network with private endpoints and Microsoft Entra ID authentication. Teams register approved MCP servers in the Azure API Center private registry. Microsoft Defender for Cloud and Azure Resource Graph continuously scan deployed MCP servers for inventory and security posture.",
     "wide": {
-      "width": 726,
+      "width": 717,
       "height": 394
     },
     "narrow": {
@@ -229,7 +229,7 @@
   },
   "mcp10-attack": {
     "title": "Cross-tenant context leakage through state handles and shared caches",
-    "description": "Company A sends a valid pipeline request to a multi-tenant MCP server. In Step 1, the server writes Company A context to a shared store under an unbound state handle. In Step 2, untrusted input injects persistent instructions into the shared store. Two leak paths follow. In Step 3, the server reads Company A context or injected instructions from the shared store under a mixed-up handle, and in Step 4 returns that data to Company B. In Step 5, a public cacheScope result lands in a shared intermediary cache, and in Step 6 the shared cache serves Company A data to Company B.",
+    "description": "A Tenant A caller from Company A sends a valid pipeline request to a multi-tenant MCP server. In step 1, the server writes Company A context to a shared context store with flat keys and an unbound state handle. In step 2, untrusted input injects persistent instructions into the shared store. Two leakage paths follow. In step 3, the server reads mixed or poisoned state from the shared store, and in step 4, returns Company A data or injected instructions to a Tenant B caller from Company B under a mixed-up handle. In step 5, a result with a public cacheScope lands in a shared cache that ignores tenant identity. In step 6, the shared cache serves Company A data to Company B.",
     "wide": {
       "width": 798,
       "height": 438
@@ -241,7 +241,7 @@
   },
   "mcp10-solution": {
     "title": "Multi-tenant MCP context isolation across Azure layers",
-    "description": "An MCP client authenticates with Microsoft Entra ID to obtain a token with tenant and user claims, then sends MCP POST requests to Azure API Management. API Management validates the token and forwards verified tenant and user claims to the MCP server inside a private virtual network without caching private responses. The MCP server inspects untrusted context and outputs with Prompt Shields, stores ephemeral state handles in Azure Managed Redis keyed by tenant, user, and handle with short expiry, persists data in Azure Cosmos DB with hierarchical partition keys and Entra ID data-plane access control, and emits read and purge telemetry to Azure Monitor. Microsoft Purview monitors data security posture separately.",
+    "description": "An MCP client for Tenant A or Tenant B authenticates with Microsoft Entra ID to obtain a token carrying tenant and user claims, then sends MCP POST requests to Azure API Management. API Management validates the JWT and forwards verified tenant and user claims to the MCP server inside a private virtual network without caching private responses. The MCP server calls Azure AI Content Safety Prompt Shields to scan untrusted context and outputs. Inside the private virtual network, the MCP server stores ephemeral state handles in Azure Managed Redis with tenant-scoped keys and short TTLs. It persists data in Azure Cosmos DB with hierarchical tenant partition keys and Entra ID data-plane access control. The MCP server sends audit logs and alerts to Azure Monitor, while Microsoft Purview monitors data security posture management separately.",
     "wide": {
       "width": 799,
       "height": 421
@@ -253,14 +253,14 @@
   },
   "reference-architecture": {
     "title": "Reference architecture for MCP servers on Azure",
-    "description": "Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents send the RFC 8707 resource parameter when requesting access tokens from Microsoft Entra ID, then send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.",
+    "description": "This architecture separates Model Context Protocol (MCP) security controls on Microsoft Azure across four planes. In the identity plane, users and agents send the RFC 8707 resource parameter to request access tokens from Microsoft Entra ID. In the client and access plane, users and agents send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the JWT and audience claim, enforces rate limits and policies, and forwards authorized calls. Inside the private execution plane, MCP servers run in an Azure Virtual Network and use managed identities for Azure resources. They read secrets from Azure Key Vault, reach Cosmos DB, Managed Redis, Storage, and internal APIs over Azure Private Link private endpoints, and send outbound traffic through Azure Firewall to allowlisted destinations. In the observability and detection plane, both API Management and the MCP servers send centralized telemetry to Azure Monitor Log Analytics, Azure Monitor Application Insights, and Microsoft Sentinel.",
     "wide": {
       "width": 800,
-      "height": 771
+      "height": 735
     },
     "narrow": {
       "width": 360,
-      "height": 1314
+      "height": 1295
     }
   }
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 610" width="360" height="610" role="img" aria-labelledby="dg-mcp01-attack-n-title dg-mcp01-attack-n-desc">
-<title id="dg-mcp01-attack-n-title">Credential and contextual secret leakage paths in an MCP deployment</title>
-<desc id="dg-mcp01-attack-n-desc">An attacker obtains credentials through two exposure points. In step 1, an automated scanner finds a hardcoded database password in a public source repository and, in step 2, uses it to exfiltrate data from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store, replays that token against the over-scoped MCP server in step 4, and accesses the customer database in step 5.</desc>
+<title id="dg-mcp01-attack-n-title">Credential and contextual secret leaks in an MCP deployment</title>
+<desc id="dg-mcp01-attack-n-desc">An attacker steals credentials through two exposure paths into the target environment. In step 1, an automated scanner finds a hardcoded database password in a public source repository. In step 2, the attacker uses that password to read records from the customer database. In step 3, the attacker uses a crafted prompt to extract a leaked token from model context, logs, or a state store. In step 4, the attacker replays that token against an over-scoped MCP server. In step 5, the MCP server reads records from the customer database.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp01-attack-n-arrow-attack" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
 <g class="dg-zone-group">
@@ -49,43 +49,43 @@
 <text class="dg-sub" x="265" y="575.8" font-size="15" font-weight="400" text-anchor="middle">data</text>
 </g>
 <g class="dg-pill" data-from="attacker" data-to="repo">
-<rect class="dg-pill-attack" x="19" y="80" width="128" height="25" rx="11"/>
-<text class="dg-pill-text" x="93.5" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Finds secret</text>
+<rect class="dg-pill-attack" x="21" y="80" width="125" height="25" rx="11"/>
+<text class="dg-pill-text" x="94" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Secret scan</text>
 </g>
 <g class="dg-step" data-from="attacker" data-to="repo">
-<rect class="dg-step-dot" x="21" y="82" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="31.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
+<rect class="dg-step-dot" x="23" y="82" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="33.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
 </g>
 <g class="dg-pill" data-from="repo" data-to="db">
-<rect class="dg-pill-attack" x="8" y="371" width="150" height="25" rx="11"/>
-<text class="dg-pill-text" x="93.5" y="388.8" font-size="15" font-weight="400" text-anchor="middle">Uses password</text>
+<rect class="dg-pill-attack" x="3" y="371" width="161" height="25" rx="11"/>
+<text class="dg-pill-text" x="94" y="388.8" font-size="15" font-weight="400" text-anchor="middle">Stolen password</text>
 </g>
 <g class="dg-step" data-from="repo" data-to="db">
-<rect class="dg-step-dot" x="10" y="373" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="20.5" y="388.8" font-size="15" font-weight="600" text-anchor="middle">2</text>
+<rect class="dg-step-dot" x="5" y="373" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="15.5" y="388.8" font-size="15" font-weight="600" text-anchor="middle">2</text>
 </g>
 <g class="dg-pill" data-from="attacker" data-to="context">
-<rect class="dg-pill-attack" x="192" y="80" width="147" height="25" rx="11"/>
-<text class="dg-pill-text" x="276" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Extracts token</text>
+<rect class="dg-pill-attack" x="184" y="80" width="163" height="25" rx="11"/>
+<text class="dg-pill-text" x="276" y="97.8" font-size="15" font-weight="400" text-anchor="middle">Token extraction</text>
 </g>
 <g class="dg-step" data-from="attacker" data-to="context">
-<rect class="dg-step-dot" x="194" y="82" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="204.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">3</text>
+<rect class="dg-step-dot" x="186" y="82" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="196.5" y="97.8" font-size="15" font-weight="600" text-anchor="middle">3</text>
 </g>
 <g class="dg-pill" data-from="context" data-to="mcp">
-<rect class="dg-pill-attack" x="164" y="256" width="143" height="25" rx="11"/>
-<text class="dg-pill-text" x="246" y="273.8" font-size="15" font-weight="400" text-anchor="middle">Replays token</text>
+<rect class="dg-pill-attack" x="174" y="256" width="133" height="25" rx="11"/>
+<text class="dg-pill-text" x="251" y="273.8" font-size="15" font-weight="400" text-anchor="middle">Token replay</text>
 </g>
 <g class="dg-step" data-from="context" data-to="mcp">
-<rect class="dg-step-dot" x="166" y="258" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="176.5" y="273.8" font-size="15" font-weight="600" text-anchor="middle">4</text>
+<rect class="dg-step-dot" x="176" y="258" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="186.5" y="273.8" font-size="15" font-weight="600" text-anchor="middle">4</text>
 </g>
 <g class="dg-pill" data-from="mcp" data-to="db">
-<rect class="dg-pill-attack" x="193" y="436" width="144" height="25" rx="11"/>
-<text class="dg-pill-text" x="275.5" y="453.8" font-size="15" font-weight="400" text-anchor="middle">Reads records</text>
+<rect class="dg-pill-attack" x="202" y="436" width="127" height="25" rx="11"/>
+<text class="dg-pill-text" x="276" y="453.8" font-size="15" font-weight="400" text-anchor="middle">Record read</text>
 </g>
 <g class="dg-step" data-from="mcp" data-to="db">
-<rect class="dg-step-dot" x="195" y="438" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="205.5" y="453.8" font-size="15" font-weight="600" text-anchor="middle">5</text>
+<rect class="dg-step-dot" x="204" y="438" width="21" height="21" rx="10.5"/>
+<text class="dg-step-text" x="214.5" y="453.8" font-size="15" font-weight="600" text-anchor="middle">5</text>
 </g>
 </svg>

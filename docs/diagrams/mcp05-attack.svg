@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 800 286" width="800" height="286" role="img" aria-labelledby="dg-mcp05-attack-w-title dg-mcp05-attack-w-desc">
 <title id="dg-mcp05-attack-w-title">Command injection attack path through an unsanitized MCP tool</title>
-<desc id="dg-mcp05-attack-w-desc">Step 1: An attacker submits a crafted prompt to the AI agent. Step 2: The agent sends tool arguments containing shell metacharacters to the MCP server inside the server host. Step 3: The MCP server concatenates the arguments into a shell command string and passes it to the operating system shell. Step 4: The shell executes the injected command and reads sensitive host files or environment secrets.</desc>
+<desc id="dg-mcp05-attack-w-desc">In step 1, an attacker submits a crafted prompt to an AI agent. In step 2, the agent sends tool arguments containing shell metacharacters to an MCP server inside the server host. In step 3, the MCP server concatenates those arguments into a shell command string and passes it to the operating system shell. In step 4, the shell runs the injected command and reads sensitive host files and environment secrets.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-mcp05-attack-w-arrow-attack" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
 <g class="dg-zone-group">
@@ -20,18 +20,18 @@
 <g class="dg-node dg-role-actor" data-node="agent">
 <rect class="dg-box" data-node="agent" x="14" y="191" width="192" height="69" rx="18"/>
 <text class="dg-label" x="110" y="220.8" font-size="15" font-weight="600" text-anchor="middle">AI agent</text>
-<text class="dg-sub" x="110" y="240.9" font-size="14" font-weight="400" text-anchor="middle">Builds tool call</text>
+<text class="dg-sub" x="110" y="240.9" font-size="14" font-weight="400" text-anchor="middle">Tool call builder</text>
 </g>
 <g class="dg-node dg-role-component" data-node="server">
 <rect class="dg-box" data-node="server" x="242" y="53" width="192" height="80" rx="10"/>
 <text class="dg-label" x="338" y="88.3" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="338" y="108.4" font-size="14" font-weight="400" text-anchor="middle">Builds shell string</text>
+<text class="dg-sub" x="338" y="108.4" font-size="14" font-weight="400" text-anchor="middle">Shell string builder</text>
 </g>
 <g class="dg-node dg-role-component" data-node="shell">
 <rect class="dg-box" data-node="shell" x="582" y="53" width="192" height="80" rx="10"/>
 <text class="dg-label" x="678" y="78.8" font-size="15" font-weight="600" text-anchor="middle">Operating</text>
 <text class="dg-label" x="678" y="97.8" font-size="15" font-weight="600" text-anchor="middle">system shell</text>
-<text class="dg-sub" x="678" y="117.9" font-size="14" font-weight="400" text-anchor="middle">Runs injected command</text>
+<text class="dg-sub" x="678" y="117.9" font-size="14" font-weight="400" text-anchor="middle">Injected command</text>
 </g>
 <g class="dg-node dg-role-data" data-node="data">
 <rect class="dg-box" data-node="data" x="582" y="191" width="192" height="69" rx="10"/>
@@ -64,11 +64,11 @@
 <text class="dg-step-text" x="458" y="97.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
 </g>
 <g class="dg-pill" data-from="shell" data-to="data">
-<rect class="dg-pill-attack" x="605" y="145" width="147" height="24" rx="11"/>
-<text class="dg-pill-text" x="688.5" y="161.9" font-size="14" font-weight="400" text-anchor="middle">Reads host files</text>
+<rect class="dg-pill-attack" x="614" y="145" width="129" height="24" rx="11"/>
+<text class="dg-pill-text" x="688.5" y="161.9" font-size="14" font-weight="400" text-anchor="middle">Host file read</text>
 </g>
 <g class="dg-step" data-from="shell" data-to="data">
-<rect class="dg-step-dot" x="607" y="147" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="617" y="161.9" font-size="14" font-weight="600" text-anchor="middle">4</text>
+<rect class="dg-step-dot" x="616" y="147" width="20" height="20" rx="10"/>
+<text class="dg-step-text" x="626" y="161.9" font-size="14" font-weight="600" text-anchor="middle">4</text>
 </g>
 </svg>

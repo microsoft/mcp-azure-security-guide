@@ -1,7 +1,7 @@
 export default {
-  title: 'Scope creep privilege escalation attack flow',
+  title: 'Privilege escalation through stale scopes and unused MCP tools',
   description:
-    'An attacker with phished developer credentials acquires a token that inherits a lingering write scope (Step 1) and tries to call an unused mutating tool on a shared MCP server (Step 2). A tool allowlist blocks Step 2 at the MCP server before the server can modify production repositories and build pipelines (Step 3).',
+    'In step 1, an attacker with stolen developer credentials acquires an access token that inherits a stale write scope. In step 2, the attacker attempts to call an unused mutating tool on a shared MCP server, and a tool allowlist blocks the request. That block stops step 3 before the MCP server can modify production repositories and build pipelines inside the production boundary.',
   grid: `
     attacker  token  .
     control   mcp    repos
@@ -16,8 +16,8 @@ export default {
   nodes: [
     {
       id: 'attacker',
-      label: 'Phished user',
-      sublabel: 'Stolen developer login',
+      label: 'Phished developer',
+      sublabel: 'Stolen login',
       role: 'attacker',
     },
     {
@@ -33,7 +33,7 @@ export default {
     {
       id: 'control',
       label: 'Tool allowlist',
-      sublabel: 'Blocks unused write tool',
+      sublabel: 'Approved tools only',
       role: 'control',
     },
     {
@@ -45,9 +45,9 @@ export default {
   ],
   zones: [{ label: 'Production boundary', nodes: ['repos'] }],
   edges: [
-    { from: 'attacker', to: 'token', label: 'Reuses stale scope', kind: 'attack' },
-    { from: 'token', to: 'mcp', label: 'Calls mutating tool', kind: 'blocked' },
-    { from: 'control', to: 'mcp', label: 'Enforces allowlist', kind: 'control' },
-    { from: 'mcp', to: 'repos', label: 'Modifies repo', kind: 'blocked' },
+    { from: 'attacker', to: 'token', label: 'Stale scope reuse', kind: 'attack' },
+    { from: 'token', to: 'mcp', label: 'Mutating tool call', kind: 'blocked' },
+    { from: 'control', to: 'mcp', label: 'Allowlist check', kind: 'control' },
+    { from: 'mcp', to: 'repos', label: 'Repository change', kind: 'blocked' },
   ],
 };

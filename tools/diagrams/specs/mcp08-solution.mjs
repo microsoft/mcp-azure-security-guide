@@ -1,6 +1,6 @@
 export default {
   title: 'Correlated MCP telemetry, immutable storage, and SIEM detection on Azure',
-  description: 'An MCP client authenticates with Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Microsoft Entra ID, Azure API Management, the MCP server with OpenTelemetry traces, and network flow logs all forward telemetry to Azure Monitor Log Analytics and Application Insights in the observability and security plane. Log Analytics exports audit records to immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Defender for Cloud alerts reach Microsoft Defender XDR.',
+  description: 'An MCP client carrying a W3C traceparent header obtains a token from Microsoft Entra ID and sends an MCP request through Azure API Management to an MCP server inside a private virtual network. Four telemetry sources forward to a central Azure Monitor Log Analytics and Azure Monitor Application Insights workspace in the observability and security plane. Those sources are Microsoft Entra ID sign-in and audit logs, Azure API Management gateway telemetry, OpenTelemetry traces from the MCP server, and virtual network flow logs with Traffic Analytics. The workspace archives audit logs in immutable Azure Storage. Microsoft Sentinel runs analytics rules over the workspace, and Microsoft Defender for Cloud alerts reach Microsoft Defender XDR.',
   grid: `
     entra    client   .        .
     .        apim     mcp      flow
