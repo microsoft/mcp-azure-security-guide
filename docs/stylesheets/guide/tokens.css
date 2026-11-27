@@ -34,9 +34,10 @@
   --g-leading-tight: 1.2;
   --g-tracking-tight: -0.015em;
 
-  --g-radius-sm: var(--radius-sm);  /* 6 */
-  --g-radius: var(--radius-md);     /* 8 */
-  --g-radius-lg: var(--radius-xl);  /* 12 */
+  --g-radius-sm: var(--radius-sm);    /* 6 */
+  --g-radius: var(--radius-md);       /* 8 */
+  --g-radius-card: var(--radius-lg);  /* 10: collapsible cards */
+  --g-radius-lg: var(--radius-xl);    /* 12 */
   --g-radius-pill: 999px;
   --g-focus-width: 2px;
   --g-measure: 42.5rem;  /* 680px of prose, applied only when the column is wider */
@@ -45,6 +46,22 @@
   --guide-banner-to: #3949ab;
   --guide-banner-fg: #ffffff;
   --guide-sherpa: #5eead4;
+
+  /* Admonition accents, one per type, in both schemes: Sherpa's for the types it colors, the same family for the
+     rest. The accent draws a block's edge and the tint of its card or summary; its text stays the article's. */
+  --g-adm-note: #3b82f6;
+  --g-adm-abstract: #06b6d4;
+  --g-adm-info: #0ea5e9;
+  --g-adm-tip: #14b8a6;
+  --g-adm-success: #10b981;
+  --g-adm-question: #a855f7;
+  --g-adm-warning: #f59e0b;
+  --g-adm-failure: #f43f5e;
+  --g-adm-danger: #ef4444;
+  --g-adm-bug: #ec4899;
+  --g-adm-example: #8b5cf6;
+  --g-adm-quote: #71717a;
+  --g-adm-spec: #6366f1;
 }
 
 /* The page palette is shadcn's. These resolve on <html>, where the theme's dark class switches its variables,
@@ -54,6 +71,7 @@
 :root {
   --guide-bg: var(--background);
   --guide-fg: var(--foreground);
+  --guide-card: var(--card);
   --guide-muted: color-mix(in srgb, var(--muted-foreground) 85%, var(--foreground));
   --guide-border: var(--border);
   --guide-border-strong: color-mix(in srgb, var(--foreground) 20%, var(--background));
@@ -89,21 +107,6 @@
   --g-shadow-sm: 0 1px 2px rgb(9 9 11 / 0.05);
   --g-shadow-md: 0 10px 28px -12px rgb(15 27 61 / 0.22);
 
-  /* Admonition accents, one per type. Card text stays --guide-fg; the accent marks the edge and icon. */
-  --g-adm-note: #3b5bdb;
-  --g-adm-abstract: #0e7490;
-  --g-adm-info: #0369a1;
-  --g-adm-tip: #0f766e;
-  --g-adm-success: #15803d;
-  --g-adm-question: #7c3aed;
-  --g-adm-warning: #b45309;
-  --g-adm-failure: #be123c;
-  --g-adm-danger: #b91c1c;
-  --g-adm-bug: #be185d;
-  --g-adm-example: #6d28d9;
-  --g-adm-quote: #52525b;
-  --g-adm-spec: #3949ab;
-
   /* The control role of the diagrams keeps the guide's indigo. */
   --dg-accent: #3949ab;
   --dg-accent-surface: #eef0fb;
@@ -131,20 +134,6 @@
     --g-code-special: #ff7b72;
     --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
-
-    --g-adm-note: #7c93ff;
-    --g-adm-abstract: #22d3ee;
-    --g-adm-info: #38bdf8;
-    --g-adm-tip: #2dd4bf;
-    --g-adm-success: #4ade80;
-    --g-adm-question: #a78bfa;
-    --g-adm-warning: #fbbf24;
-    --g-adm-failure: #fb7185;
-    --g-adm-danger: #f87171;
-    --g-adm-bug: #f472b6;
-    --g-adm-example: #c4b5fd;
-    --g-adm-quote: #a1a1aa;
-    --g-adm-spec: #8c9eff;
 
     --dg-accent: #8c9eff;
     --dg-accent-surface: #1a1f3d;
@@ -176,11 +165,8 @@
 }
 /* Icons, drawn with mask-image so they take the text color. */
 :root {
-  --g-icon-attack: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.06 13c-1.86 0-3.42 1.33-3.82 3.1-.95-.41-1.82-.3-2.48-.01C10.35 14.31 8.79 13 6.94 13 4.77 13 3 14.79 3 17s1.77 4 3.94 4c2.06 0 3.74-1.62 3.9-3.68.34-.24 1.23-.69 2.32.02.18 2.05 1.84 3.66 3.9 3.66 2.17 0 3.94-1.79 3.94-4s-1.77-4-3.94-4M6.94 19.86c-1.56 0-2.81-1.28-2.81-2.86s1.26-2.86 2.81-2.86c1.56 0 2.81 1.28 2.81 2.86s-1.25 2.86-2.81 2.86m10.12 0c-1.56 0-2.81-1.28-2.81-2.86s1.25-2.86 2.81-2.86 2.82 1.28 2.82 2.86-1.27 2.86-2.82 2.86M22 10.5H2V12h20zm-6.47-7.87c-.22-.49-.78-.75-1.31-.58L12 2.79l-2.23-.74-.05-.01c-.53-.15-1.09.13-1.29.64L6 9h12l-2.44-6.32z"/></svg>');
-  --g-icon-spec: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 12h8v2H8zm2 8H6V4h7v5h5v3.1l2-2V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4zm-2-2h4.1l.9-.9V16H8zm12.2-5c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>');
   --g-icon-seen: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3m0-4.5c5 0 9.27 3.11 11 7.5-1.73 4.39-6 7.5-11 7.5S2.73 16.39 1 12c1.73-4.39 6-7.5 11-7.5M3.18 12a9.821 9.821 0 0 0 17.64 0 9.821 9.821 0 0 0-17.64 0"/></svg>');
   --g-icon-arrow: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>');
   --g-icon-external: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z"/></svg>');
   --g-icon-chevron: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>');
-  --g-icon-check: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m9 20.42-6.21-6.21 2.83-2.83L9 14.77l9.88-9.89 2.83 2.83z"/></svg>');
 }

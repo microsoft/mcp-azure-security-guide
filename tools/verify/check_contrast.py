@@ -27,8 +27,8 @@ TEXT, LARGE, UI = 4.5, 3.0, 3.0
 
 # Surfaces that text and badges sit on, as the stylesheets draw them.
 ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
-SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) 5%, var(--guide-bg))"
-WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 5%, var(--guide-bg))"
+SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) 7%, var(--guide-bg))"
+WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 7%, var(--guide-bg))"
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"

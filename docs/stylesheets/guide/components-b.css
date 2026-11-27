@@ -87,6 +87,41 @@
 
 /* ---------------------------------------------------------------- Guide tables and status cells */
 
+/* The guide's tables (risk matrix, crosswalk, Sherpa camps) keep their card: an outer border, a tinted header
+   row, and roomy cells. They are transparent so the scroll cue painted by their scrolling wrapper shows through
+   the rows. */
+.typography .g-table {
+  width: 100%;
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.typography table.g-table :is(th, td) {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+  text-align: left;
+  white-space: normal;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography table.g-table thead th {
+  color: var(--guide-fg);
+  font-weight: 620;
+  background: var(--guide-surface);
+  border-top: 0;
+}
+
+.typography table.g-table tbody tr:hover {
+  background: color-mix(in srgb, var(--guide-surface-2) 70%, transparent);
+  box-shadow: none;
+}
+
 .typography .g-table th[scope="row"] {
   font-weight: 500;
 }

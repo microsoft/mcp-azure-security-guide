@@ -208,10 +208,10 @@
     margin-right: 0.4em;
   }
 
-  .typography :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
-    border: 1pt solid #8b8b94;
-    background: #ffffff;
-    box-shadow: none;
+  .typography :is(.admonition, details:not(.g-diagram__desc), .g-handson, .g-incident, .g-diagram) {
+    border: 1pt solid #8b8b94 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
   }
 
   .typography :is(.admonition, details) > :is(.admonition-title, summary) {
@@ -219,8 +219,7 @@
     box-shadow: none;
   }
 
-  .typography :is(.admonition, details) > :is(.admonition-title, summary)::before,
-  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-indicator::before) {
+  .typography :is(.g-badge, .g-badge::before, .g-chip--camp::before, .g-seen::before, .task-list-control > input) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -235,7 +234,7 @@
   }
 
   /* Empty boxes a reviewer can tick with a pen. */
-  .typography .task-list-control .task-list-indicator::before {
+  .typography .task-list-control > input[type="checkbox"] {
     border: 1.2pt solid #000000;
     background: #ffffff;
   }
