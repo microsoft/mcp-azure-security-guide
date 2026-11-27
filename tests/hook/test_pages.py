@@ -321,6 +321,13 @@ def test_checklist_checkboxes_are_named_after_their_items(site):
     names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
     assert names == ["Verify the aud claim on every request & log it", "Nested step"]
 
+
+def test_checklist_names_keep_punctuation_next_to_linked_words(site):
+    page = site.page("- [ ] Register servers in [API Center](x.md), then [log them](y.md).\n")
+
+    names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
+    assert names == ["Register servers in API Center, then log them."]
+
 def test_markdown_partials_print_data_text_as_text(site):
     site.data["incidents"]["incidents"][0]["summary"] = "A <b>proxy</b> ran `code` & *more*."
     site.data["azure_services"]["services"][0]["name"] = "Azure <i>API</i> *Management*"
