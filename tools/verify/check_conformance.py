@@ -24,7 +24,7 @@ import sitecheck
 sys.path.insert(0, str(sitecheck.REPO / "hooks"))
 from guide_lib import GuideError  # noqa: E402
 from guide_lib.data import front_matter_errors, load_guide  # noqa: E402
-from guide_lib.source import MARKER, STUB, lines, stub_lines  # noqa: E402
+from guide_lib.source import MARKER, STUB, _segments, lines, stub_lines  # noqa: E402
 
 TEMPLATE = (
     "Key takeaways",
@@ -41,7 +41,6 @@ KEPT_IDS = ("understanding-the-risk", "the-azure-solution", "next-steps")
 SCHEMA_DIR = sitecheck.REPO / "schema"
 ICONS_DIR = Path(material.__file__).parent / "templates" / ".icons" / "material"
 H2 = re.compile(r"^##[ \t]+(?P<title>.+?)(?:[ \t]*\{[^}]*\})?[ \t]*#*[ \t]*$")
-COMMENT = re.compile(r"<!--.*?-->")
 
 
 def sections(body: str) -> list[tuple[str, int]]:
@@ -58,9 +57,12 @@ def sections(body: str) -> list[tuple[str, int]]:
 def has_content(text: str, kind: str) -> bool:
     if kind == "marker":
         return MARKER.match(text)["name"] != STUB
+    if kind == "code":
+        return True
     if kind == "comment":
-        return False
-    return kind == "code" or bool(COMMENT.sub("", text).strip())
+        text = text.partition("-->")[2]
+    pieces, _ = _segments(text, in_comment=False)
+    return any(piece.strip() for piece, protected in pieces if not (protected and piece.startswith("<!--")))
 
 
 def template_problems(page: str, body: str) -> list[str]:

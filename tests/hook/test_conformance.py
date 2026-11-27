@@ -66,3 +66,12 @@ def test_sections_out_of_order_empty_sections_and_stubs_fail(tmp_path):
     assert "  adoption/deploy.md:3: <!-- guide:stub --> is still in place" in report
     assert any("mcp/mcp04.md: front matter: summary: not allowed on a risk page" in line for line in report)
     assert report[-1].startswith("FAIL: 2 risk pages")
+
+
+def test_section_holding_only_a_multi_line_comment_is_empty(tmp_path):
+    commented = {**SECTIONS, "Implement": "<!-- TODO: write this section\n`az deployment` steps go here\n-->"}
+
+    result = run(tmp_path, {"mcp/mcp03.md": risk_page(commented)})
+
+    assert result.returncode == 1
+    assert "  mcp/mcp03.md: section 'Implement' is empty" in result.stdout.splitlines()
