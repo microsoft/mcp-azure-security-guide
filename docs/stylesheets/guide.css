@@ -1444,10 +1444,11 @@ body {
 }
 
 /* A row header keeps its chip as one box that wraps inside its border, and so do a long camp name in a cell
-   and the risk chips on an incident's meta line; a service name in a cell stays whole. */
+   and the risk chips in an incident's meta line or a service's "covered in" line; a service name in a cell
+   stays whole. */
 .md-typeset th[scope="row"] .g-chip,
 .md-typeset td .g-chip--camp,
-.md-typeset .g-incident__meta .g-chip {
+.md-typeset :is(.g-incident__meta, .g-service__pages) .g-chip {
   display: inline-flex;
   align-items: baseline;
   gap: 0.35em;
@@ -1455,7 +1456,7 @@ body {
   padding-block: 0.05em;
 }
 
-.md-typeset :is(th[scope="row"], .g-incident__meta) .g-chip__label {
+.md-typeset :is(th[scope="row"], .g-incident__meta, .g-service__pages) .g-chip__label {
   min-width: 0;
 }
 
