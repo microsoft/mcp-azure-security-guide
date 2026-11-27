@@ -1077,3 +1077,8 @@
 - page: /adoption/development-best-practices/
   sentence: 'assert "charged twice" in call["description"]'
   reason: 'rewritten: unified response.tool_calls to a list of call dicts across agent tests in docs/adoption/build/testing.md'
+
+# High-effort writing pass (h10)
+- page: /adoption/development-best-practices/
+  sentence: 'Every tool must define an inputSchema using JSON Schema.'
+  reason: 'rewritten: combined into "Every tool must define a JSON Schema inputSchema as the contract between the tool and the calling agent." in docs/adoption/build/schema-and-errors.md'
