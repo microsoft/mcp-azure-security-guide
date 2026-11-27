@@ -20,11 +20,17 @@ LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine
   .map((name) => getComputedStyle(link)[name])"""
 # A page whose table of contents lists sections (h2) and their subsections (h3).
 TOC_PAGE = sitefacts.page_path("mcp/azure-services.md")
-# Resolves once the page has stopped scrolling and every transition under the element has run.
+# Resolves once the page and every box around the element have stopped scrolling and every transition under the
+# element has run.
 SETTLED = """async (element) => {
   const frame = () => new Promise((done) => requestAnimationFrame(done));
-  for (let last = -1, still = 0; still < 3; still = scrollY === last ? still + 1 : 0) {
-    last = scrollY;
+  const boxes = [];
+  for (let box = element; box; box = box.parentElement) boxes.push(box);
+  const where = () => [scrollY, ...boxes.map((box) => box.scrollTop)].join();
+  for (let last = "", still = 0; still < 3; ) {
+    const now = where();
+    still = now === last ? still + 1 : 0;
+    last = now;
     await frame();
   }
   await Promise.all(element.getAnimations({subtree: true}).map((animation) => animation.finished));
@@ -43,6 +49,25 @@ TOC_ENTRIES = """toc => [...toc.querySelectorAll("a[href^='#']")].map((link) => 
 CLICK_PROBLEM = re.compile(r"- (.*(?:intercepts pointer events|outside of the viewport|not visible).*)")
 # Widths where the header shows the Menu button: a phone, and a tablet, where the specification bar is wider.
 MENU_WIDTHS = [390, 768]
+# Pages whose sidebar runs past the bottom of a 1280x800 screen: one at rest, and one that the theme scrolls to the
+# page's link.
+LONG_SIDEBAR_PAGES = [sitefacts.page_path("mcp/index.md"), sitefacts.risk_page("MCP05")]
+# Each link that the sidebar shows whole, and that something else covers at a point a reader might click.
+COVERED_LINKS = """nav => [...nav.querySelectorAll("a[href]")].flatMap((link) => {
+  const box = link.getBoundingClientRect();
+  for (let parent = link.parentElement; parent; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    const edge = parent.getBoundingClientRect();
+    if (box.top < edge.top || box.bottom > edge.bottom || box.left < edge.left || box.right > edge.right) return [];
+  }
+  if (!box.height) return [];
+  const x = box.left + box.width / 2;
+  const hits = [0.25, 0.5, 0.75].map((share) => document.elementFromPoint(x, box.top + box.height * share));
+  const cover = hits.find((hit) => !link.contains(hit));
+  const tag = cover && cover.outerHTML.slice(0, cover.outerHTML.indexOf(">") + 1);
+  return cover ? [`${link.textContent.trim()} under ${tag}`] : [];
+})"""
 
 
 def click_failure_reason(error: Error) -> str:
@@ -185,3 +210,16 @@ def test_menu_opens_under_the_header_and_its_button_closes_it(open_tab, width):
     menu.wait_for(state="hidden", timeout=2000)
     page.mouse.move(0, 0)
     assert button.locator("svg").screenshot() == closed_look, f"at {width} px the closed menu's button still shows X"
+
+
+@pytest.mark.parametrize("path", LONG_SIDEBAR_PAGES)
+def test_nothing_covers_a_link_the_sidebar_shows_whole(open_tab, path):
+    page = open_tab(path, width=1280, height=800).page
+    sidebar = page.get_by_role("navigation", name="Navigation", exact=True)
+    sidebar.evaluate(SETTLED)
+
+    covered = sidebar.evaluate(COVERED_LINKS)
+    assert not covered, (
+        f"on {path} at 1280x800 the sidebar draws over {len(covered)} links it shows whole, which washes them out and "
+        f"takes their clicks: {covered}"
+    )
