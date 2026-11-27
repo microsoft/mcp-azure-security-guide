@@ -1,7 +1,7 @@
 export default {
-  title: 'Layered Azure controls for MCP command injection prevention',
+  title: 'Layered Azure controls for MCP command injection',
   description:
-    'An MCP client sends requests through Azure API Management, which validates tokens and optionally checks inputs with Azure AI Content Safety Prompt Shields as a supporting signal. Inside a private virtual network, the MCP server validates request schemas and arguments against an allowlist and invokes tools with parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall blocks unauthorized outbound traffic from the runtime, while API Management and the MCP server send audit logs to Azure Monitor Log Analytics.',
+    'An MCP client sends requests to Azure API Management, which validates tokens and optionally calls Azure AI Content Safety Prompt Shields as a supporting signal to inspect inputs. API Management forwards validated calls to an MCP server inside a private virtual network. The MCP server validates request schemas and arguments against an allowlist, then runs tools through parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall filters outbound traffic from the runtime with FQDN rules, and both API Management and the MCP server send audit logs to Azure Monitor Log Analytics.',
   grid: `
     client   gateway   server
     shields  logs      sandbox
@@ -27,7 +27,7 @@ export default {
   zones: [{ label: 'Private virtual network', nodes: ['server', 'sandbox', 'firewall'] }],
   edges: [
     { from: 'client', to: 'gateway', label: 'MCP request' },
-    { from: 'gateway', to: 'shields', label: 'Inspect input', kind: 'control' },
+    { from: 'gateway', to: 'shields', label: 'Input scan', kind: 'control' },
     { from: 'gateway', to: 'server', label: 'Validated call' },
     { from: 'server', to: 'sandbox', label: 'Parameterized execution', kind: 'control' },
     { from: 'sandbox', to: 'firewall', label: 'Filtered egress', kind: 'control' },

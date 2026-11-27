@@ -1,7 +1,7 @@
 export default {
-  title: 'Defense-in-depth Azure controls for MCP03 tool poisoning',
+  title: 'Layered Azure controls for MCP03 tool poisoning',
   description:
-    'A CI static scan checks tool descriptions and signatures before registering approved servers in Azure API Center. Administrators set Azure AI Gateway allowlists from the approved entries in Azure API Center. Azure AI Gateway enforces per-server allowlists and blocklists before forwarding requests from the MCP host to a version-pinned MCP server inside an Azure Virtual Network. The MCP host pipeline calls Prompt Shields to scan dynamic tool metadata and outputs. Application Insights collects runtime telemetry from the MCP server, Microsoft Defender for Cloud checks Foundry agent MCP posture, and Azure Firewall restricts outbound traffic from the MCP server to allowlisted destinations.',
+    'A CI static scan checks tool descriptions, indicators, and signatures before registering approved MCP servers in Azure API Center. Administrators configure Azure AI Gateway tool allowlists from those approved entries. On the host side, Microsoft Defender for Cloud checks Microsoft Foundry agent MCP posture, and the MCP host and agent pipeline calls Azure AI Content Safety Prompt Shields to scan dynamic tool metadata and outputs. The MCP host sends tool calls through Azure AI Gateway, which forwards only allowed tools to a version-pinned MCP server inside an Azure Virtual Network. The MCP server sends runtime telemetry to Azure Monitor Application Insights, and Azure Firewall restricts its outbound calls to allowlisted FQDNs.',
   grid: `
     scan     registry  monitor
     agent    gateway   server
@@ -34,9 +34,9 @@ export default {
   ],
   zones: [{ label: 'Azure Virtual Network', nodes: ['server', 'firewall'] }],
   edges: [
-    { from: 'scan', to: 'registry', label: 'Approve manifest', kind: 'control' },
-    { from: 'registry', to: 'gateway', label: 'Admin sets allowlist', kind: 'control' },
-    { from: 'agent', to: 'shields', label: 'Scan content', kind: 'control' },
+    { from: 'scan', to: 'registry', label: 'Manifest approval', kind: 'control' },
+    { from: 'registry', to: 'gateway', label: 'Admin allowlist setup', kind: 'control' },
+    { from: 'agent', to: 'shields', label: 'Content scan', kind: 'control' },
     { from: 'defender', to: 'agent', label: 'Posture checks', kind: 'control' },
     { from: 'agent', to: 'gateway', label: 'Tool call' },
     { from: 'gateway', to: 'server', label: 'Allowed tool' },

@@ -1,7 +1,7 @@
 export default {
   title: 'Remote MCP server deployment architecture on Azure',
   description:
-    'Remote Model Context Protocol (MCP) deployment on Microsoft Azure. An MCP client authenticates with Microsoft Entra ID to obtain an OAuth access token and sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces rate limits and tool controls. MCP clients discover approved servers in the Azure API Center registry. Authorized requests route into the private execution plane, where an MCP server hosted on Azure Functions, Azure Container Apps, or Azure App Service uses managed identities to call downstream APIs, Azure Key Vault, and data stores. Both the gateway and the compute host send audit logs and metrics to Application Insights and Log Analytics.',
+    'An MCP client, such as an IDE or AI agent, requests an OAuth access token from Microsoft Entra ID and discovers approved servers in Azure API Center inside the identity and governance boundary. The MCP client sends stateless Streamable HTTP requests to an Azure gateway such as Azure AI Gateway or Azure API Management. The gateway validates tokens against Microsoft Entra ID and enforces JWT validation, tool controls, and rate limits. Authorized calls route into the private execution plane to an MCP server host on Azure Functions, Azure Container Apps, or Azure App Service. The MCP server host uses managed identities for Azure resources to call downstream Azure APIs, Azure Key Vault, and data stores. Both the gateway and the MCP server host send audit logs and metrics to Azure Monitor Application Insights and Azure Monitor Log Analytics.',
   grid: `
     apic     entra    .
     client   gateway  telem
@@ -24,12 +24,12 @@ export default {
       id: 'gateway',
       label: 'Azure gateway',
       sublabel: 'AI Gateway or API Management',
-      items: ['JWT checks', 'Tool controls', 'Rate limits'],
+      items: ['JWT validation', 'Tool controls', 'Rate limits'],
       role: 'control',
     },
     {
       id: 'host',
-      label: 'Compute host',
+      label: 'MCP server host',
       sublabel: 'Functions, Container Apps, App Service',
       items: ['Streamable HTTP', 'Managed identity'],
     },
@@ -42,9 +42,9 @@ export default {
   ],
   edges: [
     { from: 'client', to: 'gateway', label: 'Streamable HTTP' },
-    { from: 'entra', to: 'gateway', label: 'Validate', kind: 'control' },
+    { from: 'entra', to: 'gateway', label: 'Validation', kind: 'control' },
     { from: 'client', to: 'entra', label: 'Token', kind: 'control', twoWay: true },
-    { from: 'client', to: 'apic', label: 'Discover' },
+    { from: 'client', to: 'apic', label: 'Discovery' },
     { from: 'gateway', to: 'host', label: 'Authorized call' },
     { from: 'host', to: 'backend', label: 'Managed identity' },
     { from: 'gateway', to: 'telem', kind: 'telemetry' },

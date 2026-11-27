@@ -1,108 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 1314" width="360" height="1314" role="img" aria-labelledby="dg-reference-architecture-n-title dg-reference-architecture-n-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 1295" width="360" height="1295" role="img" aria-labelledby="dg-reference-architecture-n-title dg-reference-architecture-n-desc">
 <title id="dg-reference-architecture-n-title">Reference architecture for MCP servers on Azure</title>
-<desc id="dg-reference-architecture-n-desc">Layered security architecture for Model Context Protocol (MCP) servers on Microsoft Azure across four planes. Users and agents send the RFC 8707 resource parameter when requesting access tokens from Microsoft Entra ID, then send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the token and audience claim, enforces rate limits and gateway policies, and forwards authorized calls into the private execution plane. Inside the virtual network, MCP servers use managed identities to read secrets from Azure Key Vault, access data stores and internal APIs over private endpoints, and route outbound traffic through Azure Firewall to allowlisted destinations. Both API Management and the MCP servers send logs and signals to centralized telemetry in Log Analytics, Application Insights, and Microsoft Sentinel.</desc>
+<desc id="dg-reference-architecture-n-desc">This architecture separates Model Context Protocol (MCP) security controls on Microsoft Azure across four planes. In the identity plane, users and agents send the RFC 8707 resource parameter to request access tokens from Microsoft Entra ID. In the client and access plane, users and agents send requests to Azure API Management. API Management retrieves signing keys and issuer metadata from Microsoft Entra ID, validates the JWT and audience claim, enforces rate limits and policies, and forwards authorized calls. Inside the private execution plane, MCP servers run in an Azure Virtual Network and use managed identities for Azure resources. They read secrets from Azure Key Vault, reach Cosmos DB, Managed Redis, Storage, and internal APIs over Azure Private Link private endpoints, and send outbound traffic through Azure Firewall to allowlisted destinations. In the observability and detection plane, both API Management and the MCP servers send centralized telemetry to Azure Monitor Log Analytics, Azure Monitor Application Insights, and Microsoft Sentinel.</desc>
 <style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
 <defs><marker id="dg-reference-architecture-n-arrow-control" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-control" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-reference-architecture-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-reference-architecture-n-arrow-telemetry" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M48 132H340A12 12 0 0 1 352 144V251A12 12 0 0 1 340 263H48A12 12 0 0 1 36 251V144A12 12 0 0 1 48 132Z" pathLength="875" stroke-dasharray="6 5"/>
+<path class="dg-zone" d="M48 132H340A12 12 0 0 1 352 144V232A12 12 0 0 1 340 244H48A12 12 0 0 1 36 232V144A12 12 0 0 1 48 132Z" pathLength="831" stroke-dasharray="6 5"/>
 <rect class="dg-tab" x="42" y="138" width="121" height="24" rx="5"/>
 <text class="dg-tab-text" x="49" y="155.3" font-size="15" font-weight="600">Identity plane</text>
 </g>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M48 316H340A12 12 0 0 1 352 328V498A12 12 0 0 1 340 510H48A12 12 0 0 1 36 498V328A12 12 0 0 1 48 316Z" pathLength="996" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="42" y="322" width="197" height="24" rx="5"/>
-<text class="dg-tab-text" x="49" y="339.3" font-size="15" font-weight="600">Client and access plane</text>
+<path class="dg-zone" d="M48 297H340A12 12 0 0 1 352 309V479A12 12 0 0 1 340 491H48A12 12 0 0 1 36 479V309A12 12 0 0 1 48 297Z" pathLength="996" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="42" y="303" width="197" height="24" rx="5"/>
+<text class="dg-tab-text" x="49" y="320.3" font-size="15" font-weight="600">Client and access plane</text>
 </g>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M48 530H340A12 12 0 0 1 352 542V1125A12 12 0 0 1 340 1137H48A12 12 0 0 1 36 1125V542A12 12 0 0 1 48 530Z" pathLength="1821" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="42" y="536" width="188" height="60" rx="5"/>
-<text class="dg-tab-text" x="49" y="553.3" font-size="15" font-weight="600">Private execution</text>
-<text class="dg-tab-text" x="49" y="571.3" font-size="15" font-weight="600">plane (virtual network</text>
-<text class="dg-tab-text" x="49" y="589.3" font-size="15" font-weight="600">and private endpoints)</text>
+<path class="dg-zone" d="M48 511H340A12 12 0 0 1 352 523V1106A12 12 0 0 1 340 1118H48A12 12 0 0 1 36 1106V523A12 12 0 0 1 48 511Z" pathLength="1821" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="42" y="517" width="202" height="60" rx="5"/>
+<text class="dg-tab-text" x="49" y="534.3" font-size="15" font-weight="600">Private execution plane,</text>
+<text class="dg-tab-text" x="49" y="552.3" font-size="15" font-weight="600">virtual network and</text>
+<text class="dg-tab-text" x="49" y="570.3" font-size="15" font-weight="600">private endpoints</text>
 </g>
 <g class="dg-zone-group">
-<path class="dg-zone" d="M48 1157H340A12 12 0 0 1 352 1169V1294A12 12 0 0 1 340 1306H48A12 12 0 0 1 36 1294V1169A12 12 0 0 1 48 1157Z" pathLength="908" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="138" y="1163" width="150" height="42" rx="5"/>
-<text class="dg-tab-text" x="145" y="1180.3" font-size="15" font-weight="600">Observability and</text>
-<text class="dg-tab-text" x="145" y="1198.3" font-size="15" font-weight="600">detection plane</text>
+<path class="dg-zone" d="M48 1138H340A12 12 0 0 1 352 1150V1275A12 12 0 0 1 340 1287H48A12 12 0 0 1 36 1275V1150A12 12 0 0 1 48 1138Z" pathLength="908" stroke-dasharray="6 5"/>
+<rect class="dg-tab" x="138" y="1144" width="150" height="42" rx="5"/>
+<text class="dg-tab-text" x="145" y="1161.3" font-size="15" font-weight="600">Observability and</text>
+<text class="dg-tab-text" x="145" y="1179.3" font-size="15" font-weight="600">detection plane</text>
 </g>
-<path class="dg-edge dg-edge-flow" data-from="users" data-to="apim" d="M48 38L30 38A10 10 0 0 0 20 48L20 403A10 10 0 0 0 30 413L48 413" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="apim" data-to="mcp" d="M267 498L267 606" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="kv" d="M273 708L273 738" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="data" d="M156 708L156 896A10 10 0 0 0 166 906L206 906" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="egress" d="M156 708L156 1057A10 10 0 0 0 166 1067L206 1067" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-control" data-from="entra" data-to="apim" d="M267 251L267 356" pathLength="103" stroke-dasharray="7 5" marker-end="url(#dg-reference-architecture-n-arrow-control)"/>
+<path class="dg-edge dg-edge-flow" data-from="users" data-to="apim" d="M48 38L30 38A10 10 0 0 0 20 48L20 384A10 10 0 0 0 30 394L48 394" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="apim" data-to="mcp" d="M267 479L267 587" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="kv" d="M273 689L273 719" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="data" d="M156 689L156 877A10 10 0 0 0 166 887L206 887" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-flow" data-from="mcp" data-to="egress" d="M156 689L156 1038A10 10 0 0 0 166 1048L206 1048" marker-end="url(#dg-reference-architecture-n-arrow-flow)"/>
+<path class="dg-edge dg-edge-control" data-from="entra" data-to="apim" d="M267 232L267 337" pathLength="103" stroke-dasharray="7 5" marker-end="url(#dg-reference-architecture-n-arrow-control)"/>
 <path class="dg-edge dg-edge-control" data-from="users" data-to="entra" d="M267 68L267 172" pathLength="103" stroke-dasharray="7 5" marker-start="url(#dg-reference-architecture-n-arrow-control)" marker-end="url(#dg-reference-architecture-n-arrow-control)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="apim" data-to="telem" d="M48 441L30 441A10 10 0 0 0 20 451L20 1245A10 10 0 0 0 30 1255L48 1255" pathLength="863.5" stroke-dasharray="0 5.5" marker-end="url(#dg-reference-architecture-n-arrow-telemetry)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="telem" d="M128 708L128 1215" pathLength="506" stroke-dasharray="0 5.5" marker-end="url(#dg-reference-architecture-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="apim" data-to="telem" d="M48 422L30 422A10 10 0 0 0 20 432L20 1226A10 10 0 0 0 30 1236L48 1236" pathLength="863.5" stroke-dasharray="0 5.5" marker-end="url(#dg-reference-architecture-n-arrow-telemetry)"/>
+<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="telem" d="M128 689L128 1196" pathLength="506" stroke-dasharray="0 5.5" marker-end="url(#dg-reference-architecture-n-arrow-telemetry)"/>
 <g class="dg-node dg-role-control" data-node="entra">
-<rect class="dg-box" data-node="entra" x="48" y="172" width="292" height="79" rx="10"/>
+<rect class="dg-box" data-node="entra" x="48" y="172" width="292" height="60" rx="10"/>
 <text class="dg-label" x="194" y="196.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft Entra ID</text>
-<text class="dg-sub" x="194" y="217.8" font-size="15" font-weight="400" text-anchor="middle">Issues access tokens for</text>
-<text class="dg-sub" x="194" y="236.8" font-size="15" font-weight="400" text-anchor="middle">the MCP server audience</text>
+<text class="dg-sub" x="194" y="217.8" font-size="15" font-weight="400" text-anchor="middle">Tokens per MCP server audience</text>
 </g>
 <g class="dg-node dg-role-actor" data-node="users">
 <rect class="dg-box" data-node="users" x="48" y="8" width="292" height="60" rx="18"/>
 <text class="dg-label" x="194" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Users and agents</text>
-<text class="dg-sub" x="194" y="53.8" font-size="15" font-weight="400" text-anchor="middle">Humans, IDEs, AI agents</text>
+<text class="dg-sub" x="194" y="53.8" font-size="15" font-weight="400" text-anchor="middle">End users, IDEs, AI agents</text>
 </g>
 <g class="dg-node dg-role-control" data-node="apim">
-<rect class="dg-box" data-node="apim" x="48" y="356" width="292" height="142" rx="10"/>
-<text class="dg-label" x="60" y="380.8" font-size="15" font-weight="600">Azure API Management</text>
-<text class="dg-sub" x="60" y="401.8" font-size="15" font-weight="400">MCP gateway</text>
+<rect class="dg-box" data-node="apim" x="48" y="337" width="292" height="142" rx="10"/>
+<text class="dg-label" x="60" y="361.8" font-size="15" font-weight="600">Azure API Management</text>
+<text class="dg-sub" x="60" y="382.8" font-size="15" font-weight="400">MCP gateway</text>
+<circle class="dg-dot" cx="63" cy="402.8" r="2"/>
+<text class="dg-sub" x="73" y="407.8" font-size="15" font-weight="400">JWT validation</text>
 <circle class="dg-dot" cx="63" cy="421.8" r="2"/>
-<text class="dg-sub" x="73" y="426.8" font-size="15" font-weight="400">JWT validation</text>
+<text class="dg-sub" x="73" y="426.8" font-size="15" font-weight="400">Audience validation</text>
 <circle class="dg-dot" cx="63" cy="440.8" r="2"/>
-<text class="dg-sub" x="73" y="445.8" font-size="15" font-weight="400">Audience validation</text>
+<text class="dg-sub" x="73" y="445.8" font-size="15" font-weight="400">Rate limiting</text>
 <circle class="dg-dot" cx="63" cy="459.8" r="2"/>
-<text class="dg-sub" x="73" y="464.8" font-size="15" font-weight="400">Rate limiting</text>
-<circle class="dg-dot" cx="63" cy="478.8" r="2"/>
-<text class="dg-sub" x="73" y="483.8" font-size="15" font-weight="400">Policy enforcement</text>
+<text class="dg-sub" x="73" y="464.8" font-size="15" font-weight="400">Policy enforcement</text>
 </g>
 <g class="dg-node dg-role-component" data-node="mcp">
-<rect class="dg-box" data-node="mcp" x="48" y="606" width="292" height="102" rx="10"/>
-<text class="dg-label" x="60" y="630.8" font-size="15" font-weight="600">MCP servers</text>
+<rect class="dg-box" data-node="mcp" x="48" y="587" width="292" height="102" rx="10"/>
+<text class="dg-label" x="60" y="611.8" font-size="15" font-weight="600">MCP servers</text>
+<circle class="dg-dot" cx="63" cy="631.8" r="2"/>
+<text class="dg-sub" x="73" y="636.8" font-size="15" font-weight="400">Managed identities</text>
 <circle class="dg-dot" cx="63" cy="650.8" r="2"/>
-<text class="dg-sub" x="73" y="655.8" font-size="15" font-weight="400">Managed identities</text>
+<text class="dg-sub" x="73" y="655.8" font-size="15" font-weight="400">Tool execution</text>
 <circle class="dg-dot" cx="63" cy="669.8" r="2"/>
-<text class="dg-sub" x="73" y="674.8" font-size="15" font-weight="400">Tool execution</text>
-<circle class="dg-dot" cx="63" cy="688.8" r="2"/>
-<text class="dg-sub" x="73" y="693.8" font-size="15" font-weight="400">Context handling</text>
+<text class="dg-sub" x="73" y="674.8" font-size="15" font-weight="400">Context handling</text>
 </g>
 <g class="dg-node dg-role-data" data-node="kv">
-<rect class="dg-box" data-node="kv" x="206" y="738" width="134" height="66" rx="10"/>
-<path class="dg-lid" d="M207 743Q273 751 339 743"/>
-<text class="dg-label" x="273" y="770.8" font-size="15" font-weight="600" text-anchor="middle">Azure</text>
-<text class="dg-label" x="273" y="789.8" font-size="15" font-weight="600" text-anchor="middle">Key Vault</text>
+<rect class="dg-box" data-node="kv" x="206" y="719" width="134" height="66" rx="10"/>
+<path class="dg-lid" d="M207 724Q273 732 339 724"/>
+<text class="dg-label" x="273" y="751.8" font-size="15" font-weight="600" text-anchor="middle">Azure</text>
+<text class="dg-label" x="273" y="770.8" font-size="15" font-weight="600" text-anchor="middle">Key Vault</text>
 </g>
 <g class="dg-node dg-role-data" data-node="data">
-<rect class="dg-box" data-node="data" x="206" y="834" width="134" height="144" rx="10"/>
-<path class="dg-lid" d="M207 839Q273 847 339 839"/>
-<text class="dg-label" x="273" y="866.8" font-size="15" font-weight="600" text-anchor="middle">Data and</text>
-<text class="dg-label" x="273" y="885.8" font-size="15" font-weight="600" text-anchor="middle">dependencies</text>
-<text class="dg-sub" x="273" y="906.8" font-size="15" font-weight="400" text-anchor="middle">Cosmos DB,</text>
+<rect class="dg-box" data-node="data" x="206" y="815" width="134" height="144" rx="10"/>
+<path class="dg-lid" d="M207 820Q273 828 339 820"/>
+<text class="dg-label" x="273" y="847.8" font-size="15" font-weight="600" text-anchor="middle">Data and</text>
+<text class="dg-label" x="273" y="866.8" font-size="15" font-weight="600" text-anchor="middle">dependencies</text>
+<text class="dg-sub" x="273" y="887.8" font-size="15" font-weight="400" text-anchor="middle">Cosmos DB,</text>
+<text class="dg-sub" x="273" y="906.8" font-size="15" font-weight="400" text-anchor="middle">Managed</text>
 <text class="dg-sub" x="273" y="925.8" font-size="15" font-weight="400" text-anchor="middle">Redis,</text>
-<text class="dg-sub" x="273" y="944.8" font-size="15" font-weight="400" text-anchor="middle">Storage,</text>
-<text class="dg-sub" x="273" y="963.8" font-size="15" font-weight="400" text-anchor="middle">internal APIs</text>
+<text class="dg-sub" x="273" y="944.8" font-size="15" font-weight="400" text-anchor="middle">Storage, APIs</text>
 </g>
 <g class="dg-node dg-role-control" data-node="egress">
-<rect class="dg-box" data-node="egress" x="206" y="1008" width="134" height="117" rx="10"/>
-<text class="dg-label" x="273" y="1032.8" font-size="15" font-weight="600" text-anchor="middle">Egress</text>
-<text class="dg-label" x="273" y="1051.8" font-size="15" font-weight="600" text-anchor="middle">controls</text>
-<text class="dg-sub" x="273" y="1072.8" font-size="15" font-weight="400" text-anchor="middle">Azure Firewall</text>
-<text class="dg-sub" x="273" y="1091.8" font-size="15" font-weight="400" text-anchor="middle">Allowlisted</text>
-<text class="dg-sub" x="273" y="1110.8" font-size="15" font-weight="400" text-anchor="middle">destinations</text>
+<rect class="dg-box" data-node="egress" x="206" y="989" width="134" height="117" rx="10"/>
+<text class="dg-label" x="273" y="1013.8" font-size="15" font-weight="600" text-anchor="middle">Egress</text>
+<text class="dg-label" x="273" y="1032.8" font-size="15" font-weight="600" text-anchor="middle">controls</text>
+<text class="dg-sub" x="273" y="1053.8" font-size="15" font-weight="400" text-anchor="middle">Azure Firewall</text>
+<text class="dg-sub" x="273" y="1072.8" font-size="15" font-weight="400" text-anchor="middle">Allowlisted</text>
+<text class="dg-sub" x="273" y="1091.8" font-size="15" font-weight="400" text-anchor="middle">destinations</text>
 </g>
 <g class="dg-node dg-role-component" data-node="telem">
-<rect class="dg-box" data-node="telem" x="48" y="1215" width="292" height="79" rx="10"/>
-<text class="dg-label" x="194" y="1239.8" font-size="15" font-weight="600" text-anchor="middle">Centralized telemetry</text>
-<text class="dg-sub" x="194" y="1260.8" font-size="15" font-weight="400" text-anchor="middle">Log Analytics, Application Insights,</text>
-<text class="dg-sub" x="194" y="1279.8" font-size="15" font-weight="400" text-anchor="middle">Microsoft Sentinel</text>
+<rect class="dg-box" data-node="telem" x="48" y="1196" width="292" height="79" rx="10"/>
+<text class="dg-label" x="194" y="1220.8" font-size="15" font-weight="600" text-anchor="middle">Centralized telemetry</text>
+<text class="dg-sub" x="194" y="1241.8" font-size="15" font-weight="400" text-anchor="middle">Log Analytics, Application Insights,</text>
+<text class="dg-sub" x="194" y="1260.8" font-size="15" font-weight="400" text-anchor="middle">Microsoft Sentinel</text>
 </g>
 <g class="dg-pill" data-from="entra" data-to="apim">
-<rect class="dg-pill-control" x="197" y="272" width="141" height="44" rx="11"/>
-<text class="dg-pill-text" x="267.5" y="289.8" font-size="15" font-weight="400" text-anchor="middle">Signing keys and</text>
-<text class="dg-pill-text" x="267.5" y="308.8" font-size="15" font-weight="400" text-anchor="middle">issuer metadata</text>
+<rect class="dg-pill-control" x="197" y="253" width="141" height="44" rx="11"/>
+<text class="dg-pill-text" x="267.5" y="270.8" font-size="15" font-weight="400" text-anchor="middle">Signing keys and</text>
+<text class="dg-pill-text" x="267.5" y="289.8" font-size="15" font-weight="400" text-anchor="middle">issuer metadata</text>
 </g>
 <g class="dg-pill" data-from="users" data-to="entra">
 <rect class="dg-pill-control" x="209" y="103" width="116" height="25" rx="11"/>
