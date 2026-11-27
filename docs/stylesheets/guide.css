@@ -446,6 +446,14 @@ body {
   text-underline-offset: 0.2em;
 }
 
+/* On a phone the bar keeps one line: the specification version and the What's new link. */
+@media screen and (max-width: 29.984375em) {
+  .g-specbar > :is(.g-specbar__item--edition, .g-specbar__item--reviewed),
+  .g-specbar__lead {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- Navigation sidebar and table of contents */
 
 .md-nav {
@@ -1378,6 +1386,26 @@ body {
     margin-top: 1rem;
     padding-top: 0.8rem;
   }
+
+  /* The first three services and a count; the risk page's Azure solution section lists them all. The
+     specification version repeats the bar above the header. */
+  .md-typeset .g-banner__meta > :is(.g-banner__extra, .g-banner__spec) {
+    display: none;
+  }
+
+  .md-typeset .g-banner__meta > li.g-banner__more {
+    display: list-item;
+  }
+}
+
+.md-typeset .g-banner__meta > .g-banner__more {
+  display: none;
+}
+
+.md-typeset .g-banner .g-chip--more {
+  color: rgb(255 255 255 / 0.86);
+  border-color: transparent;
+  background: none;
 }
 
 /* ---------------------------------------------------------------- Chips */
@@ -1985,12 +2013,13 @@ body {
   }
 }
 
-/* On the home page the page tools sit in the hero's top corner instead of on a line of their own above it. */
-.md-typeset:has(> .g-hero) {
+/* The page tools (edit, copy page) sit in the top corner of the hero or page banner instead of on a line of
+   their own above it. The article's 0.6rem top padding plus 0.6rem puts them 12px inside the block. */
+.md-typeset:has(> :is(.g-hero, .g-banner)) {
   position: relative;
 }
 
-.md-typeset > .md-content__button:has(~ .g-hero) {
+.md-typeset > .md-content__button:has(~ :is(.g-hero, .g-banner)) {
   --guide-focus: #ffffff;
   position: absolute;
   z-index: 1;
@@ -2002,22 +2031,52 @@ body {
   background-color: rgb(255 255 255 / 0.06);
 }
 
-.md-typeset > .md-content__button:not(:first-child):has(~ .g-hero) {
+.md-typeset > .md-content__button:not(:first-child):has(~ :is(.g-hero, .g-banner)) {
   right: 2.5rem;
 }
 
-.md-typeset > .md-content__button:has(~ .g-hero):hover {
+.md-typeset > .md-content__button:has(~ :is(.g-hero, .g-banner)):hover {
   color: #ffffff;
   background-color: rgb(255 255 255 / 0.14);
 }
 
-.md-typeset > .g-copy-page__status:has(~ .g-hero) {
+.md-typeset > .g-copy-page__status:has(~ :is(.g-hero, .g-banner)) {
   position: absolute;
   z-index: 1;
   top: 1.2rem;
   right: 4.4rem;
-  color: rgb(255 255 255 / 0.86);
+  color: #ffffff;
   line-height: 1.6rem;
+  border-radius: var(--g-radius);
+}
+
+/* The status stays in the accessibility tree while empty, so its message is announced; it shows only then. */
+.md-typeset > .g-copy-page__status:not(:empty):has(~ :is(.g-hero, .g-banner)) {
+  padding: 0 0.5rem;
+  background: var(--guide-banner-from);
+}
+
+/* On a phone the banner's icon tile gives its place to the page tools, beside the eyebrow. */
+@media screen and (max-width: 44.984375em) {
+  .md-typeset > .md-content__button:has(~ .g-banner) {
+    top: 1.9rem;
+    right: 1.1rem;
+  }
+
+  .md-typeset > .md-content__button:not(:first-child):has(~ .g-banner) {
+    right: 3rem;
+  }
+
+  .md-typeset > .g-copy-page__status:has(~ .g-banner) {
+    top: 1.9rem;
+    right: 4.9rem;
+  }
+
+  .md-typeset:has(> .md-content__button ~ .g-banner) .g-banner__icon {
+    visibility: hidden;
+    width: 3.6rem;
+    height: 1.6rem;
+  }
 }
 
 @media screen and (max-width: 44.984375em) {
