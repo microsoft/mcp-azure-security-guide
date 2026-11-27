@@ -1449,21 +1449,25 @@ body {
   background: var(--guide-surface);
 }
 
-/* Material lets links break anywhere; an id or a label word never splits mid-word. */
+/* Material lets links break anywhere; an id or a label word never splits mid-word. A chip that wraps in running
+   text closes its border on each line. */
 .md-typeset .g-chip {
   word-break: normal;
   overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .md-typeset .g-chip__id {
   white-space: nowrap;
 }
 
-/* A row header keeps its chip as one box that wraps inside its border, and so do a long camp name in a cell
-   and the risk chips in an incident's meta line or a service's "covered in" line; a service name in a cell
-   stays whole. */
+/* A chip that stands alone keeps one box that wraps inside its border: a row header, a camp or risk chip in a
+   cell, a camp in the hands-on card, and the risk chips in an incident's meta line or a service's "covered
+   in" line. A service name stays whole everywhere. */
 .md-typeset th[scope="row"] .g-chip,
-.md-typeset td .g-chip--camp,
+.md-typeset td :is(.g-chip--camp, .g-chip--risk),
+.md-typeset .g-handson .g-chip,
 .md-typeset :is(.g-incident__meta, .g-service__pages) .g-chip {
   display: inline-flex;
   align-items: baseline;
@@ -1476,7 +1480,7 @@ body {
   min-width: 0;
 }
 
-.md-typeset td .g-chip--service {
+.md-typeset .g-chip--service {
   white-space: nowrap;
 }
 
@@ -1510,7 +1514,8 @@ body {
 }
 
 .md-typeset th[scope="row"] .g-chip--camp::before,
-.md-typeset td .g-chip--camp::before {
+.md-typeset td .g-chip--camp::before,
+.md-typeset .g-handson .g-chip--camp::before {
   flex: none;
   align-self: center;
   margin-right: 0;

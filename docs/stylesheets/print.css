@@ -184,6 +184,15 @@
     page-break-inside: avoid;
   }
 
+  /* On paper a camp in the hands-on card flows as text again, so its printed address follows its name. */
+  .md-typeset .g-handson .g-chip {
+    display: inline;
+  }
+
+  .md-typeset .g-handson .g-chip--camp::before {
+    margin-right: 0.4em;
+  }
+
   .md-typeset :is(.admonition, details, .g-handson, .g-incident, .g-diagram) {
     border: 1pt solid #8b8b94;
     background: #ffffff;
