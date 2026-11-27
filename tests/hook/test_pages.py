@@ -211,7 +211,7 @@ def test_service_catalog_gives_each_service_a_heading_and_the_pages_that_cover_i
 def test_service_catalog_counts_a_page_that_cites_a_capability_as_covering_its_service(site):
     page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages={"adoption/deploy.md": "# Deploy\n\nUse [[cap:apim-mcp]].\n"})
 
-    links = page.css(".g-service__pages > a:not(.g-chip)")
+    links = page.css(".g-service__pages a:not(.g-chip)")
     assert [(text(link), link.attributes["href"]) for link in links] == [("Deploy", "/adoption/deploy/")]
 
 
@@ -270,7 +270,7 @@ def test_incident_cards_list_their_controls_as_capabilities(site):
 
     first, second = page.css("article.g-incident")
     capability = first.css_first(".g-incident__controls .g-cap")
-    assert text(capability.css_first(".g-chip--service")) == "API Management"
+    assert text(capability.css_first(".g-cap__service")) == "API Management"
     assert text(capability.css_first(".g-cap__name")) == "MCP server support"
     assert second.css_first(".g-incident__controls") is None
 
@@ -355,4 +355,4 @@ def test_service_catalog_lists_only_nav_pages_as_covering_a_service(site):
 
     page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages=extra, off_nav=("reference/demo.md",))
 
-    assert [text(link) for link in page.css(".g-service__pages > a:not(.g-chip)")] == ["Deploy"]
+    assert [text(link) for link in page.css(".g-service__pages a:not(.g-chip)")] == ["Deploy"]

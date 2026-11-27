@@ -103,11 +103,11 @@ def status_token(ctx: Context, capability_id: str) -> str:
 
 
 def svc_token(ctx: Context, service_id: str) -> str:
-    return ctx.render("chip.html", chip=service_chip(ctx, service_id))
+    return ctx.render("ref.html", ref=service_chip(ctx, service_id))
 
 
 def risk_token(ctx: Context, risk_id: str) -> str:
-    return ctx.render("chip.html", chip=risk_chip(ctx, risk_id))
+    return ctx.render("ref.html", ref=risk_chip(ctx, risk_id))
 
 
 TOKENS: dict[str, Callable[[Context, str], str]] = {

@@ -86,7 +86,7 @@ def test_risk_page_builds_with_relative_links_banner_and_description(tmp_path):
     banner = page.css_first("article header.g-banner.g-banner--risk")
     assert banner.css_first("h1").attributes["id"] == "mcp03-tool-poisoning"
     assert " ".join(banner.css_first(".g-banner__eyebrow").text().split()) == "Risks"
-    assert page.css_first("article a.g-chip--risk").attributes["href"] == "../mcp04/"
+    assert page.css_first("article p a").attributes["href"] == "../mcp04/"
     summary = DATA["risks"]["risks"][0]["summary"]
     assert page.css_first('meta[name="description"]').attributes["content"] == summary
     home_page = LexborHTMLParser((tmp_path / "site" / "index.html").read_text(encoding="utf-8"))

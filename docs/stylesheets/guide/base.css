@@ -250,13 +250,13 @@ article article {
 /* ---------------------------------------------------------------- Typography */
 
 /* Prose keeps a reading measure once the column is wider than that. Headings, figures, tables, code, cards,
-   and grids use the whole column, so diagrams get more width than text. */
+   grids, and the adoption journey use the whole column, so diagrams get more width than text. */
 .typography {
   container: g-content / inline-size;
 }
 
 @container g-content (min-width: 47.5rem) {
-  .typography > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, .admonition, details, .g-journey, .g-handson, .g-next) {
+  .typography > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, .admonition, details, .g-handson, .g-next) {
     max-width: var(--g-measure);
   }
 }
@@ -296,6 +296,22 @@ article .typography h4 {
   font-size: var(--g-text-base);
 }
 
+/* shadcn styles #summary as its page header's summary, which overrides/templates/page.html leaves out. A section
+   heading whose slug is summary keeps a heading's color, spacing, and width instead. */
+article .typography :is(h2, h3, h4)#summary {
+  max-width: none;
+  margin-top: 1.5rem;
+  color: inherit;
+}
+
+article .typography h2#summary {
+  line-height: var(--text-2xl--line-height);
+}
+
+article .typography :is(h3, h4)#summary {
+  line-height: var(--text-xl--line-height);
+}
+
 .typography :is(h1, h2, h3, h4) {
   text-wrap: balance;
 }
@@ -321,12 +337,26 @@ article .typography h4 {
   cursor: help;
 }
 
+/* A heading spells out the term beside its abbreviation, so it does not mark it. */
+.typography :is(h1, h2, h3, h4, h5, h6) abbr {
+  text-decoration: none;
+  cursor: inherit;
+}
+
 .typography img {
   border-radius: var(--g-radius);
 }
 
+/* The risk pages' illustrations are drawn on white paper, which glares on the dark page; the dark scheme dims them.
+   Paper keeps them as drawn. */
+@media screen {
+  .dark .typography img:not([src$=".svg"]) {
+    filter: brightness(0.8) contrast(1.1);
+  }
+}
+
 /* Component lists drop shadcn's list indent, bullets, and item spacing. */
-.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__sources),
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources),
 .typography :is(.g-journey, .g-handson) > :is(ul, ol) {
   margin-left: 0;
   margin-right: 0;
@@ -334,7 +364,7 @@ article .typography h4 {
   list-style: none;
 }
 
-.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__sources) > li,
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources) > li,
 .typography :is(.g-journey, .g-handson) > :is(ul, ol) > li {
   margin: 0;
 }
@@ -347,6 +377,11 @@ article .typography h4 {
   overflow-wrap: anywhere;
 }
 
+/* Geist Mono joins characters such as <!-- and --> into arrows; code shows them as typed. */
+.typography code {
+  font-variant-ligatures: none;
+}
+
 /* Code blocks as on Sherpa: a muted block with a border, and room on the right for the theme's copy button. */
 article .codehilite {
   background: var(--g-code-bg);
@@ -356,6 +391,24 @@ article .codehilite {
 article .codehilite pre {
   padding: 1rem 3.25rem 1rem 1.1rem;
   background: transparent;
+}
+
+/* The copy button floats over the block's top right corner. It is painted in the block's color, with a fade on its
+   left and the strip to its right covered, so a line that scrolls under it slides behind it instead of running
+   through the icon. shadcn's ghost button turns see-through under the pointer in the dark scheme; this one darkens
+   and stays solid. */
+article .codehilite > button {
+  background-color: var(--g-code-bg);
+  box-shadow: -0.625rem 0 0.5rem -0.125rem var(--g-code-bg), 0.5rem 0 0 var(--g-code-bg);
+}
+
+article .codehilite > button.ghost:hover {
+  background-color: color-mix(in srgb, var(--guide-fg) 6%, var(--g-code-bg));
+}
+
+/* A collapsible block shows its code at full height once a reader opens it; shadcn caps a code block at 650px. */
+article .typography details .codehilite pre {
+  max-height: none;
 }
 
 /* Highlighting takes the guide's code colors, which meet 4.5:1 on the code background in both schemes; the comments
@@ -396,10 +449,24 @@ article .codehilite pre {
 /* ---------------------------------------------------------------- Tables */
 
 /* A Markdown table is shadcn's, as on Sherpa: rows divided by rules under a plain header row. Its cells hold
-   sentences, so they wrap and align to the top. */
+   sentences, so they wrap and align to the top; a header label stays in the middle of its row, as shadcn draws it,
+   and keeps the row's padding when it wraps. */
 article .typography table:not([class]) :is(th, td) {
   white-space: normal;
+}
+
+article .typography table:not([class]) td {
   vertical-align: top;
+}
+
+article .typography table:not([class]) th {
+  height: auto;
+  padding-block: 0.625rem;
+}
+
+/* A code id in a row's first cell, such as a control's, stays on one line. */
+article .typography table:not([class]) td:first-child > code:only-child {
+  white-space: nowrap;
 }
 
 .typography .table-wrapper {
@@ -419,7 +486,7 @@ article .typography table:not([class]) :is(th, td) {
 .g-table-wrap,
 .typography .table-wrapper {
   --g-scroll-cover: var(--guide-bg);
-  --g-scroll-shade: color-mix(in srgb, var(--guide-fg) 16%, transparent);
+  --g-scroll-shade: color-mix(in srgb, var(--guide-fg) 24%, transparent);
   background:
     linear-gradient(to right, var(--g-scroll-cover) 35%, transparent) left / 3rem 100% no-repeat local,
     linear-gradient(to left, var(--g-scroll-cover) 35%, transparent) right / 3rem 100% no-repeat local,
@@ -487,11 +554,14 @@ article .typography .admonition > .admonition-title + p {
   display: block;
 }
 
-/* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. */
+/* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. The edge is a 3px band in place of the
+   card's left border, which the rounded corners cut square instead of tapering it. */
 article .typography :is(.admonition, details).attack {
   border-color: color-mix(in srgb, var(--guide-risk) 55%, var(--guide-border));
-  background-color: color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
-  box-shadow: inset 3px 0 0 var(--guide-risk);
+  border-left-color: transparent;
+  background:
+    linear-gradient(var(--guide-risk), var(--guide-risk)) left / 3px 100% no-repeat border-box,
+    color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
 }
 
 /* ---------------------------------------------------------------- Collapsible blocks */
@@ -571,6 +641,31 @@ article .tabbed-set > input[type="radio"]:focus-visible + label {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: -2px;
   border-radius: var(--g-radius-sm);
+}
+
+/* On a phone the labels of a tab set often take two rows, where an underline under the selected label would float
+   between the rows, away from the panel it opens. There the labels are pills and the selected one is filled. */
+@container g-content (max-width: 37.5rem) {
+  article .typography .tabbed-set {
+    gap: 0.5rem 0.375rem;
+  }
+
+  article .typography .tabbed-set > label {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--guide-border);
+    border-radius: var(--g-radius-pill);
+  }
+
+  article .typography .tabbed-set > input[type="radio"]:checked + label {
+    color: var(--guide-accent-fg);
+    border-color: var(--guide-accent);
+    background: var(--guide-accent);
+  }
+
+  article .typography .tabbed-set > input[type="radio"]:focus-visible + label {
+    outline-offset: 2px;
+    border-radius: var(--g-radius-pill);
+  }
 }
 
 /* ---------------------------------------------------------------- Task lists */

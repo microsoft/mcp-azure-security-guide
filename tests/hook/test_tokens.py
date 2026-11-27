@@ -13,8 +13,8 @@ def test_capability_token_shows_service_capability_and_status_from_data(site):
     page = site.page("Expose it with [[cap:apim-mcp]] today.\n")
 
     cap = page.css_first("p .g-cap")
-    assert text(cap.css_first(".g-chip--service .g-chip__label")) == "API Management"
-    assert cap.css_first("a.g-chip--service").attributes["href"] == "https://learn.microsoft.com/azure/api-management/"
+    assert text(cap.css_first(".g-cap__service")) == "API Management"
+    assert cap.css_first("a.g-cap__service").attributes["href"] == "https://learn.microsoft.com/azure/api-management/"
     assert text(cap.css_first(".g-cap__name")) == "MCP server support"
     assert text(cap.css_first(".g-badge")) == "Preview · checked 2026-11-26"
     assert cap.css_first("button") is None
@@ -73,7 +73,7 @@ def test_changing_a_status_in_data_changes_every_badge(site):
 def test_service_and_risk_tokens_link_to_their_pages(site):
     page = site.page("See [[svc:apim]] and [[risk:MCP04]].\n")
 
-    service, risk = page.css("p a.g-chip")
+    service, risk = page.css("p a")
     assert service.attributes["href"] == "https://learn.microsoft.com/azure/api-management/"
     assert risk.attributes["href"] == "/mcp/mcp04/"
     assert text(risk) == "MCP04 Software Supply Chain Attacks"
