@@ -13,7 +13,7 @@ A Microsoft Entra Agent ID template that holds credentials and settings for one 
 
 ## Agent-to-Agent (A2A) protocol
 
-A protocol for task delegation between autonomous agents, unlike Model Context Protocol (MCP) between a model and tools. Inter-agent risks map to OWASP `ASI07`, and Microsoft Foundry supports A2A protocol 1.0. Status: [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
+A protocol for task delegation between autonomous agents, unlike Model Context Protocol (MCP) between a model and tools. Inter-agent communication risks map to OWASP `ASI07`, and Microsoft Foundry supports A2A protocol 1.0. Status: [[cap:foundry-a2a-v1]]. See [When to use MCP](adoption/when-to-use-mcp.md).
 
 ## Agentic Security Initiative (ASI)
 
@@ -53,11 +53,11 @@ A Stable MCP extension that connects an enterprise identity provider to an MCP s
 
 ## Extension stages
 
-Experimental, Beta, and Stable stages for optional MCP extensions in the `extensions` capability field, defined by `SEP-3392`, merged 2026-10-29 after specification 2026-07-28. Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
+`SEP-3392`, merged 2026-10-29 after specification 2026-07-28, defines the Experimental, Beta, and Stable stages for optional MCP extensions in the `extensions` capability field. Enterprise-Managed Authorization is Stable and MCP Tasks is Beta. See [Extensions governance](adoption/extensions-governance.md).
 
 ## Identity Assertion JWT Authorization Grant (ID-JAG)
 
-An IETF Internet-Draft RFC 8693 token-exchange JWT that an enterprise identity provider issues. The MCP client sends it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. No Microsoft documentation confirms Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
+An IETF Internet-Draft JWT that an enterprise identity provider issues through RFC 8693 token exchange. The MCP client sends it to the MCP server's authorization server as an RFC 7523 JWT bearer grant. No Microsoft documentation confirms Microsoft Entra ID issues ID-JAGs. Status: [[cap:entra-ema-id-jag]]. See [Identity and governance](adoption/enterprise/identity-and-governance.md).
 
 ## MCP client
 

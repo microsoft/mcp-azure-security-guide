@@ -10,7 +10,7 @@ Print this page as a pre-release checklist.
 
 ## 1. Start read-only
 
-- [ ] Start with retrieval and report tools before you add write, delete, or command-execution tools.
+- [ ] Prove your MCP server design with retrieval and reporting tools before you add write, delete, or command-execution tools.
 - [ ] Separate read-only tools from tools that modify state to assign distinct permissions and policies. See [[risk:MCP02]] and [[risk:MCP05]].
 - [ ] Pass structured arguments, not shell strings, to external commands or subprocesses.
 
@@ -21,13 +21,13 @@ Print this page as a pre-release checklist.
 - [ ] Store required third-party credentials in Azure Key Vault with role-based access control. Service: [[svc:key-vault]].
 - [ ] Never pass raw caller tokens to downstream services. See [[risk:MCP01]].
 - [ ] Keep secrets out of form-mode elicitation payloads and tool arguments. See [[risk:MCP01]].
-- [ ] Bind each opaque state handle to the authenticated caller, such as `{tenantId}:{userId}:{handleId}`. Never treat handle possession as authentication. See [[risk:MCP10]].
+- [ ] Bind each opaque state handle to the authenticated caller with a key pattern such as `{tenantId}:{userId}:{handleId}`. Never treat handle possession as authentication. See [[risk:MCP10]].
 
 ## 3. Treat tool metadata and outputs as untrusted
 
 - [ ] Treat tool descriptions, schemas, retrieved resources, and outputs as untrusted data that must not override the user's goal.
 - [ ] Canonicalize and pin tool definitions. Alert on unexpected changes between releases. MCP specification 2026-07-28 makes deterministic `tools/list` order only a `SHOULD`.
-- [ ] Treat tool annotations as untrusted unless a trusted MCP server sends them.
+- [ ] Treat tool annotations as untrusted unless they come from a trusted MCP server.
 - [ ] Enable document attack detection in Azure AI Content Safety Prompt Shields for untrusted tool outputs and retrieved documents. Service: [[svc:prompt-shields]]. See [[risk:MCP03]] and [[risk:MCP06]].
 
 ## 4. Restrict servers, network paths, and egress
