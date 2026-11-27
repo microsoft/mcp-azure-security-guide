@@ -108,15 +108,13 @@ article article {
 
 /* ---------------------------------------------------------------- Page header */
 
-/* The page tools and the dates sit close together above the content, as Sherpa's page header does. */
-.g-page > :first-child {
+/* The page tools and the date sit close together above the content, as Sherpa's page header does. */
+.g-page-head {
   gap: 0;
   margin-bottom: 0.25rem;
 }
 
 .g-page-date {
-  flex-wrap: wrap;
-  gap: 0 1rem;
   padding-top: 0.25rem;
 }
 
