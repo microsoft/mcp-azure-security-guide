@@ -97,6 +97,12 @@ class SearchPlan:
             raise GuideError(f"{worker} no longer has {WORKER_FIELD} and {WORKER_ADD}, so search cannot weight titles")
         text = text.replace(WORKER_FIELD, f"this.field('title', {{boost: {TITLE_BOOST}}});")
         worker.write_text(text.replace(WORKER_ADD, "this.add(doc, {boost: doc.boost || 1});"), encoding="utf-8")
+        # ProperDocs' search/main.js eagerly spawns the worker on every page view and attaches a keyup listener that
+        # races with debounced search and writes "No results found" on empty input. Search instead loads on first
+        # intent through overrides/templates/search.html and docs/javascripts/guide.js.
+        main = site_dir / "search" / "main.js"
+        if main.is_file():
+            main.write_text("/* Search loads on first intent via guide.js. */\n", encoding="utf-8")
 
     def docs(self, data: dict) -> list[dict]:
         """The index entries without excluded pages, with each reindexed page's entries rebuilt in place the way

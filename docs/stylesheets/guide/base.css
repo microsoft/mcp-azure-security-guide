@@ -283,22 +283,150 @@ article article {
 
 /* ---------------------------------------------------------------- Search */
 
-/* The browser keeps a dialog 38px narrower than the screen, so below 552px the search dialog is narrower than
-   shadcn's 32rem search panel and clipped its sides. The panel takes at most the dialog's width, and the search box
-   and the results show whole. */
-#search-dialog > div {
-  max-width: 100%;
+/* The theme narrows button.search to 10rem (160px) from 1024px to 1279px and widens it to 16rem (256px) at 1280px,
+   so the long label only fits from 1280px up. */
+.g-search__long {
+  display: none;
 }
 
-/* The search box is taller than its row, and the panel around the row clips its content, so the box's focus ring
-   lost its top and bottom and showed as two bars at its ends. The row draws the ring inside its own edges instead. */
+.g-search__short {
+  display: inline-flex;
+}
+
+@media (min-width: 80rem) {
+  .g-search__long {
+    display: inline-flex;
+  }
+
+  .g-search__short {
+    display: none;
+  }
+}
+
+/* The browser keeps a dialog 38px narrower than the screen, so below 552px the search dialog is narrower than
+   shadcn's 32rem search panel and clipped its sides. Flex sizing keeps the results list inside the dynamic viewport
+   height so landscape phones do not clip the last result. */
+#search-dialog {
+  max-height: calc(100dvh - 1.5rem);
+}
+
+#search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#search-dialog > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+
+#search-dialog > div > :first-child {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+#search-dialog [data-slot="command-input-wrapper"] {
+  height: 2.5rem;
+}
+
+#search-dialog [data-slot="command-input"] {
+  height: 100%;
+  min-width: 0;
+  padding-block: 0;
+}
+
+/* The panel around the row clips its content, so the box's focus ring lost its top and bottom and showed as two bars
+   at its ends. The row draws the ring inside its own edges instead while the search box itself has focus. */
 #search-dialog [data-slot="command-input"]:focus-visible {
   outline: none !important;
 }
 
-#search-dialog [data-slot="command-input-wrapper"]:focus-within {
+#search-dialog [data-slot="command-input-wrapper"]:has([data-slot="command-input"]:focus) {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: calc(-1 * var(--g-focus-width));
+}
+
+#properdocs-search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(18.75rem, calc(100dvh - 5rem));
+  overscroll-behavior: contain;
+}
+
+#properdocs-search-results .g-search__status {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.g-search__close {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: -0.25rem;
+  padding: 0;
+  color: var(--guide-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--g-radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.g-search__close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+.g-search__close:active {
+  background: var(--guide-accent-surface);
+  color: var(--guide-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .g-search__close:hover {
+    background: var(--guide-accent-surface);
+    color: var(--guide-fg);
+  }
+}
+
+/* On coarse pointers (phones and tablets), use 16px input text so iOS Safari does not zoom on focus, match the row
+   height, and show the close button. */
+@media (pointer: coarse) {
+  #search-dialog [data-slot="command-input-wrapper"] {
+    height: 2.75rem;
+  }
+
+  #search-dialog [data-slot="command-input"] {
+    font-size: var(--g-text-base);
+  }
+
+  .g-search__close {
+    display: inline-flex;
+  }
+}
+
+/* On phones and short landscape viewports, anchor the dialog near the top so it stays above the software keyboard. */
+@media (max-width: 47.984375rem), (max-height: 30rem) {
+  #search-dialog {
+    top: max(0.75rem, env(safe-area-inset-top));
+    bottom: auto;
+    margin: 0;
+    width: min(32rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    translate: -50% 0;
+  }
 }
 
 /* ---------------------------------------------------------------- Sidebar */

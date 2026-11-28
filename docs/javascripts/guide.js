@@ -136,14 +136,116 @@
     }
   }
 
-  // A shared search link such as /?q=MCP05 opens search with its query in the box. ProperDocs' search/main.js puts
-  // the same query there and lists the results once its index has loaded.
-  function openSharedSearch() {
-    var query = new URLSearchParams(location.search).get("q");
-    if (!query) return;
-    var dialog = document.getElementById("search-dialog");
-    dialog.querySelector("input[type=search]").value = query;
-    dialog.showModal();
+  // Search loads its worker on first intent (opening search, focusing its box, Ctrl+K, or a ?q= URL) via the inline
+  // bootstrap in overrides/templates/search.html. Once guide.js runs, it drives debounced querying, immediate clearing
+  // below min_search_length, replaying the current query when the index becomes ready, and closing on result clicks.
+  function joinSearchUrl(base, path) {
+    if (path.charAt(0) === "/") return path;
+    return base.charAt(base.length - 1) === "/" ? base + path : base + "/" + path;
+  }
+
+  function initSearch() {
+    var state = window.__guideSearch;
+    if (!state || !state.dialog || !state.input || !state.results) return;
+    var dialog = state.dialog;
+    var input = state.input;
+    var results = state.results;
+    var timer = 0;
+
+    function minLength() {
+      return state.config && state.config.min_search_length ? state.config.min_search_length : 3;
+    }
+
+    function currentQuery() {
+      return input.value.trim();
+    }
+
+    function clearResults() {
+      results.textContent = "";
+    }
+
+    function renderResults(items) {
+      if (currentQuery().length < minLength()) {
+        clearResults();
+        return;
+      }
+      clearResults();
+      if (!items || !items.length) {
+        var empty = document.createElement("p");
+        empty.textContent = results.getAttribute("data-no-results-text") || "No results found";
+        results.appendChild(empty);
+        return;
+      }
+      var root = typeof base_url !== "undefined" ? base_url : ".";
+      var fragment = document.createDocumentFragment();
+      items.forEach(function (item) {
+        var article = document.createElement("article");
+        var heading = document.createElement("h3");
+        var link = document.createElement("a");
+        link.href = joinSearchUrl(root, item.location);
+        link.textContent = item.title;
+        heading.appendChild(link);
+        var summary = document.createElement("p");
+        summary.textContent = item.summary;
+        article.appendChild(heading);
+        article.appendChild(summary);
+        fragment.appendChild(article);
+      });
+      results.appendChild(fragment);
+    }
+
+    function postQuery(query) {
+      if (!state.worker || !state.ready) return;
+      state.worker.postMessage({ query: query + "^10 " + query + "* " + query + "~1" });
+    }
+
+    function runNow() {
+      clearTimeout(timer);
+      if (!state.ready) {
+        state.showLoading();
+        return;
+      }
+      var query = currentQuery();
+      if (query.length < minLength()) {
+        clearResults();
+        return;
+      }
+      postQuery(query);
+    }
+
+    state.onInput = function () {
+      clearTimeout(timer);
+      if (!state.ready) {
+        state.showLoading();
+        return;
+      }
+      var query = currentQuery();
+      if (query.length < minLength()) {
+        clearResults();
+        return;
+      }
+      timer = setTimeout(function () {
+        var latest = currentQuery();
+        if (latest.length < minLength()) clearResults();
+        else postQuery(latest);
+      }, 300);
+    };
+
+    state.onMessage = function (event) {
+      if (!event.data) return;
+      if (event.data.allowSearch) {
+        runNow();
+      } else if (event.data.results) {
+        renderResults(event.data.results);
+      }
+    };
+
+    results.addEventListener("click", function (event) {
+      var target = event.target instanceof Element ? event.target : null;
+      if (target && target.closest("a[href]")) dialog.close();
+    });
+
+    if (state.ready) runNow();
   }
 
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
@@ -467,7 +569,7 @@
       });
     }
     followMovedAnchor();
-    openSharedSearch();
+    initSearch();
   }
 
   document.addEventListener("click", function (event) {

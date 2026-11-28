@@ -1,0 +1,8 @@
+{#- shadcn's search button: keeps the short label below 1280px where the pill is 160px (lg:w-40) or narrower, and
+    shows the long label from 1280px where the pill widens to 256px. Opens search via __guideSearch so the index loads
+    on first intent. -#}
+<button onclick="__guideSearch.open()" data-slot="dialog-trigger" data-variant="outline" data-size="default"
+    class="search secondary" type="button" aria-haspopup="dialog" aria-controls="search-dialog" data-state="closed">
+    <span class="g-search__long">{{ _("Search documentation...") }}</span>
+    <span class="g-search__short">{{ _("Search...") }}</span>
+</button>
