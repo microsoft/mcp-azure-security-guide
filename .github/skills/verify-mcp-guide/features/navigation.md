@@ -46,7 +46,7 @@ Watch for these navigation behaviors when debugging failures:
 
 - The close button sits beside `.g-specbar` in `aside.g-announce`, so a real click on `Don't show this again` dismisses the bar at 1280 px and 390 px. Keep the real click in the journey because a synthetic `dispatch_event("click")` would hide a stacking regression.
 - shadcn shows the header tabs from its `lg` breakpoint, 1024 px, and the Menu button below it. This journey checks the tabs at 1280 px. `tests/e2e/test_layout.py` checks that they fit at 1024 px and that the Menu names every section at 1023 px.
-- The phone menu shows each section as a muted label with its pages in nav order, index page first, as the desktop sidebar does. `docs/javascripts/guide.js` sets `--g-menu-top` on `#bottom-sidebar` so the menu opens 2 px under the header, and resets `#burger-button` when the dialog closes.
+- The phone menu shows each section as a muted label with its pages below in nav order. Like the desktop sidebar, it lists the index page first. `docs/javascripts/guide.js` sets `--g-menu-top` on `#bottom-sidebar` so the menu opens 2 px under the header, and resets `#burger-button` when the dialog closes.
 - On desktop, the sidebar lists the active section's index page as its first item under its own title and drops the theme's blurred fades so every visible link stays clickable.
 - Below 864 px, `.g-specbar` hides `Aligned with` and the review date. Below 640 px, it also hides the edition so the bar stays on one line.
 - Redirect pages and moved anchors update the URL after the first page loads. Wait for the final URL rather than the load event.
