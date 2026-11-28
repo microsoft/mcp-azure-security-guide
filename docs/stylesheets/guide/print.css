@@ -304,6 +304,10 @@
     display: none;
   }
 
+  .typography .g-checklist:has(> .g-checklist__reset:not([hidden])) > .g-checklist__status::after {
+    content: none;
+  }
+
   .typography .task-list-item {
     break-inside: avoid;
     margin-bottom: 0.375rem;

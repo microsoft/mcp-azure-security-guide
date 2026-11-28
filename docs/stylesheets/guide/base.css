@@ -981,6 +981,15 @@ article .tabbed-set > input[type="radio"]:focus-visible + label {
   opacity: 1;
 }
 
+/* Windows High Contrast repaints every background to Canvas, which would erase the masked tick. It keeps its
+   CanvasText fill instead, inside the box's CanvasText edge. */
+@media (forced-colors: active) {
+  .typography .task-list-indicator {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 .typography .task-list-item:has(> .task-list-control > input:checked) {
   color: var(--guide-muted);
 }
@@ -1018,7 +1027,7 @@ article .tabbed-set > input[type="radio"]:focus-visible + label {
 /* A press anywhere on the row, other than on a link, sinks the box a little. Space on a focused box does not. */
 @media (prefers-reduced-motion: no-preference) {
   .typography .task-list-item:active:not(:has(a:active, .task-list-item:active)) > .task-list-control > input[type="checkbox"]:not(:focus-visible) {
-    transform: scale(0.9);
+    transform: scale(0.94);
   }
 }
 
@@ -1032,12 +1041,14 @@ article .tabbed-set > input[type="radio"]:focus-visible + label {
 
 /* The progress line under a page's last checklist (guide.js): a count that screen readers hear after each tick, and
    a small button that resets the page's ticks and then offers to restore them. It sits 8px under the list, closer
-   than the theme's 24px between blocks, so it reads as the list's own line. */
+   than the theme's 24px between blocks, so it reads as the list's own line. It keeps the button's height while the
+   button is hidden, so the first tick and the last untick move nothing below it. */
 article .typography div.g-checklist {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 0.5rem;
+  min-height: 1.75rem;
   margin: -1rem 0 1.5rem;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
@@ -1057,7 +1068,7 @@ article .typography div.g-checklist {
 /* The button is a small shadcn ghost button; only a fine pointer's hover fills it, so a tap leaves no fill behind. */
 article .typography button.g-checklist__reset {
   height: 1.75rem;
-  margin-inline: -0.5rem;
+  margin-inline: -0.25rem -0.5rem;
   padding-inline: 0.5rem;
   border-radius: var(--g-radius-sm);
   color: var(--guide-fg);

@@ -110,6 +110,21 @@ def test_reset_clears_every_box_and_restore_brings_them_back(open_tab):
     expect(page.get_by_role("button", name=re.compile("progress"))).to_be_hidden()
 
 
+@pytest.mark.parametrize("width", [390, 1280])
+def test_the_first_tick_and_the_last_untick_move_nothing_below_the_list(open_tab, width):
+    page = open_tab(BASELINE, width=width).page
+    below = page.locator("article .typography div.g-checklist + *")
+
+    def top() -> float:
+        return below.evaluate("element => element.getBoundingClientRect().top + scrollY")
+
+    at_rest = top()
+    click_text(page, 0)
+    assert top() == at_rest, "the first tick moves the content below the list"
+    click_text(page, 0)
+    assert top() == at_rest, "the last untick moves the content below the list"
+
+
 def test_every_tick_counts_toward_all_done(open_tab):
     page = open_tab("/mcp/mcp01-token-mismanagement/").page
     count = boxes(page).count()
@@ -141,11 +156,15 @@ def test_boxes_still_tick_when_the_browser_blocks_storage(open_blank_tab, base_u
     assert progress(tab.page) == f"1 of {ITEMS} done Progress is not saved and resets on reload"
 
 
-def darkest(png: bytes) -> int:
-    """The darkest pixel inside the middle half of a box, which holds its tick, if any."""
+def extrema(png: bytes) -> tuple[int, int]:
+    """The darkest and lightest pixels inside the middle half of a box, which holds its tick, if any."""
     image = Image.open(io.BytesIO(png)).convert("L")
     width, height = image.size
-    return image.crop((width // 4, height // 4, 3 * width // 4, 3 * height // 4)).getextrema()[0]
+    return image.crop((width // 4, height // 4, 3 * width // 4, 3 * height // 4)).getextrema()
+
+
+def darkest(png: bytes) -> int:
+    return extrema(png)[0]
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
@@ -160,6 +179,29 @@ def test_print_shows_each_tick_and_hides_the_reset_button(open_blank_tab, base_u
     assert darkest(boxes(page).nth(0).screenshot()) < 80, "the ticked box prints no tick"
     assert darkest(boxes(page).nth(1).screenshot()) > 200, "the empty box prints a mark"
     expect(page.get_by_role("button", name="Reset progress")).to_be_hidden()
+    status = page.locator(".g-checklist__status")
+    expect(status).to_have_text(f"1 of {ITEMS} done")
+    separator = status.evaluate("status => getComputedStyle(status, '::after').content")
+    assert separator in ("none", "normal"), f"the printed line ends with {separator}, a separator for a hidden button"
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_windows_high_contrast_shows_each_tick(open_blank_tab, base_url, scheme):
+    page = open_blank_tab(scheme=scheme).page
+    page.add_init_script(f"localStorage.setItem('theme', '{scheme}')")
+    page.goto(base_url + BASELINE.removeprefix("/"))
+    page.emulate_media(forced_colors="active")
+    click_text(page, 0)
+
+    def ink(index: int) -> int:
+        low, high = extrema(boxes(page).nth(index).screenshot(animations="disabled"))
+        return high - low
+
+    assert ink(0) > 120, "a ticked box draws no tick in forced colors"
+    assert ink(1) < 40, "an empty box draws a mark in forced colors"
+    edge = boxes(page).first.evaluate("box => [getComputedStyle(box).borderTopColor, getComputedStyle(box).borderTopStyle]")
+    text = page.locator("article .typography h1").evaluate("h1 => getComputedStyle(h1).color")
+    assert edge == [text, "solid"], f"the ticked box's edge is {edge}, not CanvasText {text}"
 
 
 def test_copied_markdown_shows_each_tick(open_tab):
