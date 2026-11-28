@@ -829,10 +829,12 @@ article .typography > details[open]:not(.g-diagram__desc) {
   margin-bottom: 1rem !important;
 }
 
-/* The summary spans the card, so the whole title row opens it. */
+/* The summary spans the card, so the whole title row opens it. Its corners follow the card's, so the focus ring
+   does not stick out past them. */
 article .typography details:not(.g-diagram__desc) > summary {
   margin: 0 -1rem;
   padding: 0.75rem 2.5rem 0.75rem 1rem;
+  border-radius: calc(var(--g-radius-card) - 1px);
   font-weight: 700;
 }
 
