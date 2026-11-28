@@ -282,6 +282,16 @@
   white-space: nowrap;
 }
 
+/* The count of services the banner leaves out reads as a note on the list, not as one more service. */
+.typography .g-chip--more {
+  padding-inline: 0.15em;
+  color: var(--guide-muted);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  border-color: transparent;
+  background: none;
+}
+
 .typography a.g-chip:is(:hover, :focus-visible) {
   color: var(--guide-fg);
   border-color: color-mix(in srgb, var(--guide-accent) 60%, var(--guide-border));
@@ -547,218 +557,39 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   }
 }
 
-/* ---------------------------------------------------------------- Risk grid and risk cards */
+/* ---------------------------------------------------------------- Home cards: path cards and risk cards */
 
-.typography ul.g-risk-grid,
-.typography ul.g-path-grid {
+/* One card family for the reader paths and the risks, after the skill cards on aiforui.dev: a 12px card that frames a
+   recessed screen 6px inside its border, the item's icon lit on the screen, then a title and one muted line. The
+   screen is a pale dot grid in the light scheme and a dark scanline panel in the dark one (tokens.css), and it is one
+   height at each width: 72px from a 52rem column, 56px below it. The title's link stretches over the card. A fine
+   pointer's hover, like the keyboard focus, strengthens the border and turns up the screen's glow; a press scales the
+   card a little; nothing lifts. */
+.typography :is(ul.g-risk-grid, ul.g-path-grid) {
+  --g-card-inset: 0.375rem;
+  --g-card-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --g-screen: 3.5rem;
+  --g-screen-icon: 1.375rem;
   display: grid;
-  gap: 1rem;
-  margin: 1.5rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* One column on a phone, two from 30rem, and five from 52rem, so the ten risks fill two rows on a wide screen. */
-.typography ul.g-risk-grid {
   grid-template-columns: minmax(0, 1fr);
-}
-
-@container g-content (min-width: 30rem) {
-  .typography ul.g-risk-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container g-content (min-width: 52rem) {
-  .typography ul.g-risk-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-}
-
-/* A risk card is Sherpa's camp card: a card with the coverage color on its left edge. The edge is a 3px band in place
-   of the card's left border, which the rounded corners cut square instead of tapering it. The id and the coverage
-   badge sit over the title, and the badge drops under the id when the card is too narrow for both. The top services
-   follow, and the lab marker closes the card at its foot. */
-.typography .g-risk-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   gap: 0.625rem;
-  margin: 0;
-  padding: 1rem 1rem 1rem 1.25rem;
-  border: 1px solid var(--guide-border);
-  border-left-color: transparent;
-  border-radius: var(--g-radius-card);
-  background:
-    linear-gradient(var(--g-cov, var(--guide-border-strong)), var(--g-cov, var(--guide-border-strong))) left / 3px 100% no-repeat border-box,
-    var(--guide-card);
-  box-shadow: var(--g-shadow-sm);
-}
-
-.typography .g-risk-card--full { --g-cov: var(--guide-cov-full); }
-.typography .g-risk-card--partial { --g-cov: var(--guide-cov-partial); }
-.typography .g-risk-card--new { --g-cov: var(--guide-cov-new); }
-
-.typography .g-risk-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem 0.5rem;
-}
-
-.typography .g-risk-card__id {
-  flex: 1 0 auto;
-  color: var(--guide-muted);
-  font-family: var(--g-font-mono);
-  font-size: var(--g-text-xs);
-  font-weight: 650;
-  letter-spacing: 0.02em;
-}
-
-.typography .g-risk-card__head > .g-badge {
-  order: 1;
-}
-
-.typography .g-risk-card__link {
-  order: 2;
-  flex: 1 0 100%;
-  margin-top: 0.125rem;
-  color: var(--guide-fg);
-  font-size: var(--g-text-base);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-.typography .g-risk-card__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.typography .g-risk-card__link:is(:hover, :focus-visible) {
-  color: var(--guide-accent);
-}
-
-.typography .g-risk-card__link:focus-visible,
-.typography .g-path-card__link:focus-visible {
-  outline: none !important;
-}
-
-.typography .g-risk-card__link:focus-visible::after {
-  outline: var(--g-focus-width) solid var(--guide-focus);
-  outline-offset: 2px;
-}
-
-.typography .g-risk-card > ul.g-risk-card__services {
-  display: flex;
-  flex: 1 0 auto;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.375rem;
-  margin: 0;
+  margin: 1.25rem 0 1.5rem;
   padding: 0;
   list-style: none;
 }
 
-.typography .g-risk-card > ul.g-risk-card__services > li {
-  margin: 0;
-}
-
-.typography .g-risk-card__services .g-chip {
-  font-size: var(--g-text-xs);
-}
-
-/* The count of services a card leaves out reads as a note on the list, not as one more service. */
-.typography .g-chip--more {
-  padding-inline: 0.15em;
-  color: var(--guide-muted);
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-  border-color: transparent;
-  background: none;
-}
-
-.typography .g-risk-card__lab {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-  color: var(--guide-muted);
-  font-size: var(--g-text-xs);
-  font-weight: 550;
-}
-
-.typography .g-risk-card__lab::before {
-  content: "";
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--guide-sherpa);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
-}
-
-/* Five across, a card is about 170px wide, so it packs tighter and its title steps down to body size. Its edge
-   already shows the coverage color, so the badge drops its dot and its spacing tightens, which keeps the longest
-   label, New guidance, beside the id and every title in a row at one height. */
 @container g-content (min-width: 52rem) {
-  .typography .g-risk-card {
-    gap: 0.5rem;
-    padding: 0.875rem 0.625rem 0.875rem 1.125rem;
-  }
-
-  .typography .g-risk-card__head {
-    column-gap: 0.375rem;
-  }
-
-  .typography .g-risk-card__head > .g-badge {
-    letter-spacing: 0;
-  }
-
-  .typography .g-risk-card__head .g-badge__label {
-    padding-inline: 0.35em;
-  }
-
-  .typography .g-risk-card__head .g-badge__label::before {
-    display: none;
-  }
-
-  .typography .g-risk-card__link {
-    font-size: 0.9375rem;
-  }
-
-  .typography .g-risk-card > ul.g-risk-card__services {
-    gap: 0.3125rem;
+  .typography :is(ul.g-risk-grid, ul.g-path-grid) {
+    --g-screen: 4.5rem;
+    --g-screen-icon: 1.75rem;
   }
 }
 
-/* On a phone the cards stack in one column, so they drop what the next click shows anyway: their service chips,
-   which the risk page and the risk matrix list in full. This keeps the home page within five phone screens. */
-@container g-content (max-width: 37.5rem) {
-  .typography .g-risk-card {
-    gap: 0.5rem;
-    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
-  }
-
-  .typography .g-risk-card > ul.g-risk-card__services {
-    display: none;
-  }
-}
-
-/* ---------------------------------------------------------------- Path cards (home) */
-
-/* Sherpa's route cards: a card that opens with a decorator, a tile on a faint grid, then the role and its question,
-   centered. The tile holds the path's icon when the data names one, and a signpost otherwise. One column on a
-   phone, where the tile sits beside the text, two from 30rem, and four from 52rem, so the paths fill one row on a
-   wide screen. The grid's 20px cells line up with the tile's edges. */
-.typography ul.g-path-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
+/* Paths: one column on a phone, two from 30rem, and four from 52rem, so they fill one row on a wide screen. */
 @container g-content (min-width: 30rem) {
   .typography ul.g-path-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }
 
@@ -768,126 +599,284 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   }
 }
 
-.typography .g-path-card {
-  --g-path-line: color-mix(in srgb, var(--guide-fg) 12%, transparent);
-  --g-path-tile-x: 1.125rem;
+/* Risks: two columns while each card's text column keeps 240px. Beside the text a card takes 2px of border, the 6px
+   inset on each side, the 56px screen, a 12px gap, and 10px of text padding: 92px. 2 x (92 + 240) and the 12px grid
+   gap make 676px. */
+@container g-content (min-width: 42.25rem) {
+  .typography ul.g-risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+.typography :is(.g-risk-card, .g-path-card) {
   position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "tile title"
-    "tile question";
-  align-content: start;
-  gap: 0.25rem 1rem;
   margin: 0;
-  padding: 1.25rem 1.125rem;
-  border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-card);
-  background:
-    radial-gradient(ellipse 3.75rem 2.75rem at calc(var(--g-path-tile-x) + 1.25rem) 2.5rem, transparent 30%, var(--guide-card)),
-    linear-gradient(to right, var(--g-path-line) 1px, transparent 1px) var(--g-path-tile-x) 0 / 1.25rem 1.25rem,
-    linear-gradient(to bottom, var(--g-path-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
-    var(--guide-card);
-  box-shadow: var(--g-shadow-sm);
-}
-
-.typography .g-path-card::before,
-.typography .g-path-card__icon {
-  grid-area: tile;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--guide-fg);
-  border-top: 1px solid var(--guide-border-strong);
-  border-left: 1px solid var(--guide-border-strong);
+  border: 1px solid color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
+  border-radius: var(--g-radius-lg);
   background: var(--guide-card);
+  box-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
+  transition: transform 150ms var(--g-card-ease);
 }
 
-.typography .g-path-card::before {
-  content: "";
-}
-
-/* The signpost, drawn in the tile while the path names no icon of its own. */
-.typography .g-path-card::after {
-  --g-path-sign: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 12H3.5L6 9.5 3.5 7H11V3l1-1 1 1v4h5l2.5 2.5L18 12h-5v8a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z"/></svg>');
+/* The hover and focus border, faded in over the card's own. On the light page it takes a little of the indigo. */
+.typography :is(.g-risk-card, .g-path-card)::before {
   content: "";
   position: absolute;
-  top: 1.875rem;
-  left: calc(var(--g-path-tile-x) + 0.625rem);
-  width: 1.25rem;
-  height: 1.25rem;
-  background-color: var(--guide-fg);
-  -webkit-mask: var(--g-path-sign) center / contain no-repeat;
-  mask: var(--g-path-sign) center / contain no-repeat;
+  inset: -1px;
+  border: 1px solid color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
 }
 
-.typography .g-path-card:has(> .g-path-card__icon)::before,
-.typography .g-path-card:has(> .g-path-card__icon)::after {
-  display: none;
+.typography :is(.g-risk-card, .g-path-card):active {
+  transform: scale(0.985);
 }
 
-.typography .g-path-card__icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: currentColor;
+.typography :is(.g-risk-card, .g-path-card):has(:focus-visible)::before,
+.typography :is(.g-risk-card, .g-path-card):has(:focus-visible) :is(.g-risk-card__screen, .g-path-card__screen)::before {
+  opacity: 1;
 }
 
-.typography .g-path-card__link {
-  grid-area: title;
-  color: var(--guide-fg);
-  font-size: var(--g-text-base);
-  font-weight: 600;
-  line-height: 1.35;
+/* Touch screens keep a hover after a tap, so only a fine pointer that hovers gets one. */
+@media (hover: hover) and (pointer: fine) {
+  .typography :is(.g-risk-card, .g-path-card):hover::before,
+  .typography :is(.g-risk-card, .g-path-card):hover :is(.g-risk-card__screen, .g-path-card__screen)::before {
+    opacity: 1;
+  }
 }
 
-.typography .g-path-card__link::before {
+/* The screen. Its corners are concentric with the card's: 12px less the 1px border and the 6px inset. It isolates its
+   layers, so the link stretched over the card stays on top of its icon. */
+.typography :is(.g-risk-card__screen, .g-path-card__screen) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--g-screen);
+  height: var(--g-screen);
+  overflow: hidden;
+  border-radius: calc(var(--g-radius-lg) - 1px - var(--g-card-inset));
+  background:
+    radial-gradient(circle, var(--guide-screen-dot) 1px, transparent 1px) center / 7px 7px,
+    linear-gradient(var(--guide-screen-lit), var(--guide-screen-shade)) var(--guide-screen-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--guide-screen-rim),
+    inset 0 1px 2px var(--guide-screen-rim);
+}
+
+/* The glow behind the icon: low at rest, full while the card is hovered or focused. */
+.typography :is(.g-risk-card__screen, .g-path-card__screen)::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  background: radial-gradient(circle, var(--guide-screen-glow), transparent 72%);
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 150ms ease;
 }
 
-.typography .g-path-card__link:focus-visible::before {
+/* The screen's edge falls off, and in the dark scheme scanlines cross it. */
+.typography :is(.g-risk-card__screen, .g-path-card__screen)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 84% 84%, transparent 50%, var(--guide-screen-vignette)),
+    repeating-linear-gradient(var(--guide-screen-scanline) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.typography :is(.g-risk-card__screen, .g-path-card__screen) > svg {
+  position: relative;
+  z-index: 1;
+  width: var(--g-screen-icon);
+  height: var(--g-screen-icon);
+  color: var(--dg-accent);
+  fill: currentColor;
+  filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--dg-accent) 18%, transparent));
+}
+
+/* The dark scheme's card sinks toward the page, and its screen is lit from the middle with the icon glowing. Paper
+   keeps the light scheme's. */
+@media screen {
+  .dark .typography :is(.g-risk-card, .g-path-card) {
+    border-color: var(--guide-border);
+    background: color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg));
+    box-shadow: none;
+  }
+
+  .dark .typography :is(.g-risk-card, .g-path-card)::before {
+    border-color: var(--guide-border-strong);
+  }
+
+  .dark .typography :is(.g-risk-card__screen, .g-path-card__screen) {
+    background: radial-gradient(ellipse 90% 85% at 50% 42%, var(--guide-screen-lit), var(--guide-screen-surface) 64%, var(--guide-screen-shade));
+    box-shadow:
+      inset 0 0 0 1px var(--guide-screen-rim),
+      inset 0 1px 0 var(--guide-screen-rim),
+      inset 0 0 18px rgb(0 0 0 / 0.68);
+  }
+
+  .dark .typography :is(.g-risk-card__screen, .g-path-card__screen) > svg {
+    filter:
+      drop-shadow(0 0 3px color-mix(in srgb, var(--dg-accent) 45%, transparent))
+      drop-shadow(0 0 10px color-mix(in srgb, var(--dg-accent) 22%, transparent));
+  }
+}
+
+/* The title's link covers the card, out to its border, and draws the focus ring 2px outside it. */
+.typography :is(.g-risk-card__link, .g-path-card__link) {
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.typography :is(.g-risk-card__link, .g-path-card__link)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--g-radius-lg);
+}
+
+.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible {
+  outline: none !important;
+}
+
+.typography :is(.g-risk-card__link, .g-path-card__link):focus-visible::after {
   outline: var(--g-focus-width) solid var(--guide-focus);
   outline-offset: 2px;
 }
 
-.typography .g-path-card__question {
-  grid-area: question;
+.typography :is(.g-risk-card__body, .g-path-card__body) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.typography :is(.g-risk-card__title, .g-path-card__title) {
+  margin: 0;
+  color: var(--guide-fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.typography :is(.g-risk-card__summary, .g-path-card__question) {
   margin: 0;
   color: var(--guide-muted);
-  font-size: var(--g-text-sm);
-  line-height: 1.55;
+  font-size: 0.8125rem;
+  line-height: 1.44;
+  text-wrap: balance;
+}
+
+/* A path card on a phone is a row: the screen, then the role and its question, the title level with the screen's
+   top. From 30rem it stands as a card, the screen across its top. Its text sits 16px inside the border either way. */
+.typography .g-path-card {
+  display: grid;
+  grid-template-columns: var(--g-screen) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 0.75rem;
+  padding: var(--g-card-inset);
+}
+
+.typography .g-path-card__body {
+  gap: 0.1875rem;
+  padding: 0.25rem 0.625rem 0.375rem 0;
 }
 
 @container g-content (min-width: 30rem) {
   .typography .g-path-card {
-    --g-path-tile-x: calc(50% - 1.25rem);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "tile"
-      "title"
-      "question";
-    justify-items: center;
-    padding-bottom: 1.375rem;
-    text-align: center;
-    background-position: 0 0, calc(50% - 0.625rem) 0, 0 0;
+    display: flex;
+    flex-direction: column;
   }
 
-  .typography .g-path-card::before,
-  .typography .g-path-card__icon {
-    margin-bottom: 0.625rem;
+  .typography .g-path-card__screen {
+    width: 100%;
+  }
+
+  .typography .g-path-card__body {
+    flex: 1 1 auto;
+    gap: 0.25rem;
+    padding: 0.625rem;
   }
 }
 
-.typography :is(.g-risk-card, .g-path-card):hover {
-  border-color: color-mix(in srgb, var(--guide-accent) 45%, var(--guide-border));
-  box-shadow: var(--g-shadow-md);
+/* A risk card puts the screen beside the title and summary, and closes with a footer across both: the risk's id under
+   the screen's edge and its coverage at the right, under a hairline. The footer keeps to the card's foot, so the
+   footers of a row line up. */
+.typography .g-risk-card {
+  display: grid;
+  grid-template-columns: var(--g-screen) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--g-card-inset) 0.75rem;
+  padding: var(--g-card-inset) var(--g-card-inset) 0;
 }
 
-.typography .g-risk-card:hover {
-  border-left-color: transparent;
+.typography .g-risk-card__screen {
+  align-self: start;
+}
+
+.typography .g-risk-card__body {
+  padding: 0.25rem 0.625rem 0.375rem 0;
+}
+
+.typography .g-risk-card__foot {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.625rem 0.5rem 0;
+  font-size: var(--g-text-xs);
+  line-height: 1.25;
+  border-top: 1px solid color-mix(in srgb, var(--guide-border) 55%, transparent);
+}
+
+.typography .g-risk-card__id {
+  color: var(--guide-muted);
+  font-family: var(--g-font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.typography .g-risk-card__coverage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--guide-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.typography .g-risk-card__coverage::before {
+  content: "";
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--g-cov) 76%, var(--guide-muted));
+}
+
+.typography .g-risk-card--full { --g-cov: var(--guide-cov-full); }
+.typography .g-risk-card--partial { --g-cov: var(--guide-cov-partial); }
+.typography .g-risk-card--new { --g-cov: var(--guide-cov-new); }
+
+@media (prefers-reduced-motion: reduce) {
+  .typography :is(.g-risk-card, .g-path-card) {
+    transition: none;
+  }
+
+  .typography :is(.g-risk-card, .g-path-card):active {
+    transform: none;
+  }
 }
 
 /* ---------------------------------------------------------------- Hero (home) */
@@ -1037,14 +1026,6 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 /* ---------------------------------------------------------------- Motion */
 
 @media (prefers-reduced-motion: no-preference) {
-  .typography :is(.g-risk-card, .g-path-card) {
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-  }
-
-  .typography :is(.g-risk-card, .g-path-card):hover {
-    transform: translateY(-2px);
-  }
-
   .typography a.g-chip {
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   }

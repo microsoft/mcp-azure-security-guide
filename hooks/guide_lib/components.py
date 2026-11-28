@@ -31,9 +31,9 @@ def _page_risk(ctx: Context, marker: str) -> Entry:
     return ctx.guide.risks[ctx.page.meta["risk"]]
 
 
-def service_chip(ctx: Context, service_id: str, linked: bool = True) -> dict[str, Any]:
+def service_chip(ctx: Context, service_id: str) -> dict[str, Any]:
     service = _get(ctx.guide.services, service_id, "service", "azure_services.yml")
-    return {"kind": "service", "href": service["url"] if linked else None, "id": None, "label": service["short"]}
+    return {"kind": "service", "href": service["url"], "id": None, "label": service["short"]}
 
 
 def risk_chip(ctx: Context, risk_id: str, linked: bool = True) -> dict[str, Any]:
@@ -119,22 +119,40 @@ TOKENS: dict[str, Callable[[Context, str], str]] = {
 }
 
 
-CARD_SERVICES = 3
-"""Service chips a home page risk card shows before it summarizes the rest; the risk matrix lists them all."""
+@dataclass(frozen=True)
+class RiskCard:
+    """A home page risk card: the risk's icon, its title linked to its page, its summary, and its id and coverage."""
+
+    id: str
+    title: str
+    href: str
+    coverage: str
+    coverage_label: str
+    summary: str
+    icon: str
+
+
+@dataclass(frozen=True)
+class PathCard:
+    """A home page reader path card: the path's icon, its role linked to the path's tab, and the role's question."""
+
+    icon: str | None
+    label: str
+    question: str
+    href: str
 
 
 def risk_grid(ctx: Context, _: str | None) -> str:
     cards = [
-        {
-            "id": risk["id"],
-            "title": risk["title"],
-            "href": ctx.page.link(risk["page"]),
-            "coverage": risk["coverage"],
-            "badge": coverage_badge(ctx, risk),
-            "services": [service_chip(ctx, service_id, linked=False) for service_id in risk["services"][:CARD_SERVICES]],
-            "more": max(0, len(risk["services"]) - CARD_SERVICES),
-            "lab": any(lab for _, lab in ctx.guide.camps_for(risk["id"])),
-        }
+        RiskCard(
+            id=risk["id"],
+            title=risk["title"],
+            href=ctx.page.link(risk["page"]),
+            coverage=risk["coverage"],
+            coverage_label=ctx.guide.coverage[risk["coverage"]]["label"],
+            summary=risk["summary"],
+            icon=risk["icon"],
+        )
         for risk in ctx.guide.risks.values()
     ]
     return ctx.render("risk-grid.html", cards=cards)
@@ -286,12 +304,12 @@ def reader_paths(ctx: Context, _: str | None) -> str:
 def path_cards(ctx: Context, _: str | None) -> str:
     start = ctx.site.page_with("reader-paths")
     cards = [
-        {
-            "icon": path.get("icon"),
-            "label": path["label"],
-            "question": path["question"],
-            "href": ctx.page.link(start, path["id"]),
-        }
+        PathCard(
+            icon=path.get("icon"),
+            label=path["label"],
+            question=path["question"],
+            href=ctx.page.link(start, path["id"]),
+        )
         for path in ctx.guide.reader_paths.values()
     ]
     return ctx.render("path-cards.html", cards=cards)

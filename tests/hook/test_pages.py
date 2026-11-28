@@ -157,27 +157,25 @@ def test_risk_only_markers_fail_on_other_pages(site):
         site.page("<!-- guide:next-steps -->\n")
 
 
-def test_risk_grid_cards_hold_unlinked_chips_inside_one_stretched_link(site):
+def test_risk_cards_link_their_title_and_show_summary_coverage_and_icon_but_no_services(site):
+    risks = site.data["risks"]["risks"]
+    labels = {level["id"]: level["label"] for level in site.data["risks"]["coverage_levels"]}
+    services = {service["id"]: service["short"] for service in site.data["azure_services"]["services"]}
+    icon = icon_lookup(ICONS)
+
     cards = site.page("<!-- guide:risk-grid -->\n", src_uri="index.md").css("li.g-risk-card")
 
-    first = cards[0]
-    assert "g-risk-card--partial" in first.attributes["class"]
-    assert [link.attributes["href"] for link in first.css("a")] == ["/mcp/mcp03/"]
-    assert text(first.css_first(".g-risk-card__services")) == "API Management"
-    assert first.css_first(".g-risk-card__lab") is None
-    assert cards[1].css_first(".g-risk-card__lab") is not None
-
-
-def test_risk_grid_cards_show_three_services_and_count_the_rest(site):
-    services = site.data["azure_services"]["services"]
-    for name in ("one", "two", "three", "four"):
-        services.append({**services[0], "id": f"svc-{name}", "name": f"Service {name}", "short": name.title()})
-    site.data["risks"]["risks"][0]["services"] = ["apim", "svc-one", "svc-two", "svc-three", "svc-four"]
-
-    card = site.page("<!-- guide:risk-grid -->\n", src_uri="index.md").css_first("li.g-risk-card")
-
-    chips = [text(chip) for chip in card.css(".g-risk-card__services .g-chip")]
-    assert chips == ["API Management", "One", "Two", "+2 more"]
+    assert len(cards) == len(risks)
+    for card, risk, href in zip(cards, risks, ["/mcp/mcp03/", "/mcp/mcp04/"]):
+        assert [(text(link), link.attributes["href"]) for link in card.css("a")] == [(risk["title"], href)]
+        shown = text(card)
+        assert risk["id"] in shown
+        assert risk["summary"] in shown
+        assert labels[risk["coverage"]] in shown
+        assert not [services[service] for service in risk["services"] if services[service] in shown]
+        drawn = card.css_first("svg path").attributes["d"]
+        assert drawn == LexborHTMLParser(icon(risk["icon"])).css_first("path").attributes["d"]
+        assert card.css_first("svg").parent.attributes["aria-hidden"] == "true"
 
 
 def test_crosswalk_qualifies_ids_by_year_and_says_when_nothing_matches(site):

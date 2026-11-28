@@ -267,6 +267,11 @@
     print-color-adjust: exact;
   }
 
+  .typography .g-risk-card__coverage::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .typography details > summary::after,
   .typography details.g-diagram__desc > summary::before {
     display: none;

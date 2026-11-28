@@ -35,6 +35,13 @@ BANNER_DARK_END = "var(--guide-banner-from)"
 # The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
 # for a step still to come.
 UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) over var(--guide-card)"
+# The home page's path and risk cards: the card, which the dark scheme sinks toward the page (on the light page the
+# card and the page are both white), the coverage dot in a risk card's footer, and the screen behind a card's icon,
+# its glow turned full up, at the screen's lit end and at its shaded end.
+HOME_CARD_BG = "color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg))"
+COVERAGE_DOT = "color-mix(in srgb, var(--guide-cov-{}) 76%, var(--guide-muted))"
+SCREEN_LIT = "var(--guide-screen-glow) over var(--guide-screen-lit)"
+SCREEN_SHADE = "var(--guide-screen-glow) over var(--guide-screen-shade)"
 
 # (what, foreground, background, minimum ratio). Both schemes run every row.
 PAIRS: list[tuple[str, str, str, float]] = [
@@ -42,9 +49,18 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text", "--guide-muted", "--guide-bg", TEXT),
     ("secondary text on a surface", "--guide-muted", "--guide-surface", TEXT),
     ("text on a surface (chips, table headers)", "--guide-fg", "--guide-surface", TEXT),
-    ("text on a card (risk and path cards, coverage legend)", "--guide-fg", "--guide-card", TEXT),
+    ("text on a card (coverage legend)", "--guide-fg", "--guide-card", TEXT),
     ("secondary text on a card", "--guide-muted", "--guide-card", TEXT),
-    ("risk card title, hover", "--guide-accent", "--guide-card", TEXT),
+    ("home card title", "--guide-fg", HOME_CARD_BG, TEXT),
+    ("home card summary or question", "--guide-muted", HOME_CARD_BG, TEXT),
+    ("risk card id", "--guide-muted", HOME_CARD_BG, TEXT),
+    ("risk card coverage label", "--guide-muted", HOME_CARD_BG, TEXT),
+    ("risk card dot, full coverage", COVERAGE_DOT.format("full"), HOME_CARD_BG, UI),
+    ("risk card dot, partial coverage", COVERAGE_DOT.format("partial"), HOME_CARD_BG, UI),
+    ("risk card dot, new guidance", COVERAGE_DOT.format("new"), HOME_CARD_BG, UI),
+    ("home card icon on the screen's lit end", "--dg-accent", SCREEN_LIT, UI),
+    ("home card icon on the screen's shaded end", "--dg-accent", SCREEN_SHADE, UI),
+    ("focus ring around a home card", "--guide-focus", HOME_CARD_BG, UI),
     ("link", "--guide-accent", "--guide-bg", TEXT),
     ("link on a table row hover", "--guide-accent", "--guide-surface-2", TEXT),
     ("link in an attack scenario", "--guide-accent", ATTACK_BG, TEXT),

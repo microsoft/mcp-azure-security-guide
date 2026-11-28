@@ -7,7 +7,7 @@
  *
  * The neutrals, fonts, and radii resolve to mkdocs-shadcn's variables, so the guide's components sit on the
  * theme's palette in both schemes. The guide's own colors (risk, coverage, status, code, admonitions, diagram
- * roles, the banner) keep their values here.
+ * roles, the banner, the screens of the home page cards) keep their values here.
  *
  * Fonts: Geist and Geist Mono come with the theme, which declares them in css/geist.css and serves them from
  * fonts/; overrides/templates/extra_head.html preloads fonts/Geist.woff2. SIL Open Font License 1.1:
@@ -111,6 +111,17 @@
   /* The control role of the diagrams keeps the guide's indigo. */
   --dg-accent: #3949ab;
   --dg-accent-surface: #eef0fb;
+
+  /* The screen of a home page card, behind its icon: a pale panel, lit at its top and shaded at its foot, under an
+     indigo dot grid, with a glow behind the icon and an edge that fades to the panel. */
+  --guide-screen-surface: #f4f6fc;
+  --guide-screen-lit: #f9faff;
+  --guide-screen-shade: #eff2fa;
+  --guide-screen-rim: rgb(15 27 61 / 0.095);
+  --guide-screen-dot: rgb(57 73 171 / 0.15);
+  --guide-screen-scanline: transparent;
+  --guide-screen-glow: rgb(57 73 171 / 0.15);
+  --guide-screen-vignette: rgb(243 245 251 / 0.72);
 }
 
 /* Dark scheme, on screen only: paper always gets the light values. */
@@ -140,6 +151,16 @@
 
     --dg-accent: #8c9eff;
     --dg-accent-surface: #1a1f3d;
+
+    /* A near-black screen lit from its middle, under faint scanlines, with an indigo glow. */
+    --guide-screen-surface: #0d1018;
+    --guide-screen-lit: #151926;
+    --guide-screen-shade: #090b11;
+    --guide-screen-rim: rgb(255 255 255 / 0.085);
+    --guide-screen-dot: transparent;
+    --guide-screen-scanline: rgb(0 0 0 / 0.15);
+    --guide-screen-glow: rgb(140 158 255 / 0.22);
+    --guide-screen-vignette: rgb(7 9 14 / 0.58);
   }
 }
 

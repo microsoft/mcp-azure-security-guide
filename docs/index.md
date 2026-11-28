@@ -30,7 +30,7 @@ Each page covers the attack mechanism, Azure controls, checked configurations, a
 
 ### Azure implementation coverage
 
-Badges show where generally available Azure services enforce core controls. See the [coverage method](mcp/index.md#coverage-method) for rules and [Azure services](mcp/azure-services.md) for capability statuses.
+The dot and label show coverage from generally available Azure services, not risk severity. See the [coverage method](mcp/index.md#coverage-method) and [Azure services](mcp/azure-services.md).
 
 ## MCP adoption strategy
 
