@@ -31,11 +31,18 @@
 
 /* ---------------------------------------------------------------- Specification bar */
 
-/* The specification bar above the header, on the banner's deep blue, with a dismiss button at its end. Its inner
-   wrappers mirror header.html so its edges match the header at every width, including 3xl fixed containers. */
+/* The specification bar above the header, with a dismiss button at its end. Its inner wrappers mirror header.html so
+   its edges match the header at every width, including 3xl fixed containers. The gradient sits on the inner wrapper,
+   whose left edge is the text's at every width and layout, so its stops track the text: navy to indigo under it,
+   orchid just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon
+   and focus ring sit on the same pink at every width. The bar's own two halves fill the gutters with the gradient's
+   end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
+   measures every glyph against the pixels behind it. */
 .g-announce {
-  color: rgb(255 255 255 / 0.88);
-  background: var(--guide-banner-from);
+  --g-specbar-via-at: 28rem;
+  --g-specbar-orchid-at: 46rem;
+  color: var(--guide-specbar-fg);
+  background: linear-gradient(90deg, var(--guide-specbar-from) 50%, var(--guide-specbar-to) 50%);
 }
 
 .g-announce[hidden] {
@@ -46,6 +53,13 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--guide-specbar-from) 0,
+    var(--guide-specbar-via) var(--g-specbar-via-at),
+    var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+    var(--guide-specbar-to) calc(100% - 1.5rem)
+  );
 }
 
 .g-announce__inner > .g-specbar {
@@ -57,7 +71,7 @@
    so a separator that starts a line is never visible. */
 .g-specbar {
   margin: 0.125rem auto 0.125rem -1.625rem;
-  color: rgb(255 255 255 / 0.88);
+  color: var(--guide-specbar-fg);
   font-size: var(--g-text-xs);
   line-height: 1.5;
   clip-path: inset(-0.25rem -0.375rem -0.25rem 1.625rem);
@@ -71,13 +85,13 @@
   content: "·";
   display: inline-block;
   width: 1.625rem;
-  color: rgb(255 255 255 / 0.55);
+  color: color-mix(in srgb, var(--guide-specbar-fg) 90%, transparent);
   text-align: center;
 }
 
 .g-announce .g-specbar__link {
   padding-block: 0.25rem;
-  color: #ffffff;
+  color: var(--guide-specbar-fg);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -87,13 +101,20 @@
   outline-offset: -2px !important;
 }
 
+/* The dismiss button sits on the pink end, so its icon and focus ring take the navy ink. Its ring stays inside the
+   button, and with it inside the bar, so no part of it lands on the header. */
 .g-announce__dismiss {
+  --guide-focus: var(--guide-specbar-ink);
   display: inline-flex;
   padding: 0.25rem;
-  color: #ffffff;
+  color: var(--guide-specbar-ink);
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+.g-announce__dismiss:focus-visible {
+  outline-offset: -2px !important;
 }
 
 .g-announce__dismiss svg {
@@ -103,8 +124,14 @@
 }
 
 /* The bar keeps to one line. Below 864px it leaves out "Aligned with" and the review date, on phones the edition
-   too, and on compact phones (under 368px) the word "specification" so the version and link fit down to 320px. */
+   too, and on compact phones (under 384px) the word "specification", so the version, the link, and the orchid to pink
+   blend before the dismiss button fit down to 320px. */
 @media screen and (max-width: 53.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 19rem;
+    --g-specbar-orchid-at: 31rem;
+  }
+
   .g-specbar > .g-specbar__item--reviewed,
   .g-specbar__lead {
     display: none;
@@ -112,12 +139,22 @@
 }
 
 @media screen and (max-width: 39.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 10rem;
+    --g-specbar-orchid-at: 17rem;
+  }
+
   .g-specbar > .g-specbar__item--edition {
     display: none;
   }
 }
 
-@media screen and (max-width: 22.984375em) {
+@media screen and (max-width: 23.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 7rem;
+    --g-specbar-orchid-at: 12.5rem;
+  }
+
   .g-specbar__word {
     display: none;
   }
@@ -621,14 +658,55 @@
 
 /* ---------------------------------------------------------------- Next steps */
 
+/* A risk page's next steps are two quiet rows: its related risks as chips, and its ids in the OWASP crosswalk. Each
+   label sits over its row on a phone and beside it from 480px. The pager under the page is the way on. */
 .typography .g-next {
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-next > dl {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.typography .g-next__row {
+  display: grid;
+  gap: 0.375rem;
+}
+
+@media screen and (min-width: 30rem) {
+  .typography .g-next > dl {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .typography .g-next__row {
+    display: contents;
+  }
+}
+
+.typography .g-next dt {
+  margin: 0;
+  color: var(--guide-muted);
+  font-weight: 500;
+}
+
+.typography .g-next dt > a {
+  color: inherit;
+}
+
+.typography .g-next dd {
+  margin: 0;
 }
 
 .typography ul.g-next__risks {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -638,13 +716,51 @@
 }
 
 .typography .g-next__risks .g-chip {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.35em;
+}
+
+/* ---------------------------------------------------------------- Pager */
+
+/* The pager under the page (overrides/templates/bottom_navigation.html). The previous page is a quiet link, muted
+   text after an arrow, whose title wraps beside the arrow. */
+.g-pager__previous {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  justify-self: start;
+  min-height: 1.5rem;
+  padding-block: 0.25rem;
+  color: var(--guide-muted);
   font-size: var(--g-text-sm);
-  border-color: var(--guide-card-border);
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  border-radius: var(--g-radius-sm);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.g-pager__previous svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+}
+
+.g-pager__previous:focus-visible {
+  color: var(--guide-fg);
+}
+
+/* The next page is the one card at the end of a page: a label, the title, and the page's summary in full as the
+   reason to read on, with an arrow at the right. It presses in on a tap, as the guide's other cards do. */
+.g-pager__next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  padding: 0.875rem 1rem 0.9375rem 1.125rem;
+  color: var(--guide-fg);
+  text-decoration: none;
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
@@ -653,123 +769,84 @@
   transition: border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.typography .g-next__risks a.g-chip:focus-visible {
-  border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-  background: var(--guide-card-surface);
+.g-pager__next > span {
+  grid-column: 1;
+  min-width: 0;
 }
 
-.typography .g-next__risks a.g-chip:active {
+.g-pager__label {
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* The colon after the label is for screen readers, which read the card as "Next: <title>". It stays inline, so it
+   adds no space to that name, at no size. */
+.g-pager__colon {
+  font-size: 0;
+}
+
+.g-pager__title {
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.g-pager__reason {
+  margin-top: 0.25rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.g-pager__next svg {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--guide-muted);
+  transition: color 150ms ease;
+}
+
+.g-pager__next:focus-visible {
+  border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+}
+
+.g-pager__next:focus-visible svg {
+  color: var(--guide-accent);
+}
+
+.g-pager__next:active {
   transform: scale(0.985);
 }
 
-.typography .g-next__risks .g-chip__label {
-  flex: 1;
-}
-
-.typography .g-next__risks .g-chip::after {
-  content: "";
-  flex: none;
-  align-self: center;
-  width: 1.0625rem;
-  height: 1.0625rem;
-  background-color: var(--guide-muted);
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-}
-
-.typography .g-next__risks .g-chip:focus-visible::after {
-  background-color: var(--guide-accent);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .typography .g-next__risks a.g-chip:hover {
-    border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-    background: var(--guide-card-surface);
+  .g-pager__previous:hover {
+    color: var(--guide-fg);
   }
 
-  .typography .g-next__risks .g-chip:hover::after {
-    background-color: var(--guide-accent);
+  .g-pager__next:hover {
+    border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+  }
+
+  .g-pager__next:hover svg {
+    color: var(--guide-accent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .typography .g-next__risks .g-chip {
+  .g-pager__next,
+  .g-pager__next svg {
     transition: none;
   }
 
-  .typography .g-next__risks a.g-chip:active {
+  .g-pager__next:active {
     transform: none;
   }
-}
-
-/* Forced colors drop the arrow's background, and with it the masked arrow, so it takes the link color. */
-@media (forced-colors: active) {
-  .typography .g-next__risks .g-chip::after,
-  .typography .g-next__risks .g-chip:hover::after,
-  .typography .g-next__risks .g-chip:focus-visible::after {
-    forced-color-adjust: none;
-    background-color: LinkText;
-  }
-}
-
-.typography .g-next > p,
-.typography .g-next__incidents {
-  font-size: var(--g-text-sm);
-}
-
-.typography .g-next__crosswalk {
-  color: var(--guide-muted);
-}
-
-/* A lead-in names the incident list under it, as the attack card's documented cases do. */
-.typography .g-next > .g-next__label {
-  margin: 1.125rem 0 0;
-  color: var(--guide-fg);
-  font-weight: 600;
-}
-
-.typography .g-next__label + .g-next__incidents {
-  margin-top: 0.25rem;
-}
-
-/* The documented cases keep the theme's list indent, so their bullets stay inside the column. */
-.typography .g-next__incidents {
-  margin-block: 0.5rem 1rem;
-}
-
-.typography .g-next > p:last-child {
-  margin-top: 1.25rem;
-}
-
-/* The way back is Sherpa's previous-page button: shadcn's secondary button with a leading arrow. */
-.typography .g-next > p:last-child > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
-  color: var(--guide-fg);
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: var(--g-radius);
-  background: var(--guide-surface);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .typography .g-next > p:last-child > a:hover {
-    background: color-mix(in srgb, var(--guide-surface) 80%, transparent);
-  }
-}
-
-.typography .g-next > p:last-child > a::before {
-  content: "";
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  background-color: currentColor;
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-  transform: scaleX(-1);
 }
 
 /* ---------------------------------------------------------------- Seen in production (inside the attack card) */
@@ -1027,6 +1104,30 @@
   }
 }
 
+/* ---------------------------------------------------------------- Contributors */
+
+/* The home page credits each author with the GitHub mark inside the link to their profile, as the old site did. The
+   mark is the header's, drawn as a mask so it takes the link's color in both schemes. */
+.typography a.g-github::before {
+  --g-github: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 438.549 438.549"><path d="M409.132 114.573c-19.608-33.596-46.205-60.194-79.798-79.8-33.598-19.607-70.277-29.408-110.063-29.408-39.781 0-76.472 9.804-110.063 29.408-33.596 19.605-60.192 46.204-79.8 79.8C9.803 148.168 0 184.854 0 224.63c0 47.78 13.94 90.745 41.827 128.906 27.884 38.164 63.906 64.572 108.063 79.227 5.14.954 8.945.283 11.419-1.996 2.475-2.282 3.711-5.14 3.711-8.562 0-.571-.049-5.708-.144-15.417a2549.81 2549.81 0 01-.144-25.406l-6.567 1.136c-4.187.767-9.469 1.092-15.846 1-6.374-.089-12.991-.757-19.842-1.999-6.854-1.231-13.229-4.086-19.13-8.559-5.898-4.473-10.085-10.328-12.56-17.556l-2.855-6.57c-1.903-4.374-4.899-9.233-8.992-14.559-4.093-5.331-8.232-8.945-12.419-10.848l-1.999-1.431c-1.332-.951-2.568-2.098-3.711-3.429-1.142-1.331-1.997-2.663-2.568-3.997-.572-1.335-.098-2.43 1.427-3.289 1.525-.859 4.281-1.276 8.28-1.276l5.708.853c3.807.763 8.516 3.042 14.133 6.851 5.614 3.806 10.229 8.754 13.846 14.842 4.38 7.806 9.657 13.754 15.846 17.847 6.184 4.093 12.419 6.136 18.699 6.136 6.28 0 11.704-.476 16.274-1.423 4.565-.952 8.848-2.383 12.847-4.285 1.713-12.758 6.377-22.559 13.988-29.41-10.848-1.14-20.601-2.857-29.264-5.14-8.658-2.286-17.605-5.996-26.835-11.14-9.235-5.137-16.896-11.516-22.985-19.126-6.09-7.614-11.088-17.61-14.987-29.979-3.901-12.374-5.852-26.648-5.852-42.826 0-23.035 7.52-42.637 22.557-58.817-7.044-17.318-6.379-36.732 1.997-58.24 5.52-1.715 13.706-.428 24.554 3.853 10.85 4.283 18.794 7.952 23.84 10.994 5.046 3.041 9.089 5.618 12.135 7.708 17.705-4.947 35.976-7.421 54.818-7.421s37.117 2.474 54.823 7.421l10.849-6.849c7.419-4.57 16.18-8.758 26.262-12.565 10.088-3.805 17.802-4.853 23.134-3.138 8.562 21.509 9.325 40.922 2.279 58.24 15.036 16.18 22.559 35.787 22.559 58.817 0 16.178-1.958 30.497-5.853 42.966-3.9 12.471-8.941 22.457-15.125 29.979-6.191 7.521-13.901 13.85-23.131 18.986-9.232 5.14-18.182 8.85-26.84 11.136-8.662 2.286-18.415 4.004-29.263 5.146 9.894 8.562 14.842 22.077 14.842 40.539v60.237c0 3.422 1.19 6.279 3.572 8.562 2.379 2.279 6.136 2.95 11.276 1.995 44.163-14.653 80.185-41.062 108.068-79.226 27.88-38.161 41.825-81.126 41.825-128.906-.01-39.771-9.818-76.454-29.414-110.049z"/></svg>');
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.375em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--g-github) center / contain no-repeat;
+  mask: var(--g-github) center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .typography a.g-github::before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
+
 /* ---------------------------------------------------------------- Footer */
 
 /* Sherpa's footer: muted lines centered, with no rule above them. The text takes the footer template's sizes, 12px
@@ -1107,14 +1208,14 @@
   display: none;
 }
 
-/* Feedback widget, spaced as Sherpa's: a rule, then the question and the votes on one line, the votes 8px apart. */
+/* Feedback widget: one compact line under a rule, the question and then two small votes. */
 .g-feedback {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 0.5rem;
+  gap: 0.5rem 0.375rem;
   margin: 0;
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--guide-border);
 }
 
@@ -1125,9 +1226,13 @@
   font-weight: 500;
 }
 
-/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), with a wider target. */
+/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), cut down to a 30px row that
+   keeps a 44px-wide target. */
 .g-feedback__button {
   min-width: 2.75rem;
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+  font-size: var(--g-text-sm);
   cursor: pointer;
 }
 

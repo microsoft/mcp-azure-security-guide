@@ -1,5 +1,0 @@
-{#- shadcn's bottom previous link, keeping its truncated title visible at every width including phones. -#}
-<a class="button secondary" href="{{ page.previous_page.url | url }}" aria-label="Previous: {{ page.previous_page.title | striptags }}">
-    {% include "templates/icons/tabler_icon_arrow_left.svg" %}
-    <span class="truncate">{{ page.previous_page.title }}</span>
-</a>

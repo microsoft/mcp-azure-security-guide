@@ -44,5 +44,8 @@ Review the six-control [printable baseline](start/baseline.md) before you expose
 
 ## Contributors
 
-Author [David Barkol](https://github.com/dbarkol) and co-author [Jitesh Thakur](https://github.com/Jitha-afk) maintain this guide.
+This guide was created and maintained by:
+
+- [David Barkol](https://github.com/dbarkol){ .g-github } - Author
+- [Jitesh Thakur](https://github.com/Jitha-afk){ .g-github } - Co-author
 

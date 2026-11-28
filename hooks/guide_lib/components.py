@@ -357,20 +357,15 @@ def hands_on(ctx: Context, _: str | None) -> str:
 def next_steps(ctx: Context, _: str | None) -> str:
     risk = _page_risk(ctx, "next-steps")
     crosswalk_page = ctx.site.page_with("crosswalk")
-    hub = ctx.site.page_with("risk-matrix")
-    incident_page = ctx.site.page_with("incidents") if risk["incidents"] else ""
+    pager = ctx.site.pager(ctx.page.src_uri)
     view = {
-        "risks": [risk_chip(ctx, risk_id) for risk_id in risk["related"]],
+        # The pager under the page already links the previous and the next page, so their chips would only repeat it.
+        "risks": [risk_chip(ctx, risk_id) for risk_id in risk["related"] if ctx.guide.risks[risk_id]["page"] not in pager],
         "crosswalk": {
             "href": ctx.page.link(crosswalk_page),
             "title": ctx.site.title(crosswalk_page),
             "ids": primary_items(ctx, risk),
         },
-        "incidents": [
-            {"href": ctx.page.link(incident_page, incident_id), "title": ctx.guide.incidents[incident_id]["title"]}
-            for incident_id in risk["incidents"]
-        ],
-        "back": {"href": ctx.page.link(hub), "title": ctx.site.title(hub)},
     }
     return ctx.render("next-steps.html", next_steps=view)
 

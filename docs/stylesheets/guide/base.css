@@ -483,12 +483,25 @@ article article {
   }
 }
 
-/* The theme truncates the titles in its previous and next buttons under the page, but its button rule keeps the
-   buttons from shrinking, so two long titles pushed the next button past the screen's edge at 768 and 1024px. The
-   buttons shrink to share the row, and a title that does not fit ends in an ellipsis. */
-#bottom-navigation a.button {
-  flex-shrink: 1;
-  min-width: 0;
+/* The pager (overrides/templates/bottom_navigation.html) fills that row. On a phone the link to the previous page
+   sits over the next page's card; from 768px the link takes the left and the card the right, where it stays when a
+   page has no previous page. */
+.g-pager {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem 1rem;
+}
+
+@media screen and (min-width: 48rem) {
+  .g-pager {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  .g-pager > .g-pager__next {
+    grid-column: 2;
+  }
 }
 
 /* ---------------------------------------------------------------- Typography */

@@ -106,6 +106,7 @@ Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javasc
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
 - Hover cards open from `button.g-hovercard__trigger` (a status badge's is also `.g-badge__label`) into the `span.g-hovercard[popover]` its `popovertarget` names, which is also its `aria-describedby`.
 - Page buttons are named `Copy page as Markdown` (omitted on the home page), `Reset progress` and `Restore progress` (under a page's last checklist), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
+- The pager under each page (`#bottom-navigation`) holds a link named `Previous: <title>` and a card named `Next: <title>`, which the next page's summary describes.
 
 ## Evidence
 

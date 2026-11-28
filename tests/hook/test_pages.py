@@ -134,22 +134,28 @@ def test_hands_on_callout_without_any_camp(site):
     assert not aside.css(".g-chip")
 
 
-def test_next_steps_link_related_risks_crosswalk_ids_incidents_and_the_hub(site):
-    page = site.page("# MCP03\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md")
+def test_next_steps_list_related_risks_and_crosswalk_ids_without_cases_or_a_way_back(site):
+    # MCP03 is off the nav here, so the pager under MCP04 does not link it and its chip stays.
+    page = site.page(
+        "# MCP04\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md", off_nav=("mcp/mcp03.md",)
+    )
     nav = page.css_first("nav.g-next")
 
     assert nav.attributes["aria-label"] == "Related pages"
-    assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp04/"]
-    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM01:2025"]
-    assert text(nav.css_first(".g-next__label")) == "Documented cases:"
-    assert [link.attributes["href"] for link in nav.css(".g-next__incidents a")] == [
-        "/mcp/incidents/#inspector-rce",
-        "/mcp/incidents/#poisoning-poc",
-    ]
-    assert text(nav.css("p")[-1]) == "Back to The risks"
+    assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp03/"]
+    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM03:2025", "ASI04:2026"]
+    hrefs = [link.attributes["href"] for link in nav.css("a")]
+    assert not [href for href in hrefs if href.startswith("/mcp/incidents/") or href == "/mcp/"], hrefs
 
-    without_incidents = site.page("# MCP04\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md")
-    assert without_incidents.css_first("nav.g-next .g-next__label") is None
+
+def test_next_steps_leave_out_the_related_risks_the_pager_links(site):
+    before = site.page("# MCP03\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP03"}, src_uri="mcp/mcp03.md")
+    after = site.page("# MCP04\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md")
+
+    assert [risk["related"] for risk in site.data["risks"]["risks"]] == [["MCP04"], ["MCP03"]]
+    for page in (before, after):
+        assert page.css_first("nav.g-next .g-next__risks") is None
+        assert page.css_first("nav.g-next .g-next__crosswalk") is not None
 
 
 def test_risk_only_markers_fail_on_other_pages(site):

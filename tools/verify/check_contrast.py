@@ -32,8 +32,8 @@ WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--g
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
-# Every card (the home page's path and risk cards, the journey stepper, incident and service cards, the next-step
-# rows, and the coverage legend) draws --guide-card-surface, which the dark scheme sinks toward the page (on the
+# Every card (the home page's path and risk cards, the journey stepper, incident and service cards, the next-page
+# card, and the coverage legend) draws --guide-card-surface, which the dark scheme sinks toward the page (on the
 # light page the card and the page are both white).
 CARD_BG = "--guide-card-surface"
 # The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
@@ -59,8 +59,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text on a details block", "--guide-muted", "--guide-card", TEXT),
     ("text on a card (coverage legend, incident, service)", "--guide-fg", CARD_BG, TEXT),
     ("secondary text on a card", "--guide-muted", CARD_BG, TEXT),
-    ("next-step row label", "--guide-fg", CARD_BG, TEXT),
-    ("next-step row risk id", "--guide-risk", CARD_BG, TEXT),
+    ("next-page card title", "--guide-fg", CARD_BG, TEXT),
+    ("next-page card label and summary", "--guide-muted", CARD_BG, TEXT),
     ("home card title", "--guide-fg", CARD_BG, TEXT),
     ("home card summary or question", "--guide-muted", CARD_BG, TEXT),
     ("risk card id", "--guide-muted", CARD_BG, TEXT),
@@ -91,8 +91,16 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("code function", "--g-code-function", "--g-code-bg", TEXT),
     ("code number", "--g-code-number", "--g-code-bg", TEXT),
     ("code special", "--g-code-special", "--g-code-bg", TEXT),
-    ("specification bar text", "rgb(255 255 255 / 0.88)", "--guide-banner-from", TEXT),
-    ("specification bar link", "#ffffff", "--guide-banner-from", TEXT),
+    ("specification bar text at its navy end", "--guide-specbar-fg", "--guide-specbar-from", TEXT),
+    ("specification bar text at its lightest, the orchid stop past the text", "--guide-specbar-fg", "--guide-specbar-orchid", TEXT),
+    (
+        "specification bar separator at the orchid stop",
+        "color-mix(in srgb, var(--guide-specbar-fg) 90%, transparent) over var(--guide-specbar-orchid)",
+        "--guide-specbar-orchid",
+        TEXT,
+    ),
+    ("focus ring on the specification bar link at the orchid stop", "#ffffff", "--guide-specbar-orchid", UI),
+    ("specification bar dismiss icon and focus ring on the solid pink end", "--guide-specbar-ink", "--guide-specbar-to", TEXT),
     ("banner title", "--guide-banner-fg", BANNER_LIGHT_END, LARGE),
     ("banner summary", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
     ("banner eyebrow", "rgb(255 255 255 / 0.92) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
