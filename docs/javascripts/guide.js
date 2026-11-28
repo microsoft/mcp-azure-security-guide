@@ -626,6 +626,13 @@
     if (card) placeCard(card);
   }
 
+  // Compares middles, which the enter animation's scale and rise never carry past each other.
+  function isAbove(card) {
+    var box = card.getBoundingClientRect();
+    var trigger = card.previousElementSibling.getBoundingClientRect();
+    return box.top + box.bottom < trigger.top + trigger.bottom;
+  }
+
   function watchHoverCards() {
     var mouse = function (event) {
       return event.pointerType === "mouse" || event.pointerType === "pen";
@@ -666,7 +673,8 @@
         pinnedCard = parts.card;
       }
     });
-    // The card shows right after this event, so the next frame places it before it paints.
+    // The card shows right after this event, so the next frame places it, or with anchor positioning reads where the
+    // browser placed it, before it paints: a card above its trigger then grows from its bottom edge.
     document.addEventListener(
       "beforetoggle",
       function (event) {
@@ -674,9 +682,11 @@
         if (!(card instanceof Element) || !card.matches(".g-hovercard")) return;
         if (event.newState === "closed" && pinnedCard === card) pinnedCard = null;
         if (event.newState === "closed") card.removeAttribute("data-instant");
-        if (event.newState === "open" && !anchored) {
+        if (event.newState === "open") {
           requestAnimationFrame(function () {
-            if (isOpen(card)) placeCard(card);
+            if (!isOpen(card)) return;
+            if (anchored) card.toggleAttribute("data-above", isAbove(card));
+            else placeCard(card);
           });
         }
       },

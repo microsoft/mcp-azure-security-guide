@@ -52,6 +52,29 @@ REPEATED_EXPANSIONS = """() => {
     return words(copy.textContent).includes(card) ? [`${trigger.textContent} (${card})`] : [];
   });
 }"""
+# The terms in the article's link text that neither that link nor any text outside the links spells out, as the full
+# expansion or as "(TERM)" right after a word of it; a card's text counts.
+TERMS_ONLY_IN_LINKS = """(terms) => {
+  const article = document.querySelector("article");
+  const words = (text) => text.split(/\\s+/).join(" ").trim().toLowerCase();
+  const links = [...article.querySelectorAll("a")].filter((link) => !link.closest(".g-hovercard"));
+  const copy = article.cloneNode(true);
+  copy.querySelectorAll("a").forEach((link) => { if (!link.closest(".g-hovercard")) link.remove(); });
+  const rest = words(copy.textContent);
+  const spellsOut = (text, term, expansion) => text.includes(expansion) || [...text.matchAll(
+    new RegExp(`([\\\\w-]+)\\\\s*\\\\(${term.toLowerCase()}\\\\)`, "g"))].some((found) => expansion.split(" ").includes(found[1]));
+  return Object.entries(terms).filter(([term, expansion]) => {
+    const used = new RegExp(`\\\\b${term}\\\\b`);
+    const lower = expansion.toLowerCase();
+    return !spellsOut(rest, term, lower)
+      && links.some((link) => used.test(link.textContent) && !spellsOut(words(link.textContent), term, lower));
+  }).map(([term]) => term);
+}"""
+# The edge of its card that the enter animation grows from.
+GROWS_FROM = """card => {
+  const y = parseFloat(getComputedStyle(card).transformOrigin.split(" ")[1]);
+  return y <= 1 ? "top" : Math.abs(y - card.offsetHeight) <= 1 ? "bottom" : `${y} px of ${card.offsetHeight} px`;
+}"""
 # Each card trigger whose next character is closing punctuation that a line break has put on a later line.
 PUNCTUATION_ON_A_NEW_LINE = """() => {
   const article = document.querySelector("article");
@@ -255,6 +278,51 @@ def test_no_term_card_repeats_an_expansion_its_block_already_spells_out(open_tab
     repeated = open_tab(sitemap_page).page.evaluate(REPEATED_EXPANSIONS)
 
     assert not repeated, f"{sitemap_page}: these cards repeat their block, and print and Copy page double them: {repeated}"
+
+
+def test_every_term_in_link_text_has_its_expansion_on_the_page_outside_a_link(open_tab, sitemap_page):
+    unexplained = open_tab(sitemap_page).page.evaluate(TERMS_ONLY_IN_LINKS, TERMS)
+
+    assert not unexplained, f"{sitemap_page}: a reader meets these terms only in link text: {unexplained}"
+
+
+def test_the_status_card_after_a_capability_link_spells_out_a_term_only_its_link_text_holds(open_page):
+    page = open_page(RISK, width=390, height=844, has_touch=True)
+    link = page.locator("a.g-cap__name", has_text="A2A").first
+    trigger = link.locator("xpath=following-sibling::span[contains(@class, 'g-badge')]/button")
+    expansion = f"A2A: {TERMS['A2A']}"
+
+    expect(trigger).to_have_accessible_description(re.compile(re.escape(expansion)))
+    trigger.scroll_into_view_if_needed()
+    trigger.tap()
+    expect(card_of(trigger)).to_contain_text(expansion)
+    page.keyboard.press("Escape")
+    with page.expect_request(link.get_attribute("href")):
+        link.tap()
+
+
+@pytest.mark.parametrize("side", ["above", "below"])
+@pytest.mark.parametrize("positioning", ["anchored", "placed by guide.js"])
+def test_a_card_grows_from_the_edge_nearest_its_badge(open_page, positioning, side):
+    script = NO_ANCHOR_POSITIONING if positioning != "anchored" else None
+    page = open_page(MANY_BADGES, width=1280, height=700, script=script)
+    triggers = page.locator(".g-cap .g-badge__label.g-hovercard__trigger")
+    trigger = triggers.nth(triggers.count() // 2)
+    card = card_of(trigger)
+    # The badge sits 8 px above the screen's bottom edge, where its card has no room below, or 100 px under its top.
+    trigger.evaluate(
+        """(trigger, side) => scrollBy({
+          top: trigger.getBoundingClientRect().bottom - (side === "above" ? innerHeight - 8 : 100), behavior: "instant" })""",
+        side,
+    )
+
+    trigger.click()
+    page.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    grows_from = card.evaluate(GROWS_FROM)
+    card_box, badge_box = card.evaluate(BOX), trigger.evaluate(BOX)
+
+    assert (card_box[3] <= badge_box[1]) == (side == "above"), f"the card opened {'below' if side == 'above' else 'above'}"
+    assert grows_from == ("bottom" if side == "above" else "top")
 
 
 @pytest.mark.parametrize("doc", TERM_PAGES)

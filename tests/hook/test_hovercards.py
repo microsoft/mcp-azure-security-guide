@@ -26,6 +26,21 @@ def without_cards(node) -> str:
     return text(node)
 
 
+def with_a2a_capability(site):
+    """The site with a capability whose name, its link text, holds a term."""
+    site.data["azure_services"]["capabilities"].append(
+        {
+            "id": "apim-mcp-content-safety",
+            "service": "apim",
+            "name": "MCP and A2A content safety",
+            "status": "ga",
+            "checked": "2026-11-26",
+            "source": "https://azure.microsoft.com/en-us/updates?id=562880",
+        }
+    )
+    return site
+
+
 def test_first_use_of_an_abbreviation_opens_its_expansion_and_later_uses_are_plain_text(site):
     page = site.page("Use PKCE. Repeat PKCE.\n")
 
@@ -41,6 +56,36 @@ def test_abbreviations_in_headings_and_links_stay_plain_text(site):
     assert page.css_first("p .g-hovercard__trigger")
     assert text(page.css_first("p a")) == "PKCE flows"
     assert not page.css("abbr")
+
+
+@pytest.mark.parametrize(
+    "markdown",
+    ["Apply [[cap:apim-mcp-content-safety]].\n", "Apply [[cap:apim-mcp-content-safety]].\n\nAgent-to-Agent protocol (A2A).\n"],
+    ids=["only use", "spelled out later"],
+)
+def test_a_term_met_first_in_link_text_with_no_later_card_is_spelled_out_in_the_status_card_after_the_link(
+    site, markdown
+):
+    page = with_a2a_capability(site).page(markdown)
+    link = page.css_first("a.g-cap__name")
+
+    assert text(link) == "MCP and A2A content safety" and "popovertarget" not in link.attributes
+    assert [(trigger, card.split(" · ")[1]) for trigger, card in cards(page)] == [
+        ("Generally available", "Source page A2A: Agent-to-Agent protocol")
+    ]
+    assert "\x00" not in page.html
+
+
+def test_a_term_met_first_in_link_text_gets_its_card_on_the_next_use_outside_a_link(site):
+    page = with_a2a_capability(site).page("Apply [[cap:apim-mcp-content-safety]], then check each A2A call.\n")
+
+    assert [card for card in cards(page) if card[0] == "A2A"] == [("A2A", "Agent-to-Agent protocol")]
+    assert "A2A:" not in text(page.css_first(".g-badge .g-hovercard"))
+
+
+def test_a_term_only_in_a_link_with_no_status_card_after_it_fails_with_a_message(site):
+    with pytest.raises(GuideError, match="uses A2A only in link text"):
+        site.page("See [A2A flows](https://example.com).\n")
 
 
 @pytest.mark.parametrize(
