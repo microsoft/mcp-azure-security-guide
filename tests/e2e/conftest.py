@@ -91,11 +91,14 @@ def new_blank_tab(
     width: int = 1280,
     height: int = 800,
     scheme: str = "light",
+    is_mobile: bool = False,
     stubs: dict[str, Stub] | None = None,
 ) -> Tab:
     origin = base_url.removesuffix(siteserver.BASE_PATH)
     viewport = {"width": width, "height": height}
-    context = browser.new_context(viewport=viewport, color_scheme=scheme, locale="en-US", timezone_id="UTC")
+    context = browser.new_context(
+        viewport=viewport, color_scheme=scheme, is_mobile=is_mobile, locale="en-US", timezone_id="UTC"
+    )
     context.set_default_timeout(10_000)
     off_origin_urls: list[str] = []
 

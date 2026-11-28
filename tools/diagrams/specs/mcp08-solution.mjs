@@ -1,45 +1,65 @@
 export default {
   title: 'Correlated MCP telemetry, immutable storage, and SIEM detection on Azure',
-  description: 'An MCP client gets a token from Microsoft Entra ID. The client passes W3C traceparent in _meta and sends an MCP request through Azure API Management to an MCP server in a private virtual network. Four telemetry sources feed a central Azure Monitor Log Analytics and Application Insights workspace in the observability and security plane. They are Entra ID sign-in and audit logs, API Management telemetry, OpenTelemetry traces from the MCP server, and virtual network flow logs with Traffic Analytics. The workspace exports audit logs to immutable Azure Storage. Microsoft Sentinel runs analytics rules on the workspace, and Microsoft Defender for Cloud alerts reach Microsoft Defender XDR.',
+  description:
+    'An MCP client requests a scoped token from Microsoft Entra ID. The MCP client sends an MCP request with W3C traceparent to Azure API Management, which uses virtual network integration to forward the MCP request with traceparent to an MCP server inside an Azure Virtual Network with flow logs enabled. Microsoft Entra ID sends sign-in and audit logs, Azure API Management sends gateway logs, and Azure Network Watcher outside the virtual network sends virtual network flow logs and traffic analytics to a central Log Analytics workspace in the observability and detection group. The MCP server sends OpenTelemetry traces to Application Insights, which stores them in the Log Analytics workspace. The Log Analytics workspace exports audit data to immutable Azure Blob Storage. Microsoft Sentinel runs analytics rules on the Log Analytics workspace and sends SIEM incidents to Microsoft Defender XDR. Microsoft Defender for Cloud sends AI and agent threat alerts to Microsoft Defender XDR.',
   grid: `
-    entra    client   .        .
-    .        apim     mcp      flow
-    monitor  monitor  monitor  monitor
-    worm     .        .        siem
+    .         client    apim      .
+    watcher   entra     mcp       .
+    .         .         .         appins
+    law       law       law       law
+    worm      sentinel  defender  defender
+    .         xdr       xdr       .
   `,
   narrow: `
-    entra    .
-    client   .
-    apim     .
-    mcp      .
-    flow     .
-    monitor  .
-    worm     .
-    siem     .
+    .  entra     entra     .
+    .  client    client    .
+    .  apim      apim      .
+    .  mcp       mcp       .
+    .  appins    appins    .
+    .  law       law       .
+    .  worm      sentinel  .
+    .  xdr       xdr       .
+    .  defender  defender  .
+    .  watcher   watcher   .
   `,
   nodes: [
     { id: 'client', label: 'MCP client', sublabel: 'W3C traceparent', role: 'actor' },
-    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Sign-in and audit logs', role: 'control' },
-    { id: 'apim', label: 'Azure API Management', sublabel: 'Gateway telemetry', role: 'control' },
-    { id: 'mcp', label: 'MCP server', sublabel: 'OpenTelemetry traces' },
-    { id: 'flow', label: 'Network flow logs', sublabel: 'Traffic Analytics', role: 'control' },
-    { id: 'monitor', label: 'Log Analytics and Application Insights', sublabel: 'Central workspace', role: 'control' },
-    { id: 'worm', label: 'Immutable Azure Storage', sublabel: 'Audit log archive', role: 'data' },
-    { id: 'siem', label: 'Sentinel and Defender XDR', sublabel: 'Alerts and response', role: 'control' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Scoped OAuth tokens', role: 'control' },
+    {
+      id: 'apim',
+      label: 'Azure API Management',
+      sublabel: 'Virtual network integration',
+      role: 'control',
+    },
+    { id: 'mcp', label: 'MCP server', sublabel: 'Structured logs' },
+    { id: 'watcher', label: 'Azure Network Watcher', sublabel: ['Flow logs', 'Traffic analytics'] },
+    { id: 'appins', label: 'Application Insights', sublabel: 'Distributed traces' },
+    { id: 'law', label: 'Log Analytics workspace', sublabel: 'Central log store' },
+    { id: 'worm', label: 'Azure Blob Storage', sublabel: 'Immutable archive', role: 'data' },
+    { id: 'sentinel', label: 'Microsoft Sentinel', sublabel: 'SIEM analytics' },
+    { id: 'defender', label: 'Microsoft Defender for Cloud', sublabel: 'AI and agent alerts' },
+    { id: 'xdr', label: 'Microsoft Defender XDR', sublabel: 'Unified incidents' },
   ],
   zones: [
-    { label: 'Private virtual network', nodes: ['mcp', 'flow'] },
-    { label: 'Observability and security plane', nodes: ['monitor', 'worm', 'siem'] },
+    { label: 'Azure Virtual Network', nodes: ['mcp'], kind: 'vnet' },
+    {
+      label: 'Observability and detection',
+      nodes: ['law', 'appins', 'worm', 'sentinel', 'xdr', 'defender'],
+      kind: 'group',
+    },
   ],
   edges: [
-    { from: 'client', to: 'entra', label: 'Token', kind: 'control', twoWay: true },
+    { from: 'client', to: 'entra', label: 'Token request', kind: 'control' },
     { from: 'client', to: 'apim', label: 'MCP request' },
-    { from: 'apim', to: 'mcp', label: 'Trace' },
-    { from: 'entra', to: 'monitor', kind: 'telemetry' },
-    { from: 'apim', to: 'monitor', kind: 'telemetry' },
-    { from: 'mcp', to: 'monitor', kind: 'telemetry' },
-    { from: 'flow', to: 'monitor', kind: 'telemetry' },
-    { from: 'monitor', to: 'worm', kind: 'telemetry' },
-    { from: 'monitor', to: 'siem', kind: 'control' },
+    { from: 'apim', to: 'mcp', label: 'MCP + traceparent' },
+    { from: 'entra', to: 'law', label: 'Sign-in logs', kind: 'telemetry' },
+    { from: 'apim', to: 'law', label: 'Gateway logs', kind: 'telemetry' },
+    { from: 'mcp', to: 'appins', label: 'OpenTelemetry traces', kind: 'telemetry' },
+    { from: 'appins', to: 'law', label: 'Log store', kind: 'telemetry' },
+    { from: 'watcher', to: 'law', label: 'Flow logs', kind: 'telemetry' },
+    { from: 'law', to: 'worm', label: 'Audit export', kind: 'telemetry' },
+    { from: 'sentinel', to: 'law', label: 'Analytics rules', kind: 'control' },
+    { from: 'sentinel', to: 'xdr', label: 'SIEM incidents', kind: 'telemetry' },
+    { from: 'defender', to: 'xdr', label: 'Threat alerts', kind: 'telemetry' },
   ],
 };

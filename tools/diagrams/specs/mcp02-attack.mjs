@@ -1,34 +1,29 @@
 export default {
   title: 'Privilege escalation through stale scopes and unused MCP tools',
   description:
-    'In step 1, an attacker with stolen developer credentials gets an access token that inherits a stale write scope. In step 2, the attacker tries to call an unused write tool on a shared MCP server, and a tool allowlist blocks the request. That block stops step 3 before the server modifies production repositories and build pipelines in the production boundary.',
+    'In step 1, an attacker uses phished developer credentials to sign in to Microsoft Entra ID and obtain an access token that inherits a stale write scope. In step 2, the attacker sends a write-tool call carrying that stale-scope token to a tool allowlist placed in front of a shared MCP server. The tool allowlist enforces approved tools only and blocks the unused write tool at the allowlist before the request reaches the shared MCP server. That block prevents the shared MCP server from using its repository access to modify production repositories and build pipelines inside the production boundary.',
   grid: `
-    attacker  token  .
-    control   mcp    repos
+    attacker  control  mcp
+    entra     .        repos
   `,
   narrow: `
-    .  attacker  .
-    .  token     .
-    .  control   .
-    .  mcp       .
-    .  repos     .
+    attacker  entra
+    control   control
+    mcp       mcp
+    repos     repos
   `,
   nodes: [
     {
       id: 'attacker',
-      label: 'Phished developer',
-      sublabel: 'Stolen login',
+      label: 'Attacker',
+      sublabel: 'Phished developer',
       role: 'attacker',
     },
     {
-      id: 'token',
-      label: 'Access token',
+      id: 'entra',
+      label: 'Microsoft Entra ID',
       sublabel: 'Stale write scope',
-    },
-    {
-      id: 'mcp',
-      label: 'Shared MCP server',
-      sublabel: 'Unused write tool',
+      role: 'control',
     },
     {
       id: 'control',
@@ -37,17 +32,22 @@ export default {
       role: 'control',
     },
     {
+      id: 'mcp',
+      label: 'Shared MCP server',
+      sublabel: 'Unused write tool',
+    },
+    {
       id: 'repos',
-      label: 'Production repos',
+      label: 'Production repositories',
       sublabel: 'Code and pipelines',
       role: 'data',
     },
   ],
-  zones: [{ label: 'Production boundary', nodes: ['repos'] }],
+  zones: [{ label: 'Production boundary', nodes: ['repos'], kind: 'trust' }],
   edges: [
-    { from: 'attacker', to: 'token', label: 'Stale scope reuse', kind: 'attack' },
-    { from: 'token', to: 'mcp', label: 'Mutating tool call', kind: 'blocked' },
-    { from: 'control', to: 'mcp', label: 'Allowlist check', kind: 'control' },
-    { from: 'mcp', to: 'repos', label: 'Repository change', kind: 'blocked' },
+    { from: 'attacker', to: 'entra', label: 'Stolen login', kind: 'attack', step: 1 },
+    { from: 'attacker', to: 'control', label: 'Write call + JWT', kind: 'attack', step: 2 },
+    { from: 'control', to: 'mcp', label: 'Blocked write tool', kind: 'blocked', step: false, stopAt: 'from' },
+    { from: 'mcp', to: 'repos', label: 'Repository access' },
   ],
 };

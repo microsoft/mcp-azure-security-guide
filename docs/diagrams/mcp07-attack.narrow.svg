@@ -1,87 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 741" width="360" height="741" role="img" aria-labelledby="dg-mcp07-attack-n-title dg-mcp07-attack-n-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-narrow" viewBox="0 0 360 884" width="360" height="884" role="img" aria-labelledby="dg-mcp07-attack-n-title dg-mcp07-attack-n-desc">
 <title id="dg-mcp07-attack-n-title">Cross-server token replay without audience validation</title>
-<desc id="dg-mcp07-attack-n-desc">Microsoft Entra ID issues an HR user a valid token for the HR MCP server. In step 1, an attacker obtains that HR token through social engineering. In step 2, the attacker replays the HR token against the Finance MCP server in the Finance trust zone. In step 3, the Finance MCP server skips audience claim validation and grants unauthorized access to financial data.</desc>
-<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
-<defs><marker id="dg-mcp07-attack-n-arrow-attack" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.6L11 5.5L0 10.5Z"/></marker><marker id="dg-mcp07-attack-n-arrow-flow" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-flow" d="M0 0.6L11 5.5L0 10.5Z"/></marker></defs>
-<g class="dg-zone-group">
-<path class="dg-zone" d="M20 406H144A12 12 0 0 1 156 418V721A12 12 0 0 1 144 733H20A12 12 0 0 1 8 721V418A12 12 0 0 1 20 406Z" pathLength="930" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="14" y="412" width="94" height="42" rx="5"/>
-<text class="dg-tab-text" x="21" y="429.3" font-size="15" font-weight="600">Finance</text>
-<text class="dg-tab-text" x="21" y="447.3" font-size="15" font-weight="600">trust zone</text>
-</g>
-<path class="dg-edge dg-edge-flow" data-from="entra" data-to="user" d="M82 106L82 166" marker-end="url(#dg-mcp07-attack-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-flow" data-from="user" data-to="hr" d="M144 206L279 206A10 10 0 0 0 289 196L289 106" marker-end="url(#dg-mcp07-attack-n-arrow-flow)"/>
-<path class="dg-edge dg-edge-attack" data-from="user" data-to="attacker" d="M82 245L82 305" marker-end="url(#dg-mcp07-attack-n-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="finance" d="M121 353L121 464" marker-end="url(#dg-mcp07-attack-n-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="finance" data-to="data" d="M82 562L82 655" marker-end="url(#dg-mcp07-attack-n-arrow-attack)"/>
-<g class="dg-node dg-role-control" data-node="entra">
-<rect class="dg-box" data-node="entra" x="20" y="8" width="124" height="98" rx="10"/>
-<text class="dg-label" x="82" y="32.8" font-size="15" font-weight="600" text-anchor="middle">Microsoft</text>
-<text class="dg-label" x="82" y="51.8" font-size="15" font-weight="600" text-anchor="middle">Entra ID</text>
-<text class="dg-sub" x="82" y="72.8" font-size="15" font-weight="400" text-anchor="middle">HR token</text>
-<text class="dg-sub" x="82" y="91.8" font-size="15" font-weight="400" text-anchor="middle">issuer</text>
-</g>
-<g class="dg-node dg-role-actor" data-node="user">
-<rect class="dg-box" data-node="user" x="20" y="166" width="124" height="79" rx="18"/>
-<text class="dg-label" x="82" y="190.8" font-size="15" font-weight="600" text-anchor="middle">HR user</text>
-<text class="dg-sub" x="82" y="211.8" font-size="15" font-weight="400" text-anchor="middle">Valid HR</text>
-<text class="dg-sub" x="82" y="230.8" font-size="15" font-weight="400" text-anchor="middle">token</text>
-</g>
-<g class="dg-node dg-role-component" data-node="hr">
-<rect class="dg-box" data-node="hr" x="227" y="8" width="124" height="98" rx="10"/>
-<text class="dg-label" x="289" y="32.8" font-size="15" font-weight="600" text-anchor="middle">HR MCP</text>
-<text class="dg-label" x="289" y="51.8" font-size="15" font-weight="600" text-anchor="middle">server</text>
-<text class="dg-sub" x="289" y="72.8" font-size="15" font-weight="400" text-anchor="middle">Intended</text>
-<text class="dg-sub" x="289" y="91.8" font-size="15" font-weight="400" text-anchor="middle">audience</text>
-</g>
-<g class="dg-node dg-role-attacker" data-node="attacker">
-<rect class="dg-box" data-node="attacker" x="20" y="305" width="124" height="48" rx="18"/>
-<text class="dg-label" x="82" y="334.3" font-size="15" font-weight="600" text-anchor="middle">Attacker</text>
-</g>
-<g class="dg-node dg-role-component" data-node="finance">
-<rect class="dg-box" data-node="finance" x="20" y="464" width="124" height="98" rx="10"/>
-<text class="dg-label" x="82" y="488.8" font-size="15" font-weight="600" text-anchor="middle">Finance</text>
-<text class="dg-label" x="82" y="507.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="82" y="528.8" font-size="15" font-weight="400" text-anchor="middle">No audience</text>
-<text class="dg-sub" x="82" y="547.8" font-size="15" font-weight="400" text-anchor="middle">check</text>
-</g>
-<g class="dg-node dg-role-data" data-node="data">
-<rect class="dg-box" data-node="data" x="20" y="655" width="124" height="66" rx="10"/>
-<path class="dg-lid" d="M21 660Q82 668 143 660"/>
-<text class="dg-label" x="82" y="687.8" font-size="15" font-weight="600" text-anchor="middle">Financial</text>
-<text class="dg-label" x="82" y="706.8" font-size="15" font-weight="600" text-anchor="middle">data</text>
-</g>
-<g class="dg-pill" data-from="entra" data-to="user">
-<rect class="dg-pill-flow" x="12" y="118" width="141" height="25" rx="11"/>
-<text class="dg-pill-text" x="82.5" y="135.8" font-size="15" font-weight="400" text-anchor="middle">HR access token</text>
-</g>
-<g class="dg-pill" data-from="user" data-to="hr">
-<rect class="dg-pill-flow" x="224" y="147" width="130" height="25" rx="11"/>
-<text class="dg-pill-text" x="289" y="164.8" font-size="15" font-weight="400" text-anchor="middle">Intended target</text>
-</g>
-<g class="dg-pill" data-from="user" data-to="attacker">
-<rect class="dg-pill-attack" x="88" y="257" width="172" height="25" rx="11"/>
-<text class="dg-pill-text" x="184.5" y="274.8" font-size="15" font-weight="400" text-anchor="middle">Social engineering</text>
-</g>
-<g class="dg-step" data-from="user" data-to="attacker">
-<rect class="dg-step-dot" x="90" y="259" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="100.5" y="274.8" font-size="15" font-weight="600" text-anchor="middle">1</text>
-</g>
-<g class="dg-pill" data-from="attacker" data-to="finance">
-<rect class="dg-pill-attack" x="43" y="375" width="156" height="25" rx="11"/>
-<text class="dg-pill-text" x="131.5" y="392.8" font-size="15" font-weight="400" text-anchor="middle">HR token replay</text>
-</g>
-<g class="dg-step" data-from="attacker" data-to="finance">
-<rect class="dg-step-dot" x="45" y="377" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="55.5" y="392.8" font-size="15" font-weight="600" text-anchor="middle">2</text>
-</g>
-<g class="dg-pill" data-from="finance" data-to="data">
-<rect class="dg-pill-attack" x="14" y="581" width="136" height="44" rx="11"/>
-<text class="dg-pill-text" x="92.5" y="598.8" font-size="15" font-weight="400" text-anchor="middle">Unauthorized</text>
-<text class="dg-pill-text" x="92.5" y="617.8" font-size="15" font-weight="400" text-anchor="middle">access</text>
-</g>
-<g class="dg-step" data-from="finance" data-to="data">
-<rect class="dg-step-dot" x="16" y="592.5" width="21" height="21" rx="10.5"/>
-<text class="dg-step-text" x="26.5" y="608.3" font-size="15" font-weight="600" text-anchor="middle">3</text>
-</g>
+<desc id="dg-mcp07-attack-n-desc">An HR user requests an HR token from Microsoft Entra ID and receives a valid HR access token intended for the HR MCP server in the HR trust zone. In step 1, an attacker targets the HR user with social engineering. In step 2, the HR user hands over the HR token to the attacker. In step 3, the attacker replays the HR token against the Finance MCP server in the Finance trust zone. In step 4, the Finance MCP server skips audience claim validation and grants unauthorized read access to financial data.</desc>
+<style>svg:root{color-scheme:light dark}.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-narrow .dg-label{font-size:15.5px;font-weight:400}.dg-narrow .dg-sub,.dg-narrow .dg-edge-label text,.dg-narrow .dg-zone-label text,.dg-narrow .dg-legend text,.dg-narrow .dg-step-text{font-size:15px}.dg-tc{text-anchor:middle}.dg-te{text-anchor:end}.dg-box{stroke-width:1}.dg-edge{fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.dg-narrow .dg-edge{stroke-width:1.5}.dg-zone{stroke-width:1}.dg-cyl{stroke-width:1}.dg-cyl-lid{fill:none;stroke-width:1}.dg-role-attacker .dg-box{stroke-width:1.25;stroke-dasharray:4 3}.dg-root .dg-edge.dg-edge-attack,.dg-root .dg-edge.dg-edge-blocked{stroke-width:1.75}.dg-step-text{font-weight:600}.dg-legend-rule{stroke-width:1}.dg-root{--_3:var(--dg-surface,#f5f6fa);--_4:var(--dg-surface-border,#dce0ec);--_0:var(--dg-fg,#3b4356);--_1:var(--dg-muted,#5b6477);--_7:var(--dg-zone,#f9fafd);--_8:var(--dg-zone-line,#7b859c);--_d:var(--dg-accent-surface,#eef0fb);--_e:var(--dg-accent-border,#d0d6f0);--_b:var(--dg-accent,#3949ab);--_c:var(--dg-accent-sub,#47559e);--_g:var(--dg-grad-from,#0f1b3d);--_h:var(--dg-grad-to,#3949ab);--_5:var(--dg-data-line,#7d879b);--_l:var(--dg-risk-surface,#fff0ef);--_k:var(--dg-risk,#cf222e);--_6:var(--dg-line,#848da0);--_2:var(--dg-flow-label,#4b5466);--_f:var(--dg-accent-line,#6f7cc9);--_m:var(--dg-risk-strong,#cf222e);--_n:var(--dg-on-risk,#ffffff)}.dg-box{fill:var(--_3);stroke:var(--_4)}.dg-label{fill:var(--_0)}.dg-sub,.dg-dot{fill:var(--_1)}.dg-zone-group,.dg-zone-trust{fill:var(--_7);stroke:var(--_8)}.dg-zlabel-group,.dg-zlabel-trust{fill:var(--_1)}.dg-role-control .dg-box{fill:var(--_d);stroke:var(--_e)}.dg-role-control .dg-label{fill:var(--_b)}.dg-role-control .dg-sub,.dg-role-control .dg-dot{fill:var(--_c)}.dg-grad-s0{stop-color:var(--_g)}.dg-grad-s1{stop-color:var(--_h)}.dg-cyl{fill:var(--_3)}.dg-cyl,.dg-cyl-lid{stroke:var(--_5)}.dg-role-actor .dg-box{stroke:var(--_5)}.dg-role-attacker .dg-box{fill:var(--_l);stroke:var(--_k)}.dg-role-attacker .dg-label,.dg-role-attacker .dg-sub,.dg-role-attacker .dg-dot{fill:var(--_k)}.dg-edge-flow{stroke:var(--_6)}.dg-ah-flow,.dg-edot-flow{fill:var(--_6)}.dg-elabel-flow{fill:var(--_2)}.dg-edge-control{stroke:var(--_f)}.dg-ah-control,.dg-edot-control{fill:var(--_f)}.dg-elabel-control{fill:var(--_b)}.dg-edge-attack,.dg-edge-blocked{stroke:var(--_k)}.dg-ah-attack,.dg-edot-attack,.dg-edot-blocked,.dg-stop,.dg-elabel-attack,.dg-elabel-blocked{fill:var(--_k)}.dg-step-dot{fill:var(--_m)}.dg-step-text{fill:var(--_n)}.dg-legend-rule{stroke:var(--_4)}.dg-legend text{fill:var(--_1)}@media (prefers-color-scheme:dark){svg:root{background:#0a0a0a}.dg-root{--_3:var(--dg-surface,#141821);--_4:var(--dg-surface-border,#222938);--_0:var(--dg-fg,#b3bac7);--_1:var(--dg-muted,#8d96a8);--_7:var(--dg-zone,#0d1018);--_8:var(--dg-zone-line,#5d677c);--_d:var(--dg-accent-surface,#131933);--_e:var(--dg-accent-border,#212b54);--_b:var(--dg-accent,#8c9eff);--_c:var(--dg-accent-sub,#7f90e8);--_g:var(--dg-grad-from,#5c6fd6);--_h:var(--dg-grad-to,#8c9eff);--_5:var(--dg-data-line,#6c7790);--_l:var(--dg-risk-surface,#291316);--_k:var(--dg-risk,#ff7b72);--_6:var(--dg-line,#5f6a80);--_2:var(--dg-flow-label,#a3abbb);--_f:var(--dg-accent-line,#5266c4);--_m:var(--dg-risk-strong,#da3633);--_n:var(--dg-on-risk,#ffffff)}}</style>
+<defs><linearGradient id="dg-mcp07-attack-n-cb" x1="0" y1="0" x2="1" y2="0"><stop class="dg-grad-s0" offset="0%"/><stop class="dg-grad-s1" offset="100%"/></linearGradient><marker id="dg-mcp07-attack-n-da" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle class="dg-edot-attack" cx="3" cy="3" r="2.5"/></marker><marker id="dg-mcp07-attack-n-aa" viewBox="0 0 8.5 6.8" refX="8.5" refY="3.4" markerWidth="8.5" markerHeight="6.8" markerUnits="userSpaceOnUse" orient="auto"><path class="dg-ah-attack" d="M0 0L8.5 3.4L0 6.8Z"/></marker><marker id="dg-mcp07-attack-n-dc" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle class="dg-edot-control" cx="3" cy="3" r="2.5"/></marker><marker id="dg-mcp07-attack-n-ac" viewBox="0 0 8.5 6.8" refX="8.5" refY="3.4" markerWidth="8.5" markerHeight="6.8" markerUnits="userSpaceOnUse" orient="auto"><path class="dg-ah-control" d="M0 0L8.5 3.4L0 6.8Z"/></marker><marker id="dg-mcp07-attack-n-df" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle class="dg-edot-flow" cx="3" cy="3" r="2.5"/></marker><marker id="dg-mcp07-attack-n-af" viewBox="0 0 8.5 6.8" refX="8.5" refY="3.4" markerWidth="8.5" markerHeight="6.8" markerUnits="userSpaceOnUse" orient="auto"><path class="dg-ah-flow" d="M0 0L8.5 3.4L0 6.8Z"/></marker></defs>
+<path class="dg-zone dg-zone-trust" d="M195 8H342A10 10 0 0 1 352 18V136A10 10 0 0 1 342 146H195A10 10 0 0 1 185 136V18A10 10 0 0 1 195 8Z" pathLength="592" stroke-dasharray="4 3"/>
+<g class="dg-zone-label dg-zlabel-trust dg-te" data-b="241,119,344,138" data-z="185,8,352,146"><text x="344" y="133.8">HR trust zone</text></g>
+<path class="dg-zone dg-zone-trust" d="M18 474H342A10 10 0 0 1 352 484V718A10 10 0 0 1 342 728H18A10 10 0 0 1 8 718V484A10 10 0 0 1 18 474Z" pathLength="1180" stroke-dasharray="4 3"/>
+<g class="dg-zone-label dg-zlabel-trust dg-te" data-b="207,701,344,720" data-z="8,474,352,728"><text x="344" y="715.8">Finance trust zone</text></g>
+<path class="dg-edge dg-edge-control" data-from="user" data-to="entra" d="M79 190L79 103" pathLength="86" stroke-dasharray="6 4" marker-start="url(#dg-mcp07-attack-n-dc)" marker-end="url(#dg-mcp07-attack-n-ac)"/>
+<path class="dg-edge dg-edge-control" data-from="entra" data-to="user" d="M105 103L105 190" pathLength="86" stroke-dasharray="6 4" marker-start="url(#dg-mcp07-attack-n-dc)" marker-end="url(#dg-mcp07-attack-n-ac)"/>
+<path class="dg-edge dg-edge-flow" data-from="user" data-to="hr" d="M219 190L219 103" marker-start="url(#dg-mcp07-attack-n-df)" marker-end="url(#dg-mcp07-attack-n-af)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="user" d="M167 337L167 251" marker-start="url(#dg-mcp07-attack-n-da)" marker-end="url(#dg-mcp07-attack-n-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="user" data-to="attacker" d="M193 251L193 337" marker-start="url(#dg-mcp07-attack-n-da)" marker-end="url(#dg-mcp07-attack-n-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="finance" d="M180 398L180 484" marker-start="url(#dg-mcp07-attack-n-da)" marker-end="url(#dg-mcp07-attack-n-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="finance" data-to="data" d="M180 545L180 612" marker-start="url(#dg-mcp07-attack-n-da)" marker-end="url(#dg-mcp07-attack-n-aa)"/>
+<g class="dg-node dg-role-control dg-tc"><rect class="dg-box" data-node="entra" x="18" y="18" width="147" height="85" rx="3"/><rect x="19" y="19" width="145" height="2" rx="1" fill="url(#dg-mcp07-attack-n-cb)"/><text class="dg-label" x="91.5" y="47.4">Microsoft</text><text class="dg-label" x="91.5" y="67.4">Entra ID</text><text class="dg-sub" x="91.5" y="88.8">HR token issuer</text></g>
+<g class="dg-node dg-role-actor dg-tc"><rect class="dg-box" data-node="user" x="18" y="190" width="324" height="61" rx="12"/><text class="dg-label" x="180" y="215.4">HR user</text><text class="dg-sub" x="180" y="236.8">HR employee</text></g>
+<g class="dg-node dg-role-component dg-tc"><rect class="dg-box" data-node="hr" x="195" y="18" width="147" height="85" rx="3"/><text class="dg-label" x="268.5" y="45.9">HR MCP server</text><text class="dg-sub" x="268.5" y="67.3">Intended</text><text class="dg-sub" x="268.5" y="86.3">audience</text></g>
+<g class="dg-node dg-role-attacker dg-tc"><rect class="dg-box" data-node="attacker" x="18" y="337" width="324" height="61" rx="3"/><text class="dg-label" x="180" y="362.4">Attacker</text><text class="dg-sub" x="180" y="383.8">Token thief</text></g>
+<g class="dg-node dg-role-component dg-tc"><rect class="dg-box" data-node="finance" x="18" y="484" width="324" height="61" rx="3"/><text class="dg-label" x="180" y="509.4">Finance MCP server</text><text class="dg-sub" x="180" y="530.8">No audience check</text></g>
+<g class="dg-node dg-role-data dg-tc"><path class="dg-cyl" data-node="data" data-box="18,612,342,685" d="M18 616A162 4 0 0 1 342 616V681A162 4 0 0 1 18 681Z"/><path class="dg-cyl-lid" d="M18 616A162 4 0 0 0 342 616"/><text class="dg-label" x="180" y="645.4">Financial data</text><text class="dg-sub" x="180" y="666.8">Accounting records</text></g>
+<g class="dg-edge-label dg-elabel-control dg-te" data-from="user" data-to="entra" data-b="16,131,74,169"><text x="74" y="145.8">Token</text><text x="74" y="164.8">request</text></g>
+<g class="dg-edge-label dg-elabel-control" data-from="entra" data-to="user" data-b="110,125,155,163"><text x="110" y="139.8">HR</text><text x="110" y="158.8">token</text></g>
+<g class="dg-edge-label dg-elabel-flow" data-from="user" data-to="hr" data-b="224,162,321,181"><text x="224" y="176.8">Intended call</text></g>
+<g class="dg-edge-label dg-elabel-attack dg-te" data-from="attacker" data-to="user" data-b="48,264,162,302"><text x="162" y="278.8">Social</text><text x="162" y="297.8">engineering</text></g>
+<g class="dg-step" data-from="attacker" data-to="user"><rect class="dg-step-dot" x="50" y="273" width="20" height="20" rx="10"/><text class="dg-step-text dg-tc" x="60" y="288.3">1</text></g>
+<g class="dg-edge-label dg-elabel-attack" data-from="user" data-to="attacker" data-b="198,289,345,309"><text x="224" y="304.3">HR token stolen</text></g>
+<g class="dg-step" data-from="user" data-to="attacker"><rect class="dg-step-dot" x="198" y="289" width="20" height="20" rx="10"/><text class="dg-step-text dg-tc" x="208" y="304.3">2</text></g>
+<g class="dg-edge-label dg-elabel-attack" data-from="attacker" data-to="finance" data-b="185,405,337,425"><text x="211" y="420.3">Replay HR token</text></g>
+<g class="dg-step" data-from="attacker" data-to="finance"><rect class="dg-step-dot" x="185" y="405" width="20" height="20" rx="10"/><text class="dg-step-text dg-tc" x="195" y="420.3">3</text></g>
+<g class="dg-edge-label dg-elabel-attack" data-from="finance" data-to="data" data-b="185,552,312,590"><text x="211" y="566.8">Unauthorized</text><text x="211" y="585.8">read</text></g>
+<g class="dg-step" data-from="finance" data-to="data"><rect class="dg-step-dot" x="185" y="561" width="20" height="20" rx="10"/><text class="dg-step-text dg-tc" x="195" y="576.3">4</text></g>
+<g class="dg-legend"><line class="dg-legend-rule" x1="8" y1="740" x2="352" y2="740"/><circle class="dg-edot-flow" cx="10" cy="762" r="2"/><line class="dg-edge dg-edge-flow" x1="10" y1="762" x2="24" y2="762"/><path class="dg-ah-flow" d="M23 759L29 762L23 765Z"/><text x="36" y="767.3">Request</text><circle class="dg-edot-control" cx="182" cy="762" r="2"/><line class="dg-edge dg-edge-control" x1="182" y1="762" x2="196" y2="762" stroke-dasharray="6 4"/><path class="dg-ah-control" d="M195 759L201 762L195 765Z"/><text x="208" y="767.3">Identity / control</text><circle class="dg-edot-attack" cx="10" cy="788" r="2"/><line class="dg-edge dg-edge-attack" x1="10" y1="788" x2="24" y2="788"/><path class="dg-ah-attack" d="M23 785L29 788L23 791Z"/><text x="36" y="793.3">Attack step</text><g class="dg-role-control"><rect class="dg-box" x="180" y="782.5" width="16" height="11" rx="2"/><rect x="181" y="783.5" width="14" height="2" rx="1" fill="url(#dg-mcp07-attack-n-cb)"/></g><text x="202" y="793.3">Security control</text><path class="dg-cyl" d="M8 810.4A8 2.4 0 0 1 24 810.4V817.6A8 2.4 0 0 1 8 817.6Z"/><path class="dg-cyl-lid" d="M8 810.4A8 2.4 0 0 0 24 810.4"/><text x="30" y="819.3">Data store</text><g class="dg-role-actor"><rect class="dg-box" x="180" y="808.5" width="16" height="11" rx="5.5"/></g><text x="202" y="819.3">Actor</text><rect class="dg-zone dg-zone-trust" x="8" y="834.5" width="16" height="11" rx="3" stroke-dasharray="4 3"/><text x="30" y="845.3">Trust boundary</text><g class="dg-role-attacker"><rect class="dg-box" x="8" y="860.5" width="16" height="11" rx="2"/></g><text x="30" y="871.3">Attacker / unapproved</text></g>
 </svg>

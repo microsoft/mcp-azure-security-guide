@@ -281,38 +281,48 @@ To add or update a diagram:
 
 ### Diagram style guide
 
-All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`, and `docs/stylesheets/guide/tokens.css`:
+The engine draws quiet hairline tiles, regular-weight role-colored names, and dim lines with labels beside them.
 
-- **Strokes.** `2px` on node boxes and edges. `1.5px` on zones and `data` node lids.
-- **Corner radius.** `10px` on `component`, `control`, `data`, and `boundary-note` boxes. `18px` on `actor` and `attacker` boxes. `12px` on zones. `5px` on zone tabs.
-- **Arrowheads and stop bars.** Solid triangle markers (`10px` in wide layout, `11px` in narrow). `blocked` edges end in a `3px` vertical stop bar (`14px` tall in wide, `15px` in narrow) instead of an arrowhead.
-- **Node roles.** `actor` (neutral rounded box), `attacker` (risk-colored rounded box), `component` (neutral box), `control` (accent-colored box), `data` (neutral box with curved lid line), `boundary-note` (borderless chip).
-- **Edge kinds.** `flow` (solid, `--dg-line`), `attack` (solid, `--dg-risk`, step number circle), `blocked` (dash-dot `10 4 2 4`, `--dg-risk`, step number circle, stop bar), `control` (dashed `7 5`, `--dg-accent`), `telemetry` (dotted `0 5.5` with round caps, `--dg-muted`).
-- **Font.** `--dg-font` maps to `--g-font-sans`, which resolves to the theme's `--font-sans` (`"Geist", sans-serif`).
-- **Dark mode.** Every fill, stroke, and text color uses `var(--dg-*, #hex)`. Inline SVGs inherit light and dark values from `docs/stylesheets/guide/tokens.css`. Each SVG embeds a `@media (prefers-color-scheme:dark)` fallback block so standalone SVGs stay readable on GitHub.
-- **Wide and narrow layouts.** Wide layouts target `800` units (`15px` labels, `14px` body, `13px` tabs) and keep smallest text at `11.6px` (`768px`) and `12.7px` (`1280px`). Narrow layouts are `360` units wide with `15px` text. Below `480px`, `.g-diagram__art` extends `1.5rem` into the side gutters while the rules, caption, and links stay in the text column. In Chromium, the narrow drawing renders `360px` wide (`15px` text) at `390px` and `350px` (`14.6px`) at `360px`. A phone scrollbar takes no room, so real phones keep `360px` and hold the `14px` floor from `360px` up. Without a `narrow` grid, the engine transposes `grid`.
-- **Title and text description.** Every published spec must define a concise `title` (SVG `<title>` and figure caption) and a full-sentence `description` (SVG `<desc>` and collapsible "Text description"). The hook fails the build if `description` is empty.
+- **Node roles.** `component` (default) and `boundary-note` are neutral tiles with a `3px` corner radius. `actor` is rounded, `data` is a cylinder, `attacker` is dashed red, and `control` is indigo with a top bar. Use `control` only for enforcing nodes. Set `stack: true` on replicated services.
+- **Edge kinds.** Use `flow` (default, solid neutral), `control` (dashed indigo), `telemetry` (dashed amber, telemetry only), `attack` (solid red), or `blocked` (dash-dot red). Non-blocked edges have a start dot and an arrowhead. A `blocked` edge has a stop bar, and starts with a dot only when `stopAt` is `'to'`.
+- **Zone kinds.** Zones have `1px` borders and bottom-right labels: `group` (default, solid neutral), `trust` (dashed neutral), `vnet` (solid blue border, pale blue fill), and `subnet` (dashed blue in `vnet`). Zones must be apart or nested, and must not cover unlisted nodes.
+- **Accuracy.** Point arrows from the initiator to the dependency, and never set `twoWay`. Put stop bars at the enforcing control. Keep external destinations and private-endpoint services outside the virtual network. Keep private endpoints and Azure Firewall inside it. Use full product names, one per tile. Number attack steps in order from `1`.
+- **Text limits.** The build fails if a word is wider than its box. It also fails if a label needs more than 3 lines, a sublabel more than 2, or an item more than 2. Wide edge labels stay on 1 line up to 16 characters, or wrap to 2. The build also fails if an edge label or step number has no room after 20 passes.
+- **Test limits.** The diagram tests fail if an SVG is over 20,000 bytes. They also fail if an edge runs within 12 units of a zone border for over 24 units, or if any edges cross. They also reject unrounded corners, more than 2 bends per edge, corner arcs under radius 6, and inner segments under 16 units.
+- **Theme and layouts.** SVGs read `--dg-*` tokens from `tokens.css` for the site theme. Keep wide SVGs to `877` units or less for the `11.4px` floor on a tablet (tests reject `878` to `899` and `995` or more). From `768` to `1279px`, the drawing extends `1rem` into the article padding for that floor, while the caption, summary, and link stay in the text column. Without `narrow`, the engine transposes `grid`. Write `narrow` when the transposed grid has more than two node columns. Both grids must place every node. Narrow node columns must be at least `96` units wide.
+- **Title and description.** Set a concise `title` for the caption and `<title>`. Set a full-sentence `description` for `<desc>` and **Text description**.
 
 ### Diagram palette token mapping
 
-`docs/stylesheets/guide/tokens.css` maps the diagram variables to the guide palette tokens:
+`docs/stylesheets/guide/tokens.css` defines every `--dg-*` variable in `:root` and `.dark`. For standalone viewing, each SVG embeds light fallbacks and a `@media (prefers-color-scheme:dark)` fallback block. To change a color, change it in `docs/stylesheets/guide/tokens.css` and in `PALETTE` in `tools/diagrams/svg.mjs`, then rebuild the diagrams. No check compares the two copies.
 
-| Diagram variable | Site token mapping (`tokens.css`) | Used for |
-|---|---|---|
-| `--dg-font` | `var(--g-font-sans)` | All diagram text |
-| `--dg-fg` | `var(--guide-fg)` | Node labels and edge label text |
-| `--dg-muted` | `var(--guide-muted)` | Sublabels, bullet dots, zone tab text, telemetry edges |
-| `--dg-line` | `color-mix(in srgb, var(--guide-fg) 52%, var(--guide-bg))` | Neutral node borders, data lids, flow edges |
-| `--dg-surface` | `var(--guide-bg)` | Neutral node fill |
-| `--dg-chip` | `var(--guide-surface)` | Zone tabs, flow and telemetry label pills, boundary notes |
-| `--dg-zone` | `color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg))` | Zone background fill |
-| `--dg-zone-line` | `color-mix(in srgb, var(--guide-fg) 50%, var(--guide-bg))` | Dashed zone border |
-| `--dg-accent` | `#3949ab` (light), `#8c9eff` (dark) | Control node borders and control edges |
-| `--dg-accent-surface` | `#eef0fb` (light), `#1a1f3d` (dark) | Control node fill and control label pills |
-| `--dg-risk` | `var(--guide-risk)` | Attacker node borders, attack and blocked edges, stop bars |
-| `--dg-risk-surface` | `var(--guide-risk-surface)` | Attacker node fill and attack or blocked label pills |
-| `--dg-risk-strong` | `var(--guide-risk)` (light), `#da3633` (dark) | Step number circles (keeps 4.5:1 contrast with white numerals in dark mode) |
-| `--dg-on-risk` | `#ffffff` | Step numerals |
+| Variable | Light value | Dark value | Used for |
+|---|---|---|---|
+| `--dg-font` | `var(--g-font-sans)` | `var(--g-font-sans)` | All diagram text |
+| `--dg-fg` | `#3b4356` | `#b3bac7` | Neutral node labels |
+| `--dg-muted` | `#5b6477` | `#8d96a8` | Neutral sublabels, bullet dots, `group` and `trust` zone labels, legend text |
+| `--dg-flow-label` | `#4b5466` | `#a3abbb` | `flow` edge labels |
+| `--dg-surface` | `#f5f6fa` | `#141821` | Neutral node fills, `data` cylinder fills, front stacked card |
+| `--dg-surface-border` | `#dce0ec` | `#222938` | Neutral node borders, stacked card borders, legend divider rule |
+| `--dg-data-line` | `#7d879b` | `#6c7790` | `data` cylinder outlines and lid lines, `actor` node borders |
+| `--dg-line` | `#848da0` | `#5f6a80` | `flow` edge lines, start dots, and arrowheads |
+| `--dg-zone` | `#f9fafd` | `#0d1018` | `group` and `trust` zone fills, back stacked card |
+| `--dg-zone-line` | `#7b859c` | `#5d677c` | `group` and `trust` zone borders |
+| `--dg-vnet-fill` | `#f4f6fd` | `#0d1122` | `vnet` zone fill |
+| `--dg-vnet-line` | `#7280cc` | `#4e5fb8` | `vnet` and `subnet` zone borders |
+| `--dg-accent` | `#3949ab` | `#8c9eff` | `control` node labels, `control` edge labels |
+| `--dg-accent-sub` | `#47559e` | `#7f90e8` | `control` node sublabels and bullet dots, `vnet` and `subnet` zone labels |
+| `--dg-accent-surface` | `#eef0fb` | `#131933` | `control` node fills |
+| `--dg-accent-border` | `#d0d6f0` | `#212b54` | `control` node borders |
+| `--dg-accent-line` | `#6f7cc9` | `#5266c4` | `control` edge lines, start dots, and arrowheads |
+| `--dg-grad-from` | `#0f1b3d` | `#5c6fd6` | Left end of the top bar on `control` nodes |
+| `--dg-grad-to` | `#3949ab` | `#8c9eff` | Right end of the top bar on `control` nodes |
+| `--dg-amber` | `#7d4e00` | `#e5b04a` | `telemetry` edge labels |
+| `--dg-amber-line` | `#b07d1f` | `#85642a` | `telemetry` edge lines, start dots, and arrowheads |
+| `--dg-risk` | `#cf222e` | `#ff7b72` | `attacker` borders, text, and bullet dots, plus `attack` and `blocked` lines, dots, arrowheads, stop bars, and labels |
+| `--dg-risk-surface` | `#fff0ef` | `#291316` | `attacker` node fills |
+| `--dg-risk-strong` | `#cf222e` | `#da3633` | Step number circles |
+| `--dg-on-risk` | `#ffffff` | `#ffffff` | Numerals in step number circles |
 
 ## Writing rules
 
@@ -346,7 +356,7 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 | Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` (resolved against the `mkdocs-shadcn` palette) meets WCAG AA contrast. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
-| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), chrome and layout checks, content rendering checks (`test_content.py`), print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
+| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), chrome and layout checks, content rendering checks (`test_content.py`), print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `760`, `767`, `768`, and `1280`), `test_diagram_caption_and_description_stay_in_the_text_column_on_a_phone` at `360` and `390`, and `test_page_does_not_scroll_sideways` at `390` (desktop and phone), `768`, `1024`, and `1280`. |
 | Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container and compares lossless WebP captures against `tests/e2e/baselines/`. |
 | Lighthouse CI | `tests/e2e/node_modules/.bin/lhci autorun` | Checks performance and accessibility thresholds from `lighthouserc.json` against `site/`. |
 | Interactive guide check | `python .github/skills/verify-mcp-guide/scripts/verify.py launch` | Drives real reader journeys (`drive <feature> --run <id>`, then `cleanup --run <id>`) and saves evidence under `test-results/verify/`. |

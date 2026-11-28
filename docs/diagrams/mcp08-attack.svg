@@ -1,80 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 800 283" width="800" height="283" role="img" aria-labelledby="dg-mcp08-attack-w-title dg-mcp08-attack-w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg-root dg-wide" viewBox="0 0 820 270" width="820" height="270" role="img" aria-labelledby="dg-mcp08-attack-w-title dg-mcp08-attack-w-desc">
 <title id="dg-mcp08-attack-w-title">Undetected data exfiltration from an unmonitored MCP server</title>
-<desc id="dg-mcp08-attack-w-desc">In step 1, an attacker with a compromised token calls tools on an MCP server without audit logging in an unmonitored Azure environment. In step 2, the server reads customer data. In step 3, the attacker exfiltrates that data to an external endpoint. The server emits no logs or traces, so a telemetry gap keeps events out of monitoring. The security team gets no alerts and cannot measure the breach scope.</desc>
-<style>.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-zone{stroke-width:1.5}.dg-box{stroke-width:2}.dg-lid{fill:none;stroke-width:1.5}.dg-edge{fill:none;stroke-width:2;stroke-linejoin:round}.dg-edge-telemetry{stroke-linecap:round}.dg-zone{fill:var(--dg-zone,#f6f8fa);stroke:var(--dg-zone-line,#818b98)}.dg-tab{fill:var(--dg-chip,#eef1f4)}.dg-tab-text{fill:var(--dg-muted,#59636e)}.dg-box{fill:var(--dg-surface,#ffffff);stroke:var(--dg-line,#6e7781)}.dg-lid{stroke:var(--dg-line,#6e7781)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#eef0fb);stroke:var(--dg-accent,#3949ab)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#ffebe9);stroke:var(--dg-risk,#cf222e)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#eef1f4);stroke:var(--dg-chip,#eef1f4)}.dg-label{fill:var(--dg-fg,#1f2328)}.dg-sub{fill:var(--dg-muted,#59636e)}.dg-dot{fill:var(--dg-muted,#59636e)}.dg-edge-flow{stroke:var(--dg-line,#6e7781)}.dg-ah-flow{fill:var(--dg-line,#6e7781)}.dg-edge-attack{stroke:var(--dg-risk,#cf222e)}.dg-ah-attack{fill:var(--dg-risk,#cf222e)}.dg-edge-blocked{stroke:var(--dg-risk,#cf222e)}.dg-stop{fill:var(--dg-risk,#cf222e)}.dg-edge-control{stroke:var(--dg-accent,#3949ab)}.dg-ah-control{fill:var(--dg-accent,#3949ab)}.dg-edge-telemetry{stroke:var(--dg-muted,#59636e)}.dg-ah-telemetry{fill:var(--dg-muted,#59636e)}.dg-pill-flow{fill:var(--dg-chip,#eef1f4)}.dg-pill-telemetry{fill:var(--dg-chip,#eef1f4)}.dg-pill-attack{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-blocked{fill:var(--dg-risk-surface,#ffebe9)}.dg-pill-control{fill:var(--dg-accent-surface,#eef0fb)}.dg-pill-text{fill:var(--dg-fg,#1f2328)}.dg-step-dot{fill:var(--dg-risk-strong,#cf222e)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}@media (prefers-color-scheme:dark){.dg-zone{fill:var(--dg-zone,#10151c);stroke:var(--dg-zone-line,#5d6570)}.dg-tab{fill:var(--dg-chip,#262c36)}.dg-tab-text{fill:var(--dg-muted,#9198a1)}.dg-box{fill:var(--dg-surface,#151b23);stroke:var(--dg-line,#8b949e)}.dg-lid{stroke:var(--dg-line,#8b949e)}.dg-role-control .dg-box{fill:var(--dg-accent-surface,#1c2245);stroke:var(--dg-accent,#8c9eff)}.dg-role-attacker .dg-box{fill:var(--dg-risk-surface,#3a1a1d);stroke:var(--dg-risk,#ff7b72)}.dg-role-boundary-note .dg-box{fill:var(--dg-chip,#262c36);stroke:var(--dg-chip,#262c36)}.dg-label{fill:var(--dg-fg,#f0f6fc)}.dg-sub{fill:var(--dg-muted,#9198a1)}.dg-dot{fill:var(--dg-muted,#9198a1)}.dg-edge-flow{stroke:var(--dg-line,#8b949e)}.dg-ah-flow{fill:var(--dg-line,#8b949e)}.dg-edge-attack{stroke:var(--dg-risk,#ff7b72)}.dg-ah-attack{fill:var(--dg-risk,#ff7b72)}.dg-edge-blocked{stroke:var(--dg-risk,#ff7b72)}.dg-stop{fill:var(--dg-risk,#ff7b72)}.dg-edge-control{stroke:var(--dg-accent,#8c9eff)}.dg-ah-control{fill:var(--dg-accent,#8c9eff)}.dg-edge-telemetry{stroke:var(--dg-muted,#9198a1)}.dg-ah-telemetry{fill:var(--dg-muted,#9198a1)}.dg-pill-flow{fill:var(--dg-chip,#262c36)}.dg-pill-telemetry{fill:var(--dg-chip,#262c36)}.dg-pill-attack{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-blocked{fill:var(--dg-risk-surface,#3a1a1d)}.dg-pill-control{fill:var(--dg-accent-surface,#1c2245)}.dg-pill-text{fill:var(--dg-fg,#f0f6fc)}.dg-step-dot{fill:var(--dg-risk-strong,#da3633)}.dg-step-text{fill:var(--dg-on-risk,#ffffff)}}</style>
-<defs><marker id="dg-mcp08-attack-w-arrow-attack" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-attack" d="M0 0.5L10 5L0 9.5Z"/></marker><marker id="dg-mcp08-attack-w-arrow-telemetry" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah-telemetry" d="M0 0.5L10 5L0 9.5Z"/></marker></defs>
-<g class="dg-zone-group">
-<path class="dg-zone" d="M304 14H774A12 12 0 0 1 786 26V132A12 12 0 0 1 774 144H304A12 12 0 0 1 292 132V26A12 12 0 0 1 304 14Z" pathLength="1227" stroke-dasharray="6 5"/>
-<rect class="dg-tab" x="299" y="21" width="232" height="22" rx="5"/>
-<text class="dg-tab-text" x="306" y="36.6" font-size="13" font-weight="600">Unmonitored Azure environment</text>
-</g>
-<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="mcp" d="M168 93L304 93" marker-end="url(#dg-mcp08-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="mcp" data-to="data" d="M458 93L620 93" marker-end="url(#dg-mcp08-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-attack" data-from="data" data-to="exfil" d="M697 132L697 190" marker-end="url(#dg-mcp08-attack-w-arrow-attack)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="mcp" data-to="blind" d="M381 132L381 190" pathLength="60.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp08-attack-w-arrow-telemetry)"/>
-<path class="dg-edge dg-edge-telemetry" data-from="blind" data-to="sec" d="M304 230L168 230" pathLength="137.5" stroke-dasharray="0 5.5" marker-end="url(#dg-mcp08-attack-w-arrow-telemetry)"/>
-<g class="dg-node dg-role-attacker" data-node="attacker">
-<rect class="dg-box" data-node="attacker" x="14" y="53" width="154" height="79" rx="18"/>
-<text class="dg-label" x="91" y="78.8" font-size="15" font-weight="600" text-anchor="middle">Attacker</text>
-<text class="dg-sub" x="91" y="98.9" font-size="14" font-weight="400" text-anchor="middle">Compromised</text>
-<text class="dg-sub" x="91" y="116.9" font-size="14" font-weight="400" text-anchor="middle">token</text>
-</g>
-<g class="dg-node dg-role-component" data-node="mcp">
-<rect class="dg-box" data-node="mcp" x="304" y="53" width="154" height="79" rx="10"/>
-<text class="dg-label" x="381" y="87.8" font-size="15" font-weight="600" text-anchor="middle">MCP server</text>
-<text class="dg-sub" x="381" y="107.9" font-size="14" font-weight="400" text-anchor="middle">No audit logging</text>
-</g>
-<g class="dg-node dg-role-data" data-node="data">
-<rect class="dg-box" data-node="data" x="620" y="53" width="154" height="79" rx="10"/>
-<path class="dg-lid" d="M621 58Q697 66 773 58"/>
-<text class="dg-label" x="697" y="101.8" font-size="15" font-weight="600" text-anchor="middle">Customer data</text>
-</g>
-<g class="dg-node dg-role-attacker" data-node="exfil">
-<rect class="dg-box" data-node="exfil" x="620" y="190" width="154" height="79" rx="18"/>
-<text class="dg-label" x="697" y="225.3" font-size="15" font-weight="600" text-anchor="middle">External</text>
-<text class="dg-label" x="697" y="244.3" font-size="15" font-weight="600" text-anchor="middle">endpoint</text>
-</g>
-<g class="dg-node dg-role-boundary-note" data-node="blind">
-<rect class="dg-box" data-node="blind" x="304" y="190" width="154" height="79" rx="10"/>
-<text class="dg-label" x="381" y="224.8" font-size="15" font-weight="600" text-anchor="middle">Telemetry gap</text>
-<text class="dg-sub" x="381" y="244.9" font-size="14" font-weight="400" text-anchor="middle">No logs or traces</text>
-</g>
-<g class="dg-node dg-role-actor" data-node="sec">
-<rect class="dg-box" data-node="sec" x="14" y="190" width="154" height="79" rx="18"/>
-<text class="dg-label" x="91" y="215.8" font-size="15" font-weight="600" text-anchor="middle">Security team</text>
-<text class="dg-sub" x="91" y="235.9" font-size="14" font-weight="400" text-anchor="middle">No breach</text>
-<text class="dg-sub" x="91" y="253.9" font-size="14" font-weight="400" text-anchor="middle">visibility</text>
-</g>
-<g class="dg-pill" data-from="attacker" data-to="mcp">
-<rect class="dg-pill-attack" x="180" y="81" width="102" height="24" rx="11"/>
-<text class="dg-pill-text" x="241" y="97.9" font-size="14" font-weight="400" text-anchor="middle">Tool calls</text>
-</g>
-<g class="dg-step" data-from="attacker" data-to="mcp">
-<rect class="dg-step-dot" x="182" y="83" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="192" y="97.9" font-size="14" font-weight="600" text-anchor="middle">1</text>
-</g>
-<g class="dg-pill" data-from="mcp" data-to="data">
-<rect class="dg-pill-attack" x="470" y="81" width="128" height="24" rx="11"/>
-<text class="dg-pill-text" x="544" y="97.9" font-size="14" font-weight="400" text-anchor="middle">Record reads</text>
-</g>
-<g class="dg-step" data-from="mcp" data-to="data">
-<rect class="dg-step-dot" x="472" y="83" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="482" y="97.9" font-size="14" font-weight="600" text-anchor="middle">2</text>
-</g>
-<g class="dg-pill" data-from="data" data-to="exfil">
-<rect class="dg-pill-attack" x="623" y="144" width="148" height="24" rx="11"/>
-<text class="dg-pill-text" x="707" y="160.9" font-size="14" font-weight="400" text-anchor="middle">Data exfiltration</text>
-</g>
-<g class="dg-step" data-from="data" data-to="exfil">
-<rect class="dg-step-dot" x="625" y="146" width="20" height="20" rx="10"/>
-<text class="dg-step-text" x="635" y="160.9" font-size="14" font-weight="600" text-anchor="middle">3</text>
-</g>
-<g class="dg-pill" data-from="mcp" data-to="blind">
-<rect class="dg-pill-telemetry" x="328" y="144" width="106" height="24" rx="11"/>
-<text class="dg-pill-text" x="381" y="160.9" font-size="14" font-weight="400" text-anchor="middle">No telemetry</text>
-</g>
-<g class="dg-pill" data-from="blind" data-to="sec">
-<rect class="dg-pill-telemetry" x="202" y="218" width="79" height="24" rx="11"/>
-<text class="dg-pill-text" x="241.5" y="234.9" font-size="14" font-weight="400" text-anchor="middle">No alerts</text>
-</g>
+<desc id="dg-mcp08-attack-w-desc">In step 1, an attacker with a compromised token sends tool calls to an MCP server that has no audit logging inside an unmonitored Azure environment. In step 2, the MCP server reads sensitive records from customer data. In step 3, the MCP server returns those records to the attacker in tool responses. In step 4, the attacker sends the exfiltrated data to an external endpoint. A telemetry gap leaves no logs or traces, so the security team gets no alerts and cannot measure breach scope.</desc>
+<style>svg:root{color-scheme:light dark}.dg-root{font-family:var(--dg-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}.dg-label{font-size:14.5px;font-weight:400}.dg-sub,.dg-edge-label text,.dg-zone-label text,.dg-legend text,.dg-step-text{font-size:13.5px}.dg-tc{text-anchor:middle}.dg-te{text-anchor:end}.dg-box{stroke-width:1}.dg-edge{fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.dg-zone{stroke-width:1}.dg-cyl{stroke-width:1}.dg-cyl-lid{fill:none;stroke-width:1}.dg-role-attacker .dg-box{stroke-width:1.25;stroke-dasharray:4 3}.dg-root .dg-edge.dg-edge-attack,.dg-root .dg-edge.dg-edge-blocked{stroke-width:1.75}.dg-step-text{font-weight:600}.dg-legend-rule{stroke-width:1}.dg-root{--_3:var(--dg-surface,#f5f6fa);--_4:var(--dg-surface-border,#dce0ec);--_0:var(--dg-fg,#3b4356);--_1:var(--dg-muted,#5b6477);--_7:var(--dg-zone,#f9fafd);--_8:var(--dg-zone-line,#7b859c);--_5:var(--dg-data-line,#7d879b);--_l:var(--dg-risk-surface,#fff0ef);--_k:var(--dg-risk,#cf222e);--_m:var(--dg-risk-strong,#cf222e);--_n:var(--dg-on-risk,#ffffff)}.dg-box{fill:var(--_3);stroke:var(--_4)}.dg-label{fill:var(--_0)}.dg-sub,.dg-dot{fill:var(--_1)}.dg-zone-group,.dg-zone-trust{fill:var(--_7);stroke:var(--_8)}.dg-zlabel-group,.dg-zlabel-trust{fill:var(--_1)}.dg-cyl{fill:var(--_3)}.dg-cyl,.dg-cyl-lid{stroke:var(--_5)}.dg-role-actor .dg-box{stroke:var(--_5)}.dg-role-attacker .dg-box{fill:var(--_l);stroke:var(--_k)}.dg-role-attacker .dg-label,.dg-role-attacker .dg-sub,.dg-role-attacker .dg-dot{fill:var(--_k)}.dg-edge-attack,.dg-edge-blocked{stroke:var(--_k)}.dg-ah-attack,.dg-edot-attack,.dg-edot-blocked,.dg-stop,.dg-elabel-attack,.dg-elabel-blocked{fill:var(--_k)}.dg-step-dot{fill:var(--_m)}.dg-step-text{fill:var(--_n)}.dg-legend-rule{stroke:var(--_4)}.dg-legend text{fill:var(--_1)}@media (prefers-color-scheme:dark){svg:root{background:#0a0a0a}.dg-root{--_3:var(--dg-surface,#141821);--_4:var(--dg-surface-border,#222938);--_0:var(--dg-fg,#b3bac7);--_1:var(--dg-muted,#8d96a8);--_7:var(--dg-zone,#0d1018);--_8:var(--dg-zone-line,#5d677c);--_5:var(--dg-data-line,#6c7790);--_l:var(--dg-risk-surface,#291316);--_k:var(--dg-risk,#ff7b72);--_m:var(--dg-risk-strong,#da3633);--_n:var(--dg-on-risk,#ffffff)}}</style>
+<defs><marker id="dg-mcp08-attack-w-da" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle class="dg-edot-attack" cx="3" cy="3" r="2.5"/></marker><marker id="dg-mcp08-attack-w-aa" viewBox="0 0 8 6.4" refX="8" refY="3.2" markerWidth="8" markerHeight="6.4" markerUnits="userSpaceOnUse" orient="auto"><path class="dg-ah-attack" d="M0 0L8 3.2L0 6.4Z"/></marker></defs>
+<path class="dg-zone dg-zone-trust" d="M345 9H801A10 10 0 0 1 811 19V124A10 10 0 0 1 801 134H345A10 10 0 0 1 335 124V19A10 10 0 0 1 345 9Z" pathLength="1187" stroke-dasharray="4 3"/>
+<g class="dg-zone-label dg-zlabel-trust dg-te" data-b="588,109,803,126" data-z="335,9,811,134"><text x="803" y="122.2">Unmonitored Azure environment</text></g>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="mcp" d="M170 43L343 43" marker-start="url(#dg-mcp08-attack-w-da)" marker-end="url(#dg-mcp08-attack-w-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="mcp" data-to="data" d="M504 56L642 56" marker-start="url(#dg-mcp08-attack-w-da)" marker-end="url(#dg-mcp08-attack-w-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="mcp" data-to="attacker" d="M343 69L170 69" marker-start="url(#dg-mcp08-attack-w-da)" marker-end="url(#dg-mcp08-attack-w-aa)"/>
+<path class="dg-edge dg-edge-attack" data-from="attacker" data-to="exfil" d="M23 95L23 154" marker-start="url(#dg-mcp08-attack-w-da)" marker-end="url(#dg-mcp08-attack-w-aa)"/>
+<g class="dg-node dg-role-attacker dg-tc"><rect class="dg-box" data-node="attacker" x="9" y="17" width="161" height="78" rx="3"/><text class="dg-label" x="89.5" y="51.1">Attacker</text><text class="dg-sub" x="89.5" y="71.2">Compromised token</text></g>
+<g class="dg-node dg-role-component dg-tc"><rect class="dg-box" data-node="mcp" x="343" y="17" width="161" height="78" rx="3"/><text class="dg-label" x="423.5" y="51.1">MCP server</text><text class="dg-sub" x="423.5" y="71.2">No audit logging</text></g>
+<g class="dg-node dg-role-data dg-tc"><path class="dg-cyl" data-node="data" data-box="642,17,803,95" d="M642 22A80.5 5 0 0 1 803 22V90A80.5 5 0 0 1 642 90Z"/><path class="dg-cyl-lid" d="M642 22A80.5 5 0 0 0 803 22"/><text class="dg-label" x="722.5" y="53.6">Customer data</text><text class="dg-sub" x="722.5" y="73.7">Sensitive records</text></g>
+<g class="dg-node dg-role-attacker dg-tc"><rect class="dg-box" data-node="exfil" x="9" y="154" width="161" height="64" rx="3"/><text class="dg-label" x="89.5" y="181.1">External endpoint</text><text class="dg-sub" x="89.5" y="201.2">Attacker host</text></g>
+<g class="dg-node dg-role-boundary-note dg-tc"><rect class="dg-box" data-node="blind" x="343" y="154" width="161" height="64" rx="3"/><text class="dg-label" x="423.5" y="181.1">Telemetry gap</text><text class="dg-sub" x="423.5" y="201.2">No logs or traces</text></g>
+<g class="dg-node dg-role-actor dg-tc"><rect class="dg-box" data-node="sec" x="642" y="154" width="161" height="64" rx="14"/><text class="dg-label" x="722.5" y="181.1">Security team</text><text class="dg-sub" x="722.5" y="201.2">No alerts or scope</text></g>
+<g class="dg-edge-label dg-elabel-attack dg-tc" data-from="attacker" data-to="mcp" data-b="209,19,299,37"><text x="266" y="32.7">Tool calls</text></g>
+<g class="dg-step" data-from="attacker" data-to="mcp"><rect class="dg-step-dot" x="209" y="19" width="18" height="18" rx="9"/><text class="dg-step-text dg-tc" x="218" y="32.7">1</text></g>
+<g class="dg-edge-label dg-elabel-attack dg-tc" data-from="mcp" data-to="data" data-b="513,32,628,50"><text x="582.5" y="45.7">Record reads</text></g>
+<g class="dg-step" data-from="mcp" data-to="data"><rect class="dg-step-dot" x="513" y="32" width="18" height="18" rx="9"/><text class="dg-step-text dg-tc" x="522" y="45.7">2</text></g>
+<g class="dg-edge-label dg-elabel-attack dg-tc" data-from="mcp" data-to="attacker" data-b="185,75,323,93"><text x="266" y="88.7">Data in response</text></g>
+<g class="dg-step" data-from="mcp" data-to="attacker"><rect class="dg-step-dot" x="185" y="75" width="18" height="18" rx="9"/><text class="dg-step-text dg-tc" x="194" y="88.7">3</text></g>
+<g class="dg-edge-label dg-elabel-attack" data-from="attacker" data-to="exfil" data-b="29,113,160,131"><text x="53" y="126.7">Exfiltrated data</text></g>
+<g class="dg-step" data-from="attacker" data-to="exfil"><rect class="dg-step-dot" x="29" y="113" width="18" height="18" rx="9"/><text class="dg-step-text dg-tc" x="38" y="126.7">4</text></g>
+<g class="dg-legend"><line class="dg-legend-rule" x1="9" y1="231" x2="811" y2="231"/><circle class="dg-edot-attack" cx="11" cy="252" r="2"/><line class="dg-edge dg-edge-attack" x1="11" y1="252" x2="25" y2="252"/><path class="dg-ah-attack" d="M24 249L30 252L24 255Z"/><text x="37" y="256.7">Attack step</text><path class="dg-cyl" d="M133 248.4A8 2.4 0 0 1 149 248.4V255.6A8 2.4 0 0 1 133 255.6Z"/><path class="dg-cyl-lid" d="M133 248.4A8 2.4 0 0 0 149 248.4"/><text x="155" y="256.7">Data store</text><g class="dg-role-attacker"><rect class="dg-box" x="243" y="246.5" width="16" height="11" rx="2"/></g><text x="265" y="256.7">Attacker / unapproved</text><g class="dg-role-actor"><rect class="dg-box" x="433" y="246.5" width="16" height="11" rx="5.5"/></g><text x="455" y="256.7">Actor</text><rect class="dg-zone dg-zone-trust" x="510" y="246.5" width="16" height="11" rx="3" stroke-dasharray="4 3"/><text x="532" y="256.7">Trust boundary</text></g>
 </svg>

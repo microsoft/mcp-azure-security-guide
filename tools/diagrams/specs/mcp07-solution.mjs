@@ -1,31 +1,32 @@
 export default {
   title: 'Token audience validation at the MCP gateway',
   description:
-    'An MCP client requests a token for the HR MCP server from Microsoft Entra ID and receives a JWT with the HR audience claim. The client sends the call and token to Azure API Management. API Management validates the audience claim and forwards the call to the HR MCP server in a private network. In step 1, API Management blocks a call to the Finance MCP server with the HR token because the audience claim does not match.',
+    'An MCP client requests an HR token from Microsoft Entra ID and receives a JSON Web Token with the HR audience claim. The MCP client sends the call with that HR token to Azure API Management. Azure API Management fetches signing keys from Microsoft Entra ID, validates the audience claim, and forwards the call to the HR MCP server in an Azure Virtual Network through virtual network integration. In step 1, Azure API Management blocks a call to the Finance MCP server at the gateway because the token audience claim does not match.',
   grid: `
-    client   entra
-    apim     hr
-    .        finance
+    .        entra   .
+    client   apim    hr
+    .        .       finance
   `,
   narrow: `
-    entra    entra
     client   client
+    entra    .
     apim     apim
     hr       finance
   `,
   nodes: [
-    { id: 'client', label: 'MCP client', role: 'actor' },
-    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Identity provider', role: 'control' },
-    { id: 'apim', label: 'Azure API Management', sublabel: 'MCP gateway', role: 'control' },
-    { id: 'hr', label: 'HR MCP server' },
-    { id: 'finance', label: 'Finance MCP server' },
+    { id: 'client', label: 'MCP client', sublabel: 'OAuth 2.1 caller', role: 'actor' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Server-scoped tokens', role: 'control' },
+    { id: 'apim', label: 'Azure API Management', sublabel: 'Audience check', role: 'control' },
+    { id: 'hr', label: 'HR MCP server', sublabel: 'aud: HR app ID' },
+    { id: 'finance', label: 'Finance MCP server', sublabel: 'aud: Finance app ID' },
   ],
-  zones: [{ label: 'Private network', nodes: ['hr', 'finance'] }],
+  zones: [{ label: 'Azure Virtual Network', nodes: ['hr', 'finance'], kind: 'vnet' }],
   edges: [
-    { from: 'client', to: 'entra', label: 'HR token request' },
-    { from: 'entra', to: 'client', label: 'Token with HR audience' },
-    { from: 'client', to: 'apim', label: 'Call with HR token' },
-    { from: 'apim', to: 'hr', label: 'Audience validated' },
-    { from: 'apim', to: 'finance', label: 'Audience mismatch', kind: 'blocked' },
+    { from: 'client', to: 'entra', label: 'HR token request', kind: 'control' },
+    { from: 'entra', to: 'client', label: 'HR JWT', kind: 'control' },
+    { from: 'apim', to: 'entra', label: 'Signing keys', kind: 'control' },
+    { from: 'client', to: 'apim', label: 'Call with HR JWT' },
+    { from: 'apim', to: 'hr', label: 'Audience match' },
+    { from: 'apim', to: 'finance', label: 'Wrong audience', kind: 'blocked', step: 1, stopAt: 'from' },
   ],
 };

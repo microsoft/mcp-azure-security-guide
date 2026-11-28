@@ -1,54 +1,65 @@
 export default {
   title: 'Reference architecture for MCP servers on Azure',
   description:
-    'In the identity plane, users and agents send the RFC 8707 resource parameter to Microsoft Entra ID for access tokens. In the client and access plane, users and agents send requests to Azure API Management. API Management fetches Entra ID signing keys and issuer metadata, validates the JWT and audience claim, enforces rate limits and policies, and forwards authorized calls. In the private execution plane, MCP servers run in an Azure Virtual Network with managed identities and read Azure Key Vault secrets. They reach Cosmos DB, Managed Redis, Storage, and internal APIs over Azure Private Link private endpoints and route egress through Azure Firewall to allowlisted destinations. In the observability and detection plane, API Management and the MCP servers send telemetry to Azure Monitor Log Analytics, Application Insights, and Microsoft Sentinel.',
+    'Users and agents request a scoped token from Microsoft Entra ID, then send MCP calls with that JWT to Azure API Management. Azure API Management fetches signing keys from Microsoft Entra ID, validates tokens and rate limits, and reaches replicated MCP servers in an Azure Virtual Network through virtual network integration. MCP servers use managed identities and reach Azure Key Vault, Azure Cosmos DB, and Azure Managed Redis, which are platform services outside the virtual network, through private endpoints over Azure Private Link. They send egress to Azure Firewall in AzureFirewallSubnet inside the virtual network, which forwards traffic to allowed FQDNs at approved external destinations. Azure API Management sends logs to a Log Analytics workspace, MCP servers send traces to Application Insights, and Microsoft Sentinel runs queries on the Log Analytics workspace.',
   grid: `
-    entra   .       .       kv
-    users   apim    mcp     data
-    .       .       .       egress
-    telem   telem   telem   telem
+    .         entra     pe        kv
+    users     apim      mcp       cosmos
+    law       appins    .         redis
+    sentinel  sentinel  firewall  dest
   `,
   narrow: `
-    .   users   users
-    .   entra   entra
-    .   apim    apim
-    .   mcp     mcp
-    .   .       kv
-    .   .       data
-    .   .       egress
-    .   telem   telem
+    users     users     .
+    entra     entra     .
+    apim      apim      .
+    .         law       .
+    .         sentinel  .
+    .         appins    .
+    mcp       mcp       .
+    pe        firewall  .
+    .         dest      .
+    kv        cosmos    .
+    redis     redis     .
   `,
   nodes: [
-    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Tokens per MCP server audience', role: 'control' },
-    { id: 'users', label: 'Users and agents', sublabel: 'End users, IDEs, AI agents', role: 'actor' },
+    { id: 'users', label: 'Users and agents', sublabel: 'IDEs and AI agents', role: 'actor' },
+    { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'Scoped OAuth tokens', role: 'control' },
     {
       id: 'apim',
       label: 'Azure API Management',
-      sublabel: 'MCP gateway',
-      items: ['JWT validation', 'Audience validation', 'Rate limiting', 'Policy enforcement'],
+      sublabel: 'Virtual network integration',
       role: 'control',
     },
-    { id: 'mcp', label: 'MCP servers', items: ['Managed identities', 'Tool execution', 'Context handling'] },
-    { id: 'kv', label: 'Azure Key Vault', role: 'data' },
-    { id: 'data', label: 'Data and dependencies', sublabel: 'Cosmos DB, Managed Redis, Storage, APIs', role: 'data' },
-    { id: 'egress', label: 'Egress controls', sublabel: ['Azure Firewall', 'Allowlisted destinations'], role: 'control' },
-    { id: 'telem', label: 'Centralized telemetry', sublabel: 'Log Analytics, Application Insights, Microsoft Sentinel' },
+    { id: 'mcp', label: 'MCP servers', sublabel: 'Managed identities', stack: true },
+    { id: 'pe', label: 'Private endpoints', sublabel: 'Azure Private Link' },
+    { id: 'firewall', label: 'Azure Firewall', sublabel: 'FQDN egress allowlist', role: 'control' },
+    { id: 'kv', label: 'Azure Key Vault', sublabel: 'Secrets', role: 'data' },
+    { id: 'cosmos', label: 'Azure Cosmos DB', sublabel: 'State', role: 'data' },
+    { id: 'redis', label: 'Azure Managed Redis', sublabel: 'Cache', role: 'data' },
+    { id: 'dest', label: 'Approved destinations', sublabel: 'External APIs' },
+    { id: 'law', label: 'Log Analytics workspace', sublabel: 'Audit logs' },
+    { id: 'appins', label: 'Application Insights', sublabel: 'Traces' },
+    { id: 'sentinel', label: 'Microsoft Sentinel', sublabel: 'SIEM rules' },
   ],
   zones: [
-    { label: 'Identity plane', nodes: ['entra'] },
-    { label: 'Client and access plane', nodes: ['apim'] },
-    { label: 'Private execution plane, virtual network and private endpoints', nodes: ['mcp', 'kv', 'data', 'egress'] },
-    { label: 'Observability and detection plane', nodes: ['telem'] },
+    { label: 'Azure Virtual Network', nodes: ['pe', 'mcp', 'firewall'], kind: 'vnet' },
+    { label: 'AzureFirewallSubnet', nodes: ['firewall'], kind: 'subnet' },
+    { label: 'Platform services', nodes: ['kv', 'cosmos', 'redis'], kind: 'group' },
+    { label: 'Observability and detection', nodes: ['sentinel', 'law', 'appins'], kind: 'group' },
   ],
   edges: [
-    { from: 'users', to: 'apim' },
+    { from: 'users', to: 'entra', label: 'Token request', kind: 'control' },
+    { from: 'users', to: 'apim', label: 'MCP + JWT' },
+    { from: 'apim', to: 'entra', label: 'Signing keys', kind: 'control' },
     { from: 'apim', to: 'mcp' },
-    { from: 'mcp', to: 'kv' },
-    { from: 'mcp', to: 'data' },
-    { from: 'mcp', to: 'egress' },
-    { from: 'entra', to: 'apim', label: 'Signing keys and issuer metadata', kind: 'control' },
-    { from: 'users', to: 'entra', label: 'Access token', kind: 'control', twoWay: true },
-    { from: 'apim', to: 'telem', kind: 'telemetry' },
-    { from: 'mcp', to: 'telem', kind: 'telemetry' },
+    { from: 'mcp', to: 'pe' },
+    { from: 'pe', to: 'kv' },
+    { from: 'pe', to: 'cosmos' },
+    { from: 'pe', to: 'redis' },
+    { from: 'mcp', to: 'firewall', label: 'Egress' },
+    { from: 'firewall', to: 'dest', label: 'Allowed FQDNs' },
+    { from: 'apim', to: 'law', kind: 'telemetry' },
+    { from: 'mcp', to: 'appins', kind: 'telemetry' },
+    { from: 'sentinel', to: 'law', label: 'Queries', kind: 'control' },
   ],
 };

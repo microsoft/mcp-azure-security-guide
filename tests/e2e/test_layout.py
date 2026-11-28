@@ -16,7 +16,7 @@ TABS_FROM = 1024
 START = sitefacts.risk_page("MCP03")
 # A page deep in a section, one in a nested section, a section's only page, and the home page, which no section holds.
 TAB_PAGES = [START, sitefacts.page_path("adoption/build/testing.md"), sitefacts.page_path("workshop/index.md"), "/"]
-DIAGRAM_PAGES = [START, sitefacts.page_path("adoption/deployment-architecture.md")]
+DIAGRAM_PAGES = [START, sitefacts.page_path("mcp/index.md"), sitefacts.page_path("adoption/deployment-architecture.md")]
 # Reference tables that fit the column from a 768 px tablet up without scrolling sideways.
 TABLET_TABLES = [sitefacts.page_path("mcp/index.md"), sitefacts.page_path("mcp/crosswalk.md")]
 # How many pixels of a table sit outside its horizontal scroll box, hidden until a reader scrolls sideways.
@@ -33,6 +33,16 @@ TEXT_SIZES = """drawing => [...drawing.querySelectorAll("text, tspan")].map((tex
   const scale = text.getScreenCTM();
   return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(scale.c, scale.d);
 })"""
+# How far a figure's caption and text description reach past the right edge of the column that holds the figure.
+# A phone has no scrollbar gutter to hide an overhang in, so any overhang scrolls the page sideways there.
+PAST_THE_COLUMN = """figure => {
+  const column = figure.parentElement;
+  const edge = column.getBoundingClientRect().right - parseFloat(getComputedStyle(column).paddingRight);
+  return [...figure.querySelectorAll(".g-diagram__caption, details.g-diagram__desc")].map((part) => ({
+    name: part.classList[0],
+    px: part.getBoundingClientRect().right - edge,
+  }));
+}"""
 # The computed styles that set one tab apart from another for a sighted reader.
 LOOK = """link => ["color", "backgroundColor", "fontWeight", "textDecorationLine", "boxShadow"]
   .map((name) => getComputedStyle(link)[name])"""
@@ -165,15 +175,20 @@ def test_home_page_fits_its_screen_budget(open_tab, width, height, screens):
     )
 
 
-@pytest.mark.parametrize("width", [390, 768, 1024, 1280])
-def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width):
-    tab = open_tab(sitemap_page, width=width, height=844)
+@pytest.mark.parametrize(
+    ("width", "is_mobile"),
+    [(390, False), (390, True), (768, False), (1024, False), (1280, False)],
+    ids=["390", "390-mobile", "768", "1024", "1280"],
+)
+def test_page_does_not_scroll_sideways(open_tab, sitemap_page, width, is_mobile):
+    tab = open_tab(sitemap_page, width=width, height=844, is_mobile=is_mobile)
 
     overflow = tab.page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-    assert overflow <= 0, f"{sitemap_page} scrolls {overflow} px sideways at {width} px wide"
+    kind = "on a phone " if is_mobile else ""
+    assert overflow <= 0, f"{sitemap_page} scrolls {overflow} px sideways {kind}at {width} px wide"
 
 
-@pytest.mark.parametrize("width", [390, 768, 1280])
+@pytest.mark.parametrize("width", [390, 760, 767, 768, 1280])
 @pytest.mark.parametrize("path", DIAGRAM_PAGES)
 def test_diagram_text_is_large_enough_to_read(open_tab, path, width):
     figures = open_tab(path, width=width, height=844).page.locator(".g-diagram").all()
@@ -191,6 +206,52 @@ def test_diagram_text_is_large_enough_to_read(open_tab, path, width):
         if min(sizes) < TEXT_FLOORS[layout]:
             small.append(f"{name} draws {layout} text at {min(sizes):.2f} px, under {TEXT_FLOORS[layout]} px")
     assert not small, f"on {path} at {width} px " + "; ".join(small)
+
+
+@pytest.mark.parametrize("width", [360, 390])
+@pytest.mark.parametrize("path", DIAGRAM_PAGES)
+def test_diagram_caption_and_description_stay_in_the_text_column_on_a_phone(open_tab, path, width):
+    page = open_tab(path, width=width, height=844).page
+    page.evaluate("() => document.querySelectorAll('details.g-diagram__desc').forEach((desc) => { desc.open = true; })")
+
+    over = []
+    for figure in page.locator(".g-diagram").all():
+        for part in figure.evaluate(PAST_THE_COLUMN):
+            if part["px"] > 0.5:
+                over.append(f"{figure.get_attribute('id')} {part['name']} runs {part['px']:.0f} px past the text column")
+    assert not over, f"on {path} at {width} px " + "; ".join(over)
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_attack_edge_keeps_its_stroke_width_with_another_diagram_on_the_page(open_tab, width):
+    page = open_tab(sitefacts.risk_page("MCP01"), width=width, height=844).page
+    layout = "narrow" if width == 390 else "wide"
+    root = page.locator(f"#diagram-mcp01-attack .g-diagram__art--{layout}")
+    edge_w = root.locator("path.dg-edge-attack").first.evaluate("el => parseFloat(getComputedStyle(el).strokeWidth)")
+    legend_w = root.locator(".dg-legend line.dg-edge-attack").first.evaluate("el => parseFloat(getComputedStyle(el).strokeWidth)")
+    assert edge_w == pytest.approx(1.75), f"at {width} px ({layout}), attack edge stroke-width is {edge_w}, expected 1.75"
+    assert legend_w == pytest.approx(1.75), f"at {width} px ({layout}), attack legend stroke-width is {legend_w}, expected 1.75"
+
+
+def test_standalone_svg_is_readable_in_dark_mode(open_tab):
+    page = open_tab("/diagrams/mcp01-solution.svg", width=1280, height=800, scheme="dark").page
+    bg, fg = page.evaluate("""() => [
+      getComputedStyle(document.documentElement).backgroundColor,
+      getComputedStyle(document.querySelector(".dg-elabel-flow text")).fill,
+    ]""")
+
+    def lum(css: str) -> float:
+        nums = [float(v) for v in re.findall(r"[\d.]+", css)]
+        r, g, b = nums[:3]
+        a = nums[3] if len(nums) > 3 else 1.0
+        comp = [(c * a + 255 * (1 - a)) / 255 for c in (r, g, b)]
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in comp]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    l_bg, l_fg = lum(bg), lum(fg)
+    assert l_bg < 0.05, f"standalone dark SVG root background is {bg} (luminance {l_bg:.3f}), not dark"
+    ratio = (max(l_bg, l_fg) + 0.05) / (min(l_bg, l_fg) + 0.05)
+    assert ratio >= 4.5, f"standalone dark SVG flow label {fg} on {bg} has contrast {ratio:.2f}:1 (< 4.5:1)"
 
 
 @pytest.mark.parametrize("width", [768, 1024])

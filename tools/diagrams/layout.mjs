@@ -6,26 +6,32 @@ export class DiagramError extends Error {
 
 export const ROLES = ['actor', 'attacker', 'component', 'control', 'data', 'boundary-note'];
 export const KINDS = ['flow', 'attack', 'blocked', 'control', 'telemetry'];
+export const ZONE_KINDS = ['group', 'vnet', 'subnet', 'trust'];
 const STEP_KINDS = ['attack', 'blocked'];
 
 const SHARED = {
-  padX: 12, minH: 48, lid: 8, zonePad: 12, lane: 10,
-  tabPadX: 7, tabPadY: 3, tabGap: 10, tabClear: 10, pillPadX: 8, pillPadY: 3,
-  badgeTextGap: 6, stopBarGap: 6,
-  stub: 14, radius: 10, inset: 14, pitch: 28, crowdingGap: 10, rightOfTab: { at: 0.75, minWidth: 200 },
-  detour: { bend: 60, tightBend: 30, crossing: 60, zoneBorder: 40, wrongSide: 80, overlapPerPx: 8 },
+  padX: 11, stackOffset: 6, zonePad: 12, lane: 10,
+  zoneLabelInset: 8, zoneLabelGap: 14, labelGap: 6,
+  badgeTextGap: 6, stopBarGap: 6, stopFromOffset: 3,
+  stub: 14, radius: 6, inset: 14, pitch: 26, crowdingGap: 12,
+  detour: { bend: 60, tightBend: 30, crossing: 180, zoneBorder: 40, wrongSide: 80, overlapPerPx: 10 },
 };
 
 const LAYOUTS = {
   wide: {
-    ...SHARED, flow: 'x', target: 800, minNode: 120, maxNode: 220,
-    fs: { label: 15, body: 14, tab: 13 }, lh: { label: 19, body: 18, tab: 16 },
-    padY: 11, bullet: 12, margin: 14, gap: 36, rowGap: 32, corridor: 28, tabInset: 7, arrow: 10,
+    ...SHARED, flow: 'x', target: 820, minNode: 136, maxNode: 220, minH: 64, cylRy: 5, actorR: 14,
+    fs: { label: 14.5, body: 13.5, edge: 13.5, zone: 13.5, legend: 13.5 },
+    lh: { label: 19, body: 18, edge: 17, zone: 17, legend: 18 },
+    padY: 12, bullet: 12, margin: 9, gap: 36, rowGap: 36, corridor: 28, stub: 16,
+    zonePad: 8, arrow: 8, dotR: 2.5,
   },
   narrow: {
-    ...SHARED, flow: 'y', width: 360, minNode: 96,
-    fs: { label: 15, body: 15, tab: 15 }, lh: { label: 19, body: 19, tab: 18 },
-    padY: 10, bullet: 13, margin: 8, gap: 24, rowGap: 30, corridor: 24, tabInset: 6, arrow: 11,
+    ...SHARED, flow: 'y', width: 360, minNode: 96, minH: 56, cylRy: 4, actorR: 12,
+    padX: 8, zonePad: 10, zoneLabelGap: 16, labelGap: 5,
+    fs: { label: 15.5, body: 15, edge: 15, zone: 15, legend: 15 },
+    lh: { label: 20, body: 19, edge: 19, zone: 19, legend: 20 },
+    padY: 10, bullet: 12, margin: 8, gap: 24, rowGap: 36, corridor: 24, stub: 12,
+    arrow: 8.5, dotR: 2.5,
   },
 };
 
@@ -89,9 +95,9 @@ function balance(text, width, size, weight) {
 }
 
 const SPEC_KEYS = ['title', 'description', 'grid', 'narrow', 'nodes', 'zones', 'edges'];
-const NODE_KEYS = ['id', 'label', 'sublabel', 'items', 'role'];
-const ZONE_KEYS = ['label', 'nodes'];
-const EDGE_KEYS = ['from', 'to', 'label', 'kind', 'twoWay', 'step'];
+const NODE_KEYS = ['id', 'label', 'sublabel', 'items', 'role', 'stack'];
+const ZONE_KEYS = ['label', 'nodes', 'kind'];
+const EDGE_KEYS = ['from', 'to', 'label', 'kind', 'step', 'stopAt'];
 
 export function parseSpec(raw, name) {
   const fail = (message) => {
@@ -123,10 +129,12 @@ export function parseSpec(raw, name) {
     if (nodes.has(n.id)) fail(`node id "${n.id}" is used twice`);
     const role = n.role ?? 'component';
     if (!ROLES.includes(role)) fail(`node "${n.id}" has role "${role}"; use ${ROLES.join(', ')}`);
+    if (n.stack !== undefined && typeof n.stack !== 'boolean') fail(`node "${n.id}" stack must be true or false`);
     const sublabel = n.sublabel === undefined ? [] : Array.isArray(n.sublabel) ? n.sublabel : [n.sublabel];
     nodes.set(n.id, {
       id: n.id,
       role,
+      stack: n.stack === true,
       label: text(n.label, `node "${n.id}" label`),
       sublabel: sublabel.map((s) => text(s, `node "${n.id}" sublabel`)),
       items: list(n.items, `node "${n.id}" items`).map((s) => text(s, `node "${n.id}" item`)),
@@ -137,33 +145,49 @@ export function parseSpec(raw, name) {
   const zones = list(raw.zones, 'zones').map((z, zi) => {
     keys(z, ZONE_KEYS, `zone ${zi + 1}`);
     const label = text(z.label, `zone ${zi + 1} label`);
+    const kind = z.kind ?? 'group';
+    if (!ZONE_KINDS.includes(kind)) fail(`zone "${label}" has kind "${kind}"; use ${ZONE_KINDS.join(', ')}`);
     const members = list(z.nodes, `zone "${label}" nodes`);
     for (const id of members) if (!nodes.has(id)) fail(`zone "${label}" lists "${id}", which is not a node id`);
     if (new Set(members).size !== members.length) fail(`zone "${label}" lists a node twice`);
-    return { zi, label, nodes: members };
+    return { zi, label, kind, nodes: members };
   });
 
   let steps = 0;
   const edges = list(raw.edges, 'edges').map((e, i) => {
+    if (e && typeof e === 'object' && !Array.isArray(e) && 'twoWay' in e) {
+      fail(`edge ${i + 1} sets "twoWay", which is not allowed; draw single-direction edges from the initiator to the dependency`);
+    }
     keys(e, EDGE_KEYS, `edge ${i + 1}`);
     for (const end of ['from', 'to']) if (!nodes.has(e[end])) fail(`edge ${i + 1} ${end} "${e[end]}" is not a node id`);
     if (e.from === e.to) fail(`edge ${i + 1} starts and ends at "${e.from}"`);
     const kind = e.kind ?? 'flow';
     if (!KINDS.includes(kind)) fail(`edge ${i + 1} has kind "${kind}"; use ${KINDS.join(', ')}`);
-    if (e.twoWay !== undefined && typeof e.twoWay !== 'boolean') fail(`edge ${i + 1} twoWay must be true or false`);
-    if (kind === 'blocked' && e.twoWay) fail(`edge ${i + 1} is blocked, so it cannot be twoWay`);
+    if (e.stopAt !== undefined && kind !== 'blocked') fail(`edge ${i + 1} sets "stopAt", which is only valid on blocked edges`);
+    if (e.stopAt !== undefined && e.stopAt !== 'from' && e.stopAt !== 'to') fail(`edge ${i + 1} stopAt must be "from" or "to"`);
+    const stopAt =
+      kind !== 'blocked'
+        ? null
+        : e.stopAt ?? (nodes.get(e.from).role === 'control' && nodes.get(e.to).role !== 'control' ? 'from' : 'to');
     const numbered = STEP_KINDS.includes(kind);
     if (e.step !== undefined && !numbered) fail(`edge ${i + 1} has a step, but only attack and blocked edges carry step numbers`);
-    if (e.step !== undefined && !(Number.isInteger(e.step) && e.step > 0)) fail(`edge ${i + 1} step must be a whole number from 1`);
-    if (numbered) steps += 1;
+    if (e.step === false && kind !== 'blocked') fail(`edge ${i + 1} cannot set step to false unless kind is "blocked"`);
+    if (e.step !== undefined && e.step !== false && !(Number.isInteger(e.step) && e.step > 0)) {
+      fail(`edge ${i + 1} step must be a whole number from 1`);
+    }
+    let step = null;
+    if (numbered && e.step !== false) {
+      steps += 1;
+      step = e.step ?? steps;
+    }
     return {
       i,
       from: e.from,
       to: e.to,
       kind,
+      stopAt,
       label: e.label === undefined ? '' : text(e.label, `edge ${i + 1} label`),
-      twoWay: e.twoWay === true,
-      step: numbered ? (e.step ?? steps) : null,
+      step,
     };
   });
 
@@ -198,43 +222,71 @@ function readCells(rows, nodes, which, fail) {
 export function layoutDiagram(spec, mode) {
   const L = LAYOUTS[mode];
   const where = `${spec.name}, ${mode} layout`;
-  const state = { colExtra: [], rowExtra: [], tabLines: [], routeAroundTab: [] };
+  const state = { colExtra: [], rowExtra: [], zoneExtraTop: [], zoneExtraLeft: [], zoneExtraRight: [], zoneExtraBottom: [], edgeShift: {}, padTop: 0, padBottom: 0 };
   let stuck = [];
-  for (let pass = 0; pass < 16; pass++) {
+  for (let pass = 0; pass < 20; pass++) {
     const geom = place(spec, mode, L, state, where);
     const paths = routeEdges(geom, spec.edges, L);
-    const lost = paths.findIndex((path) => !path);
+    const lost = paths.findIndex((path) => path === null);
     if (lost >= 0) {
       const e = spec.edges[lost];
       throw new DiagramError(`${where}: no route for edge "${e.from}" -> "${e.to}". Leave an empty grid cell between the nodes, or move them.`);
     }
-    const tabs = placeTabs(geom, paths, L, state);
-    if (tabs.relayout) {
-      const { zi, lines, routeAround } = tabs.relayout;
-      state.tabLines[zi] = lines;
-      state.routeAroundTab[zi] = routeAround;
-      continue;
-    }
-    const pills = placePills(spec, geom, paths, tabs.list, L, where);
-    if (pills.stuck.length) {
+    // Check whether any edge still passes within 12 units of a fixed bottom-right zone label;
+    // if so, widen the zone slightly on the left so the edge port can shift left of the label.
+    const zClear = checkZoneLabelClearance(geom, paths, state);
+    if (zClear) continue;
+
+    const labels = placeLabels(spec, mode, geom, paths, L, where, state);
+    if (labels.stuck.length) {
       const most = { colExtra: [], rowExtra: [] };
-      for (const g of pills.grow) most[g.axis][g.index] = Math.max(most[g.axis][g.index] ?? 0, g.amount);
+      let padTop = 0;
+      let padBottom = 0;
+      for (const g of labels.grow) {
+        if (g.axis === 'padTop') padTop = Math.max(padTop, g.amount);
+        else if (g.axis === 'padBottom') padBottom = Math.max(padBottom, g.amount);
+        else if (g.axis === 'edgeShift') state.edgeShift[g.index] = g.amount;
+        else if (g.axis === 'zoneExtraTop') state.zoneExtraTop[g.index] = (state.zoneExtraTop[g.index] ?? 0) + g.amount;
+        else if (g.axis === 'zoneExtraRight') state.zoneExtraRight[g.index] = (state.zoneExtraRight[g.index] ?? 0) + g.amount;
+        else most[g.axis][g.index] = Math.max(most[g.axis][g.index] ?? 0, g.amount);
+      }
+      state.padTop += padTop;
+      state.padBottom += padBottom;
       for (const axis of Object.keys(most)) most[axis].forEach((amount, index) => (state[axis][index] = (state[axis][index] ?? 0) + amount));
-      stuck = pills.stuck;
+      stuck = labels.stuck;
       continue;
     }
+    const legend = layoutLegend(spec, geom, L);
     return {
       mode,
       L,
       W: geom.W,
-      H: geom.H,
+      H: legend ? legend.bottom : geom.H,
       nodes: geom.nodeList,
-      zones: geom.zones.map((z, k) => ({ label: z.label, rect: z.rect, tab: tabs.list[k] })),
-      edges: spec.edges.map((e, i) => ({ ...e, points: paths[i].points, pill: pills.list[i] ?? null, badge: pills.badges[i] ?? null })),
+      zones: geom.zones.map((z) => ({ label: z.label, kind: z.kind, rect: z.rect, labelBox: z.labelBox })),
+      edges: spec.edges.map((e, i) => ({ ...e, points: paths[i].points, labelBox: labels.list[i] ?? null, badge: labels.badges[i] ?? null })),
+      legend,
     };
   }
   const names = stuck.map(what).join(', ');
-  throw new DiagramError(`${where}: no room for ${names} after 16 layout passes. Shorten the labels or leave more empty grid cells.`);
+  throw new DiagramError(`${where}: no room for ${names} after 20 layout passes. Shorten the labels or leave more empty grid cells.`);
+}
+
+function checkZoneLabelClearance(geom, paths, state) {
+  const segs = paths.flatMap((p) => segments(p.points));
+  for (const z of geom.zones) {
+    const lb = z.labelBox.rect;
+    const hit = segs.some((s) =>
+      s.vertical
+        ? s.at > lb.x0 - 12 && s.at < lb.x1 + 12 && s.lo < lb.y1 + 12 && s.hi > lb.y0 - 12
+        : s.at > lb.y0 - 12 && s.at < lb.y1 + 12 && s.lo < lb.x1 + 12 && s.hi > lb.x0 - 12,
+    );
+    if (hit && (state.zoneExtraBottom[z.zi] ?? 0) < 36) {
+      state.zoneExtraBottom[z.zi] = (state.zoneExtraBottom[z.zi] ?? 0) + 12;
+      return true;
+    }
+  }
+  return false;
 }
 
 function place(spec, mode, L, state, where) {
@@ -251,7 +303,7 @@ function place(spec, mode, L, state, where) {
         throw new DiagramError(`${where}: zone "${z.label}" would cover node "${id}", which is not in the zone. Move "${id}" or add it to the zone.`);
       }
     }
-    return { ...z, box };
+    return { ...z, box, labelW: Math.ceil(textWidth(z.label, L.fs.zone, '400')) };
   });
   const inside = (a, b) => a.c0 >= b.c0 && a.c1 <= b.c1 && a.r0 >= b.r0 && a.r1 <= b.r1;
   for (const a of zones) {
@@ -264,10 +316,39 @@ function place(spec, mode, L, state, where) {
       }
     }
   }
-  const tabHeight = (z) => (state.tabLines[z.zi] ?? 1) * L.lh.tab + 2 * L.tabPadY;
   const edgeOf = { left: 'c0', right: 'c1', top: 'r0', bottom: 'r1' };
+  const zoneLinesCount = (z) => {
+    if (mode !== 'narrow' || z.box.c0 !== z.box.c1) return 1;
+    // Use a 2-line bottom-right label ONLY when a narrow 1-column zone has a direct downward exit
+    // from a bottom-row node that a 1-line label would force to detour (e.g. mcp01-solution narrow).
+    const bottomNodes = z.nodes.filter((id) => areas.get(id).r1 === z.box.r1);
+    const hasDownExit = spec.edges.some((e) => {
+      if (!bottomNodes.includes(e.from) || z.nodes.includes(e.to)) return false;
+      const fa = areas.get(e.from);
+      const ta = areas.get(e.to);
+      return ta.r0 > fa.r1 && ta.c0 <= fa.c1 && ta.c1 >= fa.c0;
+    });
+    if (!hasDownExit) return 1;
+    const two = balance(z.label, Math.ceil(z.labelW * 0.65), L.fs.zone, '400');
+    return two.length === 2 ? 2 : 1;
+  };
+  const zoneLineTexts = new Map(
+    zones.map((z) => {
+      const n = zoneLinesCount(z);
+      if (n === 2) {
+        const lines = balance(z.label, Math.ceil(z.labelW * 0.65), L.fs.zone, '400');
+        return [z.zi, lines];
+      }
+      return [z.zi, [z.label]];
+    }),
+  );
   const ext = (z, side) => {
-    const own = side === 'top' ? L.tabInset + tabHeight(z) + L.tabGap : L.zonePad;
+    const nLines = zoneLineTexts.get(z.zi).length;
+    let own = L.zonePad;
+    if (side === 'bottom') own = L.zoneLabelInset + nLines * L.lh.zone + L.zoneLabelGap + (state.zoneExtraBottom[z.zi] ?? 0);
+    else if (side === 'top') own = L.zonePad + (state.zoneExtraTop[z.zi] ?? 0);
+    else if (side === 'left') own = L.zonePad + (state.zoneExtraLeft[z.zi] ?? 0);
+    else if (side === 'right') own = L.zonePad + (state.zoneExtraRight[z.zi] ?? 0);
     const kids = zones.filter((k) => k !== z && inside(k.box, z.box) && k.box[edgeOf[side]] === z.box[edgeOf[side]]);
     return own + Math.max(0, ...kids.map((k) => ext(k, side)));
   };
@@ -286,11 +367,12 @@ function place(spec, mode, L, state, where) {
     return base + (state.rowExtra[j] ?? 0);
   };
 
-  const gapsX = Array.from({ length: nCols - 1 }, (_, i) => gapX(i));
+  // Pre-ensure every zone can fit its single-line label + 16 units of horizontal padding.
+  const gapsX0 = Array.from({ length: nCols - 1 }, (_, i) => gapX(i));
   let left = L.margin + outer('left', 0);
   const right = L.margin + outer('right', nCols - 1);
   const nodeCols = usedCol.filter(Boolean).length;
-  const fixed = left + right + gapsX.reduce((s, g) => s + g, 0) + (nCols - nodeCols) * L.corridor;
+  const fixed = left + right + gapsX0.reduce((s, g) => s + g, 0) + (nCols - nodeCols) * L.corridor;
   const share = (L.width ?? L.target) - fixed;
   const colWidth = Math.floor(L.width ? share / nodeCols : Math.min(L.maxNode, Math.max(L.minNode, share / nodeCols)));
   if (colWidth < L.minNode) {
@@ -301,12 +383,14 @@ function place(spec, mode, L, state, where) {
   const colX = [];
   for (let c = 0, x = left; c < nCols; c++) {
     colX[c] = x;
-    x += colW[c] + (gapsX[c] ?? 0);
+    x += colW[c] + (gapsX0[c] ?? 0);
   }
   const W = L.width ?? colX[nCols - 1] + colW[nCols - 1] + right;
 
   const blocks = new Map();
-  for (const [id, a] of areas) blocks.set(id, nodeBlock(spec.nodes.get(id), colX[a.c1] + colW[a.c1] - colX[a.c0], L, where));
+  for (const [id, a] of areas) {
+    blocks.set(id, nodeBlock(spec.nodes.get(id), colX[a.c1] + colW[a.c1] - colX[a.c0], L, where));
+  }
   const gapsY = Array.from({ length: nRows - 1 }, (_, j) => gapY(j));
   const rowH = usedRow.map((u) => (u ? L.minH : L.corridor));
   for (const [id, a] of areas) if (a.r0 === a.r1) rowH[a.r0] = Math.max(rowH[a.r0], blocks.get(id).height);
@@ -316,32 +400,115 @@ function place(spec, mode, L, state, where) {
     for (let r = a.r0; r <= a.r1; r++) total += rowH[r] + (r < a.r1 ? gapsY[r] : 0);
     if (blocks.get(id).height > total) rowH[a.r1] += blocks.get(id).height - total;
   }
-  const top = L.margin + outer('top', 0);
+  const top = L.margin + state.padTop + outer('top', 0);
   const rowY = [];
   for (let r = 0, y = top; r < nRows; r++) {
     rowY[r] = y;
     y += rowH[r] + (gapsY[r] ?? 0);
   }
-  const H = rowY[nRows - 1] + rowH[nRows - 1] + L.margin + outer('bottom', nRows - 1);
+  const H = rowY[nRows - 1] + rowH[nRows - 1] + L.margin + state.padBottom + outer('bottom', nRows - 1);
 
   const cellRect = (a) => ({ x0: colX[a.c0], y0: rowY[a.r0], x1: colX[a.c1] + colW[a.c1], y1: rowY[a.r1] + rowH[a.r1] });
+  // Content-fit tiles: equalize a single-row tile to its row only when the difference is <= 20 units;
+  // otherwise keep content height and center on the row midline so horizontal edges stay straight.
+  const nodeRect = (a, block) => {
+    const c = cellRect(a);
+    if (a.r0 !== a.r1) return c;
+    const ownH = Math.max(L.minH, block.height);
+    if (c.y1 - c.y0 - ownH <= 20) return c;
+    const y0 = Math.round(c.y0 + (c.y1 - c.y0 - ownH) / 2);
+    return { x0: c.x0, y0, x1: c.x1, y1: y0 + ownH };
+  };
   const nodes = new Map();
-  for (const [id, a] of areas) nodes.set(id, { ...spec.nodes.get(id), rect: cellRect(a), block: blocks.get(id) });
+  for (const [id, a] of areas) {
+    const block = blocks.get(id);
+    nodes.set(id, { ...spec.nodes.get(id), rect: nodeRect(a, block), block });
+  }
   const nodeList = [...spec.nodes.keys()].map((id) => nodes.get(id));
+
+  // Fit each zone to its bottom-right label + 16 units. Inner zones first; a parent keeps 8 units
+  // around each child; growth stays inside the canvas margin and splits between sides that have room.
+  // Vertical frames use the member tiles, so content-fit tiles keep snug zones.
+  const depth = (z) => zones.filter((p) => p !== z && inside(z.box, p.box)).length;
+  const fitted = new Map();
+  for (const z of [...zones].sort((a, b) => depth(b) - depth(a))) {
+    const c = cellRect(z.box);
+    let x0 = c.x0 - ext(z, 'left');
+    let x1 = c.x1 + ext(z, 'right');
+    for (const k of zones) {
+      if (k === z || !inside(k.box, z.box) || !fitted.has(k.zi)) continue;
+      x0 = Math.min(x0, fitted.get(k.zi).x0 - 8);
+      x1 = Math.max(x1, fitted.get(k.zi).x1 + 8);
+    }
+    const lines = zoneLineTexts.get(z.zi);
+    const lineW = Math.ceil(Math.max(...lines.map((line) => textWidth(line, L.fs.zone, '400'))));
+    const needW = lineW + 2 * L.zoneLabelInset;
+    if (x1 - x0 < needW) {
+      const extra = needW - (x1 - x0);
+      const roomL = Math.max(0, x0 - L.margin);
+      const roomR = Math.max(0, W - L.margin - x1);
+      let addL = Math.min(roomL, Math.ceil(extra / 2));
+      const addR = Math.min(roomR, extra - addL);
+      addL = Math.min(roomL, extra - addR);
+      x0 -= addL;
+      x1 += addR;
+    }
+    fitted.set(z.zi, { x0, x1, lines, lineW });
+  }
   const placedZones = zones.map((z) => {
-    const r = cellRect(z.box);
-    return { zi: z.zi, label: z.label, rect: { x0: r.x0 - ext(z, 'left'), y0: r.y0 - ext(z, 'top'), x1: r.x1 + ext(z, 'right'), y1: r.y1 + ext(z, 'bottom') } };
+    const memberRects = z.nodes.map((id) => nodes.get(id).rect);
+    const y0Min = Math.min(...memberRects.map((r) => r.y0));
+    const y1Max = Math.max(...memberRects.map((r) => r.y1));
+    const { x0, x1, lines, lineW } = fitted.get(z.zi);
+    const rect = { x0, y0: y0Min - ext(z, 'top'), x1, y1: y1Max + ext(z, 'bottom') };
+    const lx1 = rect.x1 - L.zoneLabelInset;
+    const ly1 = rect.y1 - L.zoneLabelInset;
+    const lhTotal = lines.length * L.lh.zone;
+    const labelBox = {
+      lines,
+      align: 'end',
+      rect: { x0: lx1 - lineW, y0: ly1 - lhTotal, x1: lx1, y1: ly1 },
+    };
+    return { zi: z.zi, label: z.label, kind: z.kind, rect, labelBox };
   });
 
   const xLanes = [];
   const yLanes = [];
   const colGaps = [];
   const rowGaps = [];
+  let hasRightGutter = false;
+  let hasLeftGutter = false;
   for (let c = 0; c < nCols; c++) {
-    if (!usedCol[c]) xLanes.push(Math.round(colX[c] + colW[c] / 2));
+    if (!usedCol[c]) {
+      if (c === nCols - 1 && mode === 'narrow') {
+        // Place outer right gutter lanes midway between the canvas edge and each overlapping container border.
+        const borders = [...new Set(placedZones.map((z) => z.rect.x1).filter((x) => x <= W - 16))];
+        if (borders.length) {
+          for (const bx of borders) xLanes.push(Math.round((bx + W) / 2));
+        } else {
+          xLanes.push(Math.round(colX[c] + colW[c] / 2));
+        }
+        hasRightGutter = true;
+      } else if (c === 0 && mode === 'narrow') {
+        const borders = [...new Set(placedZones.map((z) => z.rect.x0).filter((x) => x >= 16))];
+        if (borders.length) {
+          for (const bx of borders) xLanes.push(Math.round(bx / 2));
+        } else {
+          xLanes.push(Math.round(colX[c] + colW[c] / 2));
+        }
+        hasLeftGutter = true;
+      } else {
+        xLanes.push(Math.round(colX[c] + colW[c] / 2));
+      }
+    }
     if (c + 1 < nCols) {
       colGaps.push({ index: c, lo: colX[c] + colW[c], hi: colX[c + 1] });
-      if (usedCol[c] && usedCol[c + 1]) xLanes.push(Math.round((colX[c] + colW[c] + outer('right', c) + colX[c + 1] - outer('left', c + 1)) / 2));
+      if (usedCol[c] && usedCol[c + 1]) {
+        xLanes.push(Math.round((colX[c] + colW[c] + outer('right', c) + colX[c + 1] - outer('left', c + 1)) / 2));
+        if (mode === 'narrow' && cells.some((row) => row[c] === '.' && row[c + 1] !== '.')) {
+          xLanes.push(Math.round(colX[c + 1] - 18));
+        }
+      }
     }
   }
   for (let r = 0; r < nRows; r++) {
@@ -352,29 +519,40 @@ function place(spec, mode, L, state, where) {
     }
   }
 
+  for (const z of placedZones) {
+    // Provide a routing lane just above and to the left of each bottom-right zone label so edges sidestep it cleanly.
+    yLanes.push(Math.round(z.labelBox.rect.y0 - (mode === 'wide' ? 11 : 6)));
+    xLanes.push(Math.round(z.labelBox.rect.x0 - (mode === 'wide' ? 12 : 6)));
+  }
   const grown = (r, by) => ({ x0: r.x0 - by, y0: r.y0 - by, x1: r.x1 + by, y1: r.y1 + by });
   const far = 1e6;
+  const zObstPad = mode === 'wide' ? 8 : 3;
+  const frameL = hasLeftGutter ? 8 : L.margin;
+  const frameR = hasRightGutter ? W - 8 : W - L.margin;
   const obstacles = [
     ...nodeList.map((n) => ({ id: n.id, ...grown(n.rect, L.stub - 2) })),
-    { id: 'frame', x0: -far, y0: -far, x1: L.margin, y1: far },
-    { id: 'frame', x0: W - L.margin, y0: -far, x1: far, y1: far },
+    ...placedZones.map((z) => ({ id: `zlabel-${z.zi}`, ...grown(z.labelBox.rect, zObstPad) })),
+    { id: 'frame', x0: -far, y0: -far, x1: frameL, y1: far },
+    { id: 'frame', x0: frameR, y0: -far, x1: far, y1: far },
     { id: 'frame', x0: -far, y0: -far, x1: far, y1: L.margin },
     { id: 'frame', x0: -far, y0: H - L.margin, x1: far, y1: far },
   ];
-  for (const z of placedZones) {
-    if (state.routeAroundTab[z.zi]) obstacles.push({ id: `tab-${z.zi}`, ...grown(cornerTab(z, L).rect, 4) });
-  }
   return {
-    W, H, nodes, nodeList, zones: placedZones, xLanes, yLanes, colGaps, rowGaps, obstacles,
+    W, H, colWidth, nodes, nodeList, zones: placedZones, xLanes, yLanes, colGaps, rowGaps, obstacles,
+    edgeShift: state.edgeShift,
     colCentres: colX.map((x, c) => x + colW[c] / 2),
     rowCentres: rowY.map((y, r) => y + rowH[r] / 2),
   };
 }
 
-const LIMITS = { label: 3, sublabel: 4, item: 2 };
+const LIMITS = { label: 3, sublabel: 2, item: 2 };
 
 function nodeBlock(node, width, L, where) {
-  const inner = width - 2 * L.padX;
+  const stackPad = node.stack ? L.stackOffset : 0;
+  const boxW = width - stackPad;
+  const rolePadTop = node.role === 'data' ? 2 * L.cylRy : node.role === 'control' ? 4 : 0;
+  const rolePadBottom = node.role === 'data' ? L.cylRy : 0;
+  const inner = boxW - 2 * L.padX;
   const fit = (text, size, weight, room, limit, what) => {
     const lines = balance(text, room, size, weight);
     const wide = lines.find((line) => textWidth(line, size, weight) > room);
@@ -392,7 +570,8 @@ function nodeBlock(node, width, L, where) {
     rows.push({ text, cls, size, weight, base: y + lh / 2 + size * 0.35, indent, bullet });
     y += lh;
   };
-  for (const line of fit(node.label, L.fs.label, '600', inner, LIMITS.label, 'label')) add(line, 'label', L.fs.label, '600', L.lh.label);
+  // Measure node labels at weight 400 (regular Oxide typography).
+  for (const line of fit(node.label, L.fs.label, '400', inner, LIMITS.label, 'label')) add(line, 'label', L.fs.label, '400', L.lh.label);
   const sub = node.sublabel.flatMap((s) => fit(s, L.fs.body, '400', inner, LIMITS.sublabel, 'sublabel'));
   if (sub.length > LIMITS.sublabel) {
     throw new DiagramError(`${where}: node "${node.id}" sublabel needs ${sub.length} lines, and the limit is ${LIMITS.sublabel}. Shorten it, or give the node more grid columns.`);
@@ -403,85 +582,61 @@ function nodeBlock(node, width, L, where) {
   for (const item of node.items) {
     fit(item, L.fs.body, '400', inner - L.bullet, LIMITS.item, 'item').forEach((line, k) => add(line, 'sub', L.fs.body, '400', L.lh.body, L.bullet, k === 0));
   }
-  const lid = node.role === 'data' ? L.lid : 0;
-  return { rows, text: y, lid, height: y + 2 * L.padY + lid, align: node.items.length ? 'start' : 'middle' };
-}
-
-function cornerTab(z, L) {
-  const room = z.rect.x1 - z.rect.x0 - 2 * L.tabInset - 2 * L.tabPadX;
-  return tabAt(z, z.rect.x0 + L.tabInset, balance(z.label, room, L.fs.tab, '600'), L);
-}
-
-function tabAt(z, x, lines, L) {
-  const w = Math.ceil(Math.max(...lines.map((line) => textWidth(line, L.fs.tab, '600'))) + 2 * L.tabPadX);
-  const h = lines.length * L.lh.tab + 2 * L.tabPadY;
-  const y = z.rect.y0 + L.tabInset;
-  return { lines, rect: { x0: x, y0: y, x1: x + w, y1: y + h } };
-}
-
-function placeTabs(geom, paths, L, state) {
-  const segs = paths.flatMap((path) => segments(path.points));
-  const list = [];
-  for (const z of geom.zones) {
-    if (state.routeAroundTab[z.zi]) {
-      const tab = cornerTab(z, L);
-      if (tab.lines.length > state.tabLines[z.zi]) return { relayout: { zi: z.zi, lines: tab.lines.length, routeAround: true } };
-      list.push(tab);
-      continue;
-    }
-    const x0 = z.rect.x0 + L.tabInset;
-    const x1 = z.rect.x1 - L.tabInset;
-    const y0 = z.rect.y0 + L.tabInset;
-    const most = Math.min(3, cornerTab(z, L).lines.length + 1);
-    let tab = null;
-    for (let n = 1; n <= most && !tab; n++) {
-      const y1 = y0 + n * L.lh.tab + 2 * L.tabPadY;
-      const cuts = segs
-        .filter((s) => (s.vertical ? s.at > x0 - L.tabClear && s.at < x1 + L.tabClear && s.lo < y1 + 2 && s.hi > y0 - 2 : s.at > y0 - L.tabClear && s.at < y1 + L.tabClear && s.lo < x1 && s.hi > x0))
-        .map((s) => (s.vertical ? [s.at - L.tabClear, s.at + L.tabClear] : [s.lo - L.tabClear, s.hi + L.tabClear]))
-        .sort((a, b) => a[0] - b[0]);
-      let from = x0;
-      for (const [a, b] of [...cuts, [x1, x1]]) {
-        const room = Math.min(a, x1) - from - 2 * L.tabPadX;
-        const lines = room > 0 ? balance(z.label, room, L.fs.tab, '600') : [];
-        if (lines.length && lines.length <= n && lines.every((line) => textWidth(line, L.fs.tab, '600') <= room)) {
-          tab = tabAt(z, from, lines, L);
-          break;
-        }
-        from = Math.max(from, b);
-      }
-    }
-    if (!tab) return { relayout: { zi: z.zi, lines: cornerTab(z, L).lines.length, routeAround: true } };
-    if (tab.lines.length > (state.tabLines[z.zi] ?? 1)) return { relayout: { zi: z.zi, lines: tab.lines.length, routeAround: false } };
-    list.push(tab);
-  }
-  return { list };
+  return {
+    rows,
+    text: y,
+    rolePadTop,
+    rolePadBottom,
+    stackPad,
+    height: y + 2 * L.padY + rolePadTop + rolePadBottom + stackPad,
+    align: node.items.length ? 'start' : 'middle',
+  };
 }
 
 const FRACTIONS = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95];
 const FROM_SOURCE = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const NARROW_SCAN = [0.02, 0.08, 0.14, 0.2, 0.26, 0.32, 0.38, 0.44, 0.5, 0.56, 0.62, 0.68, 0.74, 0.8, 0.86, 0.92, 0.98];
 
 function stepBadge(step, L) {
-  const h = L.lh.body + 2;
-  const w = Math.max(h, Math.ceil(textWidth(String(step), L.fs.body, '600')) + 8);
-  return { w, h, inset: (L.lh.body + 2 * L.pillPadY - h) / 2 };
+  const h = L.lh.edge + 1;
+  const w = Math.max(h, Math.ceil(textWidth(String(step), L.fs.edge, '600')) + 8);
+  return { w, h };
 }
 
-function pillShapes(label, L, badge) {
-  const textLeft = badge ? badge.inset + badge.w + L.badgeTextGap : L.pillPadX;
+function labelShapes(label, L, badge, mode) {
+  const badgeExtra = badge ? badge.w + L.badgeTextGap : 0;
   const shape = (lines) => {
-    const w = Math.ceil(textLeft + Math.max(...lines.map((line) => textWidth(line, L.fs.body, '400'))) + L.pillPadX);
-    return { lines, w, h: lines.length * L.lh.body + 2 * L.pillPadY, textCentreOffset: textLeft + (w - textLeft - L.pillPadX) / 2 };
+    const textW = Math.ceil(Math.max(...lines.map((line) => textWidth(line, L.fs.edge, '400'))));
+    const w = textW + badgeExtra + 2;
+    const h = Math.max(lines.length * L.lh.edge, badge ? badge.h : 0);
+    return { lines, w, h, textW, badgeExtra };
   };
   const shapes = [shape([label])];
+  // Labels of 16 characters or fewer stay strictly one line in wide; in narrow (360px fixed),
+  // try one line first and allow a 2-line fallback if fixed width cannot hold one line.
+  if (mode === 'wide' && label.length <= 16) return shapes;
   const tokens = words(label);
-  let best = null;
-  for (let k = 1; k < tokens.length; k++) {
-    const lines = [tokens.slice(0, k).join(' '), tokens.slice(k).join(' ')];
-    const w = Math.max(...lines.map((line) => textWidth(line, L.fs.body, '400')));
-    if (!best || w < best.w) best = { lines, w };
+  if (tokens.length >= 2) {
+    let best2 = null;
+    for (let k = 1; k < tokens.length; k++) {
+      const lines = [tokens.slice(0, k).join(' '), tokens.slice(k).join(' ')];
+      const w = Math.max(...lines.map((line) => textWidth(line, L.fs.edge, '400')));
+      if (!best2 || w < best2.w) best2 = { lines, w };
+    }
+    if (best2) shapes.push(shape(best2.lines));
   }
-  if (best) shapes.push(shape(best.lines));
+  // Never wrap to 3 lines in wide layouts; allow 3 only in narrow when needed.
+  if (mode === 'narrow' && tokens.length >= 3) {
+    let best3 = null;
+    for (let a = 1; a < tokens.length - 1; a++) {
+      for (let b = a + 1; b < tokens.length; b++) {
+        const lines = [tokens.slice(0, a).join(' '), tokens.slice(a, b).join(' '), tokens.slice(b).join(' ')];
+        const w = Math.max(...lines.map((line) => textWidth(line, L.fs.edge, '400')));
+        if (!best3 || w < best3.w) best3 = { lines, w };
+      }
+    }
+    if (best3) shapes.push(shape(best3.lines));
+  }
   return shapes;
 }
 
@@ -489,81 +644,330 @@ const hits = (r, s) => (s.vertical ? r.x0 < s.at && s.at < r.x1 && s.lo < r.y1 &
 const overlaps = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 const grow = (r, by) => ({ x0: r.x0 - by, y0: r.y0 - by, x1: r.x1 + by, y1: r.y1 + by });
 
-function placePills(spec, geom, paths, tabs, L, where) {
-  const blocks = [...geom.nodeList.map((n) => grow(n.rect, 4)), ...tabs.map((t) => grow(t.rect, 4))];
+function placeLabels(spec, mode, geom, paths, L, where, state) {
+  const blocks = [...geom.nodeList.map((n) => grow(n.rect, 4)), ...geom.zones.map((z) => grow(z.labelBox.rect, 6))];
   const segs = paths.map((path) => segments(path.points));
   const list = [];
   const badges = [];
   const placed = [];
   const growth = [];
   const stuck = [];
-  for (const e of spec.edges) {
+
+  // Place stepped edges in ascending step order first so narrow badges read top-to-bottom.
+  const ordered = [
+    ...spec.edges.filter((e) => e.step !== null).sort((a, b) => a.step - b.step),
+    ...spec.edges.filter((e) => e.step === null),
+  ];
+  let prevStepY = -Infinity;
+
+  for (const e of ordered) {
     if (!e.label && !e.step) continue;
     const badge = e.step ? stepBadge(e.step, L) : null;
     const badgeOnly = !e.label;
     const own = segs[e.i];
     const points = paths[e.i].points;
     const others = segs.flatMap((s, j) => (j === e.i ? [] : s));
-    const shapes = badgeOnly ? [{ lines: [], w: badge.w, h: badge.h }] : pillShapes(e.label, L, badge);
+    const shapes = badgeOnly ? [{ lines: [], w: badge.w, h: badge.h, textW: 0, badgeExtra: 0 }] : labelShapes(e.label, L, badge, mode);
     const free = (r, host) =>
       r.x0 >= 2 && r.y0 >= 2 && r.x1 <= geom.W - 2 && r.y1 <= geom.H - 2 &&
       !blocks.some((b) => overlaps(b, r)) &&
-      !placed.some((p) => overlaps(grow(p, 4), r)) &&
-      !geom.zones.some((z) => overlaps(z.rect, r) && !(r.x0 >= z.rect.x0 + 3 && r.x1 <= z.rect.x1 - 3 && r.y0 >= z.rect.y0 + 3 && r.y1 <= z.rect.y1 - 3)) &&
-      !others.some((s) => hits(grow(r, 2), s)) &&
-      !own.some((s) => s !== host && hits(grow(r, 2), s));
+      !placed.some((p) => overlaps(grow(p, 16), r)) &&
+      !geom.zones.some((z) => overlaps(grow(z.rect, 12), r) && !(r.x0 >= z.rect.x0 + 12 && r.x1 <= z.rect.x1 - 12 && r.y0 >= z.rect.y0 + 12 && r.y1 <= z.rect.y1 - 12)) &&
+      !others.some((s) => hits(grow(r, 12), s)) &&
+      !own.some((s) => s !== host && hits(grow(r, 12), s)) &&
+      (badgeOnly || !hits(grow(r, 2), host));
+
     const ranges = own.map((s) => {
       const [p, q] = [points[s.k], points[s.k + 1]];
       const forward = s.vertical ? q[1] > p[1] : q[0] > p[0];
-      const head = s.k === 0 ? (e.twoWay ? L.arrow : 0) + 12 : L.radius + 6;
-      const tail = s.k === own.length - 1 ? L.arrow + 12 : L.radius + 6;
+      const startClear = e.stopAt === 'from' ? L.stopFromOffset + 5 : L.dotR + 4;
+      const endClear = e.stopAt === 'to' ? L.stopBarGap + 5 : L.arrow + 4;
+      const head = s.k === 0 ? startClear : L.radius + 3;
+      const tail = s.k === own.length - 1 ? endClear : L.radius + 3;
       return { s, forward, u0: s.lo + (forward ? head : tail), u1: s.hi - (forward ? tail : head) };
     }).sort((a, b) => (badgeOnly ? a.s.k - b.s.k : b.s.hi - b.s.lo - (a.s.hi - a.s.lo) || a.s.k - b.s.k));
+
+    const foreignDist = (r, host) => {
+      let d = Infinity;
+      const cx = (r.x0 + r.x1) / 2;
+      const cy = (r.y0 + r.y1) / 2;
+      for (const s of [...others, ...own.filter((seg) => seg !== host)]) {
+        const dx = s.vertical ? (s.at < r.x0 ? r.x0 - s.at : s.at > r.x1 ? s.at - r.x1 : 0) : (s.hi < r.x0 ? r.x0 - s.hi : s.lo > r.x1 ? s.lo - r.x1 : 0);
+        const dy = s.vertical ? (s.hi < r.y0 ? r.y0 - s.hi : s.lo > r.y1 ? s.lo - r.y1 : 0) : (s.at < r.y0 ? r.y0 - s.at : s.at > r.y1 ? s.at - r.y1 : 0);
+        d = Math.min(d, Math.hypot(dx, dy));
+      }
+      return d + Math.min(cx, geom.W - cx) * 0.001 + Math.min(cy, geom.H - cy) * 0.001;
+    };
+
+    const narrowStep = mode === 'narrow' && e.step !== null;
+    const stepCandidates = [];
     let found = null;
+
     search: for (const shape of shapes) {
-      for (const mode of badgeOnly ? ['on'] : ['on', 'right', 'left']) {
-        for (const { s, forward, u0, u1 } of ranges) {
-          if (mode !== 'on' && !s.vertical) continue;
+      for (const { s, forward, u0, u1 } of ranges) {
+        const modes = badgeOnly ? ['on'] : s.vertical ? ['right', 'left'] : ['above', 'below'];
+        const segCands = [];
+        for (const side of modes) {
           const extent = s.vertical ? shape.h : shape.w;
           if (u1 - u0 < extent) continue;
-          for (const f of badgeOnly ? FROM_SOURCE : FRACTIONS) {
+          const fracs = badgeOnly ? FROM_SOURCE : narrowStep ? NARROW_SCAN : FRACTIONS;
+          for (const f of fracs) {
             const t = f * (u1 - u0 - extent);
             const c = badgeOnly && !forward ? u1 - extent / 2 - t : u0 + extent / 2 + t;
-            const x0 = s.vertical ? (mode === 'on' ? s.at - shape.w / 2 : mode === 'right' ? s.at + 6 : s.at - 6 - shape.w) : c - shape.w / 2;
-            const y0 = s.vertical ? c - shape.h / 2 : s.at - shape.h / 2;
+            let x0;
+            let y0;
+            let align = 'middle';
+            if (side === 'on') {
+              x0 = s.vertical ? s.at - shape.w / 2 : c - shape.w / 2;
+              y0 = s.vertical ? c - shape.h / 2 : s.at - shape.h / 2;
+            } else if (side === 'right') {
+              x0 = s.at + L.labelGap;
+              y0 = c - shape.h / 2;
+              align = 'start';
+            } else if (side === 'left') {
+              x0 = s.at - L.labelGap - shape.w;
+              y0 = c - shape.h / 2;
+              align = 'end';
+            } else if (side === 'above') {
+              x0 = c - shape.w / 2;
+              y0 = s.at - L.labelGap - shape.h;
+              align = 'middle';
+            } else {
+              x0 = c - shape.w / 2;
+              y0 = s.at + L.labelGap;
+              align = 'middle';
+            }
             const r = { x0: Math.round(x0), y0: Math.round(y0), x1: Math.round(x0) + shape.w, y1: Math.round(y0) + shape.h };
-            if (free(r, mode === 'on' ? s : null)) {
-              found = { shape, rect: r };
-              break search;
+            if (free(r, s)) {
+              const cand = { shape, rect: r, align, cy: (r.y0 + r.y1) / 2, clear: foreignDist(r, s) };
+              if (narrowStep) {
+                stepCandidates.push(cand);
+              } else {
+                segCands.push(cand);
+                break;
+              }
             }
           }
         }
+        if (!narrowStep && segCands.length) {
+          // Prefer the side with noticeably more clearance into open whitespace (e.g. away from parallel lines).
+          segCands.sort((a, b) => (b.clear - a.clear > 16 ? 1 : a.clear - b.clear > 16 ? -1 : 0));
+          found = segCands[0];
+          break search;
+        }
       }
+      if (narrowStep && stepCandidates.length) break;
     }
+    if (narrowStep && stepCandidates.length) {
+      stepCandidates.sort((a, b) => a.cy - b.cy);
+      found = stepCandidates.find((c) => c.cy >= prevStepY + 16) ?? stepCandidates.at(-1);
+    }
+
     if (found) {
       const r = found.rect;
       if (badgeOnly) {
         badges[e.i] = { rect: r };
       } else {
-        list[e.i] = { lines: found.shape.lines, rect: r, textCentreX: r.x0 + found.shape.textCentreOffset };
+        const textX =
+          found.align === 'start'
+            ? r.x0 + found.shape.badgeExtra
+            : found.align === 'end'
+              ? r.x1
+              : r.x0 + found.shape.badgeExtra + (r.x1 - r.x0 - found.shape.badgeExtra) / 2;
+        list[e.i] = { lines: found.shape.lines, rect: r, align: found.align, textX };
         if (badge) {
-          const y0 = (r.y0 + r.y1 - badge.h) / 2;
-          badges[e.i] = { rect: { x0: r.x0 + badge.inset, y0, x1: r.x0 + badge.inset + badge.w, y1: y0 + badge.h } };
+          const bx = found.align === 'end' ? r.x1 - found.shape.textW - L.badgeTextGap - badge.w : r.x0;
+          const by = r.y0 + (r.y1 - r.y0 - badge.h) / 2;
+          badges[e.i] = { rect: { x0: Math.round(bx), y0: Math.round(by), x1: Math.round(bx) + badge.w, y1: Math.round(by) + badge.h } };
         }
       }
+      if (e.step !== null) prevStepY = Math.max(prevStepY, (r.y0 + r.y1) / 2);
       placed.push(r);
       continue;
     }
+
+    // Grow the tightest gap to give the label room beside its best segment (never fall back to on-line).
+    const single = shapes[0];
+    const compact = shapes[shapes.length - 1];
     const { s, u0, u1 } = ranges[0];
-    const extent = s.vertical ? shapes[0].h : shapes[0].w;
-    const short = extent - (u1 - u0);
-    const gaps = (s.vertical ? geom.rowGaps : geom.colGaps).filter((g) => g.hi > s.lo && g.lo < s.hi);
-    if (!gaps.length) throw new DiagramError(`${where}: no room for ${what(e)}. Shorten the label or move the nodes apart.`);
-    const amount = Math.ceil((short > 0 ? short : extent + 8) / gaps.length);
-    for (const g of gaps) growth.push({ axis: s.vertical ? 'rowExtra' : 'colExtra', index: g.index, amount });
-    stuck.push(e);
+    if (s.vertical) {
+      // If a straight vertical edge sits centered and neither side has horizontal room (e.g. inside a
+      // 1-column zone or near an adjacent zone border), shift the edge left so its label fits to the right.
+      const inZone = geom.zones.find((z) => s.at > z.rect.x0 && s.at < z.rect.x1 && s.lo >= z.rect.y0 && s.hi <= z.rect.y1);
+      const rightLimit = inZone ? inZone.rect.x1 - 12 : geom.W - 2;
+      const leftLimit = inZone ? inZone.rect.x0 + 12 : 2;
+      if (!state.edgeShift[e.i] && (s.at + L.labelGap + compact.w > rightLimit || s.at - L.labelGap - compact.w < leftLimit)) {
+        growth.push({ axis: 'edgeShift', index: e.i, amount: -1 });
+        stuck.push(e);
+        continue;
+      }
+      if (inZone && state.edgeShift[e.i] && s.at + L.labelGap + compact.w > inZone.rect.x1 - 12 && inZone.rect.x1 + 14 < geom.W - L.margin) {
+        growth.push({ axis: 'zoneExtraRight', index: inZone.zi, amount: Math.ceil(s.at + L.labelGap + compact.w - (inZone.rect.x1 - 12)) + 4 });
+        stuck.push(e);
+        continue;
+      }
+      const crossesZoneY = geom.zones.some((z) => s.lo < z.rect.y1 && s.hi > z.rect.y0 && s.at >= z.rect.x0 && s.at <= z.rect.x1 && (s.lo < z.rect.y0 || s.hi > z.rect.y1));
+      const shortY = compact.h - (u1 - u0);
+      if (shortY > 0 || crossesZoneY) {
+        const gaps = geom.rowGaps.filter((g) => g.hi > s.lo && g.lo < s.hi);
+        if (gaps.length) {
+          const amount = Math.ceil((shortY > 0 ? shortY + 10 : 12) / gaps.length);
+          for (const g of gaps) growth.push({ axis: 'rowExtra', index: g.index, amount });
+          stuck.push(e);
+          continue;
+        }
+      }
+      const nearCol = geom.colGaps.find((g) => g.lo <= s.at && s.at <= g.hi);
+      const rowGapsAlong = geom.rowGaps.filter((g) => g.hi > s.lo && g.lo < s.hi);
+      if (nearCol && mode === 'wide' && (geom.W < 856 || !rowGapsAlong.length)) {
+        growth.push({ axis: 'colExtra', index: nearCol.index, amount: 14 });
+      } else if (rowGapsAlong.length) {
+        const amount = Math.ceil((compact.h + 16) / rowGapsAlong.length);
+        for (const g of rowGapsAlong) growth.push({ axis: 'rowExtra', index: g.index, amount });
+      } else if (nearCol && mode === 'wide') {
+        growth.push({ axis: 'colExtra', index: nearCol.index, amount: 16 });
+      } else {
+        throw new DiagramError(`${where}: no room for ${what(e)}. Shorten the label or move the nodes apart.`);
+      }
+      stuck.push(e);
+    } else {
+      const crossesZone = geom.zones.some((z) => s.lo < z.rect.x1 && s.hi > z.rect.x0 && s.at >= z.rect.y0 && s.at <= z.rect.y1 && (s.lo < z.rect.x0 || s.hi > z.rect.x1));
+      const targetW = badgeOnly ? single.w + (crossesZone ? 24 : 0) : e.label.length <= 16 ? single.w : mode === 'narrow' ? compact.w : Math.min(single.w, (shapes[1] ?? single).w + 4);
+      const short1 = targetW - (u1 - u0);
+      const canGrowCol = (mode === 'wide' && (short1 > 0 || (crossesZone && geom.W < 879))) || (mode === 'narrow' && geom.colWidth >= L.minNode + 16);
+      if ((short1 > 0 || crossesZone) && canGrowCol) {
+        const gaps = geom.colGaps.filter((g) => g.hi > s.lo && g.lo < s.hi);
+        if (gaps.length) {
+          const pad = mode === 'narrow' ? 6 : 4;
+          const rawAmt = Math.ceil((short1 > 0 ? short1 + pad : 4) / gaps.length);
+          const amount = mode === 'narrow' ? Math.min(rawAmt, Math.max(8, geom.colWidth - L.minNode - 8)) : rawAmt;
+          for (const g of gaps) growth.push({ axis: 'colExtra', index: g.index, amount });
+          stuck.push(e);
+          continue;
+        }
+      }
+      // If a horizontal segment sits inside a zone near its top border, give the zone top room for >= 12px clearance.
+      const topTightZone = geom.zones.find((z) => s.lo >= z.rect.x0 && s.hi <= z.rect.x1 && s.at > z.rect.y0 && s.at - L.labelGap - compact.h < z.rect.y0 + 12);
+      if (topTightZone && (state.zoneExtraTop[topTightZone.zi] ?? 0) < 36) {
+        growth.push({ axis: 'zoneExtraTop', index: topTightZone.zi, amount: Math.ceil(zTopNeed(topTightZone, s, L, compact)) });
+        stuck.push(e);
+        continue;
+      }
+      const nearRow = geom.rowGaps.find((g) => g.lo <= s.at && s.at <= g.hi);
+      if (nearRow) {
+        growth.push({ axis: 'rowExtra', index: nearRow.index, amount: compact.h + L.labelGap + 12 });
+      } else if (s.at - L.labelGap - single.h < 4) {
+        growth.push({ axis: 'padTop', index: 0, amount: single.h + L.labelGap + 6 });
+      } else if (s.at + L.labelGap + single.h > geom.H - 4) {
+        growth.push({ axis: 'padBottom', index: 0, amount: single.h + L.labelGap + 6 });
+      } else if (geom.rowGaps.length) {
+        const closest = geom.rowGaps.reduce((a, b) => (Math.abs((b.lo + b.hi) / 2 - s.at) < Math.abs((a.lo + a.hi) / 2 - s.at) ? b : a));
+        growth.push({ axis: 'rowExtra', index: closest.index, amount: compact.h + L.labelGap + 12 });
+      } else {
+        growth.push({ axis: 'padTop', index: 0, amount: single.h + L.labelGap + 6 });
+      }
+      stuck.push(e);
+    }
   }
   return { list, badges, grow: growth, stuck };
 }
 
+const EDGE_LEGEND = [
+  ['flow', 'Request'],
+  ['control', 'Identity / control'],
+  ['telemetry', 'Telemetry'],
+  ['attack', 'Attack step'],
+  ['blocked', 'Blocked'],
+];
+const ROLE_LEGEND = [
+  ['control', 'Security control'],
+  ['data', 'Data store'],
+  ['attacker', 'Attacker / unapproved'],
+  ['actor', 'Actor'],
+];
+const ZONE_LEGEND = [
+  ['vnet', 'Virtual network'],
+  ['subnet', 'Subnet'],
+  ['trust', 'Trust boundary'],
+  ['group', 'Logical group'],
+];
+
+function layoutLegend(spec, geom, L) {
+  const usedKinds = new Set(spec.edges.map((e) => e.kind));
+  const usedRoles = new Set([...spec.nodes.values()].map((n) => n.role));
+  const usedZones = new Set(spec.zones.map((z) => z.kind));
+
+  const rawItems = [];
+  for (const [key, label] of EDGE_LEGEND) {
+    if (usedKinds.has(key)) rawItems.push({ type: 'edge', key, label, swatchW: 22 });
+  }
+  for (const [key, label] of ROLE_LEGEND) {
+    if (usedRoles.has(key)) rawItems.push({ type: 'role', key, label, swatchW: 16 });
+  }
+  const hasTypedZone = usedZones.has('vnet') || usedZones.has('subnet') || usedZones.has('trust');
+  for (const [key, label] of ZONE_LEGEND) {
+    if (!usedZones.has(key)) continue;
+    if (key === 'group' && !hasTypedZone) continue;
+    rawItems.push({ type: 'zone', key, label, swatchW: 16 });
+  }
+  if (!rawItems.length) return null;
+
+  const rowGap = 6;
+  const swatchGap = 6;
+  const ruleY = geom.H + 4;
+  let y = ruleY + 12;
+  const items = [];
+
+  if (L.flow === 'y') {
+    // Narrow legend: fill the 2-column grid in reading order without empty intermediate right cells,
+    // placing any full-width item cleanly on its own row after paired items.
+    const col0 = L.margin;
+    const col1 = Math.round(geom.W / 2);
+    const colW = col1 - col0 - 6;
+    const measured = rawItems.map((item) => {
+      const textW = Math.ceil(textWidth(item.label, L.fs.legend, '400'));
+      return { ...item, width: item.swatchW + swatchGap + textW };
+    });
+    const paired = measured.filter((it) => it.width <= colW);
+    const fullRow = measured.filter((it) => it.width > colW);
+    let col = 0;
+    for (const item of paired) {
+      const x = col === 0 ? col0 : col1;
+      items.push({ ...item, x, y, textX: x + item.swatchW + swatchGap });
+      if (col === 1) {
+        col = 0;
+        y += L.lh.legend + rowGap;
+      } else {
+        col = 1;
+      }
+    }
+    if (col === 1) {
+      col = 0;
+      y += L.lh.legend + rowGap;
+    }
+    for (const item of fullRow) {
+      items.push({ ...item, x: col0, y, textX: col0 + item.swatchW + swatchGap });
+      y += L.lh.legend + rowGap;
+    }
+    const bottom = y - rowGap + L.margin;
+    return { ruleY, items, bottom };
+  }
+
+  const itemGap = 18;
+  const maxX = geom.W - L.margin;
+  let x = L.margin;
+  for (const item of rawItems) {
+    const textW = Math.ceil(textWidth(item.label, L.fs.legend, '400'));
+    const width = item.swatchW + swatchGap + textW;
+    if (x > L.margin && x + width > maxX) {
+      x = L.margin;
+      y += L.lh.legend + rowGap;
+    }
+    items.push({ ...item, x, y, width, textX: x + item.swatchW + swatchGap });
+    x += width + itemGap;
+  }
+  return { ruleY, items, bottom: y + L.lh.legend + L.margin };
+}
+
+const zTopNeed = (z, s, L, shape) => Math.max(6, (z.rect.y0 + 12) - (s.at - L.labelGap - shape.h) + 2);
 const what = (e) => `${e.label ? `the label "${e.label}"` : `the step ${e.step} number`} on edge "${e.from}" -> "${e.to}"`;

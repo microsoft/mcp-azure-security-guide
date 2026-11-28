@@ -1,40 +1,59 @@
 export default {
   title: 'Multi-tenant MCP context isolation across Azure layers',
   description:
-    'An MCP client for Tenant A or Tenant B gets a token with tenant and user claims from Microsoft Entra ID. The client sends MCP POST calls to Azure API Management, which validates JWTs and forwards verified claims to the server without caching private responses. The MCP server, in a private virtual network, calls Azure AI Content Safety Prompt Shields to scan untrusted context and outputs. In that network, the server stores ephemeral state handles in Azure Managed Redis with short TTLs under keys scoped to tenant, user, and handle. It persists data there in Azure Cosmos DB with hierarchical tenant partition keys and Entra ID data-plane access control. The server sends read and purge audit logs to Azure Monitor, while Microsoft Purview monitors data security posture separately.',
+    'An MCP client for Tenant A or Tenant B requests a token from Microsoft Entra ID and receives a JWT with tid and oid claims. The MCP client sends MCP POST calls to Azure API Management, which validates JWTs and forwards verified claims over virtual network integration to replicated MCP servers in an Azure Virtual Network. The MCP servers send untrusted context and outputs to Prompt Shields in Azure AI Content Safety for prompt scanning, and send read and purge audit logs to Azure Monitor. Using a managed identity, the MCP servers reach platform services outside the virtual network through private endpoints over Azure Private Link: Azure Managed Redis stores scoped state handles with short TTLs, and Azure Cosmos DB stores context with hierarchical tenant partition keys. Microsoft Purview runs data security posture checks on Azure Cosmos DB.',
   grid: `
-    caller    entra     safety
-    apim      server    redis
-    monitor   server    cosmos
-    purview   .         .
+    caller    entra     safety    purview
+    apim      .         server    cosmos
+    .         monitor   pe        redis
   `,
   narrow: `
-    entra     caller
-    apim      apim
-    redis     server
-    cosmos    server
-    safety    monitor
-    purview   purview
+    caller    caller    .
+    entra     entra     .
+    apim      apim      .
+    safety    monitor   .
+    server    server    .
+    pe        .         .
+    .         .         .
+    cosmos    redis     .
+    purview   .         .
   `,
   nodes: [
     { id: 'caller', label: 'MCP client', sublabel: 'Tenant A or Tenant B', role: 'actor' },
     { id: 'entra', label: 'Microsoft Entra ID', sublabel: 'tid and oid claims', role: 'control' },
-    { id: 'apim', label: 'API Management', sublabel: 'JWT check and claims', role: 'control' },
-    { id: 'safety', label: 'Prompt Shields', sublabel: 'Prompt attack scan', role: 'control' },
-    { id: 'server', label: 'MCP server', sublabel: 'Scoped handles, private cache' },
-    { id: 'redis', label: 'Managed Redis', sublabel: 'Scoped keys and TTL', role: 'data' },
-    { id: 'cosmos', label: 'Cosmos DB', sublabel: 'Tenant partition keys', role: 'data' },
-    { id: 'monitor', label: 'Azure Monitor', sublabel: 'Audit logs and alerts', role: 'control' },
-    { id: 'purview', label: 'Microsoft Purview', sublabel: 'Data security posture', role: 'control' },
+    {
+      id: 'apim',
+      label: 'Azure API Management',
+      sublabel: 'JWT check',
+      role: 'control',
+    },
+    { id: 'safety', label: 'Prompt Shields', sublabel: 'Azure AI Content Safety', role: 'control' },
+    {
+      id: 'server',
+      label: 'MCP servers',
+      sublabel: ['Managed identity', 'Private cache'],
+      stack: true,
+    },
+    { id: 'pe', label: 'Private endpoints', sublabel: 'Azure Private Link' },
+    { id: 'redis', label: 'Azure Managed Redis', sublabel: 'Scoped handles, TTL', role: 'data' },
+    { id: 'cosmos', label: 'Azure Cosmos DB', sublabel: 'Tenant partitions', role: 'data' },
+    { id: 'monitor', label: 'Azure Monitor', sublabel: 'Read and purge logs' },
+    { id: 'purview', label: 'Microsoft Purview', sublabel: 'Data security posture' },
   ],
-  zones: [{ label: 'Private virtual network', nodes: ['server', 'redis', 'cosmos'] }],
+  zones: [
+    { label: 'Azure Virtual Network', nodes: ['pe', 'server'], kind: 'vnet' },
+    { label: 'Platform services', nodes: ['redis', 'cosmos'], kind: 'group' },
+  ],
   edges: [
-    { from: 'caller', to: 'entra', label: 'Token', kind: 'control' },
+    { from: 'caller', to: 'entra', label: 'Token request', kind: 'control' },
+    { from: 'entra', to: 'caller', label: 'JWT (tid, oid)', kind: 'control' },
     { from: 'caller', to: 'apim', label: 'MCP POST' },
-    { from: 'apim', to: 'server', label: 'Claims', kind: 'control' },
-    { from: 'server', to: 'safety', label: 'Scan', kind: 'control' },
-    { from: 'server', to: 'redis', label: 'Handles' },
-    { from: 'server', to: 'cosmos', label: 'Partition' },
-    { from: 'server', to: 'monitor', label: 'Audit logs', kind: 'telemetry' },
+    { from: 'apim', to: 'server', label: 'Verified claims' },
+    { from: 'server', to: 'safety', label: 'Prompt scan', kind: 'control' },
+    { from: 'server', to: 'pe' },
+    { from: 'pe', to: 'redis' },
+    { from: 'pe', to: 'cosmos' },
+    { from: 'server', to: 'monitor', kind: 'telemetry' },
+    { from: 'purview', to: 'cosmos', label: 'Posture audit', kind: 'control' },
   ],
 };

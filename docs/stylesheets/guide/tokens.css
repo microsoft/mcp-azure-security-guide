@@ -155,9 +155,35 @@
   --guide-card-border: color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
   --guide-card-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
 
-  /* The control role of the diagrams keeps the guide's indigo. */
+  /* Diagram palette (light scheme): Oxide-inspired quiet tiles, dim lines, bright labels, blue theme. */
   --dg-accent: #3949ab;
+  --dg-accent-sub: #47559e;
   --dg-accent-surface: #eef0fb;
+  --dg-accent-border: #d0d6f0;
+  --dg-accent-line: #6f7cc9;
+  --dg-grad-from: #0f1b3d;
+  --dg-grad-to: #3949ab;
+
+  --dg-surface: #f5f6fa;
+  --dg-surface-border: #dce0ec;
+  --dg-data-line: #7d879b;
+  --dg-fg: #3b4356;
+  --dg-muted: #5b6477;
+  --dg-flow-label: #4b5466;
+  --dg-line: #848da0;
+
+  --dg-zone: #f9fafd;
+  --dg-zone-line: #7b859c;
+  --dg-vnet-fill: #f4f6fd;
+  --dg-vnet-line: #7280cc;
+
+  --dg-amber: #7d4e00;
+  --dg-amber-line: #b07d1f;
+
+  --dg-risk: #cf222e;
+  --dg-risk-surface: #fff0ef;
+  --dg-risk-strong: #cf222e;
+  --dg-on-risk: #ffffff;
 
   /* The screen of a home page card, behind its icon: a pale panel, lit at its top and shaded at its foot, under an
      indigo dot grid, with a glow behind the icon and an edge that fades to the panel. */
@@ -200,8 +226,35 @@
     --g-adm-edge: 50%;
     --g-adm-tint: 22%;
 
+    /* Diagram palette (dark scheme): Oxide-inspired dark tinted tiles, dim lines, bright labels, periwinkle blue. */
     --dg-accent: #8c9eff;
-    --dg-accent-surface: #1a1f3d;
+    --dg-accent-sub: #7f90e8;
+    --dg-accent-surface: #131933;
+    --dg-accent-border: #212b54;
+    --dg-accent-line: #5266c4;
+    --dg-grad-from: #5c6fd6;
+    --dg-grad-to: #8c9eff;
+
+    --dg-surface: #141821;
+    --dg-surface-border: #222938;
+    --dg-data-line: #6c7790;
+    --dg-fg: #b3bac7;
+    --dg-muted: #8d96a8;
+    --dg-flow-label: #a3abbb;
+    --dg-line: #5f6a80;
+
+    --dg-zone: #0d1018;
+    --dg-zone-line: #5d677c;
+    --dg-vnet-fill: #0d1122;
+    --dg-vnet-line: #4e5fb8;
+
+    --dg-amber: #e5b04a;
+    --dg-amber-line: #85642a;
+
+    --dg-risk: #ff7b72;
+    --dg-risk-surface: #291316;
+    --dg-risk-strong: #da3633;
+    --dg-on-risk: #ffffff;
 
     /* A near-black screen lit from its middle, under faint scanlines, with an indigo glow. */
     --guide-screen-surface: #0d1018;
@@ -217,26 +270,8 @@
 
 :root,
 .dark {
-  /* Diagram variables (tools/diagrams/README.md), set from the tokens so inline SVGs follow the scheme. */
+  /* Diagram font follows the site font; colors come from the light and dark blocks above. */
   --dg-font: var(--g-font-sans);
-  --dg-fg: var(--guide-fg);
-  --dg-muted: var(--guide-muted);
-  --dg-line: color-mix(in srgb, var(--guide-fg) 52%, var(--guide-bg));
-  --dg-surface: var(--guide-bg);
-  --dg-chip: var(--guide-surface);
-  --dg-zone: color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg));
-  --dg-zone-line: color-mix(in srgb, var(--guide-fg) 50%, var(--guide-bg));
-  --dg-risk: var(--guide-risk);
-  --dg-risk-surface: var(--guide-risk-surface);
-  --dg-risk-strong: var(--guide-risk);
-  --dg-on-risk: #ffffff;
-}
-
-/* A dark-scheme risk color is too light under a white step numeral, so step circles use a deeper red. */
-@media screen {
-  .dark {
-    --dg-risk-strong: #da3633;
-  }
 }
 
 /* Icons, drawn with mask-image so they take the text color. */

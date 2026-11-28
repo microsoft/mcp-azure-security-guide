@@ -87,7 +87,7 @@ Encode MCP role assignments, scope mappings, and allowlists as policy-as-code in
 
 ### Network security
 
-Place MCP servers and downstream data stores in a [[svc:virtual-network]] and expose backends through a [[svc:private-link]]. Callers then cannot bypass gateway token checks or tool allowlists. Separate read-only and write-capable MCP servers onto distinct endpoints or subnets to reinforce scope boundaries.
+Place MCP servers in a [[svc:virtual-network]]. Connect them to downstream data stores and backends through a [[svc:private-link]]. Callers then cannot bypass gateway token checks or tool allowlists. Separate read-only and write-capable MCP servers onto distinct endpoints or subnets to reinforce scope boundaries.
 
 Set the MCP server subnet network security group by gateway tier:
 

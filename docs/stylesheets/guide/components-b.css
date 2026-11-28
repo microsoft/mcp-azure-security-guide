@@ -837,28 +837,22 @@
   width: auto;
   max-width: none;
   margin: 2rem 0;
-  padding: 1.25rem 0.75rem 0.75rem;
+  padding: 0.75rem 0 0.5rem;
   text-align: left;
-  border: 1px solid var(--guide-border);
-  border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
-}
-
-@media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
-  .typography .g-diagram {
-    margin-inline: -1rem;
-  }
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .typography .g-diagram__caption {
   flex: 1 0 100%;
   min-width: 0;
   max-width: none;
-  margin: 0 0.625rem 0.5rem;
+  margin: 0 0 0.75rem;
   color: var(--guide-fg);
   font-size: var(--g-text-sm);
   font-style: normal;
-  font-weight: 650;
+  font-weight: 600;
   text-align: left;
 }
 
@@ -880,7 +874,7 @@
 }
 
 .typography details.g-diagram__desc {
-  margin: 0 auto 0 0.625rem;
+  margin: 0 auto 0 0;
   padding: 0;
   font-size: var(--g-text-sm);
   border: 0;
@@ -892,7 +886,7 @@
 .typography details.g-diagram__desc[open] {
   flex: 1 0 100%;
   min-width: 0;
-  margin-right: 0.625rem;
+  margin-right: 0;
 }
 
 .typography details.g-diagram__desc > summary {
@@ -946,7 +940,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 1.75rem;
-  margin: 0 0.625rem 0 0;
+  margin: 0;
   padding-block: 0.1875rem;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
@@ -964,11 +958,10 @@
   mask: var(--g-icon-external) center / contain no-repeat;
 }
 
-/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. An 800-unit wide layout keeps its
-   smallest text (13 units) at 11.4px or more above that width. The art keeps a 0.75rem side inset (the caption and
-   description keep 1.375rem). Measured in Chromium, where the root's stable scrollbar gutter takes 10px, a 768px
-   tablet has 716px of drawing width and draws the wide layout's smallest text at 11.6px. At 1280px the drawing is
-   780px wide and that text 12.7px. */
+/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. With 13.5-unit smallest text,
+   wide layouts up to 830 units keep 11.4px or more above 700px. Measured in Chromium, where the root's stable
+   scrollbar gutter takes 10px, a 768px tablet gives the drawing 742px of width (12.2px on an 819-unit drawing)
+   and 1280px gives it 806px (13.3px). */
 @container g-figure (max-width: 43.75rem) {
   .typography .g-diagram__art--wide {
     display: none;
@@ -979,8 +972,8 @@
   }
 }
 
-/* Wide layouts of 900 to 1299 units (matched on the width attribute) need 52.5rem before their smallest
-   text reaches about 11px, so they switch earlier; at 1280 they would otherwise draw 9 to 10px text. */
+/* Wide layouts from 900 units switch at 52.5rem (840px), where 13.5-unit text holds 11.4px up to 994 units
+   (floor(840 * 13.5 / 11.4)). Diagram tests reject wide widths of 878 to 899 and of 995 or more. */
 @container g-figure (max-width: 52.5rem) {
   .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) {
     display: none;
@@ -991,33 +984,75 @@
   }
 }
 
-/* On a phone the figure is a band between two rules. The rules, caption, and links stay in the text column, as
-   Sherpa keeps its code blocks, tables, and rules. The drawing alone runs into the page's side gutters, which are
-   the article's 1rem padding and the 0.5rem padding of the theme's main wrapper. Only a figure placed directly in
-   the column has those gutters beside it, so only its drawing bleeds. The narrow layout's 15-unit text needs 336px
-   of its 360px to reach the 14px floor for diagram text on a phone. Measured the same way at 390px, the column gave
-   the drawing 332px (13.8px text) and the gutters give it 360px (15px). At 360px it gets 350px (14.6px). A phone's
-   scrollbar takes no room, so there the drawing keeps 360px from a 360px screen up. */
-@media screen and (max-width: 29.984375em) {
-  .typography .g-diagram {
-    padding: 1rem 0 0.5rem;
-    border-width: 1px 0;
-    border-radius: 0;
+/* Wide layouts of 830 to 879 units switch at 46.3rem, where an 877-unit layout's 13.5-unit text reaches 11.4px.
+   The 768px page has 742px, so it keeps the wide drawing. */
+@container g-figure (max-width: 46.3rem) {
+  .typography .g-diagram__art--wide:has(> svg:is([width^="83"], [width^="84"], [width^="85"], [width^="86"], [width^="87"])) {
+    display: none;
   }
 
-  .typography > .g-diagram > .g-diagram__art {
-    flex: 0 0 calc(100% + 3rem);
-    margin-inline: -1.5rem;
+  .typography .g-diagram__art--wide:has(> svg:is([width^="83"], [width^="84"], [width^="85"], [width^="86"], [width^="87"])) + .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+/* On a tablet, the wide drawing bleeds 1rem into the article padding so an 877-unit drawing holds the 11.4px floor
+   at 768px, while the caption, text description, and full-size link stay aligned with the body text column. */
+@media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
+  .typography .g-diagram {
+    margin-inline: -1rem;
   }
 
   .typography details.g-diagram__desc {
-    margin-left: 0;
+    margin-left: 1rem;
   }
 
   .typography .g-diagram__caption,
   .typography details.g-diagram__desc[open],
   .typography .g-diagram__open {
+    margin-inline: 1rem;
+  }
+
+  .typography .g-diagram__caption,
+  .typography details.g-diagram__desc[open] {
+    flex-basis: calc(100% - 2rem);
+  }
+}
+
+/* On a phone the figure is a band between two rules. The rules, caption, and links stay in the text column, as
+   Sherpa keeps its code blocks, tables, and rules. The drawing alone runs into the article's 1rem side padding. Only
+   a figure placed directly in the column has that padding beside it, so only its drawing bleeds. The narrow layout's
+   15-unit text needs 336px of its 360px to reach the 14px floor for diagram text on a phone. A phone's scrollbar
+   takes no room, so at 360px the drawing gets 344px (14.3px text), and from 376px up it keeps its 360px (15px).
+   Desktop Chromium reserves a 10px scrollbar gutter, so there a 390px window gives the drawing 360px and a 360px
+   window gives it 334px. The caption and the open text description fill their own line, so their flex basis gives
+   back their two 1rem margins; without that they run 2rem past the text column and the page scrolls sideways. */
+@media screen and (max-width: 29.984375em) {
+  .typography .g-diagram {
+    margin-inline: -1rem;
+    padding: 0.75rem 0 0.5rem;
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .typography > .g-diagram > .g-diagram__art {
+    flex: 0 0 100%;
     margin-inline: 0;
+  }
+
+  .typography details.g-diagram__desc {
+    margin-left: 1rem;
+  }
+
+  .typography .g-diagram__caption,
+  .typography details.g-diagram__desc[open],
+  .typography .g-diagram__open {
+    margin-inline: 1rem;
+  }
+
+  .typography .g-diagram__caption,
+  .typography details.g-diagram__desc[open] {
+    flex-basis: calc(100% - 2rem);
   }
 }
 

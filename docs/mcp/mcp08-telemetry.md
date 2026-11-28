@@ -57,7 +57,7 @@ Correlate telemetry across identity, gateway, application, storage, and network 
 | Threat protection for Foundry AI agents | [[svc:defender-for-cloud]] | [[status:defender-foundry-agent-threat-protection]] | AI agent |
 | Agent observability and governance | [[svc:agent-365]] | [[status:agent-365-commercial]] | Identity and governance |
 | Tamper-evident append-only audit archive | [[svc:storage]] | [[status:storage-immutable-blobs]] | Storage |
-| Network flow logs and Traffic Analytics | [[svc:virtual-network]] | [[status:virtual-network-flow-logs]] | Network |
+| Virtual network flow logs and traffic analytics | [[svc:virtual-network]] | [[status:virtual-network-flow-logs]] | Network |
 
 <!-- guide:diagram mcp08-solution -->
 
@@ -91,7 +91,7 @@ Export Log Analytics tables to append-only WORM Azure Storage with time-based im
 
 ### Network security
 
-Network telemetry is a second signal when attackers disable or evade application logs. Enable virtual network flow logs and Traffic Analytics to capture outbound connections, lateral movement, and unexpected destinations on MCP subnets. Correlate flows with Application Insights and Entra ID sign-in logs to confirm exfiltration. Where supported, send diagnostic and telemetry exports over Azure Private Link private endpoints so audit data stays off the public internet.
+Network telemetry is a second signal when attackers disable or evade application logs. On MCP subnets, enable virtual network flow logs and traffic analytics in Azure Network Watcher. They capture outbound connections, lateral movement, and unexpected destinations. Correlate flows with Application Insights and Entra ID sign-in logs to confirm exfiltration. Where supported, send diagnostic and telemetry exports over Azure Private Link private endpoints so audit data stays off the public internet.
 
 ## Implement
 
@@ -410,7 +410,7 @@ Follow these steps when an alert fires:
 1. Join Application Insights tables on `OperationId`. Correlate API Management and Entra ID sign-in logs by caller, client IP, and time window. List every tool call, resource read, and state handle tied to the caller.
 2. Revoke the user's refresh tokens and sessions, or disable the user, service principal, or agent identity in Entra ID. Assume a replayed access token still works at your MCP server until it expires, 60 to 90 minutes by default.
 3. Recompute HMAC or SHA-256 hashes against Azure Storage WORM to verify log integrity.
-4. Check virtual network flow logs and Traffic Analytics in the incident window for egress outside the private network.
+4. Check virtual network flow logs and traffic analytics in the incident window for egress outside the private network.
 5. Update alert thresholds, redaction filters, and retention checks in a post-incident drill.
 
 ## Review checklist

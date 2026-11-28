@@ -16,7 +16,7 @@ Coverage shows whether generally available Azure services enforce core mitigatio
 
 ## Reference architecture
 
-A secure MCP deployment on Azure separates controls across 4 planes: identity, client and access, private execution, and observability and detection. The matrix maps each risk to services in those planes.
+A secure MCP deployment on Azure runs MCP servers, Azure Private Link private endpoints, and Azure Firewall inside an Azure Virtual Network. Platform services stay outside the virtual network. Observability and detection services collect logs and traces. The matrix maps each risk to its Azure services.
 
 <!-- guide:diagram reference-architecture -->
 
