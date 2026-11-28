@@ -72,7 +72,19 @@
 }
 
 @media (min-width: 80rem) {
+  /* Reserve the right table-of-contents column from first paint whenever page.html marks the article with
+     data-has-toc, so the article does not jump left when #toc streams in after </article>. */
+  [data-slot="docs"]:has(> div > article[data-has-toc]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
+
+  [data-slot="docs"]:has(> div > article[data-has-toc]) > div:first-child {
+    grid-column: 1;
+  }
+
   [data-slot="docs"] > .sticky {
+    grid-column: 2;
     width: 13rem;
   }
 }
@@ -91,6 +103,53 @@
 
 [data-slot="docs"] > .sticky:not(:has(#toc)) {
   display: none;
+}
+
+#toc {
+  overscroll-behavior: contain;
+}
+
+#toc[data-overflow-bottom="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent 100%);
+}
+
+/* Phone and tablet menu dialog: sits flush under the header from first paint, with an opaque panel, a transparent
+   backdrop so the header stays unshaded, contained overscroll, and no focus ring on its non-interactive wrapper. */
+#bottom-sidebar {
+  position: fixed;
+  top: var(--g-menu-top, var(--header-height));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100%;
+  height: calc(100dvh - var(--g-menu-top, var(--header-height)));
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  z-index: 50;
+}
+
+body:has(.g-announce:not([hidden])) #bottom-sidebar {
+  --g-menu-top: calc(var(--header-height) + 1.875rem);
+}
+
+#bottom-sidebar::backdrop {
+  background: transparent;
+}
+
+#bottom-sidebar [data-slot="popover-content"] {
+  background-color: var(--background);
+  overscroll-behavior: contain;
+}
+
+#bottom-sidebar [data-slot="popover-content"]:focus-visible {
+  outline: none !important;
+}
+
+#bottom-sidebar nav {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* shadcn lays out every article as the page column: a flex column with 2rem gaps, at most 42rem wide, in the
@@ -118,6 +177,10 @@ article article {
   padding-top: 0.25rem;
 }
 
+.g-page-tools {
+  position: relative;
+}
+
 .g-copy-page {
   cursor: pointer;
 }
@@ -128,8 +191,23 @@ article article {
 }
 
 .g-copy-page__status {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+  white-space: nowrap;
   color: var(--guide-muted);
   font-size: var(--g-text-xs);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+@media (max-width: 23.984375rem) {
+  .g-copy-page__status {
+    max-width: calc(100vw - 12rem);
+    white-space: normal;
+    text-align: right;
+  }
 }
 
 /* ---------------------------------------------------------------- Skip link */
