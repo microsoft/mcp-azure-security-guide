@@ -76,7 +76,7 @@ Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`.
 | Feature | Verifies | Recipe |
 |---|---|---|
 | `search` | Ctrl+K opens search; risk ids, titles, and service names return the right page; no match; phone entry; shared `?q=` links | [search.md](features/search.md) |
-| `risk-page` | The MCP03 banner, wide and narrow diagrams, text description, full-size SVG, capability note popover, and related risks | [risk-page.md](features/risk-page.md) |
+| `risk-page` | The MCP03 banner, wide and narrow diagrams, text description, full-size SVG, status badge hover card, and related risks | [risk-page.md](features/risk-page.md) |
 | `azure-services` | The catalog link, one section per service, `#key-vault` deep link, service details, and covering risks | [azure-services.md](features/azure-services.md) |
 | `navigation` | Header tabs, two taps on a phone, old URL redirects, moved anchors, and the specification bar | [navigation.md](features/navigation.md) |
 | `consent-and-feedback` | No Google request before consent, Google Analytics after Accept, the feedback vote, and Manage cookies | [consent-and-feedback.md](features/consent-and-feedback.md) |
@@ -104,7 +104,7 @@ Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javasc
 - Search opens from the header button named `Search documentation...`, or `Search...` below 1024 px, into the dialog named `Search`. Its searchbox is named `Search documentation`, its result links are the links in that dialog, and `sitefacts.SEARCH_RESULTS` holds its answer.
 - Navigation landmarks are named `Tabs`, `Navigation`, `Table of contents` (`div#toc` with `role="navigation"`), and `Related pages`. The phone menu button is named `Toggle Menu` and opens the dialog named `Menu`.
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
-- Capability notes open from `button.g-cap__info`, named `Note on <capability>`, into `span.g-cap__note[popover]`.
+- Hover cards open from `button.g-hovercard__trigger` (a status badge's is also `.g-badge__label`) into the `span.g-hovercard[popover]` its `popovertarget` names, which is also its `aria-describedby`.
 - Page buttons are named `Copy page as Markdown` (omitted on the home page), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
 
 ## Evidence

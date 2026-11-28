@@ -192,33 +192,55 @@
     background: none;
   }
 
-  /* A capability's caveat prints inline after its badge instead of behind the info button. */
-  .typography .g-cap__info {
-    display: none !important;
-  }
-
-  .typography .g-cap__note[popover] {
+  /* A hover card prints inline after its trigger, in parentheses: a status badge's checked date and note, or a term's
+     expansion. A badge's source link stays on screen. */
+  .typography .g-hovercard[popover] {
     position: static;
     display: inline !important;
     inset: auto;
     width: auto;
+    min-width: 0;
     max-width: none;
     margin: 0;
     padding: 0;
     overflow: visible;
     color: #3f3f46;
     font-size: 0.9em;
+    font-weight: 400;
+    white-space: normal;
     border: 0;
     background: none;
     box-shadow: none;
+    animation: none;
   }
 
-  .typography .g-cap__note[popover]::before {
+  .typography .g-hovercard[popover]::before {
     content: " (";
   }
 
-  .typography .g-cap__note[popover]::after {
+  .typography .g-hovercard[popover]::after {
     content: ")";
+  }
+
+  .typography .g-hovercard :is(.g-hovercard__meta, .g-hovercard__note) {
+    display: inline;
+    margin: 0;
+  }
+
+  .typography .g-hovercard__source {
+    display: none;
+  }
+
+  .typography .g-hovercard__note::before {
+    content: ";";
+  }
+
+  .typography .g-hovercard__trigger:not(.g-badge__label) {
+    text-decoration: none;
+  }
+
+  .typography .g-badge__label:has(+ .g-hovercard .g-hovercard__note)::after {
+    display: none;
   }
 
   /* Cards, chips, and badges keep their borders; large tints drop to save ink. */

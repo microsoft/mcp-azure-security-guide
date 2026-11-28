@@ -37,6 +37,12 @@ Accept only tokens issued for your MCP server. Acquire separate downstream token
 |---|---|
 | [[svc:entra-id]] | [[capnote:entra-obo]] |
 
+## Hover cards
+
+When a term needs context, use a hover card to show a definition inline on hover, focus, or tap.
+
+An MCP server mints an [opaque state handle]^[A server-issued value that clients return on later requests. Clients cannot read it. Never treat it as authentication.] for state across requests and uses Microsoft Entra ID OBO for a separate downstream token.
+
 ## Risk cards
 
 <!-- guide:risk-grid -->

@@ -71,7 +71,7 @@ If your network reaches PyPI only through a mirror, export `PIP_INDEX_URL` in yo
 
    ```bash
    npm ci --prefix tests/e2e
-   python -m playwright install chromium
+   python -m playwright install chromium webkit
    ```
 
 ## Facts live in data files
@@ -109,7 +109,7 @@ Capability fields follow these rules:
 - `status` must be one of `ga` (Generally available), `preview` (Preview), `unverified` (Not yet verified), or `unavailable` (Not available).
 - `checked` is the ISO 8601 date (`YYYY-MM-DD`) when you verified the status against `source`.
 - `source` is an `https://` primary documentation URL.
-- `note` is optional. When you include it, `[[cap:ID]]` renders an info button popover with the note, and `[[capnote:ID]]` outputs the note as escaped plain text.
+- `note` is optional. When you include it, the hover card of the capability's status badge shows the note, a small `i` in the badge marks it, and `[[capnote:ID]]` outputs the note as escaped plain text.
 
 ## Page front matter
 
@@ -141,13 +141,19 @@ During `on_page_markdown`, the hook skips fenced code blocks and inline code spa
 
 | Token | Example | Renders |
 |---|---|---|
-| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, a soft status badge whose checked date only screen readers get, and an info popover button when the capability has a `note`. |
+| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, and a soft status badge. The badge opens a hover card with the `checked` date, a link to `source`, and the `note`. |
 | `[[capnote:ID]]` | `[[capnote:entra-obo]]` | The capability's `note` as escaped plain text, for table notes columns. |
-| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status pill with its checked date outside the pill, for table status cells. |
+| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status pill for table status cells, with the same hover card as `[[cap:ID]]`. |
 | `[[svc:ID]]` | `[[svc:apim]]` | Plain underlined link (`ref.html`) to the service's Microsoft Learn URL. |
 | `[[risk:ID]]` | `[[risk:MCP03]]` | Plain underlined link (`ref.html`) to the risk page with its ID and title. |
 
 Chips stay inside structured components such as banners, cards, and guide tables, not in running text. Write a comma between `[[svc:]]`, `[[risk:]]`, or `[[cap:]]` tokens in a row.
+
+### Hover cards and abbreviations
+
+Write `[trigger]^[card text]` to explain a term in its sentence. The trigger shows a dotted underline, and its card opens on hover, keyboard focus, or a tap. Keep the card text to one or two short sentences without square brackets. The hook turns each one into the guide's hover card (`overrides/partials/guide/hovercard.html`), the same card that status badges open.
+
+Each abbreviation in `docs/includes/abbreviations.md` gets that card, with its expansion, at its first use on a page. Uses in headings and links, and later uses, stay plain text.
 
 ### Block markers
 
@@ -181,6 +187,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 - An unknown token kind, an unknown ID in any token, or `[[capnote:ID]]` for a capability without a `note`.
 - Service, risk, or capability tokens in a row with only spaces between them (`hooks/guide_lib/source.py`). Write a comma between references in a row.
 - A token inside an ATX Markdown heading (`#` through `######`, enforced in `hooks/guide_lib/source.py`), or a token whose placeholder Markdown drops or duplicates, such as inside an abbreviation definition (`fill` in `hooks/guide_lib/decorate.py`). Tokens render cleanly in plain text, lists, tables, admonitions, blockquotes, bold text, content tabs, footnotes, and definition lists. A token inside link text, image alt text, an HTML `title` attribute, or a link-reference title builds without error but renders broken HTML.
+- A hover card in the theme's block form (`[trigger]^[#id]` with a `/// hover-card` block), which opens on hover only, or one whose card holds nested markup (`hover_cards` in `hooks/guide_lib/decorate.py`).
 - A `<!-- guide:... -->` comment that is not alone on its line, an unknown marker name, or an argument on a marker other than `diagram`.
 - Zero or more than one page containing `<!-- guide:reader-paths -->`, `<!-- guide:risk-matrix -->`, `<!-- guide:crosswalk -->`, or `<!-- guide:incidents -->`. Link generation (`Site.page_with` in `hooks/guide_lib/context.py`) requires each of those markers on exactly one page.
 - Risk-only markers (`hands-on`, `next-steps`, `seen-in-production`) on a page without `risk:` front matter, `seen-in-production` on a risk with no incidents, or `hero` without `hero:` front matter.
@@ -190,7 +197,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 ## Components
 
-The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `properdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, inline references, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
+The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `properdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, inline references, hover cards, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
 
 ## Theme, stylesheets, icons, and search
 
@@ -213,7 +220,7 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 |---|---|
 | `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. The `--guide-screen-*` tokens define the screen panel of a home page card and the glow behind the icon. Light mode uses a pale panel with an indigo dot grid, and dark mode uses a near-black panel with faint scanlines. |
 | `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and bottom navigation (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
-| `components-a.css` | Page banner, home hero, path and risk cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. Path and risk cards share 12 px corners, a screen panel, a border and glow on hover or keyboard focus, and a slight press. |
+| `components-a.css` | Page banner, home hero, path and risk cards, component chips, hover cards and their triggers, status badges (soft style in running text), inline capabilities, and coverage legend. Path and risk cards share 12 px corners, a screen panel, a border and glow on hover or keyboard focus, and a slight press. |
 | `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 

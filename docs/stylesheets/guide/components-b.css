@@ -187,39 +187,6 @@
   margin-top: 0.5rem;
 }
 
-/* A badge alone in its cell (a status column) keeps its checked date beside its pill in a desktop-width column,
-   where the widest status table needs 45.25rem. A narrower column always puts the date on a line of its own under
-   the pill, without the separator that joins it to the pill on one line. */
-.typography td > .g-badge:only-child {
-  display: inline-flex;
-  align-items: baseline;
-  column-gap: 0.3em;
-}
-
-@container g-content (width < 47.5rem) {
-  .typography td > .g-badge:only-child {
-    flex-wrap: wrap;
-  }
-
-  .typography td > .g-badge:only-child .g-badge__date {
-    flex-basis: 100%;
-    margin-top: 0.125rem;
-  }
-
-  .typography td > .g-badge:only-child .g-badge__sep {
-    display: none;
-  }
-}
-
-/* A badge without a date, such as coverage, wraps its label inside its pill in a narrow column. */
-.typography td > .g-badge:only-child:not(:has(.g-badge__date)) {
-  white-space: normal;
-}
-
-.typography td .g-badge__date {
-  white-space: nowrap;
-}
-
 /* The OWASP reference tables fit the column from a 768px tablet up, 742px wide there, and scroll at a readable
    width in a narrower one, where the scroll cue marks the cut edge. */
 .g-table-wrap {
@@ -259,11 +226,6 @@
   .typography .g-table--crosswalk td:last-child {
     min-width: 20rem;
   }
-}
-
-/* A coverage label keeps one line; the matrix still fits the narrowest column it fits. */
-.typography .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
-  white-space: nowrap;
 }
 
 .typography .g-table--camps {

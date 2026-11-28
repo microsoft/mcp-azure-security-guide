@@ -47,7 +47,7 @@ Keep implementation detail out of the map. Name only reader paths, stable handle
 Six feature recipes cover these interactive behaviors:
 
 - [Search](search.md) covers keyboard and phone entry, risk and service queries, no match, opening a result, and shared `?q=` links.
-- [Risk page](risk-page.md) covers the MCP03 banner, wide and narrow diagrams, the capability note popover, and related risks.
+- [Risk page](risk-page.md) covers the MCP03 banner, wide and narrow diagrams, a status badge's hover card, and related risks.
 - [Azure services catalog](azure-services.md) covers the menu link, catalog sections, deep links, service details, and covering risks.
 - [Navigation](navigation.md) covers header tabs, the phone menu, old URL redirects, moved anchors, and the specification bar.
 - [Cookie consent and feedback](consent-and-feedback.md) covers analytics gating, the consent banner, the feedback vote, and Manage cookies.

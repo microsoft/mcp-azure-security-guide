@@ -193,7 +193,8 @@ def test_service_catalog_shows_capability_notes_as_visible_text(site):
     section = site.page("<!-- guide:service-catalog -->\n").css_first("section.g-service")
 
     assert "Needs the v2 tiers." in text(section)
-    assert not section.css("[popover]")
+    card = section.css_first(".g-hovercard")
+    assert text(card) == "Checked 2026-11-26 · Source page"
 
 
 def test_service_catalog_gives_each_service_a_heading_and_the_pages_that_cover_it(site):

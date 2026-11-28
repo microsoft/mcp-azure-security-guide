@@ -250,8 +250,8 @@
 
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
-    "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
-    "[aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow";
+    "script, style, template, noscript, button:not(.g-hovercard__trigger), input, select, textarea, iframe, svg, " +
+    "canvas, form, [hidden], [aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow";
 
   function tidy(text) {
     return text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim();
@@ -297,6 +297,8 @@
     if (node.tagName === "A" && node.getAttribute("href") && !node.classList.contains("glightbox")) {
       return surround(text, "[", "](" + node.href + ")");
     }
+    // A hover card follows its trigger in parentheses, as it prints.
+    if (node.classList.contains("g-hovercard")) return surround(text, " (", ")");
     return text;
   }
 
@@ -558,6 +560,129 @@
     revealActive();
   }
 
+  // Hover cards. A trigger is a button whose popovertarget names the native popover card right after it
+  // (overrides/partials/guide/hovercard.html). A click or tap opens and pins the card natively, and the browser
+  // closes it on Escape or a click outside. A mouse resting on the trigger or the card opens it after a short wait,
+  // or at once while another card is open, and leaving both closes it unless it is pinned or holds the focus. Keyboard
+  // focus on the trigger opens it, and focus leaving the trigger and the card closes it. Without CSS anchor positioning
+  // the card is placed here, under its trigger or above it, inside the viewport.
+  var HOVER_OPEN_MS = 300;
+  var HOVER_CLOSE_MS = 200;
+  var CARD_GAP = 6;
+  var CARD_EDGE = 8;
+  var anchored = window.CSS && CSS.supports("position-area: bottom");
+  var hoverTimer = 0;
+  var pinnedCard = null;
+
+  function hoverCard(target) {
+    if (!(target instanceof Element)) return null;
+    var card = target.closest(".g-hovercard");
+    var trigger = card ? card.previousElementSibling : target.closest(".g-hovercard__trigger");
+    card = card || (trigger && trigger.nextElementSibling);
+    return card && card.matches(".g-hovercard") && trigger ? { trigger: trigger, card: card } : null;
+  }
+
+  function isOpen(card) {
+    return card.matches(":popover-open");
+  }
+
+  function openCard(parts) {
+    clearTimeout(hoverTimer);
+    if (!isOpen(parts.card)) parts.card.showPopover({ source: parts.trigger });
+  }
+
+  function closeCard(card) {
+    clearTimeout(hoverTimer);
+    if (isOpen(card)) card.hidePopover();
+  }
+
+  function holdsFocus(parts) {
+    var focused = document.activeElement;
+    return focused === parts.trigger || parts.card.contains(focused);
+  }
+
+  function placeCard(card) {
+    var box = card.previousElementSibling.getBoundingClientRect();
+    var viewport = document.documentElement;
+    card.style.inset = "auto";
+    card.style.margin = "0";
+    var width = card.offsetWidth;
+    var height = card.offsetHeight;
+    var below = box.bottom + CARD_GAP;
+    var above = box.top - CARD_GAP - height;
+    var top = below + height > viewport.clientHeight - CARD_EDGE && above >= CARD_EDGE ? above : below;
+    var centered = box.left + box.width / 2 - width / 2;
+    var left = Math.max(CARD_EDGE, Math.min(centered, viewport.clientWidth - CARD_EDGE - width));
+    card.style.top = top + "px";
+    card.style.left = left + "px";
+  }
+
+  function placeOpenCard() {
+    var card = document.querySelector(".g-hovercard:popover-open");
+    if (card) placeCard(card);
+  }
+
+  function watchHoverCards() {
+    var mouse = function (event) {
+      return event.pointerType === "mouse" || event.pointerType === "pen";
+    };
+    document.addEventListener("pointerover", function (event) {
+      var parts = mouse(event) && hoverCard(event.target);
+      if (!parts) return;
+      clearTimeout(hoverTimer);
+      if (isOpen(parts.card)) return;
+      var warm = document.querySelector(".g-hovercard:popover-open");
+      hoverTimer = setTimeout(function () {
+        openCard(parts);
+      }, warm ? 0 : HOVER_OPEN_MS);
+    });
+    document.addEventListener("pointerout", function (event) {
+      var parts = mouse(event) && hoverCard(event.target);
+      var into = hoverCard(event.relatedTarget);
+      if (!parts || (into && into.card === parts.card)) return;
+      clearTimeout(hoverTimer);
+      if (pinnedCard === parts.card || holdsFocus(parts)) return;
+      hoverTimer = setTimeout(function () {
+        closeCard(parts.card);
+      }, HOVER_CLOSE_MS);
+    });
+    document.addEventListener("focusin", function (event) {
+      var parts = hoverCard(event.target);
+      if (parts && event.target === parts.trigger && parts.trigger.matches(":focus-visible")) openCard(parts);
+    });
+    document.addEventListener("focusout", function (event) {
+      var parts = hoverCard(event.target);
+      var into = hoverCard(event.relatedTarget);
+      if (parts && !(into && into.card === parts.card)) closeCard(parts.card);
+    });
+    document.addEventListener("click", function (event) {
+      var parts = hoverCard(event.target);
+      if (parts && parts.trigger.contains(event.target)) {
+        clearTimeout(hoverTimer);
+        pinnedCard = parts.card;
+      }
+    });
+    // The card shows right after this event, so the next frame places it before it paints.
+    document.addEventListener(
+      "beforetoggle",
+      function (event) {
+        var card = event.target;
+        if (!(card instanceof Element) || !card.matches(".g-hovercard")) return;
+        if (event.newState === "closed" && pinnedCard === card) pinnedCard = null;
+        if (event.newState === "open" && !anchored) {
+          requestAnimationFrame(function () {
+            if (isOpen(card)) placeCard(card);
+          });
+        }
+      },
+      true
+    );
+    if (!anchored) {
+      document.addEventListener("scroll", placeOpenCard, { capture: true, passive: true });
+      window.addEventListener("resize", placeOpenCard);
+    }
+  }
+
   function onPage() {
     render();
     watchScrollers();
@@ -594,6 +719,7 @@
   window.addEventListener("resize", placeMenu);
 
   initConsent();
+  watchHoverCards();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
   else onPage();
 })();

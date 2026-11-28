@@ -318,24 +318,28 @@ def risk_page(journey: Journey) -> None:
         region=figure,
     )
 
-    notes = {capability["id"]: capability.get("note", "") for capability in sitefacts.data("azure_services")["capabilities"]}
-    button = page.locator("button.g-cap__info").first
-    target = button.get_attribute("popovertarget")
-    note = " ".join(notes[target.rsplit("-note-", 1)[0]].split())
-    popover = page.locator(f"[id='{target}']")
-    button.scroll_into_view_if_needed()
-    button.click()
-    is_open = popover.evaluate("note => note.matches(':popover-open')")
+    capabilities = sitefacts.data("azure_services")["capabilities"]
+    cap = page.locator(".g-cap", has=page.locator(".g-hovercard__note")).first
+    name, source = words(cap.locator(".g-cap__name")), cap.locator(".g-cap__name").get_attribute("href")
+    capability = next(item for item in capabilities if item["name"] == name and item["source"] == source)
+    trigger = cap.locator(".g-badge__label")
+    card = page.locator(f"[id='{trigger.get_attribute('popovertarget')}']")
+    trigger.scroll_into_view_if_needed()
+    trigger.hover()
+    card.wait_for(state="visible")
+    want = f"Checked {capability['checked']} · Source page {' '.join(capability['note'].split())}"
+    is_open = card.evaluate("card => card.matches(':popover-open')")
     journey.step(
-        "Capability note", page,
-        want=f"{button.get_attribute('aria-label')!r} opens a popover with the note from azure_services.yml",
-        saw=f"{'open' if is_open else 'closed'}; {words(popover)[:80]!r}",
-        ok=is_open and popover.is_visible() and words(popover) == note, region=button.locator(".."),
+        "Status card", page,
+        want=f"hovering the {words(trigger)!r} badge of {name!r} opens a card with its checked date, source, and note",
+        saw=f"{'open' if is_open else 'closed'}; {words(card)[:100]!r}",
+        ok=is_open and words(card) == want and card.locator("a").get_attribute("href") == capability["source"],
+        region=cap,
     )
     page.keyboard.press("Escape")
-    is_open = popover.evaluate("note => note.matches(':popover-open')")
+    is_open = card.evaluate("card => card.matches(':popover-open')")
     journey.step(
-        "Close the note", page, want="Escape closes the popover", saw="open" if is_open else "closed", ok=not is_open,
+        "Close the card", page, want="Escape closes the card", saw="open" if is_open else "closed", ok=not is_open,
     )
 
     related = page.get_by_role("navigation", name="Related pages")
@@ -393,7 +397,7 @@ def azure_services(journey: Journey) -> None:
     covered = section.locator(".g-service__pages .g-chip__id").all_inner_texts()
     capabilities = section.locator(".g-service__capabilities li").all()
     shown_caps = [
-        (words(item.locator(".g-cap__name")), words(item.locator(".g-badge")).split(" · ")[0]) for item in capabilities
+        (words(item.locator(".g-cap__name")), words(item.locator(".g-badge__label"))) for item in capabilities
     ]
     statuses = {status["id"]: status["label"] for status in catalog["statuses"]}
     want_caps = [(cap["name"], statuses[cap["status"]]) for cap in catalog["capabilities"] if cap["service"] == "key-vault"]
