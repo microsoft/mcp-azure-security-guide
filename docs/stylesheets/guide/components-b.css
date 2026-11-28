@@ -220,7 +220,7 @@
   white-space: nowrap;
 }
 
-/* The OWASP reference tables fit the column from a 768px tablet up, 742px wide there, and scroll at a readable
+/* The OWASP reference tables fit the column from a 768px tablet up, 710px wide there, and scroll at a readable
    width in a narrower one, where the scroll cue marks the cut edge. */
 .g-table-wrap {
   container: g-table / inline-size;
@@ -234,13 +234,20 @@
   width: 10.625rem;
 }
 
-@container g-table (max-width: 46rem) {
+@container g-table (width < 44rem) {
   .typography .g-table--matrix {
     min-width: 50rem;
   }
 
   .typography .g-table--crosswalk {
     min-width: 55rem;
+  }
+}
+
+/* The matrix needs 44.8rem with 10px cells, so in a column of 44 to 45rem its cells take 8px and it needs 43.6rem. */
+@container g-table (44rem <= width < 45rem) {
+  .typography table.g-table--matrix :is(th, td) {
+    padding-inline: 0.5rem;
   }
 }
 
@@ -959,9 +966,9 @@
 }
 
 /* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. With 13.5-unit smallest text,
-   wide layouts up to 830 units keep 11.4px or more above 700px. Measured in Chromium, where the root's stable
-   scrollbar gutter takes 10px, a 768px tablet gives the drawing 742px of width (12.2px on an 819-unit drawing)
-   and 1280px gives it 806px (13.3px). */
+   wide layouts up to 829 units keep 11.4px or more above 700px. Measured in Chromium, where the root's stable
+   scrollbar gutter takes 10px, a 768px tablet gives the drawing 710px of width (11.7px on an 819-unit drawing) and a
+   desktop gives it the 760px page column (12.5px). */
 @container g-figure (max-width: 43.75rem) {
   .typography .g-diagram__art--wide {
     display: none;
@@ -985,7 +992,7 @@
 }
 
 /* Wide layouts of 830 to 879 units switch at 46.3rem, where an 877-unit layout's 13.5-unit text reaches 11.4px.
-   The 768px page has 742px, so it keeps the wide drawing. */
+   On a tablet their figure bleeds into the page padding while the column is narrower (below). */
 @container g-figure (max-width: 46.3rem) {
   .typography .g-diagram__art--wide:has(> svg:is([width^="83"], [width^="84"], [width^="85"], [width^="86"], [width^="87"])) {
     display: none;
@@ -996,26 +1003,28 @@
   }
 }
 
-/* On a tablet, the wide drawing bleeds 1rem into the article padding so an 877-unit drawing holds the 11.4px floor
-   at 768px, while the caption, text description, and full-size link stay aligned with the body text column. */
+/* On a tablet the figure keeps to the text column, where every drawing up to 829 units holds the 11.4px floor. A
+   drawing of 830 to 879 units needs 46.3rem. While the column is narrower, at the low end of the 768px and 1024px
+   layouts, that figure alone bleeds 1rem into the page padding so it keeps its wide drawing (11.42px at 768px), and
+   its caption, text description, and full-size link stay in the text column. */
 @media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
-  .typography .g-diagram {
-    margin-inline: -1rem;
-  }
+  @container g-content (width < 46.3rem) {
+    .typography .g-diagram:has(> .g-diagram__art--wide > svg:is([width^="83"], [width^="84"], [width^="85"], [width^="86"], [width^="87"])) {
+      --g-bleed: 1rem;
+      margin-inline: -1rem;
+    }
 
-  .typography details.g-diagram__desc {
-    margin-left: 1rem;
-  }
+    .typography .g-diagram > details.g-diagram__desc {
+      margin-left: var(--g-bleed, 0);
+    }
 
-  .typography .g-diagram__caption,
-  .typography details.g-diagram__desc[open],
-  .typography .g-diagram__open {
-    margin-inline: 1rem;
-  }
+    .typography .g-diagram > :is(.g-diagram__caption, details.g-diagram__desc[open], .g-diagram__open) {
+      margin-inline: var(--g-bleed, 0);
+    }
 
-  .typography .g-diagram__caption,
-  .typography details.g-diagram__desc[open] {
-    flex-basis: calc(100% - 2rem);
+    .typography .g-diagram > :is(.g-diagram__caption, details.g-diagram__desc[open]) {
+      flex-basis: calc(100% - 2 * var(--g-bleed, 0rem));
+    }
   }
 }
 

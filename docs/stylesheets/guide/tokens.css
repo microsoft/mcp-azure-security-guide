@@ -80,7 +80,7 @@
   --g-radius-lg: var(--radius-xl);    /* 12 */
   --g-radius-pill: 999px;
   --g-focus-width: 2px;
-  --g-measure: 42.5rem;  /* 680px of prose, applied only when the column is wider */
+  --g-measure: 47.5rem;  /* 760px page column: about 103 characters of body text; 11.7px text on an 877-unit drawing */
 
   --guide-banner-from: #0f1b3d;
   --guide-banner-to: #3949ab;
