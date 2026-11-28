@@ -7,46 +7,18 @@ repo_name: microsoft/mcp-azure-security-guide
 edit_uri: edit/main/docs/
 
 theme:
-  name: material
+  name: shadcn
   custom_dir: overrides
-  font: false
-  icon:
-    logo: material/shield-check
-    favicon: material/shield-check
-  features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.indexes
-    - navigation.footer
-    - navigation.top
-    - navigation.tracking
-    - toc.follow
-    - content.action.edit
-    - content.code.copy
-    - content.code.annotate
-    - content.tabs.link
-    - content.tooltips
-    - search.suggest
-    - search.highlight
-    - search.share
-    - announce.dismiss
-  palette:
-    # Light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    # Dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+  # A docs-relative SVG is inlined in the header, so the build makes no call to the iconify API.
+  icon: assets/images/shield-check.svg
+  favicon: assets/images/shield-check.svg
+  # The theme's Copy Page button copies the Markdown source, whose [[...]] tokens are not expanded, and the
+  # build would publish every .md file. The guide's own Copy page copies the rendered page instead.
+  hide_source_files: true
+  # Otherwise every visitor's browser calls api.github.com for the star count.
+  show_stargazers: false
+  topbar_sections: true
+  show_datetime: true
 
 exclude_docs: |
   /data/
@@ -115,22 +87,16 @@ plugins:
         mcp/mcp09.md: mcp/mcp09-shadow-servers.md
         mcp/mcp10.md: mcp/mcp10-context-oversharing.md
         mcp/mcp06-intent-flow-subversion.md: mcp/mcp06-prompt-injection.md
-  - git-revision-date-localized:
-      type: date
-      # Plugin 1.7.0 aborts a strict build on a page with no commits when creation dates
-      # are on (fixed in 1.7.2, which the package feed does not serve yet). CI builds
-      # only committed pages, so creation dates run there and not in local builds.
-      enable_creation_date: !ENV [CI, false]
-      fallback_to_build_date: true
-      strict: false
 
 hooks:
   - hooks/guide.py
 
 extra_css:
-  - stylesheets/tokens.css
-  - stylesheets/guide.css
-  - stylesheets/print.css
+  - stylesheets/guide/tokens.css
+  - stylesheets/guide/base.css
+  - stylesheets/guide/components-a.css
+  - stylesheets/guide/components-b.css
+  - stylesheets/guide/print.css
 
 extra:
   guide_site:
@@ -139,10 +105,6 @@ extra:
     reviewed: "2026-11-26"
     # Google Analytics 4 property. docs/javascripts/guide.js loads it only after cookie consent.
     analytics_property: G-830273XQ9E
-  social:
-    - icon: fontawesome/solid/globe
-      link: https://microsoft.github.io/mcp-azure-security-guide/
-      name: OWASP MCP Top 10 Security Guidance for Azure
 
 extra_javascript:
   # Microsoft cookie consent (WCP). Deferred scripts run in order, so guide.js finds WcpConsent.
@@ -163,21 +125,23 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.superfences
+  # shadcn styles the classic tab markup (radio input, label, content) and has no CSS for the alternate style.
   - pymdownx.tabbed:
-      alternate_style: true
+      alternate_style: false
       slugify: !!python/object/apply:pymdownx.slugs.slugify
         kwds:
           case: lower
   - pymdownx.tasklist:
       custom_checkbox: true
+  # shadcn styles code blocks and adds their copy button through the codehilite class, and loads the
+  # Pygments stylesheets only when the codehilite extension is listed.
+  - codehilite
   - pymdownx.highlight:
-      anchor_linenums: true
+      css_class: codehilite
+      anchor_linenums: false
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.snippets:
       base_path: [docs]
       auto_append:

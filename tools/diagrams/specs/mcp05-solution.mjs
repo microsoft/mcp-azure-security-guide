@@ -1,7 +1,7 @@
 export default {
   title: 'Layered Azure controls for MCP command injection',
   description:
-    'An MCP client sends requests to Azure API Management, which validates tokens and optionally calls Azure AI Content Safety Prompt Shields as a supporting signal to inspect inputs. API Management forwards validated calls to an MCP server inside a private virtual network. The MCP server validates request schemas and arguments against an allowlist, then runs tools through parameterized execution inside an isolated runtime such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall filters outbound traffic from the runtime with FQDN rules, and both API Management and the MCP server send audit logs to Azure Monitor Log Analytics.',
+    'An MCP client calls Azure API Management, which validates tokens. API Management optionally calls Azure AI Content Safety Prompt Shields as a supporting signal to inspect inputs. API Management then forwards validated calls to an MCP server in a private virtual network. The MCP server validates request schemas and arguments against an allowlist. It runs tools with parameterized execution in an isolated runtime, such as a distroless container or Azure Container Apps dynamic sessions. Azure Firewall filters runtime egress with FQDN rules, and API Management and the server send audit logs to Azure Monitor Log Analytics.',
   grid: `
     client   gateway   server
     shields  logs      sandbox

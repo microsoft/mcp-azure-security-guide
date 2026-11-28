@@ -4,6 +4,7 @@ import posixpath
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from jinja2 import Environment
 from properdocs.config.defaults import ProperDocsConfig
 from properdocs.exceptions import PluginError
 from properdocs.structure.files import Files
@@ -15,7 +16,8 @@ from guide_lib import GuideError
 from guide_lib.context import Context, PageContext, Site
 from guide_lib.data import front_matter_errors, load_guide
 from guide_lib.decorate import decorate
-from guide_lib.render import icon_lookup, renderer
+from guide_lib.render import icon_lookup, icon_markup, renderer
+from guide_lib.search import SearchPlan
 from guide_lib.source import expand, scan_page
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +50,17 @@ def on_config(config: ProperDocsConfig) -> None:
         raise _fail(error) from None
     config.extra["guide"] = guide.files
     _build.clear()
-    _build.update(guide=guide, render=renderer(PARTIALS_DIR, icon_lookup(ICONS_DIR)), pages={})
+    _build.update(
+        guide=guide,
+        render=renderer(PARTIALS_DIR, icon_lookup(ICONS_DIR)),
+        pages={},
+        search=SearchPlan(),
+    )
+
+
+def on_env(env: Environment, config: ProperDocsConfig, files: Files) -> Environment:
+    env.globals["icon_svg"] = icon_markup(icon_lookup(ICONS_DIR))
+    return env
 
 
 def on_nav(nav: Navigation, config: ProperDocsConfig, files: Files) -> None:
@@ -91,8 +103,6 @@ def on_page_markdown(markdown: str, page: Page, config: ProperDocsConfig, files:
     except GuideError as error:
         raise _fail(error, page.file.src_uri) from None
     _build["pages"][page.file.src_uri] = (ctx, expansion.placeholders)
-    # Material reads front matter icon as a theme icon path, which a bare Material Design Icons name is not.
-    page.meta.pop("icon", None)
     summary = ctx.guide.risks[meta["risk"]]["summary"] if "risk" in meta else meta.get("summary")
     if summary:
         page.meta.setdefault("description", summary)
@@ -105,6 +115,22 @@ def on_page_content(html: str, page: Page, config: ProperDocsConfig, files: File
         return decorate(html, ctx, placeholders, asset=lambda src: _asset(src, page, files))
     except GuideError as error:
         raise _fail(error, page.file.src_uri) from None
+
+
+def on_page_context(context, page: Page, config: ProperDocsConfig, nav: Navigation):
+    """The search plugin indexed the page before this hook runs, and on_post_build corrects its entries."""
+    try:
+        _build["search"].add(page)
+    except GuideError as error:
+        raise _fail(error, page.file.src_uri) from None
+    return context
+
+
+def on_post_build(config: ProperDocsConfig) -> None:
+    try:
+        _build["search"].apply(Path(config.site_dir))
+    except GuideError as error:
+        raise _fail(error) from None
 
 
 def _linker(page: Page, files: Files):

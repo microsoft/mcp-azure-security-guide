@@ -45,8 +45,8 @@ The journey runs nine steps in order:
 
 Watch for these rendering details on risk pages:
 
-- In `docs/stylesheets/guide.css`, a figure whose wide SVG is 900 to 1299 units wide switches to its narrow drawing below `42rem` (840 px), while narrower diagrams switch below `35rem` (700 px). At 1280 px the MCP03 figures are 792 px wide, so `mcp03-attack` (916 units wide) shows its narrow drawing at 1280 px. Use 1440 px to check the wide drawing.
+- In `docs/stylesheets/guide/components-b.css`, container queries measure the figure content box inside its padding and border. Diagrams 900 to 1299 units wide switch to narrow below `52.5rem` (840 px), and narrower ones switch below `43.75rem` (700 px). MCP03 figures measure 806 px wide (780 px content box) at 1280 px and 896 px (870 px content box) at 1440 px. `mcp03-attack` (798 units) draws wide at both widths, while diagrams 900 to 1299 units wide need 1440 px. The journey opens the page at 1440 px.
 - CSS transforms the banner eyebrow to uppercase. Compare `text_content()`, not `inner_text()`.
-- The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog.
+- The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog. Risk banners and `Related pages` render `.g-chip` chips. In running text, `[[svc:]]` and `[[risk:]]` render as plain links (`a.g-ref`). `[[cap:]]` renders a muted service link, the capability link, and a soft status badge. Its checked date is visually hidden but stays in `inner_text()` and for screen readers. Only a status alone in a table cell and the service catalog show the date.
 - The full-size SVG page has no `body` element. Take its ARIA snapshot from `:root`.
 - Popover ids count up through the page as `<capability>-note-<n>`. Read `popovertarget` instead of guessing the id.

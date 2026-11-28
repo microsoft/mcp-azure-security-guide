@@ -1,0 +1,1022 @@
+/*
+ * Components, group B: the specification bar, the guide's tables (risk matrix, crosswalk, Sherpa camps) and
+ * status cells, the journey stepper, incident cards, the Azure service catalog, the hands-on callout, next steps,
+ * seen in production, diagrams, the footer, and the feedback form. Every color and size comes from tokens.css.
+ *
+ * Portions adapted from Sherpa, the MCP Security Summit Workshop (https://github.com/Azure-Samples/sherpa):
+ * the camp progress card behind the journey stepper, and the layout of the feedback widget and the footer.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Azure Samples
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* ---------------------------------------------------------------- Specification bar */
+
+/* The specification bar above the header, on the banner's deep blue, with a dismiss button at its end. */
+.g-announce {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+  color: rgb(255 255 255 / 0.88);
+  background: var(--guide-banner-from);
+}
+
+.g-announce > .g-specbar {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Items wrap on phones. Each item draws its own leading separator, and the bar is shifted left by one
+   separator width and clipped there, so a separator that starts a line is never visible. */
+.g-specbar {
+  margin: 0.375rem auto 0.375rem -1.625rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: var(--g-text-xs);
+  line-height: 1.5;
+  clip-path: inset(-0.375rem -0.375rem -0.375rem 1.625rem);
+}
+
+.g-specbar > * {
+  display: inline-block;
+}
+
+.g-specbar > ::before {
+  content: "·";
+  display: inline-block;
+  width: 1.625rem;
+  color: rgb(255 255 255 / 0.55);
+  text-align: center;
+}
+
+.g-announce .g-specbar__link {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.g-announce__dismiss {
+  display: inline-flex;
+  padding: 0.25rem;
+  color: #ffffff;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.g-announce__dismiss svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+/* The bar keeps to one line. Below 864px it leaves out "Aligned with" and the review date, and on a phone the
+   edition too, keeping the specification version and the What's new link. Measured in Chromium: every item fits from
+   790px, the tablet set from 570px, and the phone set from 356px. */
+@media screen and (max-width: 53.984375em) {
+  .g-specbar > .g-specbar__item--reviewed,
+  .g-specbar__lead {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 39.984375em) {
+  .g-specbar > .g-specbar__item--edition {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Guide tables and status cells */
+
+/* The guide's tables (risk matrix, crosswalk, Sherpa camps) are shadcn's data table: a Markdown table's plain
+   header row and row rules, as on Sherpa, inside a rounded border. They are transparent so the scroll cue painted
+   by their scrolling wrapper shows through the rows. */
+.typography .g-table {
+  width: 100%;
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.typography table.g-table :is(th, td) {
+  padding: 0.625rem;
+  text-align: left;
+  white-space: normal;
+  border-top: 1px solid var(--guide-border);
+}
+
+/* Body cells hold sentences and lists, so they align to the top; a header label stays in the middle of its row, as
+   shadcn draws it. */
+.typography table.g-table tbody :is(th, td) {
+  vertical-align: top;
+}
+
+.typography table.g-table thead th {
+  color: var(--guide-fg);
+  font-weight: 500;
+  border-top: 0;
+}
+
+.typography table.g-table tbody tr:hover {
+  background: color-mix(in srgb, var(--guide-surface-2) 70%, transparent);
+  box-shadow: none;
+}
+
+.typography .g-table th[scope="row"] {
+  font-weight: 500;
+}
+
+.typography .g-table :is(ul, p) {
+  margin: 0;
+}
+
+.typography .g-table ul {
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-table ul li {
+  margin: 0 0 0.25rem;
+}
+
+.typography .g-table td > p + p {
+  margin-top: 0.5rem;
+}
+
+/* A badge alone in its cell (a status column) keeps its checked date beside its pill in a desktop-width column,
+   where the widest status table needs 45.25rem. A narrower column always puts the date on a line of its own under
+   the pill, without the separator that joins it to the pill on one line. */
+.typography td > .g-badge:only-child {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+
+@container g-content (width < 47.5rem) {
+  .typography td > .g-badge:only-child {
+    flex-wrap: wrap;
+  }
+
+  .typography td > .g-badge:only-child .g-badge__date {
+    flex-basis: 100%;
+    margin-top: 0.125rem;
+  }
+
+  .typography td > .g-badge:only-child .g-badge__sep {
+    display: none;
+  }
+}
+
+/* A badge without a date, such as coverage, wraps its label inside its pill in a narrow column. */
+.typography td > .g-badge:only-child:not(:has(.g-badge__date)) {
+  white-space: normal;
+}
+
+.typography td .g-badge__date {
+  white-space: nowrap;
+}
+
+/* The OWASP reference tables fit the column from a 768px tablet up, 742px wide there, and scroll at a readable
+   width in a narrower one, where the scroll cue marks the cut edge. */
+.g-table-wrap {
+  container: g-table / inline-size;
+}
+
+.typography .g-table--crosswalk td:last-child {
+  color: var(--guide-muted);
+}
+
+.typography .g-table--crosswalk th[scope="row"] {
+  width: 10.625rem;
+}
+
+@container g-table (max-width: 46rem) {
+  .typography .g-table--matrix {
+    min-width: 50rem;
+  }
+
+  .typography .g-table--crosswalk {
+    min-width: 55rem;
+  }
+}
+
+/* On a phone the columns cut off at the right hold the longest cells: the services and camps of the matrix, the
+   framework ids and the rationale of the crosswalk. They get room for their chips and lists, so the rows they set
+   stay short beside the columns on screen. */
+@container g-table (max-width: 30rem) {
+  .typography .g-table--matrix td:is(:nth-child(3), :nth-child(5)) {
+    min-width: 16rem;
+  }
+
+  .typography .g-table--crosswalk td {
+    min-width: 12rem;
+  }
+
+  .typography .g-table--crosswalk td:last-child {
+    min-width: 20rem;
+  }
+}
+
+/* A coverage label keeps one line; the matrix still fits the narrowest column it fits. */
+.typography .g-table--matrix td > .g-badge:only-child:not(:has(.g-badge__date)) {
+  white-space: nowrap;
+}
+
+.typography .g-table--camps {
+  min-width: 42.5rem;
+}
+
+/* ---------------------------------------------------------------- Journey stepper */
+
+/* Sherpa's camp progress card: every step sits on a segment of one progress bar, filled through the current
+   step, and the step count is the card's pill. Below 40rem of column the steps take two rows of three and the
+   pill moves under them. */
+.typography .g-journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1.5rem 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
+}
+
+/* Without a step count, as on the home page and the adoption overview, the steps take the whole card. */
+.typography .g-journey:not(:has(> .g-journey__bar)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.typography .g-journey > ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.75rem 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: g-step;
+}
+
+.typography .g-journey__step {
+  --g-segment: color-mix(in srgb, var(--guide-accent) 20%, transparent);
+  margin: 0;
+  counter-increment: g-step;
+}
+
+.typography :is(.g-journey__step--done, .g-journey__step--current) {
+  --g-segment: var(--guide-accent);
+}
+
+.typography .g-journey__step > a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  padding-top: 0.875rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.typography .g-journey__step > a::before {
+  content: counter(g-step, decimal-leading-zero);
+  color: var(--guide-muted);
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+  font-weight: 500;
+}
+
+.typography .g-journey__step > a::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.35rem;
+  border-radius: var(--g-radius-pill);
+  background: var(--g-segment);
+}
+
+.typography .g-journey__step > a:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+}
+
+.typography .g-journey__step:not(.g-journey__step--done, .g-journey__step--current) > a:is(:hover, :focus-visible) {
+  --g-segment: color-mix(in srgb, var(--guide-accent) 50%, transparent);
+}
+
+.typography .g-journey__step--done > a {
+  color: var(--guide-fg);
+}
+
+.typography .g-journey__step--current > a {
+  color: var(--guide-accent);
+  font-weight: 700;
+}
+
+.typography .g-journey__step--current > a::before {
+  color: var(--guide-accent);
+}
+
+/* The bar is the accessible progress value; the segments draw it, so it shows the count as text. */
+.typography .g-journey__bar {
+  padding: 0.25rem 0.5rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-pill);
+}
+
+.typography .g-journey__bar::after {
+  content: "Step " attr(aria-valuenow) " of " attr(aria-valuemax);
+}
+
+@container g-content (width < 40rem) {
+  .typography .g-journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .typography .g-journey > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .typography .g-journey__bar {
+    justify-self: start;
+  }
+}
+
+/* ---------------------------------------------------------------- Incident cards */
+
+/* shadcn's card: a rounded border on the card surface, which the dark scheme lifts off the page as Sherpa's
+   collapsible cards are. */
+.typography .g-incident {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.375rem 1.125rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-incident--research {
+  border-style: dashed;
+  border-color: var(--guide-border-strong);
+}
+
+.typography .g-incident__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+/* The meta line flows as text, so each separator stays with the item after it. */
+.typography .g-incident__meta {
+  margin: 0.5rem 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.6;
+}
+
+.typography .g-incident__meta time {
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+}
+
+/* The risks a card maps to sit on a row of their own under the meta line, at the meta line's size, so the chips
+   match the service catalog's. */
+.typography ul.g-incident__risks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-incident > p:not(.g-incident__meta) {
+  margin: 0.5rem 0;
+  font-size: 0.9375rem;
+}
+
+/* The Azure mitigations list one capability to an item, keeping shadcn's list indent so the bullets sit inside the
+   card's text. */
+.typography .g-incident__controls {
+  font-size: var(--g-text-sm);
+  line-height: 1.6;
+}
+
+.typography .g-incident__controls > p {
+  margin: 0.75rem 0 0;
+}
+
+.typography .g-incident__controls > ul {
+  margin-block: 0.25rem 0;
+}
+
+.typography .g-incident__controls > ul > li {
+  margin: 0.25rem 0 0;
+}
+
+.typography .g-incident__label {
+  color: var(--guide-muted);
+  font-weight: 550;
+}
+
+.typography ul.g-incident__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.875rem 0 0;
+  padding: 0.75rem 0 0;
+  font-size: var(--g-text-sm);
+  list-style: none;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography .g-incident__sources > li {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Azure service catalog */
+
+/* One card per service on the incident card recipe. Each capability is a row: its name and caveat on the
+   left and, once the card is wide enough, its status badge on the right, so the badges line up down the
+   card. The catalog is where readers check statuses, so its badges keep the checked date. */
+.typography .g-service {
+  container: g-service / inline-size;
+  margin: 1rem 0;
+  padding: 1.25rem 1.375rem 1.125rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-service__title {
+  margin: 0;
+  font-size: var(--g-text-lg);
+  font-weight: 650;
+}
+
+.typography .g-service__meta {
+  margin: 0.25rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+/* Where the guide covers the service: the risks on a row after the label, then the guide's pages on a line of their
+   own. */
+.typography .g-service__pages {
+  margin: 0.75rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.75;
+}
+
+.typography .g-service__pages > p {
+  margin: 0;
+}
+
+.typography .g-service__pages > p + p {
+  margin-top: 0.375rem;
+}
+
+.typography .g-service__pages > .g-service__risks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.5rem;
+}
+
+.typography ul.g-service__capabilities {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography ul.g-service__capabilities > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-items: baseline;
+  gap: 0.375rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--guide-border);
+}
+
+.typography ul.g-service__capabilities > li:last-child {
+  padding-bottom: 0;
+}
+
+.typography .g-service__note {
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  opacity: 1;
+}
+
+@container g-service (min-width: 37.5rem) {
+  .typography ul.g-service__capabilities > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .typography .g-service__capabilities .g-badge {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .typography .g-service__note {
+    grid-column: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- Hands-on callout (Sherpa) */
+
+/* An admonition in Sherpa's teal: the tip's edge, radius, padding, and bold title over the Sherpa tint, with a solid
+   edge as Sherpa's callouts have. A risk it does not cover is neutral. */
+.typography .g-handson {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  font-size: var(--g-text-sm);
+  border: 1px solid color-mix(in srgb, var(--g-adm-tip) var(--g-adm-edge), var(--guide-bg));
+  border-radius: var(--g-radius-lg);
+  background: color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg));
+}
+
+.typography .g-handson--none {
+  border-color: var(--guide-border);
+  background: var(--guide-surface-2);
+}
+
+.typography .g-handson__title {
+  margin: 0 0 0.45rem;
+  font-weight: 700;
+}
+
+.typography .g-handson__title a {
+  color: var(--guide-sherpa-ink);
+}
+
+.typography .g-handson__title a::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-external) center / contain no-repeat;
+  mask: var(--g-icon-external) center / contain no-repeat;
+}
+
+.typography .g-handson > p:not(.g-handson__title) {
+  margin: 0;
+  color: var(--guide-muted);
+}
+
+.typography .g-handson > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-handson > ul > li {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Next steps */
+
+.typography .g-next {
+  margin: 1.25rem 0 0;
+}
+
+.typography ul.g-next__risks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-next__risks > li {
+  margin: 0;
+}
+
+.typography .g-next__risks .g-chip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: var(--g-text-sm);
+  border-radius: var(--g-radius);
+  background: var(--guide-bg);
+}
+
+.typography .g-next__risks .g-chip__label {
+  flex: 1;
+}
+
+.typography .g-next__risks .g-chip::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  background-color: var(--guide-muted);
+  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
+  mask: var(--g-icon-arrow) center / contain no-repeat;
+}
+
+.typography .g-next__risks .g-chip:is(:hover, :focus-visible)::after {
+  background-color: var(--guide-accent);
+}
+
+.typography .g-next > p,
+.typography .g-next__incidents {
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-next__crosswalk {
+  color: var(--guide-muted);
+}
+
+/* A lead-in names the incident list under it, as the attack card's documented cases do. */
+.typography .g-next > .g-next__label {
+  margin: 1.125rem 0 0;
+  color: var(--guide-fg);
+  font-weight: 600;
+}
+
+.typography .g-next__label + .g-next__incidents {
+  margin-top: 0.25rem;
+}
+
+/* The documented cases keep the theme's list indent, so their bullets stay inside the column. */
+.typography .g-next__incidents {
+  margin-block: 0.5rem 1rem;
+}
+
+.typography .g-next > p:last-child {
+  margin-top: 1.25rem;
+}
+
+/* The way back is Sherpa's previous-page button: shadcn's secondary button with a leading arrow. */
+.typography .g-next > p:last-child > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+  color: var(--guide-fg);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--g-radius);
+  background: var(--guide-surface);
+}
+
+.typography .g-next > p:last-child > a:hover {
+  background: color-mix(in srgb, var(--guide-surface) 80%, transparent);
+}
+
+.typography .g-next > p:last-child > a::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
+  mask: var(--g-icon-arrow) center / contain no-repeat;
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- Seen in production (inside the attack card) */
+
+.typography .g-seen {
+  position: relative;
+  margin: 1.25rem 0 1.25rem;
+  padding: 0.875rem 0 0 1.875rem;
+  font-size: var(--g-text-sm);
+  line-height: 1.55;
+  border-top: 1px dashed color-mix(in srgb, var(--guide-risk) 45%, var(--guide-border));
+}
+
+.typography .g-seen::before {
+  content: "";
+  position: absolute;
+  top: 1.0625rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--guide-risk);
+  -webkit-mask: var(--g-icon-seen) center / contain no-repeat;
+  mask: var(--g-icon-seen) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- Diagrams */
+
+.typography .g-diagram {
+  container: g-figure / inline-size;
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 2rem 0;
+  padding: 1.25rem 0.75rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-lg);
+  background: var(--guide-bg);
+}
+
+.typography .g-diagram__caption {
+  max-width: none;
+  margin: 0 0.625rem 1rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-sm);
+  font-style: normal;
+  font-weight: 650;
+  text-align: left;
+}
+
+.typography .g-diagram__art svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.typography .g-diagram__art--narrow {
+  display: none;
+}
+
+.typography details.g-diagram__desc {
+  display: inline-block;
+  margin: 1rem 0.625rem 0;
+  padding: 0;
+  font-size: var(--g-text-sm);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.typography details.g-diagram__desc[open] {
+  display: block;
+}
+
+.typography details.g-diagram__desc > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.3125rem 0.625rem 0.3125rem 0.375rem;
+  color: var(--guide-muted);
+  font-weight: 550;
+  border-radius: var(--g-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.typography details.g-diagram__desc > summary:hover {
+  color: var(--guide-fg);
+  background: var(--guide-surface);
+}
+
+/* The chevron before the summary is the guide's own; shadcn draws its chevron after a summary, at the end of a
+   collapsible card. */
+.typography details.g-diagram__desc > summary::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-chevron) center / contain no-repeat;
+  mask: var(--g-icon-chevron) center / contain no-repeat;
+  transition: transform 0.25s;
+}
+
+.typography details.g-diagram__desc[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.typography details.g-diagram__desc > summary::after {
+  display: none;
+}
+
+.typography details.g-diagram__desc > p {
+  margin: 0.625rem 0 0.5rem;
+  color: var(--guide-muted);
+  line-height: 1.6;
+}
+
+.typography .g-diagram__open {
+  float: right;
+  margin: 1.1875rem 0.625rem 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-diagram__open::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: var(--g-icon-external) center / contain no-repeat;
+  mask: var(--g-icon-external) center / contain no-repeat;
+}
+
+/* The figure switches to the narrow SVG below 43.75rem (700px) of drawing width. An 800-unit wide layout keeps its
+   smallest text (13 units) at 11.4px or more above that width. The art keeps a 0.75rem side inset (the caption and
+   description keep 1.375rem). Measured in Chromium, where the root's stable scrollbar gutter takes 10px, a 768px
+   tablet has 716px of drawing width and draws the wide layout's smallest text at 11.6px. At 1280px the drawing is
+   780px wide and that text 12.7px. */
+@container g-figure (max-width: 43.75rem) {
+  .typography .g-diagram__art--wide {
+    display: none;
+  }
+
+  .typography .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+/* Wide layouts of 900 to 1299 units (matched on the width attribute) need 52.5rem before their smallest
+   text reaches about 11px, so they switch earlier; at 1280 they would otherwise draw 9 to 10px text. */
+@container g-figure (max-width: 52.5rem) {
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) {
+    display: none;
+  }
+
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow {
+    display: block;
+  }
+}
+
+/* On a phone the figure is a band between two rules. The rules, caption, and links stay in the text column, as
+   Sherpa keeps its code blocks, tables, and rules. The drawing alone runs into the page's side gutters, which are
+   the article's 1rem padding and the 0.5rem padding of the theme's main wrapper. Only a figure placed directly in
+   the column has those gutters beside it, so only its drawing bleeds. The narrow layout's 15-unit text needs 336px
+   of its 360px to reach the 14px floor for diagram text on a phone. Measured the same way at 390px, the column gave
+   the drawing 332px (13.8px text) and the gutters give it 360px (15px). At 360px it gets 350px (14.6px). A phone's
+   scrollbar takes no room, so there the drawing keeps 360px from a 360px screen up. */
+@media screen and (max-width: 29.984375em) {
+  .typography .g-diagram {
+    padding: 1rem 0 0.5rem;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  .typography > .g-diagram > .g-diagram__art {
+    margin-inline: -1.5rem;
+  }
+
+  .typography .g-diagram__caption,
+  .typography details.g-diagram__desc,
+  .typography .g-diagram__open {
+    margin-inline: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Footer */
+
+/* Sherpa's footer: muted lines centered, with no rule above them. The text takes the footer template's sizes, 12px
+   on a phone and 14px from 640px. */
+.g-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  line-height: 1.5;
+}
+
+.g-footer__inner > .g-footer__credit {
+  margin: 0;
+  color: var(--guide-muted);
+}
+
+.g-footer a {
+  color: var(--guide-muted);
+}
+
+.g-footer a:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+}
+
+.g-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+}
+
+.g-footer-links :is(a, .g-footer-links__cookies) {
+  color: var(--guide-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.g-footer-links :is(a, .g-footer-links__cookies):is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+}
+
+.g-footer-links__cookies {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* guide.js toggles these with the hidden attribute; the display rules above must not undo it. */
+.g-footer-links__cookies[hidden],
+.g-feedback[hidden],
+.g-feedback__button[hidden],
+.g-feedback__thanks[hidden] {
+  display: none;
+}
+
+/* Feedback widget, spaced as Sherpa's: a rule, then the question and the votes on one line, the votes 8px apart. */
+.g-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--guide-border);
+}
+
+.g-feedback__title {
+  margin: 0 0.5rem 0 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  font-weight: 500;
+}
+
+/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), with a wider target. */
+.g-feedback__button {
+  min-width: 2.75rem;
+  cursor: pointer;
+}
+
+.g-feedback__thanks {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .typography .g-journey__step > a,
+  .typography .g-journey__step > a::after,
+  .g-feedback__button {
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+}

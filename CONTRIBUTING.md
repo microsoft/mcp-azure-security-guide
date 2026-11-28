@@ -8,10 +8,11 @@ Prose, structured facts, templates, diagrams, and checks live in separate folder
 
 | Folder | Purpose |
 |---|---|
-| `docs/` | Markdown pages, stylesheets (`stylesheets/`), client script (`javascripts/guide.js`), images, and generated diagram SVGs (`diagrams/`). |
+| `docs/` | Markdown pages, stylesheets (`stylesheets/guide/`), client script (`javascripts/guide.js`), images, and generated diagram SVGs (`diagrams/`). |
 | `docs/data/` | Shared YAML files for risk metadata, Azure services and capabilities, OWASP frameworks, incidents, Sherpa camps, adoption steps, and moved anchors. |
-| `hooks/` | MkDocs hook adapter (`guide.py`) and pure-Python modules (`guide_lib/`) that validate data, expand tokens and markers, and decorate HTML. |
-| `overrides/` | Material for MkDocs template overrides (`main.html`, `sitemap.xml`, `partials/`) and Jinja partials (`partials/guide/`) rendered by the hook. |
+| `hooks/` | ProperDocs hook adapter (`guide.py`) and pure-Python modules (`guide_lib/`) that validate data, expand tokens and markers, decorate HTML, and adjust the search index. |
+| `icons/` | 35 vendored Material Design Icons SVGs for page and risk banners, reader path cards, page tools, and the specification bar, plus their Pictogrammers `LICENSE`. |
+| `overrides/` | `mkdocs-shadcn` template overrides (`templates/`), ProperDocs' `sitemap.xml` override, guide page partials (`partials/`), and hook-rendered Jinja partials (`partials/guide/`). |
 | `schema/` | JSON Schema Draft 2020-12 files that validate `docs/data/` files and page front matter. |
 | `tools/diagrams/` | Zero-dependency Node 22 ESM diagram engine (`build.mjs`, `layout.mjs`, `route.mjs`, `svg.mjs`), specs (`specs/`), fixtures, and tests. |
 | `tools/verify/` | Static verification scripts, the `run_all.py` runner, verification Python requirements, and the Node Kusto syntax checker (`kusto/`). |
@@ -50,11 +51,13 @@ If your network reaches PyPI only through a mirror, export `PIP_INDEX_URL` in yo
    pip install -r requirements-docs.txt
    ```
 
+   ProperDocs builds the site from `properdocs.yml` with `mkdocs-shadcn==0.13.0`. Nothing runs `mkdocs`. `mkdocs==1.6.1` stays in `requirements-docs.txt` only because `mkdocs-shadcn` and `mkdocs-redirects` require it.
+
 3. Preview the site with live reload, or run a strict static build:
 
    ```bash
-   python -m mkdocs serve
-   python -m mkdocs build --strict
+   python -m properdocs serve
+   python -m properdocs build --strict
    ```
 
 4. Install the verification dependencies to run static checks and the Kusto syntax checker:
@@ -116,20 +119,19 @@ During `on_nav`, the hook validates every Markdown page's front matter against `
 |---|---|---|
 | `summary` | string | Required on non-risk pages. Shown in the page banner, cards, and HTML meta description. Forbidden on risk pages. |
 | `eyebrow` | string | Banner eyebrow label. Defaults to the page's navigation section title. |
-| `icon` | string | Material Design Icons name with no prefix, such as `shield-lock`, for the banner icon tile. Forbidden on risk pages. |
+| `icon` | string | Vendored Material Design Icons SVG name in `icons/` without prefix or `.svg`, such as `shield-lock`, for the banner icon tile. Forbidden on risk pages. |
 | `risk` | string | Risk ID (`MCP01` through `MCP10`) from `docs/data/risks.yml`. Must match the risk's `page` path. |
 | `journey` | string | Adoption step ID from `docs/data/journey.yml` (`when`, `migrate`, `build`, `deploy`, `operate`, `govern`). Forbidden on risk pages. |
 | `hero` | object | Home page hero configuration (`title`, `promise`, `primary: {label, page}`, optional `secondary: {label, page}`). Forbidden on risk pages. |
-| `hide` | array | Material UI parts to hide. Allowed values are `navigation`, `toc`, `footer`, `path`, `tags`, `feedback`, and `edit`. |
+| `hide` | array | Page parts to hide. Templates read `navigation` (sidebar and column), `toc` (table of contents and column), and `feedback` (feedback prompt). The schema also accepts `footer`, `path`, `tags`, and `edit`. |
 | `title` | string | Optional page title override for navigation and page metadata. |
 | `description` | string | Optional meta description override. Defaults to `summary`, or to the risk summary on risk pages. |
-| `subtitle` | string | Optional Material subtitle metadata. |
-| `status` | string | Optional Material page status tag. |
-| `template` | string | Optional Jinja template override name. |
-| `tags` | array | Optional list of Material page tags. |
-| `search` | object | Optional search settings with `boost` (number) or `exclude` (boolean). |
+| `template` | string | Optional Jinja template override supported by ProperDocs. |
+| `search` | object | Optional `boost` (number) or `exclude` (boolean) settings. `hooks/guide_lib/search.py` applies them after build. |
 | `sitemap` | boolean | Set to `false` to exclude the page from `sitemap.xml` (`overrides/sitemap.xml`). |
 | `glightbox` | boolean | Set to `false` to disable the image lightbox on the page. |
+
+`schema/page.schema.json` also permits unused legacy keys (`subtitle`, `status`, and `tags`) that `mkdocs-shadcn` does not render.
 
 ## Tokens and markers
 
@@ -139,11 +141,13 @@ During `on_page_markdown`, the hook skips fenced code blocks and inline code spa
 
 | Token | Example | Renders |
 |---|---|---|
-| `[[cap:ID]]` | `[[cap:entra-obo]]` | Capability chip with a service link, capability name, status badge, checked date, and an info popover button when the capability has a `note`. |
+| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, a soft status badge whose checked date only screen readers get, and an info popover button when the capability has a `note`. |
 | `[[capnote:ID]]` | `[[capnote:entra-obo]]` | The capability's `note` as escaped plain text, for table notes columns. |
-| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status badge and checked date alone, for table status cells. |
-| `[[svc:ID]]` | `[[svc:apim]]` | Service chip linking to the service's Microsoft Learn URL. |
-| `[[risk:ID]]` | `[[risk:MCP03]]` | Risk chip linking to the risk page with its ID and title. |
+| `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status pill with its checked date outside the pill, for table status cells. |
+| `[[svc:ID]]` | `[[svc:apim]]` | Plain underlined link (`ref.html`) to the service's Microsoft Learn URL. |
+| `[[risk:ID]]` | `[[risk:MCP03]]` | Plain underlined link (`ref.html`) to the risk page with its ID and title. |
+
+Chips stay inside structured components such as banners, cards, and guide tables, not in running text. Write a comma between `[[svc:]]`, `[[risk:]]`, or `[[cap:]]` tokens in a row.
 
 ### Block markers
 
@@ -152,15 +156,15 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | Marker | Example | Renders |
 |---|---|---|
 | `<!-- guide:hero -->` | `<!-- guide:hero -->` | Home page hero section from front matter `hero:`. |
-| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` linking to `start/#<path-id>`. |
+| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` with each path's icon, linking to `start/#<path-id>`. |
 | `<!-- guide:risk-grid -->` | `<!-- guide:risk-grid -->` | Risk cards grid with ID, title, coverage badge, up to 3 service chips, and lab tag. |
 | `<!-- guide:risk-matrix -->` | `<!-- guide:risk-matrix -->` | Table of all 10 risks, coverage badges, services, primary crosswalk IDs, and Sherpa camps. |
 | `<!-- guide:coverage-legend -->` | `<!-- guide:coverage-legend -->` | Coverage level badges and definitions from `risks.yml`. |
-| `<!-- guide:service-catalog -->` | `<!-- guide:service-catalog -->` | Services grouped by category with capability badges and links to guide pages that reference each service. |
+| `<!-- guide:service-catalog -->` | `<!-- guide:service-catalog -->` | Services grouped by category with covering risk chips, guide page links on a separate line, and capability badges. |
 | `<!-- guide:crosswalk -->` | `<!-- guide:crosswalk -->` | Full OWASP crosswalk table with primary and secondary mappings and rationale. |
-| `<!-- guide:incidents -->` | `<!-- guide:incidents -->` | Incident cards with date, kind, evidence level, risk chips, capability controls, and sources. |
+| `<!-- guide:incidents -->` | `<!-- guide:incidents -->` | Incident cards with date, kind, evidence level, a separate row of risk chips, a list of Azure mitigations, and sources. |
 | `<!-- guide:camp-map -->` | `<!-- guide:camp-map -->` | Table mapping Sherpa camps to lab-covered and mentioned risks, plus the protocol note. |
-| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Adoption journey stepper with a progress bar. Marks the current step from `journey:` front matter. |
+| `<!-- guide:journey -->` | `<!-- guide:journey -->` | Full-width adoption journey stepper. Marks the current step and shows a progress bar when `journey:` front matter is set. |
 | `<!-- guide:reader-paths -->` | `<!-- guide:reader-paths -->` | Content tabs for each reader path with ordered steps and computed reading times. |
 | `<!-- guide:hands-on -->` | `<!-- guide:hands-on -->` | Sherpa camp callout on a risk page (`full`, `partial`, or `none` state). |
 | `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips, crosswalk summary, incident links, and hub back link on a risk page. |
@@ -171,10 +175,11 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 ### Build failures enforced by the hook
 
-`mkdocs build --strict` fails if the hook encounters any of these conditions:
+`properdocs build --strict` fails if the hook encounters any of these conditions:
 
-- Invalid YAML, schema violations, duplicate IDs, broken cross-references, missing pages, or unknown Material icon names in `docs/data/*.yml` or page front matter.
+- Invalid YAML, schema violations, duplicate IDs, broken cross-references, missing pages, or icons missing from `icons/` in `docs/data/*.yml` or front matter.
 - An unknown token kind, an unknown ID in any token, or `[[capnote:ID]]` for a capability without a `note`.
+- Service, risk, or capability tokens in a row with only spaces between them (`hooks/guide_lib/source.py`). Write a comma between references in a row.
 - A token inside an ATX Markdown heading (`#` through `######`, enforced in `hooks/guide_lib/source.py`), or a token whose placeholder Markdown drops or duplicates, such as inside an abbreviation definition (`fill` in `hooks/guide_lib/decorate.py`). Tokens render cleanly in plain text, lists, tables, admonitions, blockquotes, bold text, content tabs, footnotes, and definition lists. A token inside link text, image alt text, an HTML `title` attribute, or a link-reference title builds without error but renders broken HTML.
 - A `<!-- guide:... -->` comment that is not alone on its line, an unknown marker name, or an argument on a marker other than `diagram`.
 - Zero or more than one page containing `<!-- guide:reader-paths -->`, `<!-- guide:risk-matrix -->`, `<!-- guide:crosswalk -->`, or `<!-- guide:incidents -->`. Link generation (`Site.page_with` in `hooks/guide_lib/context.py`) requires each of those markers on exactly one page.
@@ -185,7 +190,53 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 ## Components
 
-The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `mkdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, chips, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
+The components reference page lives at [docs/reference/components.md](docs/reference/components.md) and builds to `/reference/components/`. It stays out of `properdocs.yml` navigation and sets `search: {exclude: true}`. Because `overrides/sitemap.xml` omits pages with `search: {exclude: true}`, the page is also excluded from `sitemap.xml`. Open it during local previews to inspect badges, inline references, capability popovers, risk cards, admonitions, and tables on one page when you edit CSS or upgrade the theme.
+
+## Theme, stylesheets, icons, and search
+
+ProperDocs (`properdocs==1.6.7`) builds the site with `mkdocs-shadcn==0.13.0`, pinned in `requirements-docs.txt`. In `properdocs.yml`, `hide_source_files: true` stops the build from publishing raw Markdown files with unexpanded `[[...]]` tokens next to HTML. `overrides/templates/page.html` omits the theme's raw-Markdown copy button either way. The guide's **Copy page as Markdown** button copies the rendered page instead. `show_stargazers: false` stops visitor browsers from calling `api.github.com`.
+
+### Template overrides
+
+Custom templates live under `overrides/`:
+
+- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades. The phone menu (`bottom_sidebar.html`) shows each section as a muted label with its pages below. Like the desktop sidebar, it lists the index page first. `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`). Every page keeps its Next link at the right (`next_bottom.html`) and ends with a footer that has no theme credit (`footer.html`, which includes `partials/copyright.html`).
+- `overrides/partials/` holds 4 guide partials (`actions.html`, `copyright.html`, `feedback.html`, and `specbar.html`) that those templates include. `actions.html` shows the **Copy page as Markdown** label from 768 px and only its icon on phones.
+- `overrides/partials/guide/` holds the Jinja partials that `hooks/guide.py` renders for tokens (including `ref.html` for inline links) and block markers.
+- `overrides/sitemap.xml` overrides ProperDocs' sitemap template to drop pages with `sitemap: false` or `search: {exclude: true}`.
+
+### Stylesheets
+
+Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` order in `properdocs.yml`:
+
+| File | Owns |
+|---|---|
+| `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
+| `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and bottom navigation (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
+| `components-a.css` | Page banner, home hero, risk cards (square 3 px coverage-color band), path cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. |
+| `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
+| `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
+
+### Icons
+
+`icons/` holds 35 vendored Material Design Icons SVGs and their Pictogrammers Apache 2.0 license in `icons/LICENSE`. Local SVGs let the build run without Iconify calls. The header logo and favicon live at `docs/assets/images/shield-check.svg` so the theme inlines a local SVG.
+
+To add a new icon:
+
+1. Save the Material Design Icons SVG to `icons/<name>.svg` with its lowercase hyphenated name and no prefix.
+2. Reference `<name>` in page front matter `icon:` or `docs/data/*.yml`.
+3. Run `python -m properdocs build --strict`.
+4. Commit the SVG with the page or data change.
+
+### Search exclusion and weighting
+
+ProperDocs' built-in `search` plugin indexes every page and element with equal weight. `hooks/guide_lib/search.py` adjusts the index after each build:
+
+1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and cleaned HTML. It drops heading permalink links (`a.headerlink`), `data-search-exclude` elements (including the banner eyebrow and risk metadata in `overrides/partials/guide/banner.html`), and inline tags outside code blocks. Dropping inline tags keeps punctuation next to linked words in snippets.
+2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages from that cleaned HTML. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
+3. `SearchPlan.apply` patches `search/worker.js` so Lunr weights `title` fields by `10` and applies each entry's `boost` to added documents.
+
+For shared `?q=` links, `overrides/templates/search.html` sets the search input ID to `#properdocs-search-query` for ProperDocs' `search/main.js`. That input stops `keyup` propagation so `main.js` does not race the theme's 300 ms debounced search. `docs/javascripts/guide.js` opens the search dialog on load.
 
 ## Page templates
 
@@ -207,7 +258,7 @@ Every section must contain content.
 
 ### Adoption pages
 
-Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` chips, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` chips.
+Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` references, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` links.
 
 Keep every adoption page at or under 300 lines. When a page grows past 300 lines, move the section to a subpage with the parent's `journey:` value in front matter, and leave a summary section on the parent page whose heading keeps the original slug.
 
@@ -230,21 +281,21 @@ To add or update a diagram:
 
 ### Diagram style guide
 
-All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`, and `docs/stylesheets/tokens.css`:
+All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`, and `docs/stylesheets/guide/tokens.css`:
 
 - **Strokes.** `2px` on node boxes and edges. `1.5px` on zones and `data` node lids.
 - **Corner radius.** `10px` on `component`, `control`, `data`, and `boundary-note` boxes. `18px` on `actor` and `attacker` boxes. `12px` on zones. `5px` on zone tabs.
 - **Arrowheads and stop bars.** Solid triangle markers (`10px` in wide layout, `11px` in narrow). `blocked` edges end in a `3px` vertical stop bar (`14px` tall in wide, `15px` in narrow) instead of an arrowhead.
 - **Node roles.** `actor` (neutral rounded box), `attacker` (risk-colored rounded box), `component` (neutral box), `control` (accent-colored box), `data` (neutral box with curved lid line), `boundary-note` (borderless chip).
 - **Edge kinds.** `flow` (solid, `--dg-line`), `attack` (solid, `--dg-risk`, step number circle), `blocked` (dash-dot `10 4 2 4`, `--dg-risk`, step number circle, stop bar), `control` (dashed `7 5`, `--dg-accent`), `telemetry` (dotted `0 5.5` with round caps, `--dg-muted`).
-- **Font.** `--dg-font` maps to `--g-font-sans` (`"Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`).
-- **Dark mode.** Every fill, stroke, and text color uses `var(--dg-*, #hex)`. Inline SVGs inherit light and dark values from `docs/stylesheets/tokens.css`, and each SVG embeds a `@media (prefers-color-scheme:dark)` fallback block so standalone SVGs stay readable on GitHub.
-- **Wide and narrow layouts.** Wide layouts target `800` units (`15px` labels, `14px` body, `13px` tabs). Narrow layouts are `360` units wide with `15px` text everywhere so rendered text stays at least `14px` tall on a `390px` viewport (about `350px` content width). Without a `narrow` grid in the spec, the engine transposes `grid`.
+- **Font.** `--dg-font` maps to `--g-font-sans`, which resolves to the theme's `--font-sans` (`"Geist", sans-serif`).
+- **Dark mode.** Every fill, stroke, and text color uses `var(--dg-*, #hex)`. Inline SVGs inherit light and dark values from `docs/stylesheets/guide/tokens.css`. Each SVG embeds a `@media (prefers-color-scheme:dark)` fallback block so standalone SVGs stay readable on GitHub.
+- **Wide and narrow layouts.** Wide layouts target `800` units (`15px` labels, `14px` body, `13px` tabs) and keep smallest text at `11.6px` (`768px`) and `12.7px` (`1280px`). Narrow layouts are `360` units wide with `15px` text. Below `480px`, `.g-diagram__art` extends `1.5rem` into the side gutters while the rules, caption, and links stay in the text column. In Chromium, the narrow drawing renders `360px` wide (`15px` text) at `390px` and `350px` (`14.6px`) at `360px`. A phone scrollbar takes no room, so real phones keep `360px` and hold the `14px` floor from `360px` up. Without a `narrow` grid, the engine transposes `grid`.
 - **Title and text description.** Every published spec must define a concise `title` (SVG `<title>` and figure caption) and a full-sentence `description` (SVG `<desc>` and collapsible "Text description"). The hook fails the build if `description` is empty.
 
 ### Diagram palette token mapping
 
-`docs/stylesheets/tokens.css` maps the diagram variables to the guide palette tokens:
+`docs/stylesheets/guide/tokens.css` maps the diagram variables to the guide palette tokens:
 
 | Diagram variable | Site token mapping (`tokens.css`) | Used for |
 |---|---|---|
@@ -256,8 +307,8 @@ All values below come from `tools/diagrams/svg.mjs`, `tools/diagrams/layout.mjs`
 | `--dg-chip` | `var(--guide-surface)` | Zone tabs, flow and telemetry label pills, boundary notes |
 | `--dg-zone` | `color-mix(in srgb, var(--guide-surface) 55%, var(--guide-bg))` | Zone background fill |
 | `--dg-zone-line` | `color-mix(in srgb, var(--guide-fg) 50%, var(--guide-bg))` | Dashed zone border |
-| `--dg-accent` | `var(--guide-accent)` | Control node borders and control edges |
-| `--dg-accent-surface` | `var(--guide-accent-surface)` | Control node fill and control label pills |
+| `--dg-accent` | `#3949ab` (light), `#8c9eff` (dark) | Control node borders and control edges |
+| `--dg-accent-surface` | `#eef0fb` (light), `#1a1f3d` (dark) | Control node fill and control label pills |
 | `--dg-risk` | `var(--guide-risk)` | Attacker node borders, attack and blocked edges, stop bars |
 | `--dg-risk-surface` | `var(--guide-risk-surface)` | Attacker node fill and attack or blocked label pills |
 | `--dg-risk-strong` | `var(--guide-risk)` (light), `#da3633` (dark) | Step number circles (keeps 4.5:1 contrast with white numerals in dark mode) |
@@ -285,27 +336,27 @@ Pass `--site site` to keep the built output in `site/` for browser and Lighthous
 
 | Check | Command | What it proves |
 |---|---|---|
-| Static suite | `python tools/verify/run_all.py [--site DIR]` | Runs strict `mkdocs build` and every static check below in order. |
+| Static suite | `python tools/verify/run_all.py [--site DIR]` | Runs strict `properdocs build` and every static check below in order. |
 | Anchors | `python tools/verify/check_anchors.py DIR` | Every baseline URL and `#anchor` in `tests/baseline/anchors.txt` still resolves. |
 | Internal links | `python tools/verify/check_links.py DIR` | Every internal `href`, `src`, and `#anchor`, plus every moved-anchor target in `#guide-moved-anchors` `data-json`, resolves under the GitHub Pages base path. Any link with no scheme and no host counts as internal. |
 | Content parity | `python tools/verify/check_parity.py DIR` | No baseline sentence in `tests/baseline/sentences.jsonl` disappeared without an approval entry. |
 | Images | `python tools/verify/check_images.py DIR` | Every image under `docs/` is at most 200 KiB (3 MiB total) and built `<img>` tags have real alt text, `loading="lazy"`, `width`, and `height`. |
 | Conformance | `python tools/verify/check_conformance.py DIR` | All 10 risk pages match the 9-section template, keep legacy IDs, pass front matter validation, and no page has `<!-- guide:stub -->`. |
 | Code snippets | `python tools/verify/check_snippets.py` | Fenced Python, JSON, JSONC, YAML, XML (including API Management policy), and Kusto blocks parse cleanly, and Bicep blocks compile when `bicep` or `az` is on `PATH`. |
-| Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/tokens.css` meets WCAG AA contrast. |
+| Contrast | `python tools/verify/check_contrast.py` | Every light and dark token pair in `docs/stylesheets/guide/tokens.css` (resolved against the `mkdocs-shadcn` palette) meets WCAG AA contrast. |
 | Hook tests | `python -m pytest tests/hook -q` | Unit tests for `hooks/guide_lib/` data loading, tokens, markers, decoration, and conformance. |
 | Diagram tests and freshness | `node --test "tools/diagrams/*.test.mjs"` and `node tools/diagrams/build.mjs --check` | Diagram engine tests pass and committed SVGs match `build.mjs` output byte for byte. |
-| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), layout budgets, print styles, search, consent, redirects, and page weight in Chromium. |
+| Browser suite | `python -m pytest tests/e2e --site DIR` | Accessibility (axe), chrome and layout checks, content rendering checks (`test_content.py`), print styles, search, consent, redirects, and page weight in Chromium. Includes `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` (`14px` narrow, `11.4px` wide at `390`, `768`, and `1280`). |
 | Visual baselines | `python tests/e2e/container.py --site DIR [-m visual] [--update-baselines]` | Runs the browser suite inside the pinned Playwright container and compares lossless WebP captures against `tests/e2e/baselines/`. |
 | Lighthouse CI | `tests/e2e/node_modules/.bin/lhci autorun` | Checks performance and accessibility thresholds from `lighthouserc.json` against `site/`. |
 | Interactive guide check | `python .github/skills/verify-mcp-guide/scripts/verify.py launch` | Drives real reader journeys (`drive <feature> --run <id>`, then `cleanup --run <id>`) and saves evidence under `test-results/verify/`. |
 
 ### Keeping anchors, parity, and diagrams green
 
-- **Anchors.** Never remove a heading ID that existed before the rehaul. Pin the old ID with `{#old-slug}`, map it in `docs/data/moved_anchors.yml` when a section moves to another page, or add a redirect in `mkdocs.yml`.
+- **Anchors.** Never remove a heading ID that existed before the rehaul. Pin the old ID with `{#old-slug}`, map it in `docs/data/moved_anchors.yml` when a section moves to another page, or add a redirect in `properdocs.yml`.
 - **Parity.** When you intentionally remove or rewrite a sentence from a baseline page, add an entry (`page`, `sentence`, `reason`) to `tests/baseline/approved-removals/<page-key>.yml`. Read [tests/baseline/approved-removals/README.md](tests/baseline/approved-removals/README.md) for the file naming rule.
 - **Diagrams.** Rerun `node tools/diagrams/build.mjs` after any change to `tools/diagrams/specs/` or the engine, and commit the updated SVGs and `manifest.json`.
-- **Visual baselines.** Lossless WebP captures live in `tests/e2e/baselines/` for 5 pages (`/`, `/mcp/mcp03-tool-poisoning/`, `/adoption/deployment-architecture/`, `/mcp/`, and `/reference/components/`) at 3 viewport sizes (`390x844`, `768x1024`, and `1280x800`) in both light and dark schemes. Each baseline captures the first screen from the top of the page, except `/reference/components/`, which captures 3 screens. Whenever a pull request changes a compared page's first screen (or the first 3 screens of `/reference/components/`), regenerate and commit the baselines inside the Playwright container:
+- **Visual baselines.** Lossless WebP captures live in `tests/e2e/baselines/` for 5 pages (`/`, `/mcp/mcp03-tool-poisoning/`, `/adoption/deployment-architecture/`, `/mcp/`, and `/reference/components/`) at 3 viewport sizes (`390x844`, `768x1024`, and `1280x800`) in both light and dark schemes. Each baseline captures the first screen from the top of the page, except `/reference/components/`, which captures 3 screens. Captures mask `.g-page-date`, and multi-screen captures also mask the `Navigation` and `Table of contents` landmarks. Whenever a pull request changes a compared page's first screen (or the first 3 screens of `/reference/components/`), regenerate and commit the baselines inside the Playwright container:
 
   ```bash
   python tests/e2e/container.py -m visual --update-baselines
@@ -318,11 +369,11 @@ Four workflows in `.github/workflows/` and one Dependabot configuration automate
 | Workflow | Trigger | Behavior |
 |---|---|---|
 | `.github/workflows/ci.yml` | Every pull request and push to `main` | Runs `tools/verify/run_all.py --site site`, the Playwright browser suite in the pinned container (`tests/e2e/container.py`), and Lighthouse CI. |
-| `.github/workflows/deploy-docs.yml` | Push to `main` | Installs `requirements-docs.txt`, runs `mkdocs build --strict`, and deploys `site/` to GitHub Pages. |
-| `.github/workflows/links.yml` | Mondays at 06:17 UTC and manual `workflow_dispatch` | Builds the site, checks external `http` and `https` links with lychee, and opens or updates a single `Broken external links` GitHub issue on failures. |
-| `.github/workflows/rollback.yml` | Manual `workflow_dispatch` | Checks out the requested `ref` input (default `pre-rehaul`), builds with `mkdocs build --strict`, and deploys to GitHub Pages under the same `pages` concurrency group as `deploy-docs.yml`. |
+| `.github/workflows/deploy-docs.yml` | Push to `main` | Installs `requirements-docs.txt`, runs `properdocs build --strict`, and deploys `site/` to GitHub Pages. |
+| `.github/workflows/links.yml` | Mondays at 06:17 UTC and manual `workflow_dispatch` | Builds with `properdocs build`, checks external `http` and `https` links with lychee, and opens or updates one `Broken external links` GitHub issue on failure. |
+| `.github/workflows/rollback.yml` | Manual `workflow_dispatch` | Checks out `ref` (default `pre-rehaul`). Installs `requirements-docs.txt`, or for refs without it such as `pre-rehaul`, `mkdocs==1.6.1`, `mkdocs-material==9.7.0`, and `mkdocs-glightbox==0.5.2`. Installs `properdocs==1.6.7` if missing, builds with `properdocs build --strict`, and deploys to GitHub Pages under the same `pages` concurrency group as `deploy-docs.yml`. |
 
-`.github/dependabot.yml` opens weekly grouped pull requests with a 7-day cooldown for GitHub Actions, `requirements-docs.txt`, `tools/verify/requirements.txt`, and npm packages in `tests/e2e` and `tools/verify/kusto`. It excludes major version updates for `mkdocs` and `mkdocs-material`.
+`.github/dependabot.yml` opens weekly grouped pull requests with a 7-day cooldown for GitHub Actions, `requirements-docs.txt`, `tools/verify/requirements.txt`, and npm packages in `tests/e2e` and `tools/verify/kusto`. It ignores major `properdocs` updates, all `mkdocs` updates, and major and minor `mkdocs-shadcn` updates. `mkdocs` stays at `1.6.1` only because `mkdocs-shadcn` and `mkdocs-redirects` require it.
 
 ### Rollback
 
@@ -332,24 +383,36 @@ The `pre-rehaul` tag currently exists only in the maintainer's local clone. Push
 
 ## Theme upgrades
 
-`mkdocs-material` is pinned at `9.8.1` in `requirements-docs.txt`. Dependabot opens weekly pull requests for non-major updates, and one maintainer owns theme upgrades.
+`requirements-docs.txt` pins `mkdocs-shadcn` at `0.13.0`. Because `mkdocs-shadcn` is pre-1.0 and minor versions change its configuration and templates, Dependabot opens weekly pull requests only for patch updates. One maintainer owns theme upgrades.
 
-Before you merge a Material upgrade, diff each overridden template against the new upstream Material template it replaces:
+Before you merge a `mkdocs-shadcn` upgrade, diff each of the 16 overridden templates under `overrides/templates/` against its new upstream template:
 
-- `overrides/main.html`
-- `overrides/partials/actions.html`
-- `overrides/partials/copyright.html`
-- `overrides/partials/feedback.html`
-- `overrides/partials/search.html`
-- `overrides/sitemap.xml`
+- `overrides/templates/bottom_sidebar.html`
+- `overrides/templates/datetime.html`
+- `overrides/templates/extra_head.html`
+- `overrides/templates/footer.html`
+- `overrides/templates/header.html`
+- `overrides/templates/header_navigation.html`
+- `overrides/templates/page.html`
+- `overrides/templates/search.html`
+- `overrides/templates/seo.html`
+- `overrides/templates/sidebar.html`
+- `overrides/templates/sidebar_section.html`
+- `overrides/templates/toc.html`
+- `overrides/templates/partials/next_bottom.html`
+- `overrides/templates/partials/previous_bottom.html`
+- `overrides/templates/partials/repo.html`
+- `overrides/templates/partials/site_title.html`
 
-Material for MkDocs is in maintenance mode until `2027-05-05`, and its successor Zensical does not run MkDocs hooks. To keep a future migration small, all guide logic lives in pure Python modules under `hooks/guide_lib/` with no MkDocs imports. `hooks/guide.py` is the only MkDocs adapter. A port to another generator replaces only that adapter.
+Diff `overrides/sitemap.xml` against ProperDocs' template when you upgrade `properdocs`.
+
+To keep future generator changes small, pure Python modules under `hooks/guide_lib/` avoid generator imports, except `hooks/guide_lib/search.py`, which imports ProperDocs' `SearchIndex`. `hooks/guide.py` is the ProperDocs hook adapter.
 
 ## Owners
 
 | Area | Scope | Owner |
 |---|---|---|
-| Theme upgrades | Reviewing Dependabot pull requests for `mkdocs-material`, diffing `overrides/`, and planning the Zensical migration. | Not assigned |
+| Theme upgrades | Reviewing Dependabot pull requests for `properdocs` and `mkdocs-shadcn`, and diffing `overrides/templates/` against upstream templates. | Not assigned |
 | Sherpa coordination | Maintaining `docs/data/sherpa.yml` camp-to-risk mappings and cross-links with `Azure-Samples/sherpa`. | Not assigned |
 | Privacy and consent review | Reviewing WCP cookie consent behavior, `docs/javascripts/guide.js` analytics gating, and legal footer links. | Not assigned |
 | Security review skill | Maintaining `skills/mcp-implementation-security-review/` and keeping the site documentation aligned. | Not assigned |

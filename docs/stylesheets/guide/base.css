@@ -1,0 +1,707 @@
+/*
+ * Shared primitives for the MCP Azure Security Guide on mkdocs-shadcn, at the look of the Sherpa workshop docs:
+ * focus, the page column and the guide's chrome (skip link, site title, header tabs, search dialog, sidebar items, page
+ * header and dates, bottom navigation), typography, code, tables and their scroll cue, admonitions and collapsible
+ * blocks, content tabs, task lists, and the reduced-motion rule. Text, links, lists, inline code, and buttons keep
+ * shadcn's article styles, as Sherpa's do; these rules set the rhythm and the parts the theme leaves out. The component
+ * files build on these. Every color and size comes from tokens.css.
+ *
+ * Portions adapted from Sherpa, the MCP Security Summit Workshop (https://github.com/Azure-Samples/sherpa): the
+ * page width and spacing, the header tab colors, the section rhythm, code blocks, card admonitions with one accent
+ * variable per type, and the collapsible cards.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Azure Samples
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* ---------------------------------------------------------------- Focus */
+
+/* Visible focus on every interactive element. shadcn's buttons and sidebar items set outline: none and draw a faint
+   ring instead, so this wins. */
+:focus-visible {
+  outline: var(--g-focus-width) solid var(--guide-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Focus takes the primary color, which is near black in the light scheme and would vanish on the dark gradients
+   of the hero, the banners, and the specification bar, so focus turns white there. */
+.typography :is(.g-hero, .g-banner),
+.g-announce {
+  --guide-focus: #ffffff;
+}
+
+/* ---------------------------------------------------------------- Page column */
+
+/* The diagrams and the risk matrix were drawn for a 792px column at 1280px. Like Sherpa's layout, the sidebar
+   narrows from 1024px and the table of contents from 1280px, and the article takes up to 56rem; shadcn caps it at
+   42rem (672px). The sidebar width needs !important because the theme sets it in a style attribute. The page
+   starts close under the header, as Sherpa's does. */
+.g-page {
+  max-width: min(100%, 56rem);
+  padding-top: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  [data-slot="sidebar-wrapper"] {
+    --sidebar-width: 15rem !important;
+    --top-spacing: 0.25rem;
+  }
+
+  [data-slot="sidebar"] {
+    --sidebar-menu-width: 13.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-slot="docs"] > .sticky {
+    width: 13rem;
+  }
+}
+
+/* A page whose front matter hides its navigation or its table of contents, such as the home page, would leave
+   that column empty; the column closes instead, and the page centers in the width left. */
+@media (min-width: 64rem) {
+  [data-slot="sidebar-wrapper"]:not(:has(> [data-slot="sidebar"] nav)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-slot="sidebar"]:not(:has(nav)) {
+    display: none;
+  }
+}
+
+[data-slot="docs"] > .sticky:not(:has(#toc)) {
+  display: none;
+}
+
+/* shadcn lays out every article as the page column: a flex column with 2rem gaps, at most 42rem wide, in the
+   article text color. An article inside the page, such as an incident card, is a block in that column. */
+article article {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- Page header */
+
+/* The page tools and the date sit close together above the content, as Sherpa's page header does. */
+.g-page-head {
+  gap: 0;
+  margin-bottom: 0.25rem;
+}
+
+.g-page-date {
+  padding-top: 0.25rem;
+}
+
+.g-copy-page {
+  cursor: pointer;
+}
+
+/* The vendored icons have no fill of their own, so they would stay black on the dark scheme's buttons. */
+.g-page-tool svg {
+  fill: currentColor;
+}
+
+.g-copy-page__status {
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+}
+
+/* ---------------------------------------------------------------- Skip link */
+
+.g-skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  padding: 0.5rem 0.75rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-sm);
+  border-radius: var(--g-radius);
+  background: var(--guide-bg);
+  transform: translateY(-200%);
+}
+
+.g-skip:focus {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- Header */
+
+/* The site title gives way first when the header runs out of room, so the header never scrolls sideways. */
+.g-site-title {
+  min-width: 0;
+}
+
+.g-site-title > .button {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.g-site-title__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The vendored icon has no fill of its own, so it would stay black in the dark scheme. */
+.g-site-title svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+/* The header tabs, as Sherpa's header navigation draws them: muted text on no fill, with the open section's tab, which
+   the template marks aria-current, in the text color. The two text colors are close in the dark scheme, so that tab
+   is semibold too. */
+.g-header nav[aria-label="Tabs"] a {
+  color: var(--guide-muted);
+}
+
+.g-header nav[aria-label="Tabs"] a[aria-current] {
+  color: var(--guide-fg);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Search */
+
+/* The browser keeps a dialog 38px narrower than the screen, so below 552px the search dialog is narrower than
+   shadcn's 32rem search panel and clipped its sides. The panel takes at most the dialog's width, and the search box
+   and the results show whole. */
+#search-dialog > div {
+  max-width: 100%;
+}
+
+/* The search box is taller than its row, and the panel around the row clips its content, so the box's focus ring
+   lost its top and bottom and showed as two bars at its ends. The row draws the ring inside its own edges instead. */
+#search-dialog [data-slot="command-input"]:focus-visible {
+  outline: none !important;
+}
+
+#search-dialog [data-slot="command-input-wrapper"]:focus-within {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: calc(-1 * var(--g-focus-width));
+}
+
+/* ---------------------------------------------------------------- Sidebar */
+
+/* The theme fades the top of the sidebar's list with a blurred gradient, and overrides/templates/sidebar.html leaves
+   out its fade at the bottom. The guide's sections run past the screen, so the fades sat over links the sidebar shows
+   whole, washing them out and taking their clicks. Every link shows at full contrast, as on Sherpa. */
+[data-slot="sidebar"] > .blur-xs {
+  display: none;
+}
+
+/* A long page title wraps inside its item instead of running into the next one; shadcn fixes items at 30px.
+   Sherpa's sidebar does the same. */
+[data-sidebar="menu"] [data-sidebar="menu-button"],
+[data-sidebar="menu-sub"] [data-sidebar="menu-button"] {
+  align-items: flex-start;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 1.9rem;
+  padding: 0.45rem 0.5rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+/* ---------------------------------------------------------------- Bottom navigation */
+
+/* The row under the page takes the page column's width, as Sherpa's does; shadcn caps it at 42rem, its own column's
+   width, so at 768px and up it sat inside the guide's wider column. */
+#bottom-navigation {
+  max-width: min(100%, 56rem);
+}
+
+/* The theme truncates the titles in its previous and next buttons under the page, but its button rule keeps the
+   buttons from shrinking, so two long titles pushed the next button past the screen's edge at 768 and 1024px. The
+   buttons shrink to share the row, and a title that does not fit ends in an ellipsis. */
+#bottom-navigation a.button {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- Typography */
+
+/* Prose keeps a reading measure once the column is wider than that. Headings, figures, tables, code, cards,
+   grids, and the adoption journey use the whole column, so diagrams get more width than text. */
+.typography {
+  container: g-content / inline-size;
+}
+
+@container g-content (min-width: 47.5rem) {
+  .typography > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, .admonition, details, .g-handson, .g-next) {
+    max-width: var(--g-measure);
+  }
+}
+
+/* shadcn hides the h1s of the content and titles the page itself. The guide's h1 is in the content, in the banner,
+   the hero, or the Markdown, and overrides/templates/page.html draws no other. A Markdown h1 is a page title of
+   Sherpa's size. */
+article .typography h1 {
+  display: block;
+  margin: 0 0 1rem;
+  font-size: var(--g-text-2xl);
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+/* Sections: a rule over each h2, as Sherpa's pages put a --- before theirs, and Sherpa's closer spacing in place
+   of shadcn's reference-docs gaps (3rem, 5rem from 1024px). The theme sets the sizes and weights. */
+article .typography h2 {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--guide-border);
+}
+
+/* The first h2 under the banner, the hero, or the journey needs no rule; the banner's margin spaces it. */
+article .typography :is(.g-banner, .g-hero, .g-journey) + h2 {
+  padding-top: 0;
+  border-top-width: 0;
+}
+
+article .typography :is(h3, h4) {
+  margin-top: 1.5rem;
+}
+
+/* shadcn draws h4 as large as h3. */
+article .typography h4 {
+  font-size: var(--g-text-base);
+}
+
+/* shadcn styles #summary as its page header's summary, which overrides/templates/page.html leaves out. A section
+   heading whose slug is summary keeps a heading's color, spacing, and width instead. */
+article .typography :is(h2, h3, h4)#summary {
+  max-width: none;
+  margin-top: 1.5rem;
+  color: inherit;
+}
+
+article .typography h2#summary {
+  line-height: var(--text-2xl--line-height);
+}
+
+article .typography :is(h3, h4)#summary {
+  line-height: var(--text-xl--line-height);
+}
+
+.typography :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.typography p,
+.typography :is(ul, ol) {
+  text-wrap: pretty;
+}
+
+/* Component links that read as cards, chips, or steps drop the theme's underline. */
+.typography :is(.g-chip, .g-risk-card__link, .g-path-card__link, .g-journey a) {
+  text-decoration: none;
+}
+
+.typography dl dt {
+  font-weight: 620;
+}
+
+.typography abbr {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  border-bottom: 0;
+  cursor: help;
+}
+
+/* A heading spells out the term beside its abbreviation, so it does not mark it. */
+.typography :is(h1, h2, h3, h4, h5, h6) abbr {
+  text-decoration: none;
+  cursor: inherit;
+}
+
+.typography img {
+  border-radius: var(--g-radius);
+}
+
+/* The risk pages' illustrations are drawn on white paper, which glares on the dark page; the dark scheme dims them.
+   Paper keeps them as drawn. */
+@media screen {
+  .dark .typography img:not([src$=".svg"]) {
+    filter: brightness(0.8) contrast(1.1);
+  }
+}
+
+/* Component lists drop shadcn's list indent, bullets, and item spacing. */
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources),
+.typography :is(.g-journey, .g-handson) > :is(ul, ol) {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography :is(ul, ol):is(.g-banner__meta, .g-risk-grid, .g-path-grid, .g-risk-card__services, .g-next__risks, .g-incident__risks, .g-incident__sources) > li,
+.typography :is(.g-journey, .g-handson) > :is(ul, ol) > li {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Code */
+
+/* Inline code is shadcn's. A long identifier breaks rather than widen a phone's page. */
+.typography :not(pre) > code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Geist Mono joins characters such as <!-- and --> into arrows; code shows them as typed. */
+.typography code {
+  font-variant-ligatures: none;
+}
+
+/* Code blocks as on Sherpa: a muted block with a border, and room on the right for the theme's copy button. */
+article .codehilite {
+  background: var(--g-code-bg);
+  border: 1px solid var(--guide-border);
+}
+
+article .codehilite pre {
+  padding: 1rem 3.25rem 1rem 1.1rem;
+  background: transparent;
+}
+
+/* The copy button floats over the block's top right corner. It is painted in the block's color, with a fade on its
+   left and the strip to its right covered, so a line that scrolls under it slides behind it instead of running
+   through the icon. shadcn's ghost button turns see-through under the pointer in the dark scheme; this one darkens
+   and stays solid. */
+article .codehilite > button {
+  background-color: var(--g-code-bg);
+  box-shadow: -0.625rem 0 0.5rem -0.125rem var(--g-code-bg), 0.5rem 0 0 var(--g-code-bg);
+}
+
+article .codehilite > button.ghost:hover {
+  background-color: color-mix(in srgb, var(--guide-fg) 6%, var(--g-code-bg));
+}
+
+/* A collapsible block shows its code at full height once a reader opens it; shadcn caps a code block at 650px. */
+article .typography details .codehilite pre {
+  max-height: none;
+}
+
+/* Highlighting takes the guide's code colors, which meet 4.5:1 on the code background in both schemes; the comments
+   of the theme's light Pygments style do not. The Pygments stylesheets load before this one, so these win at equal
+   weight. */
+.codehilite {
+  color: var(--guide-fg);
+}
+
+.codehilite :is(.c, .ch, .cm, .c1, .cs, .cpf, .p, .pm, .gp, .go) {
+  color: var(--guide-muted);
+}
+
+.codehilite :is(.k, .kd, .kn, .kp, .kr, .kt, .ow, .cp, .ne) {
+  color: var(--g-code-keyword);
+}
+
+.codehilite :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .nt, .gi) {
+  color: var(--g-code-string);
+}
+
+.codehilite :is(.nf, .fm, .nc, .nd, .na, .py, .no, .kc, .nb, .bp, .gh, .gu) {
+  color: var(--g-code-function);
+}
+
+.codehilite :is(.m, .mb, .mf, .mh, .mi, .mo, .il, .l, .ld) {
+  color: var(--g-code-number);
+}
+
+.codehilite :is(.err, .gr, .gt, .gd, .se, .ni) {
+  color: var(--g-code-special);
+}
+
+.codehilite :is(.n, .nn, .nx, .nl, .nv, .vc, .vg, .vi, .vm, .o, .w, .esc, .g, .x) {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- Tables */
+
+/* A Markdown table is shadcn's, as on Sherpa: rows divided by rules under a plain header row. Its cells hold
+   sentences, so they wrap and align to the top; a header label stays in the middle of its row, as shadcn draws it,
+   and keeps the row's padding when it wraps. */
+article .typography table:not([class]) :is(th, td) {
+  white-space: normal;
+}
+
+article .typography table:not([class]) td {
+  vertical-align: top;
+}
+
+article .typography table:not([class]) th {
+  height: auto;
+  padding-block: 0.625rem;
+}
+
+/* A code id in a row's first cell, such as a control's, stays on one line. */
+article .typography table:not([class]) td:first-child > code:only-child {
+  white-space: nowrap;
+}
+
+.typography .table-wrapper {
+  margin: 1.5rem 0;
+}
+
+.g-table-wrap {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-radius: var(--g-radius-lg);
+  scrollbar-width: thin;
+}
+
+/* Scroll cue: a shade on each edge that still has table behind it. The shades stay at the scroller's edges,
+   and covers that move with the table hide them once that edge of the table is in view. guide.js gives a
+   scrolling wrapper a tab stop, so a keyboard can scroll it. */
+.g-table-wrap,
+.typography .table-wrapper {
+  --g-scroll-cover: var(--guide-bg);
+  --g-scroll-shade: color-mix(in srgb, var(--guide-fg) 24%, transparent);
+  background:
+    linear-gradient(to right, var(--g-scroll-cover) 35%, transparent) left / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--g-scroll-cover) 35%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to right, var(--g-scroll-shade), transparent) left / 1.125rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--g-scroll-shade), transparent) right / 1.125rem 100% no-repeat scroll;
+  background-color: var(--g-scroll-cover);
+}
+
+/* On a phone a table with three or more columns scrolls at a readable width instead of squeezing every
+   column to a few words; the scroll cue marks the cut edge. */
+@container g-content (max-width: 37.5rem) {
+  .typography table:not([class]) :is(th, td) {
+    min-width: 7.5rem;
+  }
+
+  .typography table:not([class]):has(tr > :nth-child(3)) {
+    min-width: 35rem;
+  }
+
+  .typography table:not([class]):has(tr > :nth-child(4)) {
+    min-width: 45rem;
+  }
+
+  .typography table:not([class]):has(tr > :nth-child(5)) {
+    min-width: 55rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Admonitions */
+
+/* shadcn's admonition card (rounded, 14px text, a bold title) in one accent per type, as Sherpa colors its blocks:
+   the edge in the accent over a light tint of it. The default sits at the lowest specificity so every type rule
+   below wins. */
+.typography :where(.admonition, details) {
+  --g-adm-accent: var(--g-adm-note);
+}
+
+.typography .note { --g-adm-accent: var(--g-adm-note); }
+.typography :is(.abstract, .summary, .tldr) { --g-adm-accent: var(--g-adm-abstract); }
+.typography :is(.info, .todo) { --g-adm-accent: var(--g-adm-info); }
+.typography :is(.tip, .hint, .important) { --g-adm-accent: var(--g-adm-tip); }
+.typography :is(.success, .check, .done) { --g-adm-accent: var(--g-adm-success); }
+.typography :is(.question, .help, .faq) { --g-adm-accent: var(--g-adm-question); }
+.typography :is(.warning, .caution, .attention) { --g-adm-accent: var(--g-adm-warning); }
+.typography :is(.failure, .fail, .missing) { --g-adm-accent: var(--g-adm-failure); }
+.typography :is(.danger, .error) { --g-adm-accent: var(--g-adm-danger); }
+.typography .bug { --g-adm-accent: var(--g-adm-bug); }
+.typography .example { --g-adm-accent: var(--g-adm-example); }
+.typography :is(.quote, .cite) { --g-adm-accent: var(--g-adm-quote); }
+.typography .attack { --g-adm-accent: var(--guide-risk); }
+.typography .spec { --g-adm-accent: var(--g-adm-spec); }
+
+article .typography .admonition {
+  border-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-edge), var(--guide-bg));
+  background-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-tint), var(--guide-bg));
+}
+
+/* The title is a line of its own; shadcn runs it into the first paragraph. */
+article .typography .admonition > .admonition-title {
+  display: block;
+  margin: 0 0 0.45rem !important;
+}
+
+article .typography .admonition > .admonition-title + p {
+  display: block;
+}
+
+/* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. The edge is a 3px band in place of the
+   card's left border, which the rounded corners cut square instead of tapering it. */
+article .typography :is(.admonition, details).attack {
+  border-color: color-mix(in srgb, var(--guide-risk) 55%, var(--guide-border));
+  border-left-color: transparent;
+  background:
+    linear-gradient(var(--guide-risk), var(--guide-risk)) left / 3px 100% no-repeat border-box,
+    color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
+}
+
+/* ---------------------------------------------------------------- Collapsible blocks */
+
+/* A ??? block is Sherpa's collapsible card: a bordered card whose summary carries the type's accent as a tint.
+   The diagram's text description is a details element too and keeps its own look (components-b.css). shadcn
+   zeroes the top margin of every details after the first with !important, so these restate theirs the same way. */
+article .typography details:not(.g-diagram__desc) {
+  margin-top: 1.25rem !important;
+  padding: 0 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
+}
+
+article .typography > details:not(.g-diagram__desc, :first-of-type) {
+  margin-top: 0.9rem !important;
+}
+
+article .typography details[open]:not(.g-diagram__desc) {
+  padding-bottom: 1.1rem;
+}
+
+article .typography > details[open]:not(.g-diagram__desc) {
+  margin-bottom: 1rem !important;
+}
+
+article .typography details:not(.g-diagram__desc) > summary {
+  margin: 0 -1.25rem;
+  padding: 0.8rem 2.5rem 0.8rem 1.25rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--g-adm-accent) 8%, var(--guide-card));
+}
+
+article .typography details[open]:not(.g-diagram__desc) > summary {
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--guide-border);
+}
+
+article .typography details:not(.g-diagram__desc) > summary:hover {
+  text-decoration: none;
+}
+
+/* The card's padding sets the spacing inside an open block, not its first and last children's margins. */
+article .typography details[open]:not(.g-diagram__desc) > summary + * {
+  margin-top: 0 !important;
+}
+
+article .typography details[open]:not(.g-diagram__desc) > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ---------------------------------------------------------------- Content tabs */
+
+/* shadcn's tab strip hides its radio buttons with display: none, which takes the tabs out of the tab order. The
+   radios stay focusable here, out of sight, so Tab reaches the selected tab and the arrow keys switch tabs; the
+   label of the focused radio shows the focus ring. */
+.typography .tabbed-set {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+article .tabbed-set > input[type="radio"] {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+article .tabbed-set > input[type="radio"]:focus-visible + label {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: -2px;
+  border-radius: var(--g-radius-sm);
+}
+
+/* On a phone the labels of a tab set often take two rows, where an underline under the selected label would float
+   between the rows, away from the panel it opens. There the labels are pills and the selected one is filled. */
+@container g-content (max-width: 37.5rem) {
+  article .typography .tabbed-set {
+    gap: 0.5rem 0.375rem;
+  }
+
+  article .typography .tabbed-set > label {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--guide-border);
+    border-radius: var(--g-radius-pill);
+  }
+
+  article .typography .tabbed-set > input[type="radio"]:checked + label {
+    color: var(--guide-accent-fg);
+    border-color: var(--guide-accent);
+    background: var(--guide-accent);
+  }
+
+  article .typography .tabbed-set > input[type="radio"]:focus-visible + label {
+    outline-offset: 2px;
+    border-radius: var(--g-radius-pill);
+  }
+}
+
+/* ---------------------------------------------------------------- Task lists */
+
+/* A checklist item shows shadcn's checkbox where its bullet would be; pymdownx's own indicator is not drawn. The
+   box's edge is darker than the theme's so it meets 3:1. */
+.typography .task-list-item {
+  position: relative;
+  list-style: none;
+}
+
+.typography .task-list-control {
+  position: absolute;
+  top: calc(0.75em - 0.5rem);
+  left: -1.5rem;
+}
+
+.typography .task-list-control > input[type="checkbox"] {
+  display: block;
+  margin: 0;
+  border-color: color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg));
+}
+
+.typography .task-list-indicator {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

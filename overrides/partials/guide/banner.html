@@ -1,13 +1,13 @@
 <header class="g-banner g-banner--{{ banner.kind }}">
 {% if banner.eyebrow %}
-<p class="g-banner__eyebrow">{{ banner.eyebrow }}</p>
+<p class="g-banner__eyebrow" data-search-exclude>{{ banner.eyebrow }}</p>
 {% endif %}
 {{ banner.h1 }}
 {% if banner.summary %}
 <p class="g-banner__summary">{{ banner.summary }}</p>
 {% endif %}
 {% if banner.risk %}
-<ul class="g-banner__meta">
+<ul class="g-banner__meta" data-search-exclude>
 <li>{% with badge = banner.risk.coverage %}{% include "badge.html" %}{% endwith %}</li>
 <li>{{ banner.risk.owasp_id }}</li>
 {% for name in banner.risk.also_known_as %}

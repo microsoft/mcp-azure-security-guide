@@ -1,0 +1,1051 @@
+/*
+ * Components, group A: the risk page banner, the home hero, risk cards and path cards, chips, status badges,
+ * capability popovers, and the coverage legend. Every color and size comes from tokens.css.
+ *
+ * Portions adapted from Sherpa, the MCP Security Summit Workshop (https://github.com/Azure-Samples/sherpa):
+ * the page banner and icon tile, and the hero and route cards.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Azure Samples
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* ---------------------------------------------------------------- Page banner */
+
+/* Sherpa's camp banner: a deep gradient card with the section pill, the page title, and the summary beside an icon
+   tile. The risk pages add a meta row under a rule: coverage, the OWASP id, other names, services, and the
+   specification version. */
+.typography .g-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "eyebrow icon"
+    "title icon"
+    "summary icon"
+    "meta meta";
+  align-items: center;
+  column-gap: 2.5rem;
+  clear: both;
+  margin: 0 0 2rem;
+  padding: 2rem 2.25rem;
+  overflow: hidden;
+  color: var(--guide-banner-fg);
+  border-radius: var(--g-radius-lg);
+  background: linear-gradient(135deg, var(--guide-banner-from) 0%, color-mix(in srgb, var(--guide-banner-from) 45%, var(--guide-banner-to)) 55%, var(--guide-banner-to) 100%);
+  isolation: isolate;
+}
+
+/* A faint grid in the top right corner; generic geometry, no illustration. */
+.typography .g-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 45%;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 85% 20%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 90% at 85% 20%, #000 20%, transparent 75%);
+}
+
+.typography .g-banner__eyebrow {
+  grid-area: eyebrow;
+  justify-self: start;
+  margin: 0 0 0.75rem;
+  padding: 0.1875rem 0.8125rem;
+  color: rgb(255 255 255 / 0.92);
+  font-size: var(--g-text-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--g-radius-pill);
+}
+
+.typography .g-banner > h1 {
+  grid-area: title;
+  margin: 0;
+  color: var(--guide-banner-fg);
+  font-size: var(--g-text-3xl);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.typography .g-banner > h1 .headerlink {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.typography .g-banner__summary {
+  grid-area: summary;
+  max-width: 47.5rem;
+  margin: 0.625rem 0 0;
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--g-text-base);
+  line-height: 1.6;
+}
+
+.typography ul.g-banner__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5625rem 0.625rem;
+  margin: 1.5rem 0 0;
+  padding: 1.25rem 0 0;
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--g-text-sm);
+  list-style: none;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.typography .g-banner__meta > li {
+  margin: 0;
+  padding: 0;
+}
+
+.typography .g-banner__meta > li:nth-child(2) {
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+}
+
+.typography .g-banner__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  color: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 12px 30px -12px rgb(0 0 0 / 0.5);
+}
+
+.typography .g-banner__icon svg {
+  width: 3.75rem;
+  height: 3.75rem;
+  fill: currentColor;
+}
+
+/* Chips and badges on the dark banner. */
+.typography .g-banner .g-chip {
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.typography .g-banner a.g-chip:is(:hover, :focus-visible) {
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.typography .g-banner .g-badge {
+  color: #ffffff;
+}
+
+.typography .g-banner .g-badge__label {
+  border-color: rgb(255 255 255 / 0.6);
+  background: rgb(255 255 255 / 0.12);
+}
+
+.typography .g-banner .g-badge__label::before {
+  background: var(--g-badge-on-dark);
+}
+
+@media screen and (max-width: 44.984375em) {
+  .typography .g-banner {
+    grid-template-areas:
+      "eyebrow icon"
+      "title title"
+      "summary summary"
+      "meta meta";
+    column-gap: 1.25rem;
+    padding: 1.625rem 1.375rem 1.5rem;
+  }
+
+  .typography .g-banner > h1 {
+    margin-top: 0.25rem;
+    font-size: 1.625rem;
+  }
+
+  .typography .g-banner__eyebrow {
+    align-self: center;
+    margin: 0;
+  }
+
+  .typography .g-banner__icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.875rem;
+  }
+
+  .typography .g-banner__icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .typography ul.g-banner__meta {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+
+  /* The first three services and a count; the risk page's Azure solution section lists them all. The
+     specification version repeats the bar above the header. */
+  .typography .g-banner__meta > :is(.g-banner__extra, .g-banner__spec) {
+    display: none;
+  }
+
+  .typography .g-banner__meta > li.g-banner__more {
+    display: list-item;
+  }
+}
+
+.typography .g-banner__meta > .g-banner__more {
+  display: none;
+}
+
+.typography .g-banner .g-chip--more {
+  color: rgb(255 255 255 / 0.86);
+  border-color: transparent;
+  background: none;
+}
+
+/* ---------------------------------------------------------------- Chips */
+
+/* A chip names a risk, an Azure service, or a Sherpa camp inside a component: a card, a table, the banner, or
+   the related-pages list. Running text names them as plain links instead, as Sherpa does. Text never drops under
+   12px. */
+.typography .g-chip {
+  display: inline;
+  padding: 0.12em 0.5em;
+  color: var(--guide-fg);
+  font-size: max(0.85em, var(--g-text-xs));
+  font-weight: 500;
+  line-height: 1.45;
+  vertical-align: baseline;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-sm);
+  background: var(--guide-surface);
+}
+
+/* A long chip breaks between words, never inside an id or a label word. */
+.typography .g-chip {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.typography .g-chip__id {
+  white-space: nowrap;
+}
+
+/* A risk or camp chip keeps one box that wraps inside its border: a row header, a risk or camp in a cell, a camp
+   in the hands-on card, and the risks of an incident or a service. A service name stays whole everywhere. */
+.typography th[scope="row"] .g-chip,
+.typography td :is(.g-chip--camp, .g-chip--risk),
+.typography .g-handson .g-chip,
+.typography :is(.g-incident__risks, .g-service__risks) .g-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  max-width: 100%;
+  padding-block: 0.05em;
+}
+
+.typography :is(th[scope="row"], .g-incident__risks, .g-service__risks) .g-chip__label {
+  min-width: 0;
+}
+
+.typography .g-chip--service {
+  white-space: nowrap;
+}
+
+.typography a.g-chip:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+  border-color: color-mix(in srgb, var(--guide-accent) 60%, var(--guide-border));
+  background: var(--guide-accent-surface);
+}
+
+.typography .g-chip__id {
+  color: var(--guide-risk);
+  font-family: var(--g-font-mono);
+  font-size: max(0.92em, var(--g-text-xs));
+  font-weight: 650;
+}
+
+.typography .g-chip--camp::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.4em;
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: var(--guide-sherpa);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
+}
+
+/* In a chip that wraps, the dot stays beside the first line. */
+.typography th[scope="row"] .g-chip--camp::before,
+.typography td .g-chip--camp::before,
+.typography .g-handson .g-chip--camp::before {
+  flex: none;
+  align-self: flex-start;
+  margin-top: calc((1.45em - 0.5em) / 2);
+  margin-right: 0;
+}
+
+.typography .g-chip--camp {
+  border-color: color-mix(in srgb, var(--guide-sherpa-ink) 45%, var(--guide-border));
+}
+
+.typography a.g-chip--camp:is(:hover, :focus-visible) {
+  border-color: var(--guide-sherpa-ink);
+  background: color-mix(in srgb, var(--guide-sherpa) 16%, var(--guide-bg));
+}
+
+/* ---------------------------------------------------------------- Badges */
+
+/* A badge is a status or coverage label in a pill, and for a status the date it was checked, which follows the pill
+   as plain text where it shows. A badge is one unbreakable run of text, so punctuation around it stays on its line.
+   It is the containing block of its visually hidden date, which would otherwise escape a table's scroll box and
+   widen the page. */
+.typography .g-badge {
+  --g-badge: var(--guide-status-unverified);
+  --g-badge-on-dark: #c9d1d9;
+  position: relative;
+  display: inline;
+  color: var(--g-badge);
+  font-size: var(--g-text-xs);
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+
+.typography .g-badge__label {
+  padding: 0.12em 0.5em 0.12em 0.45em;
+  border: 1px solid var(--g-badge);
+  border-radius: var(--g-radius-sm);
+  background: color-mix(in srgb, var(--g-badge) 10%, var(--guide-bg));
+}
+
+.typography .g-badge__label::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.4em;
+  vertical-align: 0.1em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.typography .g-badge--full { --g-badge: var(--guide-cov-full); --g-badge-on-dark: #56d364; }
+.typography .g-badge--partial { --g-badge: var(--guide-cov-partial); --g-badge-on-dark: #e3b341; }
+.typography .g-badge--new { --g-badge: var(--guide-cov-new); --g-badge-on-dark: #d2a8ff; }
+.typography .g-badge--ga { --g-badge: var(--guide-status-ga); --g-badge-on-dark: #56d364; }
+.typography .g-badge--preview { --g-badge: var(--guide-status-preview); --g-badge-on-dark: #a5d6ff; }
+.typography .g-badge--unverified { --g-badge: var(--guide-status-unverified); }
+.typography .g-badge--unavailable { --g-badge: var(--guide-status-unavailable); --g-badge-on-dark: #e4e4e7; }
+
+.typography .g-badge--unverified > .g-badge__label {
+  border-style: dashed;
+}
+
+.typography .g-badge--unverified > .g-badge__label::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* A documented absence is a settled fact: solid ink and a dash, where an open question is a dashed, paler
+   badge with an empty ring. The label carries the meaning; color and shape only repeat it. */
+.typography .g-badge--unavailable > .g-badge__label::before {
+  width: 0.6em;
+  height: max(1.5px, 0.15em);
+  vertical-align: 0.25em;
+  border-radius: 1px;
+}
+
+/* In running text, as in a capability, a badge is a soft tint without an outline, so the sentence reads as words
+   rather than a row of boxes. */
+.typography :is(.g-cap__status, p, li) > .g-badge:not(:is(.g-banner, .g-service__capabilities) .g-badge) > .g-badge__label {
+  border-color: transparent;
+}
+
+.typography .g-badge__date {
+  color: var(--guide-muted);
+  font-weight: 450;
+}
+
+/* The date shows on a status: a badge alone in a table cell, or a capability in the service catalog. In
+   running text, and in a sentence or capability inside a cell, it stays for screen readers but leaves the
+   line. */
+.typography .g-badge__date:not(td > .g-badge:only-child > *, .g-service__capabilities *) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- Capability */
+
+/* A capability reads as a phrase: its service as a quiet label, its name as the link, then its status. */
+.typography .g-cap {
+  display: inline;
+}
+
+.typography .g-cap__service {
+  color: var(--guide-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.typography .g-cap__service:is(:hover, :focus-visible) {
+  color: var(--guide-fg);
+  text-decoration: underline;
+}
+
+.typography .g-cap__name {
+  font-weight: 500;
+}
+
+/* The status badge and its info button wrap as one, so the button and the punctuation after it never start
+   a line alone. */
+.typography .g-cap__status {
+  white-space: nowrap;
+}
+
+/* Caveat: a small info button opens the note in a native popover anchored under it. The circle is 16px
+   and a transparent ring widens the hit area to 24px without growing the line. */
+.typography .g-cap__info {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.125rem 0 0.25rem;
+  padding: 0;
+  color: var(--guide-muted);
+  font: 700 var(--g-text-xs) / 1 var(--g-font-sans);
+  font-style: normal;
+  vertical-align: 0.05em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--guide-bg);
+  cursor: pointer;
+}
+
+.typography .g-cap__info::after {
+  content: "";
+  position: absolute;
+  inset: -0.3125rem;
+  border-radius: 50%;
+}
+
+/* shadcn's hover and focus rules for a button in an article weigh 0,3,2 through an :is() list; the first selector
+   matches that weight and comes later, so the button keeps its own colors and no theme ring. */
+article .typography button.g-cap__info:is(:hover, :focus-visible),
+.typography .g-cap__status:has(+ .g-cap__note:popover-open) > .g-cap__info {
+  color: var(--guide-accent-fg);
+  border-color: var(--guide-accent);
+  background: var(--guide-accent);
+  box-shadow: none;
+}
+
+.typography .g-cap__note[popover] {
+  width: max-content;
+  max-width: min(32ch, calc(100vw - 2.5rem));
+  margin: auto;
+  padding: 0.6875rem 0.9375rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-sm);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  border: 1px solid var(--guide-border-strong);
+  border-radius: var(--g-radius);
+  background: var(--guide-surface-2);
+  box-shadow: var(--g-shadow-md);
+}
+
+/* The note spans under the whole row its button sits in, centered on the button where it fits and pushed in
+   from a screen edge where it does not; with no room below it opens above. It never covers its button. */
+@supports (position-area: bottom) {
+  .typography .g-cap__note[popover] {
+    inset: auto;
+    margin: 0.5rem;
+    position-area: bottom span-all;
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+/* ---------------------------------------------------------------- Coverage legend */
+
+/* A card like the risk and path cards: each coverage badge beside its definition. */
+.typography dl:has(> dt > .g-badge) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.375rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-card);
+  background: var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography dl:has(> dt > .g-badge) > dt {
+  margin: 0;
+}
+
+.typography dl:has(> dt > .g-badge) > dd {
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+}
+
+/* On a phone each definition goes under its badge, at the card's full width. */
+@container g-content (max-width: 30rem) {
+  .typography dl:has(> dt > .g-badge) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.375rem;
+  }
+
+  .typography dl:has(> dt > .g-badge) > dd:not(:last-child) {
+    margin-bottom: 0.625rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Risk grid and risk cards */
+
+.typography ul.g-risk-grid,
+.typography ul.g-path-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One column on a phone, two from 30rem, and five from 52rem, so the ten risks fill two rows on a wide screen. */
+.typography ul.g-risk-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container g-content (min-width: 30rem) {
+  .typography ul.g-risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container g-content (min-width: 52rem) {
+  .typography ul.g-risk-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* A risk card is Sherpa's camp card: a card with the coverage color on its left edge. The edge is a 3px band in place
+   of the card's left border, which the rounded corners cut square instead of tapering it. The id and the coverage
+   badge sit over the title, and the badge drops under the id when the card is too narrow for both. The top services
+   follow, and the lab marker closes the card at its foot. */
+.typography .g-risk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 1rem 1rem 1rem 1.25rem;
+  border: 1px solid var(--guide-border);
+  border-left-color: transparent;
+  border-radius: var(--g-radius-card);
+  background:
+    linear-gradient(var(--g-cov, var(--guide-border-strong)), var(--g-cov, var(--guide-border-strong))) left / 3px 100% no-repeat border-box,
+    var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-risk-card--full { --g-cov: var(--guide-cov-full); }
+.typography .g-risk-card--partial { --g-cov: var(--guide-cov-partial); }
+.typography .g-risk-card--new { --g-cov: var(--guide-cov-new); }
+
+.typography .g-risk-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
+.typography .g-risk-card__id {
+  flex: 1 0 auto;
+  color: var(--guide-muted);
+  font-family: var(--g-font-mono);
+  font-size: var(--g-text-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.typography .g-risk-card__head > .g-badge {
+  order: 1;
+}
+
+.typography .g-risk-card__link {
+  order: 2;
+  flex: 1 0 100%;
+  margin-top: 0.125rem;
+  color: var(--guide-fg);
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.typography .g-risk-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.typography .g-risk-card__link:is(:hover, :focus-visible) {
+  color: var(--guide-accent);
+}
+
+.typography .g-risk-card__link:focus-visible,
+.typography .g-path-card__link:focus-visible {
+  outline: none !important;
+}
+
+.typography .g-risk-card__link:focus-visible::after {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: 2px;
+}
+
+.typography .g-risk-card > ul.g-risk-card__services {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typography .g-risk-card > ul.g-risk-card__services > li {
+  margin: 0;
+}
+
+.typography .g-risk-card__services .g-chip {
+  font-size: var(--g-text-xs);
+}
+
+/* The count of services a card leaves out reads as a note on the list, not as one more service. */
+.typography .g-chip--more {
+  padding-inline: 0.15em;
+  color: var(--guide-muted);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  border-color: transparent;
+  background: none;
+}
+
+.typography .g-risk-card__lab {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+  font-weight: 550;
+}
+
+.typography .g-risk-card__lab::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--guide-sherpa);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--guide-sherpa-ink) 70%, transparent);
+}
+
+/* Five across, a card is about 170px wide, so it packs tighter and its title steps down to body size. Its edge
+   already shows the coverage color, so the badge drops its dot and its spacing tightens, which keeps the longest
+   label, New guidance, beside the id and every title in a row at one height. */
+@container g-content (min-width: 52rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.875rem 0.625rem 0.875rem 1.125rem;
+  }
+
+  .typography .g-risk-card__head {
+    column-gap: 0.375rem;
+  }
+
+  .typography .g-risk-card__head > .g-badge {
+    letter-spacing: 0;
+  }
+
+  .typography .g-risk-card__head .g-badge__label {
+    padding-inline: 0.35em;
+  }
+
+  .typography .g-risk-card__head .g-badge__label::before {
+    display: none;
+  }
+
+  .typography .g-risk-card__link {
+    font-size: 0.9375rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    gap: 0.3125rem;
+  }
+}
+
+/* On a phone the cards stack in one column, so they drop what the next click shows anyway: their service chips,
+   which the risk page and the risk matrix list in full. This keeps the home page within five phone screens. */
+@container g-content (max-width: 37.5rem) {
+  .typography .g-risk-card {
+    gap: 0.5rem;
+    padding: 0.9375rem 1.0625rem 0.875rem 1.25rem;
+  }
+
+  .typography .g-risk-card > ul.g-risk-card__services {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Path cards (home) */
+
+/* Sherpa's route cards: a card that opens with a decorator, a tile on a faint grid, then the role and its question,
+   centered. The tile holds the path's icon when the data names one, and a signpost otherwise. One column on a
+   phone, where the tile sits beside the text, two from 30rem, and four from 52rem, so the paths fill one row on a
+   wide screen. The grid's 20px cells line up with the tile's edges. */
+.typography ul.g-path-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container g-content (min-width: 30rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container g-content (min-width: 52rem) {
+  .typography ul.g-path-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.typography .g-path-card {
+  --g-path-line: color-mix(in srgb, var(--guide-fg) 12%, transparent);
+  --g-path-tile-x: 1.125rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "tile title"
+    "tile question";
+  align-content: start;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 1.25rem 1.125rem;
+  border: 1px solid var(--guide-border);
+  border-radius: var(--g-radius-card);
+  background:
+    radial-gradient(ellipse 3.75rem 2.75rem at calc(var(--g-path-tile-x) + 1.25rem) 2.5rem, transparent 30%, var(--guide-card)),
+    linear-gradient(to right, var(--g-path-line) 1px, transparent 1px) var(--g-path-tile-x) 0 / 1.25rem 1.25rem,
+    linear-gradient(to bottom, var(--g-path-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    var(--guide-card);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.typography .g-path-card::before,
+.typography .g-path-card__icon {
+  grid-area: tile;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--guide-fg);
+  border-top: 1px solid var(--guide-border-strong);
+  border-left: 1px solid var(--guide-border-strong);
+  background: var(--guide-card);
+}
+
+.typography .g-path-card::before {
+  content: "";
+}
+
+/* The signpost, drawn in the tile while the path names no icon of its own. */
+.typography .g-path-card::after {
+  --g-path-sign: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 12H3.5L6 9.5 3.5 7H11V3l1-1 1 1v4h5l2.5 2.5L18 12h-5v8a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z"/></svg>');
+  content: "";
+  position: absolute;
+  top: 1.875rem;
+  left: calc(var(--g-path-tile-x) + 0.625rem);
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--guide-fg);
+  -webkit-mask: var(--g-path-sign) center / contain no-repeat;
+  mask: var(--g-path-sign) center / contain no-repeat;
+}
+
+.typography .g-path-card:has(> .g-path-card__icon)::before,
+.typography .g-path-card:has(> .g-path-card__icon)::after {
+  display: none;
+}
+
+.typography .g-path-card__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+.typography .g-path-card__link {
+  grid-area: title;
+  color: var(--guide-fg);
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.typography .g-path-card__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.typography .g-path-card__link:focus-visible::before {
+  outline: var(--g-focus-width) solid var(--guide-focus);
+  outline-offset: 2px;
+}
+
+.typography .g-path-card__question {
+  grid-area: question;
+  margin: 0;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.55;
+}
+
+@container g-content (min-width: 30rem) {
+  .typography .g-path-card {
+    --g-path-tile-x: calc(50% - 1.25rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tile"
+      "title"
+      "question";
+    justify-items: center;
+    padding-bottom: 1.375rem;
+    text-align: center;
+    background-position: 0 0, calc(50% - 0.625rem) 0, 0 0;
+  }
+
+  .typography .g-path-card::before,
+  .typography .g-path-card__icon {
+    margin-bottom: 0.625rem;
+  }
+}
+
+.typography :is(.g-risk-card, .g-path-card):hover {
+  border-color: color-mix(in srgb, var(--guide-accent) 45%, var(--guide-border));
+  box-shadow: var(--g-shadow-md);
+}
+
+.typography .g-risk-card:hover {
+  border-left-color: transparent;
+}
+
+/* ---------------------------------------------------------------- Hero (home) */
+
+/* Sherpa's hero card: the title, the promise, and two buttons on the deep gradient, beside a picture where the column
+   has room for it. The picture is the guide's shield in a glass tile, drawn by ::after in its own grid column, so
+   the text never runs under it. Nothing moves. */
+.typography .g-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "promise"
+    "actions";
+  align-content: center;
+  column-gap: 2.5rem;
+  clear: both;
+  margin: 0 0 2rem;
+  padding: 2.5rem;
+  overflow: hidden;
+  color: var(--guide-banner-fg);
+  border-radius: var(--g-radius-lg);
+  background:
+    radial-gradient(ellipse 45% 70% at 88% 45%, rgb(140 158 255 / 0.32), transparent 70%),
+    linear-gradient(135deg, var(--guide-banner-from) 0%, color-mix(in srgb, var(--guide-banner-from) 40%, var(--guide-banner-to)) 50%, var(--guide-banner-to) 100%);
+  isolation: isolate;
+}
+
+.typography .g-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 1.75rem 1.75rem;
+  -webkit-mask-image: radial-gradient(ellipse 55% 85% at 92% 10%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(ellipse 55% 85% at 92% 10%, #000 15%, transparent 72%);
+}
+
+.typography .g-hero::after {
+  content: "";
+  display: none;
+  grid-area: art;
+  align-self: center;
+  z-index: -1;
+  width: 8.5rem;
+  height: 8.5rem;
+  margin-right: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 1.75rem;
+  background:
+    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" fill-opacity="0.9" d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg>') center / 4rem no-repeat,
+    rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 0 1.75rem rgb(140 158 255 / 0.06), 0 0 0 3.5rem rgb(140 158 255 / 0.04);
+}
+
+.typography .g-hero__title {
+  grid-area: title;
+  margin: 0 0 0.75rem;
+  color: var(--guide-banner-fg);
+  font-size: var(--g-text-4xl);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.typography .g-hero__promise {
+  grid-area: promise;
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--g-text-lg);
+  line-height: 1.6;
+}
+
+.typography .g-hero__actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Sherpa's hero buttons: a white one and an outlined one on the gradient. shadcn's button rules reach 0,3,2 through
+   an :is() list, so these name the element and both classes. */
+.typography .g-hero__actions > a.button:is(.primary, .outline) {
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  border: 1px solid #ffffff;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+.typography .g-hero__actions > a.button.primary {
+  color: var(--guide-banner-from);
+  background: #ffffff;
+}
+
+.typography .g-hero__actions > a.button.outline {
+  color: #ffffff;
+  background: transparent;
+}
+
+.typography .g-hero__actions > a.button.primary:is(:hover, :focus-visible) {
+  color: var(--guide-banner-from);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.typography .g-hero__actions > a.button.outline:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@container g-content (min-width: 52rem) {
+  .typography .g-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title art"
+      "promise art"
+      "actions art";
+  }
+
+  .typography .g-hero::after {
+    display: block;
+  }
+}
+
+@media screen and (max-width: 44.984375em) {
+  .typography .g-hero {
+    padding: 2.25rem 1.375rem 1.75rem;
+  }
+
+  .typography .g-hero__title {
+    font-size: 1.8rem;
+  }
+
+  .typography .g-hero__promise {
+    font-size: var(--g-text-base);
+  }
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .typography :is(.g-risk-card, .g-path-card) {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  }
+
+  .typography :is(.g-risk-card, .g-path-card):hover {
+    transform: translateY(-2px);
+  }
+
+  .typography a.g-chip {
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+}

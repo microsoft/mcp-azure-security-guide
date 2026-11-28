@@ -23,8 +23,9 @@ updates:
         update-types: ["version-update:semver-major"]
       # mkdocs is installed only because plugins require it, and they allow nothing newer than 1.6.1.
       - dependency-name: "mkdocs"
-      - dependency-name: "mkdocs-material"
-        update-types: ["version-update:semver-major"]
+      # shadcn is pre-1.0 and changes its configuration in minor versions.
+      - dependency-name: "mkdocs-shadcn"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: "pip"
     directory: "/tools/verify"
     groups:

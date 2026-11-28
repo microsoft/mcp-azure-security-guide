@@ -1,0 +1,5 @@
+{#- shadcn's bottom previous link, named for screen readers below 500 px, where the theme hides its title. -#}
+<a class="button secondary" href="{{ page.previous_page.url | url }}" aria-label="Previous: {{ page.previous_page.title | striptags }}">
+    {% include "templates/icons/tabler_icon_arrow_left.svg" %}
+    <span class="max-[500px]:hidden truncate">{{ page.previous_page.title }}</span>
+</a>

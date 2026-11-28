@@ -19,7 +19,7 @@ VIEWPORTS = {390: 844, 768: 1024, 1280: 800}
 # Screens compared from the top of each page. Pages change below the fold with every content edit; the
 # components page shows every component, so it gets more.
 SCREENS = {"/reference/components/": 3}
-PAGE_DATE_BLOCK = ".md-source-file"
+PAGE_DATE_BLOCK = ".g-page-date"
 MAX_DIFFERENT = 0.01
 ANTIALIASING_NOISE_OUT_OF_255 = 24
 # Lazy images below the fold load at an unpredictable time, so every image loads before the screenshot.
@@ -59,10 +59,11 @@ def test_page_matches_its_baseline(open_blank_tab, base_url, results_dir, reques
     if height == VIEWPORTS[width]:
         png = tab.page.screenshot(animations="disabled", caret="hide", mask=mask)
     else:
-        # A full-page capture resizes the viewport, and Material then scrolls its sticky sidebars to a
-        # position that varies from run to run, so taller captures mask them.
+        # A full-page capture resizes the viewport, which resizes the sticky sidebar and table of contents and changes
+        # the heading that the table of contents marks, so taller captures mask both.
         clip = {"x": 0, "y": 0, "width": width, "height": height}
-        mask.append(tab.page.locator(".md-sidebar"))
+        mask.append(tab.page.get_by_role("navigation", name="Navigation", exact=True))
+        mask.append(tab.page.get_by_role("navigation", name="Table of contents", exact=True))
         png = tab.page.screenshot(full_page=True, clip=clip, animations="disabled", caret="hide", mask=mask)
 
     baseline = BASELINES / name.replace(".png", ".webp")

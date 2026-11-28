@@ -194,14 +194,14 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=527626
-    note: "This mode exposes tools only, without resources or prompts, does not support API Management workspaces, and applies policies to every tool on the server. API Management cache policies cache only GET requests, and MCP calls use POST."
+    note: "It exposes tools only, not resources or prompts. It lacks workspace support and applies policies to every tool. Cache policies cache only GET requests, and MCP uses POST."
   - id: apim-mcp-passthrough
     service: apim
     name: "Expose existing MCP server"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server
-    note: "This mode supports tools and resources without prompts, does not support API Management workspaces, and requires a backend on MCP 2025-06-18 or later. API Management forbids reading context.Response.Body at MCP scope."
+    note: "It supports tools and resources, not prompts, and lacks workspace support. Backends need MCP 2025-06-18 or later, and policies must not read context.Response.Body at MCP scope."
   - id: apim-mcp-content-safety
     service: apim
     name: "MCP and A2A content safety"
@@ -220,42 +220,42 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/expose-existing-mcp-server
-    note: "No Microsoft Learn page documents 2026-07-28, Mcp-Method, Mcp-Name, or server/discover for API Management."
+    note: "Microsoft Learn does not document 2026-07-28, Mcp-Method, Mcp-Name, or server/discover."
   - id: apim-mcp-header-routing
     service: apim
     name: "Mcp-Method and Mcp-Name header forwarding and policy routing"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers
-    note: "Header forwarding and policy branching on Mcp-Method and Mcp-Name are undocumented and require a live test."
+    note: "Header forwarding and policy branching on Mcp-Method and Mcp-Name lack documentation. Run a live test."
   - id: ai-gateway-mcp
     service: ai-gateway
     name: "MCP gateway"
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=580080
-    note: "Azure AI Gateway uses the separate Microsoft.ApiManagement/aigateways resource type and reached general availability on 2026-11-17."
+    note: "It uses a separate Microsoft.ApiManagement/aigateways resource type and reached general availability on 2026-11-17."
   - id: ai-gateway-mcp-2026-07-28
     service: ai-gateway
     name: "Stateless MCP 2026-07-28 support"
     status: ga
     checked: 2026-11-26
     source: https://github.com/Azure/aigateway/blob/main/labs/04-federate-mcp-tools/README.md
-    note: "Azure AI Gateway supports stateless 2026-07-28 requests. It rejects requests missing MCP-Protocol-Version, Mcp-Method, params._meta, or a required Mcp-Name header with HTTP 400 and error -32602. Mcp-Name is required on tools/call, resources/read, and prompts/get, and on tasks/* with the Tasks extension."
+    note: "It returns HTTP 400 and error -32602 for requests without MCP-Protocol-Version, Mcp-Method, params._meta, or a required Mcp-Name header. Requests need Mcp-Name on tools/call, resources/read, and prompts/get, and on tasks/* with the Tasks extension."
   - id: ai-gateway-tool-controls
     service: ai-gateway
     name: "Per-server tool allowlists and blocklists"
     status: ga
     checked: 2026-11-26
     source: https://github.com/Azure/aigateway/blob/main/labs/05-mcp-tool-controls/README.md
-    note: "Azure AI Gateway enforces per-server allowlists, blocklists where block wins, accessState, and request rate limits before calling backends."
+    note: "It enforces per-server allowlists, blocklists where block wins, accessState, and request rate limits before backend calls."
   - id: ai-gateway-vnet-integration
     service: ai-gateway
     name: "Outbound virtual network integration"
     status: preview
     checked: 2026-11-26
     source: https://ai.gateway.azure.com/docs/networking/vnet
-    note: "Outbound virtual network integration requires a dedicated /27 or larger subnet delegated to Microsoft.App/environments in the same subscription and region. It does not restrict inbound client calls."
+    note: "It requires a dedicated /27 or larger subnet in the same subscription and region, delegated to Microsoft.App/environments. It does not restrict inbound client calls."
   - id: app-gateway-containers-mcp
     service: app-gateway-containers
     name: "MCP gateway"
@@ -268,7 +268,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=491990
-    note: "Azure API Center stores metadata for approved remote and local MCP servers. Integration with the Microsoft Foundry private tool catalog remains in preview."
+    note: "It stores metadata for approved remote and local MCP servers. Integration with the Foundry private tool catalog remains in preview."
   - id: api-center-data-plane-mcp
     service: api-center
     name: "Data plane MCP server"
@@ -281,14 +281,14 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/api-center/metadata
-    note: "Custom metadata applies to APIs, environments, and deployments, including MCP servers registered as API type MCP. Keep sensitive text out of property names."
+    note: "They apply to APIs, environments, and deployments, including MCP servers registered as API type MCP. Keep sensitive text out of property names."
   - id: functions-mcp-tool-trigger
     service: functions
     name: "MCP tool trigger"
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=525523
-    note: "The MCP tool trigger requires the mcp_extension system key by default unless you set Anonymous access with built-in Entra ID authorization."
+    note: "It requires the mcp_extension system key by default. To omit it, set Anonymous access with built-in Entra ID authorization."
   - id: functions-mcp-resource-trigger
     service: functions
     name: "MCP resource trigger"
@@ -308,77 +308,77 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/azure-functions/self-hosted-mcp-servers
-    note: "Self-hosted SDK MCP servers require Flex Consumption hosting and stateless Streamable HTTP."
+    note: "They require Flex Consumption hosting and stateless Streamable HTTP."
   - id: functions-mcp-auth-prm
     service: functions
     name: "Built-in MCP authorization and Protected Resource Metadata"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-mcp
-    note: "Built-in authentication provides server-level OAuth access and Protected Resource Metadata, with no per-tool authorization."
+    note: "It provides server-level OAuth access and Protected Resource Metadata, not per-tool authorization."
   - id: functions-mcp-apps
     service: functions
     name: "MCP Apps hosting"
     status: unverified
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=562099
-    note: "Azure Updates lists general availability in the title while the release record marks Preview."
+    note: "Azure Updates titles it general availability, but the release record marks Preview."
   - id: functions-mcp-2026-07-28
     service: functions
     name: "Stateless MCP 2026-07-28 support"
     status: unverified
     checked: 2026-11-26
     source: https://github.com/Azure/azure-functions-mcp-extension/issues/290
-    note: "Open issue #290 reports that release 1.6.0 still uses initialize and Mcp-Session-Id rather than 2026-07-28."
+    note: "Open issue #290 reports release 1.6.0 still uses initialize and Mcp-Session-Id, not 2026-07-28."
   - id: container-apps-dynamic-sessions-mcp
     service: container-apps
     name: "Dynamic sessions MCP server"
     status: preview
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=512949
-    note: "The default x-ms-apikey covers the whole pool and never expires, so disable it to require Entra ID authentication."
+    note: "The default x-ms-apikey covers the whole pool and never expires. Disable it to require Entra ID authentication."
   - id: container-apps-easyauth-prm
     service: container-apps
     name: "Built-in authentication Protected Resource Metadata"
     status: unavailable
     checked: 2026-11-26
     source: https://github.com/microsoft/azure-container-apps/issues/1736
-    note: "Built-in authentication does not emit RFC 9728 Protected Resource Metadata, and open issue #1736 tracks this gap. No Microsoft Learn page documents a workaround."
+    note: "It does not emit RFC 9728 Protected Resource Metadata. Open issue #1736 tracks this gap, and Microsoft Learn documents no workaround."
   - id: container-apps-traffic-splitting
     service: container-apps
     name: "Multiple-revision traffic splitting"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting
-    note: "Traffic splitting requires multiple revision mode with combined traffic weights totaling 100%. Deployment labels remain in preview."
+    note: "It requires multiple revision mode with combined weights that total 100%. Deployment labels remain in preview."
   - id: container-apps-mcp-2026-07-28
     service: container-apps
     name: "Stateless MCP 2026-07-28 support"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/container-apps/mcp-overview
-    note: "Dynamic sessions documentation reports protocol 2025-03-26 with initialize, and the Container Apps authentication page lists Mcp-Session-Id for CORS."
+    note: "Dynamic sessions documentation reports protocol 2025-03-26 with initialize. The Container Apps authentication page lists Mcp-Session-Id for CORS."
   - id: app-service-built-in-mcp
     service: app-service
     name: "Built-in MCP server"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/app-service/configure-mcp-built-in
-    note: "App Service built-in MCP requires the Basic tier or higher and exposes tools only over Streamable HTTP from OpenAPI 3.0.x. It does not enforce route authorization."
+    note: "It requires the Basic tier or higher and exposes tools only over Streamable HTTP from OpenAPI 3.0.x. It does not enforce route authorization."
   - id: app-service-mcp-auth-prm
     service: app-service
     name: "Built-in MCP authorization and Protected Resource Metadata"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-mcp
-    note: "Documentation was last updated before 2026-07-28 and still references an initialization request."
+    note: "The Microsoft Learn page predates 2026-07-28 and still references an initialization request."
   - id: app-service-mcp-2026-07-28
     service: app-service
     name: "Stateless MCP 2026-07-28 support"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/app-service/configure-mcp-built-in
-    note: "No Microsoft Learn page confirms stateless 2026-07-28 behavior for App Service built-in MCP."
+    note: "Microsoft Learn does not confirm stateless 2026-07-28 behavior for built-in MCP."
   - id: entra-obo
     service: entra-id
     name: "On-Behalf-Of OAuth flow"
@@ -392,49 +392,49 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview
-    note: "Access reviews require Microsoft Entra ID Governance or Microsoft Entra Suite, with some capabilities available in Entra ID P2."
+    note: "They require Entra ID Governance or Microsoft Entra Suite. Entra ID P2 includes some capabilities."
   - id: entra-pim-azure-resources
     service: entra-id
     name: "Privileged Identity Management for Azure resources"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-apis
-    note: "Privileged Identity Management requires Microsoft Entra ID P2 or Microsoft Entra ID Governance licenses for users with eligible or time-bound assignments, approvers, and reviewers."
+    note: "It requires Entra ID P2 or Entra ID Governance. Users with eligible or time-bound assignments, approvers, and reviewers need licenses."
   - id: entra-cimd
     service: entra-id
     name: "Client ID Metadata Documents"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/agent-id/client-id-metadata-documents
-    note: "This capability is in public preview with no SLA and is not for production. It provides no tenant URL allowlist and requires the /oauth21/2026-08 endpoint."
+    note: "Public preview has no SLA and is not for production. It has no tenant URL allowlist and requires the /oauth21/2026-08 endpoint."
   - id: entra-rfc9207-iss
     service: entra-id
     name: "RFC 9207 issuer (iss) parameter"
     status: unverified
     checked: 2026-11-26
     source: https://login.microsoftonline.com/organizations/oauth21/2026-08/.well-known/openid-configuration
-    note: "Microsoft Learn does not document this parameter. Live /oauth21/2026-08 metadata advertises issuer support on tenant, organizations, and consumers endpoints, while responses on common were inconsistent."
+    note: "Microsoft Learn does not document it. Live /oauth21/2026-08 metadata advertises it on tenant, organizations, and consumers endpoints, while the common endpoint answered inconsistently."
   - id: entra-rfc8693-token-exchange
     service: entra-id
     name: "RFC 8693 token exchange grant"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow
-    note: "Microsoft Learn does not document this grant even though it appears in /oauth21/2026-08 metadata. Use Entra ID On-Behalf-Of flows instead."
+    note: "Microsoft Learn does not document it, though /oauth21/2026-08 metadata lists it. Use Entra ID On-Behalf-Of flows instead."
   - id: entra-ema-id-jag
     service: entra-id
     name: "Enterprise-Managed Authorization ID-JAG issuance"
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/agent-id/understand-agent-sso-provisioning-authorization
-    note: "No Microsoft documentation confirms that Entra ID issues ID-JAGs for Enterprise-Managed Authorization, though live /oauth21/2026-08 metadata lists the token type."
+    note: "No Microsoft documentation confirms Entra ID issues ID-JAGs. Live /oauth21/2026-08 metadata lists the token type."
   - id: entra-agent-id-platform
     service: entra-agent-id
     name: "Agent identities and blueprints"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/fundamentals/whats-new
-    note: "Entra Agent ID is available to all Entra ID tenants. Extended agent security capabilities require Microsoft Agent 365 or Microsoft 365 E7."
+    note: "All Entra ID tenants include it. Extended agent security requires Microsoft Agent 365 or Microsoft 365 E7."
   - id: entra-agent-blueprint-modes
     service: entra-agent-id
     name: "Agent identity blueprint instance modes"
@@ -454,14 +454,14 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id
-    note: "This policy target requires Microsoft 365 E7, or Agent 365 with Entra ID P1 or E3. It does not cover delegated on-behalf-of user requests."
+    note: "It requires Microsoft 365 E7, or Agent 365 with Entra ID P1 or E3. It does not cover delegated on-behalf-of user requests."
   - id: entra-ca-agent-risk
     service: entra-agent-id
     name: "Conditional Access Agent risk condition"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents
-    note: "The Agent risk condition requires Entra ID P2 or Microsoft 365 E5 in addition to Agent 365 licensing."
+    note: "It requires Agent 365 licensing and either Entra ID P2 or Microsoft 365 E5."
   - id: key-vault-rbac
     service: key-vault
     name: "RBAC secret management"
@@ -480,14 +480,14 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/microsoft-agent-365/overview
-    note: "Microsoft Agent 365 is available for Commercial tenants per user through Microsoft 365 E7 or as an add-on."
+    note: "Commercial tenants license it per user via Microsoft 365 E7 or an add-on."
   - id: defender-ai-threat-protection
     service: defender-for-cloud
     name: "AI threat protection with Defender XDR integration"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection
-    note: "AI threat protection scans text tokens only on Azure OpenAI and Azure AI Model Inference endpoints, not on MCP servers directly."
+    note: "It scans text tokens only on Azure OpenAI and Azure AI Model Inference endpoints. It does not scan MCP servers directly."
   - id: defender-foundry-agent-threat-protection
     service: defender-for-cloud
     name: "Threat protection for Foundry AI agents"
@@ -506,35 +506,35 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai
-    note: "This recommendation applies only to Foundry AI agents flagged as exposed to indirect prompt injection."
+    note: "It applies only to Foundry AI agents flagged as exposed to indirect prompt injection."
   - id: defender-foundry-enhanced-guardrails
     service: defender-for-cloud
     name: "Foundry AI agent enhanced guardrails recommendation"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai
-    note: "This recommendation applies to Foundry AI agents flagged as exposed to indirect prompt injection. A Microsoft Agent 365 license is likely required starting 2026-07-01, though Microsoft Learn does not confirm which recommendations require it."
+    note: "It applies to Foundry AI agents flagged as exposed to indirect prompt injection. It likely requires a Microsoft Agent 365 license from 2026-07-01, though Microsoft Learn does not confirm which recommendations need one."
   - id: defender-containers-vulnerability-assessment
     service: defender-for-cloud
     name: "Agentless container vulnerability assessment"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/agentless-vulnerability-assessment-azure
-    note: "This capability requires Defender for Containers or Defender CSPM with Registry access enabled. Images that are not running and have not been pushed or pulled in 30 days do not receive daily rescans."
+    note: "It requires Defender for Containers or Defender CSPM with Registry access enabled. Images not running and with no push or pull in 30 days get no daily rescan."
   - id: defender-devops-iac-scanning
     service: defender-for-cloud
     name: "DevOps security infrastructure-as-code scanning"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/iac-vulnerabilities
-    note: "Pipeline scanning with the Microsoft Security DevOps extension is generally available under Foundational CSPM or Defender CSPM. Agentless code scanning is in preview, and pull request annotations require paid Defender CSPM."
+    note: "Pipeline scanning with the Microsoft Security DevOps extension is generally available in Foundational or Defender CSPM. Agentless code scanning is in preview, and pull request annotations require paid Defender CSPM."
   - id: defender-ai-agent-posture
     service: defender-for-cloud
     name: "AI agent discovery and posture"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-security-posture
-    note: "AI agent discovery and posture requires a Microsoft Agent 365 license starting 2026-07-01."
+    note: "It requires a Microsoft Agent 365 license from 2026-07-01."
   - id: prompt-shields-user
     service: prompt-shields
     name: "User prompt attack detection"
@@ -547,21 +547,21 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection
-    note: "Document attack detection is off by default in Foundry. In Foundry agents, it covers only tools with moderation support, not the MCP tool."
+    note: "It is off by default in Foundry. In Foundry agents, it covers only tools with moderation support, not the MCP tool."
   - id: prompt-shields-spotlighting
     service: prompt-shields
     name: "Spotlighting for Chat Completions models"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields
-    note: "Spotlighting is off by default and works only for models called through the Chat Completions API, not Foundry agents."
+    note: "It is off by default and works only through the Chat Completions API, not in Foundry agents."
   - id: prompt-shields-tool-metadata
     service: prompt-shields
     name: "Managed tool-metadata scanning"
     status: unavailable
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security
-    note: "No Foundry guardrail scans tool descriptions automatically, so call Prompt Shields from your own agent pipeline."
+    note: "No Foundry guardrail scans tool descriptions automatically. Call Prompt Shields from your own agent pipeline."
   - id: foundry-agent-service
     service: foundry
     name: "Foundry Agent Service"
@@ -581,7 +581,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-gb/updates?id=563481
-    note: "Skills, Shell tool, MCP tasks, and tool policy inside Toolboxes remain in preview."
+    note: "Skills, Shell tool, MCP tasks, and tool policy remain in preview."
   - id: foundry-toolboxes-preview
     service: foundry
     name: "Toolboxes Skills, Shell tool, and tool policy"
@@ -600,7 +600,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/private-tool-catalog
-    note: "This catalog is in preview with no SLA. Developers need the Azure API Center Data Reader role, and role changes take up to 24 hours."
+    note: "Preview has no SLA. Developers need the Azure API Center Data Reader role, and role changes take up to 24 hours."
   - id: foundry-byo-mcp-gateway
     service: foundry
     name: "Govern MCP tools with your own gateway"
@@ -613,7 +613,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points
-    note: "Agent guardrails are in preview and do not take effect on the Foundry MCP tool."
+    note: "They do not apply to the Foundry MCP tool."
   - id: foundry-browser-automation
     service: foundry
     name: "Browser automation tool with opt-in code execution"
@@ -652,7 +652,7 @@ capabilities:
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent
-    note: "This entry covers the a2a_preview tool type, protocol 0.3, A2A endpoints on hosted agents, and AgentOnBehalfOfUser authentication."
+    note: "It covers the a2a_preview tool type, protocol 0.3, A2A endpoints on hosted agents, and AgentOnBehalfOfUser authentication."
   - id: foundry-openai-managed-identity
     service: foundry
     name: "Entra ID keyless authentication for Azure OpenAI"
@@ -677,7 +677,7 @@ capabilities:
     status: unverified
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol
-    note: "No Microsoft Learn page documents 2026-07-28 support, though Foundry requires hosted local MCP servers to be stateless."
+    note: "Microsoft Learn does not document 2026-07-28 support. Foundry requires hosted local MCP servers to be stateless."
   - id: azure-policy-deny
     service: azure-policy
     name: "Deny effect for custom MCP governance rules"
@@ -693,11 +693,11 @@ capabilities:
     note: "Do not add mcp to approvedToolTypes, or every MCP tool passes. approvedToolTypes defaults to empty, so list every non-MCP tool type you use."
   - id: resource-graph-mcp-discovery
     service: resource-graph
-    name: "Resource discovery for Container Apps, App Service, and session pools"
+    name: "Container Apps, App Service, and session pool discovery"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources
-    note: "Resource Graph cannot discover API Management child MCP APIs or Azure Functions MCP triggers because those child types are unsupported."
+    note: "It cannot discover API Management child MCP APIs or Functions MCP triggers because Resource Graph does not support those child types."
   - id: purview-dspm
     service: purview
     name: "Data Security Posture Management (DSPM)"
@@ -710,42 +710,42 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/purview/ai-agent-365
-    note: "These protections require at least one licensed Agent 365 user in the tenant."
+    note: "They require at least one licensed Agent 365 user in the tenant."
   - id: purview-mcp-dlp
     service: purview
     name: "Automatic DLP for arbitrary MCP tool-call parameters"
     status: unavailable
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security
-    note: "No Purview page documents MCP-specific controls, and DLP coverage of arbitrary tool-call parameters is not automatic."
+    note: "Purview documents no MCP-specific controls. DLP does not cover arbitrary tool-call parameters automatically."
   - id: azure-mcp-server-3
     service: azure-mcp-server
     name: "3.0 with namespace and read-only scoping"
     status: ga
     checked: 2026-11-26
     source: https://azure.microsoft.com/en-us/updates?id=578662
-    note: "Pin to stable 3.0 or later because npm latest resolves to a 4.0 beta, and scope tools with --namespace, --tool, or --read-only."
+    note: "Pin to stable 3.0 or later because npm latest resolves to a 4.0 beta. Scope tools with --namespace, --tool, or --read-only."
   - id: windows-mcp-containment
     service: windows-mcp
     name: "On-device containment for MSIX-packaged local MCP servers"
     status: preview
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/windows/ai/mcp/servers/mcp-containment
-    note: "On-device containment applies only to MSIX-packaged local servers with package identity. Neither .mcpb bundles nor remote servers can run contained."
+    note: "It applies only to MSIX-packaged local servers with package identity. Neither .mcpb bundles nor remote servers can run contained."
   - id: azure-artifacts-upstream
     service: azure-artifacts
     name: "Private feeds and upstream package sources"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources
-    note: "Azure Artifacts caches the package versions developers pull from upstream registries, which gives an inventory of versions in use."
+    note: "It caches the upstream package versions developers pull. That cache gives an inventory of versions in use."
   - id: azure-firewall-fqdn
     service: azure-firewall
     name: "FQDN egress filtering rules"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/firewall/features-by-sku
-    note: "Application-rule FQDN filtering covers HTTP, HTTPS, and Azure SQL across Basic, Standard, and Premium SKUs. Network-rule FQDN filtering requires Standard or Premium."
+    note: "Application-rule FQDN filtering covers HTTP, HTTPS, and Azure SQL on Basic, Standard, and Premium SKUs. Network-rule FQDN filtering requires Standard or Premium."
   - id: log-analytics-workspace
     service: log-analytics
     name: "Workspace storage and Kusto queries"
@@ -758,7 +758,7 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
-    note: "For a new .NET, Node.js, or Python app, Microsoft Learn recommends the Microsoft OpenTelemetry Distro (microsoft-opentelemetry for Python). Do not initialize both distros in the same app."
+    note: "Microsoft Learn recommends the Microsoft OpenTelemetry Distro (microsoft-opentelemetry for Python) for new .NET, Node.js, or Python apps. Do not initialize both distros in one app."
   - id: azure-monitor-alerts
     service: azure-monitor
     name: "Alerts"
@@ -771,21 +771,21 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/sentinel/overview
-    note: "Azure portal support for Microsoft Sentinel retires on 2027-03-31, after which Sentinel is available only in the Microsoft Defender portal."
+    note: "Azure portal support retires on 2027-03-31. After that, Sentinel is available only in the Microsoft Defender portal."
   - id: storage-immutable-blobs
     service: storage
     name: "Immutable blob storage"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview
-    note: "Time-based retention policies start unlocked, so lock them for compliance. Version-level immutability requires blob versioning on the storage account."
+    note: "Time-based retention policies start unlocked. Lock them for compliance. Version-level immutability requires blob versioning on the storage account."
   - id: cosmos-db-rbac
     service: cosmos-db
     name: "Entra ID data-plane role-based access control"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control
-    note: "This control uses native Cosmos DB for NoSQL role definitions instead of Azure RBAC roles. The Azure portal cannot manage data-plane role-based access control. Set disableLocalAuth to disable key-based access."
+    note: "It uses native Cosmos DB for NoSQL role definitions, not Azure RBAC. The Azure portal cannot manage data-plane RBAC. Set disableLocalAuth to block key-based access."
   - id: cosmos-db-hierarchical-partition-keys
     service: cosmos-db
     name: "Hierarchical partition keys"
@@ -798,21 +798,21 @@ capabilities:
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/redis/overview
-    note: "Managed Redis uses Microsoft Entra ID authentication by default. Redis 8.2 and IP-filtering firewall rules remain in preview."
+    note: "It uses Entra ID authentication by default. Redis 8.2 and IP-filtering firewall rules remain in preview."
   - id: virtual-network-isolation
     service: virtual-network
     name: "Subnet isolation and peering"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview
-    note: "Azure routes traffic between subnets by default, so enforce isolation with network security groups or network virtual appliances."
+    note: "Azure routes traffic between subnets by default. Isolate them with network security groups or network virtual appliances."
   - id: virtual-network-flow-logs
     service: virtual-network
     name: "Flow logs"
     status: ga
     checked: 2026-11-26
     source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
-    note: "Network security group flow logs retire on 2027-09-30 and no longer allow new log creation, so use virtual network flow logs instead."
+    note: "Network security group flow logs retire on 2027-09-30, and you cannot create new ones. Use virtual network flow logs instead."
   - id: private-link-endpoint
     service: private-link
     name: "Private network connectivity"

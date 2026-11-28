@@ -16,7 +16,7 @@ Confirm these conditions before driving any feature:
 Follow these conventions in every journey:
 
 - Open every page with `journey.open()`, which calls `tests/e2e/conftest.new_tab`. Each call starts a fresh browser context with locale `en-US` and time zone `UTC` that blocks and records every request to another host unless a stub answers it.
-- Prefer ARIA roles and accessible names, such as `get_by_role("button", name="Accept")`. Where an element has no accessible name, use the guide's `g-*` classes from `overrides/` and `hooks/guide_lib/`, or Material's `md-*` classes.
+- Prefer ARIA roles and accessible names, such as `get_by_role("button", name="Accept")`. Where an element has no accessible name, use the guide's `g-*` classes from `overrides/` and `hooks/guide_lib/`, or the theme handles in `tests/e2e/sitefacts.py`.
 - Click, type key by key, press keys, and open URLs as a reader does. Do not set page state through scripts, except for the boundary stubs named in a feature file.
 - Use 1280 by 800 for desktop, 1440 by 900 for wide diagrams, and 390 by 844 for a phone.
 - Start each journey from a fresh context. Because no journey mutates the site, no reset is needed between drives.

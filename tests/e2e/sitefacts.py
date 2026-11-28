@@ -18,6 +18,13 @@ SITEMAP_LOC = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 TOKEN = re.compile(r"\[\[(svc|cap):([\w-]+)\]\]")
 CATALOG_MARKER = "<!-- guide:service-catalog -->"
 
+# Handles from the theme and its search that no role, accessible name, or g- hook reaches. A theme change updates
+# them here. ProperDocs' search writes its answer into SEARCH_RESULTS: one article per result, or a paragraph that
+# reads NO_SEARCH_RESULTS. ACTIVE_TAB matches the header tab that aria-current marks as the open section.
+SEARCH_RESULTS = "#properdocs-search-results"
+NO_SEARCH_RESULTS = "No results found"
+ACTIVE_TAB = "a[aria-current]:not([aria-current='false'])"
+
 UrlPath = NewType("UrlPath", str)
 
 
@@ -53,26 +60,30 @@ def page_of(url: str) -> UrlPath:
     return UrlPath("/" + urlsplit(url).path.removeprefix(BASE_PATH))
 
 
+def pages_under(entry: object) -> list[UrlPath]:
+    """Docs pages that a nav entry lists at any depth, in nav order."""
+    if isinstance(entry, str):
+        return [page_path(entry)] if entry.endswith(".md") else []
+    items = entry.values() if isinstance(entry, dict) else entry if isinstance(entry, list) else []
+    return [page for item in items for page in pages_under(item)]
+
+
 def nav_pages() -> list[UrlPath]:
-    pages: list[UrlPath] = []
-
-    def walk(entry: object) -> None:
-        if isinstance(entry, str) and entry.endswith(".md"):
-            pages.append(page_path(entry))
-        elif isinstance(entry, list):
-            for item in entry:
-                walk(item)
-        elif isinstance(entry, dict):
-            for item in entry.values():
-                walk(item)
-
-    walk(config()["nav"])
-    return pages
+    return pages_under(config()["nav"])
 
 
-def nav_sections() -> int:
-    """Number of top-level nav entries, which become the header tabs."""
-    return len(config()["nav"])
+def nav_section_of(page: str) -> str | None:
+    """Label of the top-level nav section that lists the page at any depth, or None for a page outside every
+    section, such as Home."""
+    sections = (item for entry in config()["nav"] if isinstance(entry, dict) for item in entry.items())
+    return next((label for label, item in sections if isinstance(item, list) and page in pages_under(item)), None)
+
+
+def nav_sections() -> list[str]:
+    """Labels of the top-level nav sections, which become the header tabs. A top-level page such as Home is not a
+    section, and the site title links it."""
+    entries = [entry for entry in config()["nav"] if isinstance(entry, dict)]
+    return [label for entry in entries for label, item in entry.items() if isinstance(item, list)]
 
 
 def redirects() -> dict[str, str]:

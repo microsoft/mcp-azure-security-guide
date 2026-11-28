@@ -34,7 +34,7 @@ The journey runs five steps in order:
 2. **Consent required.** Open the same page with the stub. The button named `Accept` shows in `#cookie-banner`, `Manage cookies` shows in the footer, `form.g-feedback` stays hidden, and no request goes to Google.
 3. **Accept.** Choose `Accept`. The page requests `googletagmanager.com/gtag/js?id=G-830273XQ9E`, which matches `analytics_property` in `properdocs.yml`. The journey records and blocks that request, and `form.g-feedback` shows.
 4. **Vote.** Choose `Yes`. The vote buttons hide. `.g-feedback__thanks` shows a link named `Open a GitHub issue` whose URL starts with `https://github.com/microsoft/mcp-azure-security-guide/issues/new?title=`. `window.dataLayer` holds one `feedback` event with `{"page": "/mcp-azure-security-guide/mcp/mcp03-tool-poisoning/", "data": 1}`.
-5. **Manage cookies.** Wrap the stub's `WcpConsent.siteConsent.manageConsent` to count calls, then choose `Manage cookies` in the footer. The stub records one call, and the page scrolls to `window.scrollY === 0`.
+5. **Manage cookies.** Wrap the stub's `WcpConsent.siteConsent.manageConsent` to count calls, then choose `Manage cookies` in the footer. The stub records one call, and once the smooth scroll stops, `window.scrollY` is 0.
 
 ## Gotchas
 

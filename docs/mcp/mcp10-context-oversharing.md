@@ -6,11 +6,11 @@ risk: MCP10
 
 ## Key takeaways
 
-- Bind every opaque state handle to the verified caller identity with a key pattern such as `{tenantId}:{userId}:{handleId}`, and expire handles with a short time to live (TTL).
-- Set `cacheScope: "private"` on user-scoped or tenant-scoped results of the six cacheable MCP methods. Never cache MCP POST responses in a shared gateway cache without tenant and user identity in the key.
-- Restrict every state lookup and storage query to the verified tenant and user with Azure Managed Redis key prefixes and Azure Cosmos DB hierarchical partition keys. Add per-tenant Azure Virtual Network instances and Azure Private Link private endpoints when policy requires dedicated network boundaries.
-- Keep working contexts ephemeral by default, purge expired contexts and retrieval embeddings, and detect instruction-like content before persisting it to shared memory.
-- Treat personally identifiable information (PII) detection and response scanning as a final check, not as an isolation control.
+- Bind opaque state handles to verified callers with keys such as `{tenantId}:{userId}:{handleId}`. Expire handles after a short time to live (TTL).
+- Set `cacheScope: "private"` on user-scoped or tenant-scoped results of the 6 cacheable MCP methods. Never cache MCP POST responses in a shared gateway cache without tenant and user identity in the key.
+- Scope every state lookup and storage query to the verified tenant and user. Use Azure Managed Redis key prefixes and Azure Cosmos DB hierarchical partition keys. Add per-tenant Azure Virtual Network instances and Azure Private Link private endpoints when policy requires dedicated network boundaries.
+- Keep task contexts ephemeral by default, purge expired contexts and retrieval embeddings, and detect instruction-like content before shared-memory storage.
+- Treat personally identifiable information (PII) detection and response scanning as a final check, not isolation.
 
 ## Real-world scenario
 
@@ -18,26 +18,26 @@ risk: MCP10
 
 !!! attack "Scenario: The cross-tenant leak"
 
-    A SaaS company operates a multi-tenant MCP server where multiple customers share the same infrastructure. A sales representative from Company A requests a summary of their sales pipeline. A bug in state-handle lookup maps Company A's context, including customer names, deal sizes, and pricing, to Company B's state handle.
+    A SaaS company operates a multi-tenant MCP server where multiple customers share the same infrastructure. A sales representative from Company A requests a summary of their sales pipeline. A state-handle lookup bug maps Company A's context, such as customer names, deal sizes, and pricing, to Company B's state handle.
 
-    Later, when an employee from Company B submits an unrelated request, the MCP server retrieves and returns Company A's confidential sales data in the response. A single state-handle error leaks one customer's data to another.
+    Later, when an employee from Company B submits an unrelated request, the MCP server retrieves and returns Company A's confidential sales data in the response. One state-handle error leaks customer data across tenants.
 
     <!-- guide:seen-in-production -->
 
 ## Understanding the risk
 
-Some MCP servers keep application state across requests, such as retrieved data, tool outputs, and intermediate results, and look it up by state handle. The MCP host keeps the conversation history. When context isolation fails, an MCP server can return one user's, workflow's, or tenant's data to another caller. In multi-tenant MCP systems, that failure can expose customer data, PII, intellectual property, or confidential business information even without an attacker.
+Some MCP servers keep retrieved data, tool outputs, and intermediate results across requests under a state handle. The MCP host keeps conversation history. When isolation fails, an MCP server can return one user's, workflow's, or tenant's data to another caller. In multi-tenant MCP systems, that failure can expose customer data, PII, intellectual property, or confidential business information even without an attacker.
 
-Context injection compounds over-sharing when untrusted or instruction-like content persists in shared memory, retrieval indexes, or vector stores. Later tool calls from another user or workflow then pull that poisoned content into a new model context.
+Context injection worsens leaks when untrusted or instruction-like content persists in shared memory, retrieval indexes, or vector stores. Later tool calls from another user or workflow pull that poisoned content into a new model context.
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and the `Mcp-Session-Id` header under Specification Enhancement Proposal (SEP) documents SEP-2567 and SEP-2575. Applications now manage multi-request state with server-minted opaque state handles that MCP clients pass as tool arguments. MCP specification 2026-07-28 also adds `ttlMs` and `cacheScope` to cacheable results under SEP-2549. See [What's new](../whats-new.md) for the full list of specification changes.
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions and `Mcp-Session-Id` under Specification Enhancement Proposal (SEP) SEP-2567 and SEP-2575. SEP-2549 adds `ttlMs` and `cacheScope` to cacheable results. See [What's new](../whats-new.md).
 
-Two mechanisms affect context isolation under MCP specification 2026-07-28. The [MCP specification 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) lists both:
+The [MCP specification 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) lists 2 isolation mechanisms:
 
-- **Application state handles.** Because MCP specification 2026-07-28 is stateless, an MCP server that needs state across requests mints an opaque state handle and accepts it as a tool argument. According to the [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), an MCP server must never treat possession of a state handle as authentication. MCP servers should generate cryptographically random handles and bind every lookup to the verified caller principal from the inbound token. Without tenant and user binding, a mixed-up or stolen handle exposes another tenant's working memory.
-- **Shared intermediary caching.** Under the [MCP caching specification](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching), MCP servers must include `ttlMs` (an integer greater than or equal to 0) and `cacheScope` (`"public"` or `"private"`) on `resultType: "complete"` results of six methods: `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read`. Results of `tools/call` carry neither field. Multi Round-Trip Requests (MRTR) retries that carry `inputResponses` or `requestState` must never be cached. Setting `cacheScope: "public"` on a private `resources/read` result or a per-user list lets a shared intermediary cache serve one caller's data to another. Caches must never be shared across authorization contexts, and MCP servers must never rely on `cacheScope` alone for access control.
+- **Application state handles.** MCP servers that need state across requests mint opaque state handles that MCP clients pass as tool arguments. Under [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices), MCP servers must never treat a state handle as authentication. They should mint cryptographically random handles and bind lookups to the verified token principal. Without tenant and user checks, a mixed-up or stolen handle exposes another tenant's stored state.
+- **Shared intermediary caching.** Under the [MCP caching specification](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching), MCP servers must return `ttlMs` (integer 0 or higher) and `cacheScope` (`"public"` or `"private"`) on `resultType: "complete"` results of 6 methods: `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read`. `tools/call` carries neither. Caches must never store Multi Round-Trip Requests (MRTR) retries with `inputResponses` or `requestState`. A `cacheScope: "public"` value on a private `resources/read` result or per-user list lets a shared intermediary cache serve one caller's data to another. Caches must never span authorization contexts, and MCP servers must never rely on `cacheScope` alone for access control.
 
 <!-- guide:diagram mcp10-attack -->
 
@@ -47,55 +47,57 @@ Preventing cross-tenant context leakage requires strict isolation at every layer
 
 !!! warning "Architecture responsibility"
 
-    No Azure service knows which tenant owns a piece of context, so your application must enforce the boundary.
+    Enforce tenant boundaries in your application. No Azure service knows which tenant owns context data.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
-| Validate Microsoft Entra ID tokens and propagate verified tenant claims | [[svc:apim]] | [[status:apim-validate-entra-token]] | Gateway |
+| Validate Microsoft Entra ID tokens and forward tenant claims | [[svc:apim]] | [[status:apim-validate-entra-token]] | Gateway |
 | Detect indirect prompt injection in documents and tool outputs | [[svc:prompt-shields]] | [[status:prompt-shields-documents]] | AI safety |
 | Monitor AI data security posture across apps and agents | [[svc:purview]] | [[status:purview-dspm]] | Governance |
-| Apply audit and sensitive-data classification for Microsoft Agent 365 | [[svc:purview]] | [[status:purview-agent-365]] | Governance |
-| Isolate ephemeral state handles under keys scoped to tenant, user, and handle, with short TTLs | [[svc:managed-redis]] | [[status:managed-redis-cache]] | State store |
+| Audit and classify sensitive data for Microsoft Agent 365 | [[svc:purview]] | [[status:purview-agent-365]] | Governance |
+| Isolate state handles by tenant, user, and handle with short TTLs | [[svc:managed-redis]] | [[status:managed-redis-cache]] | State store |
 | Partition persisted context and embeddings per tenant and user | [[svc:cosmos-db]] | [[status:cosmos-db-hierarchical-partition-keys]] | Data store |
 | Separate tenant traffic with per-tenant virtual networks | [[svc:virtual-network]] | [[status:virtual-network-isolation]] | Network |
 | Restrict backend data stores to private endpoints | [[svc:private-link]] | [[status:private-link-endpoint]] | Network |
 
 ### State-handle isolation and ephemeral context
 
-Keep working contexts ephemeral per task, and delete them when the task ends unless persistent memory is explicitly approved. In Managed Redis, prefix every state-handle key with the verified tenant and user identifiers, such as `{tenantId}:{userId}:{handleId}`. Set a short TTL, such as 30 minutes, and never more than 24 hours. Purge expired contexts and retrieval embeddings on schedule.
+Keep task contexts ephemeral and delete them when tasks end unless explicit approval allows persistent memory. In Managed Redis, prefix keys with verified tenant and user IDs, such as `{tenantId}:{userId}:{handleId}`. Set a short TTL, such as 30 minutes, never over 24 hours. Purge expired contexts and retrieval embeddings on schedule.
 
 ### Storage-level tenant separation and classification
 
-In Cosmos DB, define hierarchical partition keys such as `/tenantId`, `/userId`, and `/handleId`. Have your MCP server include the verified tenant and user in every query. Cosmos DB then routes each query only to the partitions that hold that tenant's data. A query that omits those keys reads across tenants. Apply the same per-tenant, per-user, and per-workflow namespace separation to vector stores and retrieval indexes. Attach classification tags (`Public`, `Internal`, `Confidential`, `Restricted`) to stored context items so downstream tools can enforce export and sharing rules.
+In Cosmos DB, use hierarchical partition keys such as `/tenantId`, `/userId`, and `/handleId`. Include verified tenant and user keys in every query so Cosmos DB reads only that tenant's partitions. Queries without those keys read across tenants. Use per-tenant, per-user, and per-workflow namespaces in vector stores and retrieval indexes. Tag stored context as `Public`, `Internal`, `Confidential`, or `Restricted` so downstream tools enforce export and disclosure rules.
 
 ### Gateway identity propagation and caching limits
 
-Configure [[cap:apim-validate-entra-token]] to validate the inbound Entra ID token and forward verified `tid` (tenant ID) and `oid` (object ID) claims to the MCP server. The MCP server must still verify the token and enforce principal binding independently.
+Validate inbound Entra ID tokens with [[cap:apim-validate-entra-token]]. Forward verified `tid` (tenant ID) and `oid` (object ID) claims to the MCP server. The MCP server must verify tokens and bind lookups to the verified principal independently.
 
 !!! warning "API Management caching does not enforce MCP cacheScope"
 
-    API Management [`cache-lookup` and `cache-store` policies](https://learn.microsoft.com/en-us/azure/api-management/cache-lookup-policy) cache only HTTP GET requests, while MCP calls use HTTP POST. No Microsoft documentation states that API Management reads `cacheScope` or `ttlMs`. Policies attached at MCP scope must not read `context.Response.Body`, because MCP streams responses and reading the body breaks the stream. See [Monitor MCP server traffic in API Management](https://learn.microsoft.com/en-us/azure/api-management/monitor-mcp-servers). Do not rely on API Management to enforce `cacheScope`. Set `cacheScope: "private"` in your MCP server for user-scoped cacheable results, and never cache MCP POST responses in a shared gateway cache without tenant and user identity in the key.
+    Do not rely on API Management to enforce `cacheScope`. Its [`cache-lookup` and `cache-store` policies](https://learn.microsoft.com/en-us/azure/api-management/cache-lookup-policy) cache only HTTP GET, while MCP uses HTTP POST. No Microsoft docs state API Management reads `cacheScope` or `ttlMs`.
+
+    MCP-scope policies must not read `context.Response.Body`, because body reads break streamed MCP responses. See [Monitor MCP server traffic in API Management](https://learn.microsoft.com/en-us/azure/api-management/monitor-mcp-servers). Set `cacheScope: "private"` on user-scoped cacheable results in your MCP server. Never cache MCP POST responses in a shared gateway cache without tenant and user identity in the key.
 
 ### Response inspection and context-injection detection
 
-Scan responses for PII, secrets, tokens, and internal identifiers, and redact matches before returning the response. Use [[cap:prompt-shields-documents]] to detect instruction-like content in untrusted documents and tool outputs before persisting them, and block flagged payloads. Require human approval before exporting, summarizing, or sharing context across agents, and show a preview of reused context.
+Scan responses for PII, secrets, tokens, and internal identifiers, and redact matches before you return the response. Block instruction-like content in untrusted documents and tool outputs before you store them. Detect those attacks with [[cap:prompt-shields-documents]]. Require human approval before you export, summarize, or share context across agents, and show a preview of reused context.
 
 ### Data security posture with Microsoft Purview
 
-Use [[cap:purview-dspm]] to monitor data security posture across AI apps and agents. The earlier "DSPM for AI" experience is now "DSPM for AI (classic)", and [Microsoft Purview Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about) is the current version. For workloads that use Agent 365, [[cap:purview-agent-365]] provides default audit logging, sensitive-data classification, and Compliance Manager assessments. No Purview documentation describes an MCP-specific control, and Microsoft states that data loss prevention (DLP) does not automatically cover arbitrary tool-call parameters. Isolate context in your application.
+Monitor AI data security posture with [[cap:purview-dspm]]. [Microsoft Purview Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about) replaces "DSPM for AI", now named "DSPM for AI (classic)". For Agent 365 workloads, [[cap:purview-agent-365]] provides default audit logging, sensitive-data classification, and Compliance Manager assessments. Purview documents no MCP-specific control, and Microsoft states data loss prevention (DLP) does not automatically cover arbitrary tool-call parameters. Isolate context in your application.
 
 <!-- guide:diagram mcp10-solution -->
 
 ### Network security
 
-For workloads with strict isolation or regulatory requirements, reinforce logical isolation at the network layer:
+Add network isolation for strict or regulated workloads:
 
-- Deploy separate virtual networks per tenant when workload isolation policies require dedicated network boundaries.
-- Configure per-tenant private endpoints for backend data stores such as Cosmos DB and Managed Redis, and disable public network access.
+- Deploy one virtual network per tenant when policy requires dedicated network boundaries.
+- Use per-tenant private endpoints for backend data stores such as Cosmos DB and Managed Redis, and disable public network access.
 
 ## Implement
 
-Use these configurations to enforce tenant-bound state handles, `cacheScope` metadata, verified tenant claims, and hierarchical storage partitioning.
+Apply these configurations for tenant-bound state handles, `cacheScope` metadata, verified tenant claims, and hierarchical partitions.
 
 === "Python"
 
@@ -186,7 +188,7 @@ Use these configurations to enforce tenant-bound state handles, `cacheScope` met
 
 === "Bicep"
 
-    Disable key-based local authentication on the Cosmos DB account and assign a Cosmos DB data-plane role to the MCP server's managed identity through [[cap:cosmos-db-rbac]].
+    Disable key-based local authentication on Cosmos DB. Assign a data-plane role to the MCP server managed identity with [[cap:cosmos-db-rbac]].
 
     ```bicep
     param location string = resourceGroup().location
@@ -244,11 +246,11 @@ Use these configurations to enforce tenant-bound state handles, `cacheScope` met
 
 ## Detect and respond
 
-Send structured telemetry for every state-handle creation, read, denial, and purge event to Azure Monitor Application Insights and Azure Monitor Log Analytics. Forward alerts to Microsoft Sentinel or Microsoft Defender XDR. Include `mcp_event`, `agent_id`, `context_id`, `tenant_id`, `user_id`, `handle_id`, `mcp_method`, and `cache_scope` in custom dimensions so security teams can detect boundary violations. See [[risk:MCP08]] for the base logging fields.
+Log state-handle create, read, denial, and purge events to Azure Monitor Application Insights and Azure Monitor Log Analytics. Forward alerts to Microsoft Sentinel or Microsoft Defender XDR. Add `mcp_event`, `agent_id`, `context_id`, `tenant_id`, `user_id`, `handle_id`, `mcp_method`, and `cache_scope` as custom dimensions to detect boundary violations. See [[risk:MCP08]] for the base logging fields.
 
 ### Detection queries
 
-These Kusto queries expect your MCP server to write `mcp_event`, `tenant_id`, `user_id`, `handle_id`, `mcp_method`, and `cache_scope` as custom dimensions to workspace-based Application Insights (`AppTraces`).
+These Kusto queries expect `mcp_event`, `tenant_id`, `user_id`, `handle_id`, `mcp_method`, and `cache_scope` in workspace-based Application Insights (`AppTraces`) custom dimensions.
 
 === "State-handle boundary violations"
 
@@ -288,25 +290,25 @@ These Kusto queries expect your MCP server to write `mcp_event`, `tenant_id`, `u
 
 ### Response steps
 
-1. **Contain the leak.** Disable affected MCP server replicas and delete the affected tenant's items from Cosmos DB. Revoke the tenant's state handles in Managed Redis by deleting `{tenantId}:*` keys with `SCAN` and `UNLINK`. Never run `FLUSHALL`.
-2. **Invalidate shared caches.** If a response sent `cacheScope: "public"` in error, purge intermediary cache entries for the affected `resources/read` or list endpoints.
-3. **Scope the exposure.** Query Log Analytics for all `state_handle_read` and `resources/read` events tied to the affected `handle_id` or `tenant_id` across the incident window, and correlate them with Defender XDR or Sentinel alerts.
-4. **Remediate and verify.** Fix the key-scoping, partition-key, or `cacheScope` defect, add negative cross-tenant tests to CI, and rotate any credentials or tokens that appeared in leaked context.
+1. **Contain the leak.** Disable affected MCP server replicas and delete the affected tenant's Cosmos DB items. Delete Managed Redis `{tenantId}:*` state-handle keys with `SCAN` and `UNLINK`. Never run `FLUSHALL`.
+2. **Invalidate shared caches.** If a response sent `cacheScope: "public"` in error, purge intermediary caches for affected `resources/read` or list endpoints.
+3. **Scope the exposure.** Query Log Analytics for all `state_handle_read` and `resources/read` events on the affected `handle_id` or `tenant_id` during the incident window. Correlate with Defender XDR or Sentinel alerts.
+4. **Remediate and verify.** Fix the key-prefix, partition-key, or `cacheScope` defect. Add negative cross-tenant CI tests. Rotate any credentials or tokens from leaked context.
 
 ## Review checklist
 
-Use these checks during architecture and code reviews. Control identifiers match the [MCP implementation security review](../tools/security-review-skill.md) skill.
+Use these review checks. Control IDs match the [MCP implementation security review](../tools/security-review-skill.md) skill.
 
-- [ ] Authenticate and authorize every request independently, and never treat possession of a state handle as authentication (`MCP-01`, `MCP-02`).
-- [ ] Generate opaque state handles with a cryptographically secure random number generator (CSPRNG) and bind every lookup to the verified caller principal under a key pattern such as `{tenantId}:{userId}:{handleId}` (`MCP-02`).
-- [ ] Return HTTP 405 on `GET` and `DELETE` requests to the MCP endpoint and ignore incoming legacy `Mcp-Session-Id` headers (`MCP-02`).
-- [ ] Return `ttlMs` and `cacheScope: "private"` on `resultType: "complete"` responses for all user-scoped or tenant-scoped results of `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read` (`MCP-07`).
-- [ ] Verify that shared intermediaries never cache `tools/call` responses or MRTR retries that carry `inputResponses` or `requestState` (`MCP-07`).
-- [ ] Confirm that API Management policies do not read `context.Response.Body` at MCP scope and do not cache MCP POST responses without tenant and user identity in the key.
-- [ ] Use hierarchical tenant partition keys in Cosmos DB, include the verified tenant and user in every query, and enforce per-tenant namespaces in vector stores and retrieval indexes (`MCP10:2025`).
-- [ ] Keep working contexts ephemeral with bounded TTLs (30 minutes default, 24 hours maximum) and automated purge jobs for expired contexts and embeddings (`MCP10:2025`).
-- [ ] Detect prompt attacks in untrusted tool outputs and documents with Prompt Shields before persisting context, and redact PII, secrets, tokens, and internal identifiers before returning responses (`MCP10:2025`).
-- [ ] Require human approval before exporting, summarizing, or sharing context across agents, and log agent ID, context ID, read, write, and purge events to centralized monitoring (`MCP10:2025`).
+- [ ] Authenticate and authorize every request independently. Never treat a state handle as authentication (`MCP-01`, `MCP-02`).
+- [ ] Mint opaque state handles with a cryptographically secure random number generator (CSPRNG). Bind lookups to verified callers under keys such as `{tenantId}:{userId}:{handleId}` (`MCP-02`).
+- [ ] Return HTTP 405 on `GET` and `DELETE` at the MCP endpoint and ignore legacy `Mcp-Session-Id` headers (`MCP-02`).
+- [ ] Return `ttlMs` and `cacheScope: "private"` on `resultType: "complete"` results for all user-scoped or tenant-scoped `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read` (`MCP-07`).
+- [ ] Verify shared intermediaries never cache `tools/call` responses or MRTR retries with `inputResponses` or `requestState` (`MCP-07`).
+- [ ] Confirm API Management policies never read `context.Response.Body` at MCP scope. Never cache MCP POST responses without tenant and user identity in the key.
+- [ ] Use Cosmos DB hierarchical tenant partition keys with verified tenant and user in every query. Enforce per-tenant namespaces in vector stores and retrieval indexes (`MCP10:2025`).
+- [ ] Keep task contexts ephemeral with bounded TTLs (30 minutes default, 24 hours maximum). Purge expired contexts and embeddings automatically (`MCP10:2025`).
+- [ ] Detect prompt attacks in untrusted tool outputs and documents with Prompt Shields before storage. Redact PII, secrets, tokens, and internal identifiers before you return responses (`MCP10:2025`).
+- [ ] Require human approval before you export, summarize, or share context across agents. Log agent ID, context ID, read, write, and purge events centrally (`MCP10:2025`).
 
 ## Try it hands-on
 

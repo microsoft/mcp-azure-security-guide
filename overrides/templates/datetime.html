@@ -1,0 +1,8 @@
+{#- The page's last update, written at build time in UTC like Material's page date: one compact date, as Sherpa
+    shows, in the ISO form of the guide's other dates. The theme's version writes it with a script, at half opacity. -#}
+{% if page.meta.updated_at %}
+{% set utc = page.meta.updated_at - page.meta.updated_at.utcoffset() %}
+<p class="g-page-date grow text-muted-foreground pt-4 flex flex-row justify-end items-center text-sm">
+  <span class="g-page-date__label">Last update</span>&nbsp;<time datetime="{{ utc.strftime('%Y-%m-%d') }}">{{ utc.strftime('%Y-%m-%d') }}</time>
+</p>
+{% endif %}

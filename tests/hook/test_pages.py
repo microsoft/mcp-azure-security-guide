@@ -94,11 +94,11 @@ def test_journey_without_a_current_step_marks_none(site):
 def test_reader_paths_list_each_step_with_its_computed_reading_time(site):
     page = site.page("# Start here\n\n<!-- guide:reader-paths -->\n", src_uri="start/index.md")
 
-    steps = [text(item) for item in page.css(".tabbed-block li")]
+    steps = [text(item) for item in page.css(".tabbed-content li")]
     assert steps[0] == "When to use MCP · 3-minute read"
     assert steps[1] == "Build · 1-minute read"
-    assert page.css_first(".tabbed-block li a").attributes["href"] == "../adoption/when.md"
-    assert page.css_first(".tabbed-block a.md-button").attributes["href"] == "../mcp/index.md"
+    assert page.css_first(".tabbed-content li a").attributes["href"] == "../adoption/when.md"
+    assert page.css_first(".tabbed-content a.button.primary").attributes["href"] == "../mcp/index.md"
 
 
 def test_path_cards_link_to_the_reader_path_tabs(site):
@@ -211,7 +211,7 @@ def test_service_catalog_gives_each_service_a_heading_and_the_pages_that_cover_i
 def test_service_catalog_counts_a_page_that_cites_a_capability_as_covering_its_service(site):
     page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages={"adoption/deploy.md": "# Deploy\n\nUse [[cap:apim-mcp]].\n"})
 
-    links = page.css(".g-service__pages > a:not(.g-chip)")
+    links = page.css(".g-service__pages a:not(.g-chip)")
     assert [(text(link), link.attributes["href"]) for link in links] == [("Deploy", "/adoption/deploy/")]
 
 
@@ -270,7 +270,7 @@ def test_incident_cards_list_their_controls_as_capabilities(site):
 
     first, second = page.css("article.g-incident")
     capability = first.css_first(".g-incident__controls .g-cap")
-    assert text(capability.css_first(".g-chip--service")) == "API Management"
+    assert text(capability.css_first(".g-cap__service")) == "API Management"
     assert text(capability.css_first(".g-cap__name")) == "MCP server support"
     assert second.css_first(".g-incident__controls") is None
 
@@ -313,13 +313,20 @@ def test_hero_renders_the_home_page_h1_and_actions_without_a_banner(site):
     hero = page.css_first("section.g-hero")
     assert hero.attributes["aria-labelledby"] == hero.css_first("h1.g-hero__title").attributes["id"]
     assert page.css_first("header.g-banner") is None
-    assert page.css_first(".g-hero__actions a.md-button--primary").attributes["href"] == "/start/"
+    assert page.css_first(".g-hero__actions a.button.primary").attributes["href"] == "/start/"
 
 def test_checklist_checkboxes_are_named_after_their_items(site):
     page = site.page("- [ ] Verify the `aud` claim on [every request](x.md) & log it\n    - [x] Nested step\n")
 
     names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
     assert names == ["Verify the aud claim on every request & log it", "Nested step"]
+
+
+def test_checklist_names_keep_punctuation_next_to_linked_words(site):
+    page = site.page("- [ ] Register servers in [API Center](x.md), then [log them](y.md).\n")
+
+    names = [box.attributes.get("aria-label") for box in page.css("li.task-list-item input[type=checkbox]")]
+    assert names == ["Register servers in API Center, then log them."]
 
 def test_markdown_partials_print_data_text_as_text(site):
     site.data["incidents"]["incidents"][0]["summary"] = "A <b>proxy</b> ran `code` & *more*."
@@ -355,4 +362,4 @@ def test_service_catalog_lists_only_nav_pages_as_covering_a_service(site):
 
     page = site.page("<!-- guide:service-catalog -->\n", src_uri="mcp/services.md", extra_pages=extra, off_nav=("reference/demo.md",))
 
-    assert [text(link) for link in page.css(".g-service__pages > a:not(.g-chip)")] == ["Deploy"]
+    assert [text(link) for link in page.css(".g-service__pages a:not(.g-chip)")] == ["Deploy"]

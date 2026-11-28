@@ -84,7 +84,7 @@
       document.body.insertBefore(banner, document.body.firstChild);
     }
     var themes = WcpConsent.themes || {};
-    var dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+    var dark = document.documentElement.classList.contains("dark");
     try {
       WcpConsent.init(
         "en-US",
@@ -136,11 +136,20 @@
     }
   }
 
+  // A shared search link such as /?q=MCP05 opens search with its query in the box. ProperDocs' search/main.js puts
+  // the same query there and lists the results once its index has loaded.
+  function openSharedSearch() {
+    var query = new URLSearchParams(location.search).get("q");
+    if (!query) return;
+    var dialog = document.getElementById("search-dialog");
+    dialog.querySelector("input[type=search]").value = query;
+    dialog.showModal();
+  }
+
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
     "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
-    "[aria-hidden='true'], .headerlink, .md-source-file, .md-annotation, .tabbed-control, .footnote-backref, " +
-    ".g-copy-page__status, .g-banner__eyebrow";
+    "[aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow";
 
   function tidy(text) {
     return text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim();
@@ -231,7 +240,7 @@
 
   function codeBlock(pre) {
     var code = (pre.querySelector("code") || pre).cloneNode(true);
-    code.querySelectorAll(".md-annotation, .linenos, button").forEach(function (node) {
+    code.querySelectorAll(".linenos, button").forEach(function (node) {
       node.remove();
     });
     var text = code.textContent.replace(/\n$/, "");
@@ -294,9 +303,9 @@
   }
 
   function tabs(element) {
-    var panels = element.querySelectorAll(":scope > .tabbed-content > .tabbed-block");
+    var panels = element.querySelectorAll(":scope > .tabbed-content");
     var out = [];
-    element.querySelectorAll(":scope > .tabbed-labels > label").forEach(function (label, index) {
+    element.querySelectorAll(":scope > label").forEach(function (label, index) {
       out.push("**" + tidy(label.textContent) + "**");
       if (panels[index]) out.push.apply(out, blocks(panels[index]));
     });
@@ -304,7 +313,7 @@
   }
 
   function pageMarkdown() {
-    var markdown = blocks(document.querySelector("article.md-content__inner")).join("\n\n");
+    var markdown = blocks(document.querySelector("article .typography")).join("\n\n");
     var source = "Source: " + location.href.split("#")[0];
     var title = markdown.match(/^# .*$/m);
     if (!title) return source + "\n\n" + markdown + "\n";
@@ -336,15 +345,15 @@
     );
   }
 
-  // A block that scrolls sideways needs a tab stop, or a keyboard cannot scroll it. Material gives one to code
-  // blocks only on devices with hover and none to its table wrappers, so each page view marks both. Sizes change
-  // as fonts load and screens rotate; the resize check waits a frame so it lands after Material's own.
-  var SCROLLERS = ".md-typeset pre > code, .md-typeset__scrollwrap";
+  // A block that scrolls needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code blocks,
+  // which scroll down past their maximum height as well as sideways, or to its table wrappers, so each page view
+  // marks both.
+  var SCROLLERS = ".typography .codehilite pre, .typography .table-wrapper";
 
-  // Reads every width before it writes any tab stop, so marking a long page costs one layout, not one per block.
+  // Reads every size before it writes any tab stop, so marking a long page costs one layout, not one per block.
   function markScrollers(elements) {
     var wide = elements.map(function (element) {
-      return element.scrollWidth > element.clientWidth;
+      return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
     });
     elements.forEach(function (element, index) {
       if (wide[index]) element.tabIndex = 0;
@@ -354,69 +363,66 @@
 
   var resizes = window.ResizeObserver
     ? new ResizeObserver(function (entries) {
-        requestAnimationFrame(function () {
-          markScrollers(
-            entries.map(function (entry) {
-              return entry.target;
-            })
-          );
-        });
+        markScrollers(
+          entries.map(function (entry) {
+            return entry.target;
+          })
+        );
       })
     : null;
 
-  // A ResizeObserver reports each element once when observing starts, so that first report does the marking.
+  // A ResizeObserver reports each block when observing starts and whenever its box resizes, as when a screen rotates
+  // or a content tab opens. A font that arrives widens the text in a block without resizing the block, so the load
+  // event, which waits for the fonts the page has asked for, marks every block again.
   function watchScrollers() {
     var elements = Array.prototype.slice.call(document.querySelectorAll(SCROLLERS));
     if (resizes) {
       elements.forEach(function (element) {
         resizes.observe(element);
       });
-    } else {
+    }
+    window.addEventListener("load", function () {
       markScrollers(elements);
+    });
+  }
+
+  // shadcn opens its phone menu 58px from the top of the screen, under its 56px header. The specification bar above
+  // the header moves the header down until the page scrolls past it, so the menu opens 2px under the header wherever
+  // the header is, and stays there while the page scrolls behind it.
+  function placeMenu() {
+    var menu = document.getElementById("bottom-sidebar");
+    var header = document.querySelector(".g-header");
+    if (menu && menu.open && header) {
+      menu.style.setProperty("--g-menu-top", header.getBoundingClientRect().bottom + 2 + "px");
     }
   }
 
-  // A risk chip in a Markdown table cell stays inline so punctuation beside it keeps its line. Each page view joins
-  // the chip and any bracket or punctuation touching it into one run that never breaks, so the stylesheet can show
-  // the chip as one box without a comma or bracket starting or ending a line on its own.
-  var LEADING = /[([]+$/;
-  var TRAILING = /^[,.;:!?)\]]+/;
-
-  function joinCellChips() {
-    document.querySelectorAll(".md-typeset table:not([class]) td .g-chip--risk").forEach(function (chip) {
-      if (chip.parentNode.classList.contains("g-chip-run")) return;
-      var before = chip.previousSibling;
-      var after = chip.nextSibling;
-      var lead = before && before.nodeType === Node.TEXT_NODE ? before.data.match(LEADING) : null;
-      var tail = after && after.nodeType === Node.TEXT_NODE ? after.data.match(TRAILING) : null;
-      var run = document.createElement("span");
-      run.className = "g-chip-run";
-      chip.parentNode.insertBefore(run, chip);
-      if (lead) {
-        before.data = before.data.slice(0, -lead[0].length);
-        run.appendChild(document.createTextNode(lead[0]));
-      }
-      run.appendChild(chip);
-      if (tail) {
-        after.data = after.data.slice(tail[0].length);
-        run.appendChild(document.createTextNode(tail[0]));
-      }
+  // The theme turns its Menu button back from X only for a button id that its header does not use, and not at all
+  // when Escape closes the menu.
+  function watchMenu() {
+    var menu = document.getElementById("bottom-sidebar");
+    var button = document.getElementById("burger-button");
+    if (!menu || !button) return;
+    menu.addEventListener("close", function () {
+      button.setAttribute("data-state", "closed");
     });
   }
 
   function onPage() {
     render();
-    joinCellChips();
     watchScrollers();
+    watchMenu();
     document.querySelectorAll(".g-copy-page").forEach(function (button) {
       button.hidden = !navigator.clipboard;
     });
     followMovedAnchor();
+    openSharedSearch();
   }
 
   document.addEventListener("click", function (event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    if (target.closest("#burger-button")) placeMenu();
     if (target.closest(".g-footer-links__cookies")) manageCookies();
     if (target.closest(".g-copy-page")) copyPage();
     var vote = target.closest(".g-feedback__button");
@@ -425,15 +431,16 @@
 
   document.addEventListener("focusout", function (event) {
     var input = event.target;
-    if (input instanceof HTMLInputElement && input.classList.contains("md-search__input") && input.value) {
+    if (input instanceof HTMLInputElement && input.closest("#search-dialog") && input.value) {
       track("event", "search", { search_term: input.value });
     }
   });
 
   window.addEventListener("hashchange", followMovedAnchor);
+  window.addEventListener("scroll", placeMenu, { passive: true });
+  window.addEventListener("resize", placeMenu);
 
   initConsent();
-  if (window.document$) window.document$.subscribe(onPage);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
   else onPage();
 })();

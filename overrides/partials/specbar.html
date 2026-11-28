@@ -1,0 +1,30 @@
+{#- The specification bar above the header on every page. Its script hides the bar for a reader who dismissed
+    this exact text, so a new specification version or review date shows it again. -#}
+{%- set site = config.extra.guide_site -%}
+{%- set whats_new = nav.pages | selectattr("file.src_uri", "equalto", "whats-new.md") | first %}
+<aside class="g-announce">
+  <div class="g-specbar">
+    <span class="g-specbar__item"><span class="g-specbar__lead">Aligned with </span>MCP specification {{ site.spec_version }}</span>
+    <span class="g-specbar__item g-specbar__item--edition">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
+    <span class="g-specbar__item g-specbar__item--reviewed">Reviewed {{ site.reviewed }}</span>
+    {%- if whats_new %}
+    <a class="g-specbar__link" href="{{ whats_new.url | url }}">What's new</a>
+    {%- endif %}
+  </div>
+  <button type="button" class="g-announce__dismiss" aria-label="Don't show this again">{{ icon_svg("close") }}</button>
+  <script>
+    (function (bar) {
+      var key = "guide.announce";
+      var text = bar.querySelector(".g-specbar").textContent.replace(/\s+/g, " ").trim();
+      try {
+        if (localStorage.getItem(key) === text) bar.hidden = true;
+      } catch (error) {}
+      bar.querySelector(".g-announce__dismiss").addEventListener("click", function () {
+        try {
+          localStorage.setItem(key, text);
+        } catch (error) {}
+        bar.hidden = true;
+      });
+    })(document.currentScript.parentElement);
+  </script>
+</aside>

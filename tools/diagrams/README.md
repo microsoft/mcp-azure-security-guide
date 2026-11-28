@@ -14,7 +14,7 @@ node tools/diagrams/build.mjs --check     # exit 1 if the committed files are ou
 node --test "tools/diagrams/*.test.mjs"   # run the tests
 ```
 
-Commit the generated SVGs and `manifest.json` with the spec. Output is deterministic, so `--check` fails only when a generated file is missing or out of date, or when an SVG in `docs/diagrams/` has no matching spec. The build writes only `.svg` files and `manifest.json`.
+Commit the generated SVGs and `manifest.json` with the spec. Output is deterministic, so `--check` fails only when a generated file is missing or out of date, or when an SVG in `docs/diagrams/` has no matching spec. The build writes only `.svg` files and `manifest.json`. `test_diagram_text_is_large_enough_to_read` in `tests/e2e/test_layout.py` checks rendered diagram text at `390`, `768`, and `1280` against `14px` (narrow) and `11.4px` (wide).
 
 ## Write a spec
 
@@ -106,7 +106,9 @@ The engine routes every edge automatically:
 
 ### Narrow layout
 
-Narrow layouts are `360` units wide with `15px` text, so rendered text stays at least `14px` tall even at the `350px` drawing width that `diagrams.test.mjs` checks. At a `390px` viewport, the figure draws about `358px` wide. Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
+Narrow layouts are `360` units wide with `15px` text, so text stays at least `14px` tall at the `350px` width `diagrams.test.mjs` checks. Below `480px`, `.g-diagram__art` extends `1.5rem` into the side gutters while the rules, caption, and links stay in the text column. In Chromium, the narrow drawing renders `360px` wide (`15px` text) at `390px` and `350px` (`14.6px`) at `360px`. A phone scrollbar takes no room, so real phones keep `360px` and hold the `14px` floor from a `360px` screen up. Wide drawings keep smallest text at `11.6px` at `768px` and `12.7px` at `1280px`.
+
+Without a `narrow` grid, the engine transposes `grid`. Narrow layouts fit two node columns well. Write an explicit `narrow` grid when transposition creates more columns or when edges need corridors. Both grids must place every node.
 
 ## Text limits
 
@@ -114,23 +116,23 @@ A label wraps to at most 3 lines, a sublabel to at most 4, and each item to at m
 
 Edge labels sit on the longest straight segment, clear of arrowheads and bends. When space is tight, the engine widens surrounding gaps and recalculates. If a label or step number still does not fit after 16 passes, the build fails and names the edge.
 
-Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px` zone tabs. A five-column wide grid with labeled edges grows past `900` units and triggers the `42rem` container breakpoint earlier. Keep wide grids with labeled edges to four columns or split them across two rows.
+Wide layouts target `800` units with `15px` labels, `14px` body text, and `13px` zone tabs. A five-column wide grid with labeled edges grows past `900` units and triggers the `52.5rem` container breakpoint earlier. Keep wide grids with labeled edges to four columns or split them across two rows.
 
 ## How the hook uses the output
 
 `docs/diagrams/manifest.json` maps each diagram name to `{title, description, wide: {width, height}, narrow: {width, height}}`. The `<!-- guide:diagram NAME -->` marker renders `overrides/partials/guide/diagram.html`, which wraps both inline SVGs in `<figure class="g-diagram" id="diagram-NAME">` with a caption, a collapsible text description, and a link to the full-size SVG. The hook fails the build if the manifest entry or its `description` is missing.
 
-`docs/stylesheets/guide.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
+`docs/stylesheets/guide/components-b.css` uses container queries on `g-figure` to show one SVG wrapper at a time:
 
 ```css
-.md-typeset .g-diagram__art--narrow { display: none; }
-@container g-figure (max-width: 35rem) {
-  .md-typeset .g-diagram__art--wide { display: none; }
-  .md-typeset .g-diagram__art--narrow { display: block; }
+.typography .g-diagram__art--narrow { display: none; }
+@container g-figure (max-width: 43.75rem) {
+  .typography .g-diagram__art--wide { display: none; }
+  .typography .g-diagram__art--narrow { display: block; }
 }
-@container g-figure (max-width: 42rem) {
-  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) { display: none; }
-  .md-typeset .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow { display: block; }
+@container g-figure (max-width: 52.5rem) {
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) { display: none; }
+  .typography .g-diagram__art--wide:has(> svg:is([width^="9"], [width^="10"], [width^="11"], [width^="12"])) + .g-diagram__art--narrow { display: block; }
 }
 ```
 

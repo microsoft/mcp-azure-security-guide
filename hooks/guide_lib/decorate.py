@@ -21,6 +21,10 @@ ATTRIBUTE = re.compile(r"""\s([^\s"'<>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>`
 NUMBER = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*(px)?\s*$")
 TASK_ITEM = re.compile(r'(<li class="task-list-item">\s*<label class="task-list-control">\s*<input\b[^>]*?)(\s*/?>)(.*?)(?=</li>|<ul\b|<ol\b)', re.S)
 TAG = re.compile(r"<[^>]+>")
+# Tags become spaces so words in separate elements stay apart; these undo the spaces that leaves inside brackets
+# and before punctuation, as after a link that ends a sentence.
+SPACE_AFTER_OPENER = re.compile(r"([(\[])\s+")
+SPACE_BEFORE_CLOSER = re.compile(r"\s+([,.;:!?)\]])")
 
 
 def decorate(
@@ -78,6 +82,7 @@ def name_task_checkboxes(html: str) -> str:
         if "aria-label" in tag:
             return match.group()
         text = " ".join(unescape_html(TAG.sub(" ", rest)).split())
+        text = SPACE_BEFORE_CLOSER.sub(r"\1", SPACE_AFTER_OPENER.sub(r"\1", text))
         return f'{tag} aria-label="{escape_html(text)}"{close}{rest}'
 
     return TASK_ITEM.sub(name, html)

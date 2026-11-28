@@ -1,16 +1,16 @@
 ---
 name: verify-mcp-guide
-description: Build the MCP Azure Security Guide strictly, serve it under its production base path, check the instance, run Chromium journeys, and save screenshots and ARIA snapshots. Covers search, risk pages, the Azure services catalog, navigation, cookie consent and feedback, and Copy page and print for the MkDocs Material site published at microsoft.github.io/mcp-azure-security-guide. Use after changing docs, data files, hooks, templates, CSS, or guide.js, before claiming a site change works, or when asked to verify or demo the guide.
+description: Build the MCP Azure Security Guide strictly, serve it under its production base path, check the instance, run Chromium journeys, and save screenshots and ARIA snapshots. Covers search, risk pages, the Azure services catalog, navigation, cookie consent and feedback, and Copy page and print for the mkdocs-shadcn site published at microsoft.github.io/mcp-azure-security-guide. Use after changing docs, data files, hooks, templates, CSS, or guide.js, before claiming a site change works, or when asked to verify or demo the guide.
 ---
 
 # Verify the MCP Azure Security Guide
 
-Readers use the static site that `properdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the six modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `properdocs.yml` and `docs/data/`.
+Readers use the static site that `properdocs build` writes. This skill builds the site from your checkout, serves it under the GitHub Pages base path, drives it in Chromium, and saves evidence that survives cleanup. Three of the seven modules it reuses from `tests/e2e/` do most of the work. `tests/e2e/siteserver.py` serves the build, `tests/e2e/conftest.py` opens isolated tabs, and `tests/e2e/sitefacts.py` reads expected values from `properdocs.yml` and `docs/data/`.
 
 Two other commands check what a browser journey cannot see. Run them when your change touches their scope:
 
 - `python tools/verify/run_all.py` runs the strict build, anchors, links, parity, images, conformance, snippets, contrast, hook tests, diagram tests, and diagram freshness.
-- `python -m pytest tests/e2e --site <site>` runs the full browser suite for accessibility, page weight, layout budgets, print, consent, redirects, and search. Visual baselines run only in `python tests/e2e/container.py`.
+- `python -m pytest tests/e2e --site <site>` runs the full browser suite for accessibility, page weight, chrome and layout, content rendering, print, consent, redirects, and search. Visual baselines run only in `python tests/e2e/container.py`.
 
 ## Set up once
 
@@ -75,7 +75,7 @@ Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`.
 
 | Feature | Verifies | Recipe |
 |---|---|---|
-| `search` | `/` opens search; risk ids, titles, and service names return the right page; no match; shared `?q=` links; phone entry | [search.md](features/search.md) |
+| `search` | Ctrl+K opens search; risk ids, titles, and service names return the right page; no match; phone entry; shared `?q=` links | [search.md](features/search.md) |
 | `risk-page` | The MCP03 banner, wide and narrow diagrams, text description, full-size SVG, capability note popover, and related risks | [risk-page.md](features/risk-page.md) |
 | `azure-services` | The catalog link, one section per service, `#key-vault` deep link, service details, and covering risks | [azure-services.md](features/azure-services.md) |
 | `navigation` | Header tabs, two taps on a phone, old URL redirects, moved anchors, and the specification bar | [navigation.md](features/navigation.md) |
@@ -101,11 +101,11 @@ When a behavior changes on purpose, update its journey and feature file together
 
 Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javascripts/guide.js` instead of coordinates:
 
-- Search uses the textbox named `Search`, result links `.md-search-result__link`, and count line `.md-search-result__meta`.
-- Navigation landmarks are named `Tabs`, `Navigation`, and `Related pages`. The phone menu button is `header label[for='__drawer']`.
+- Search opens from the header button named `Search documentation...`, or `Search...` below 1024 px, into the dialog named `Search`. Its searchbox is named `Search documentation`, its result links are the links in that dialog, and `sitefacts.SEARCH_RESULTS` holds its answer.
+- Navigation landmarks are named `Tabs`, `Navigation`, `Table of contents` (`div#toc` with `role="navigation"`), and `Related pages`. The phone menu button is named `Toggle Menu` and opens the dialog named `Menu`.
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
 - Capability notes open from `button.g-cap__info`, named `Note on <capability>`, into `span.g-cap__note[popover]`.
-- Page buttons are named `Copy page as Markdown`, `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
+- Page buttons are named `Copy page as Markdown` (omitted on the home page), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
 
 ## Evidence
 
@@ -142,8 +142,8 @@ python .github/skills/verify-mcp-guide/scripts/verify.py cleanup --run <run>
 
 ## Helpers
 
-The skill relies on two scripts and six modules from `tests/e2e/`:
+The skill relies on two scripts and seven modules from `tests/e2e/`:
 
 - `scripts/verify.py` runs `launch`, `doctor`, `drive`, `snap`, and `cleanup`. Run `verify.py <command> --help` to list every option.
 - `scripts/journeys.py` defines the `Journey` recorder and one function per feature.
-- The scripts import `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` (`STUBS` and `GOOGLE`), `test_print` (`CHROME`), and `test_layout` (`click_failure_reason`) from `tests/e2e/`. If you rename any of them, update these scripts in the same change.
+- The scripts import `siteserver`, `sitefacts`, `conftest.new_tab`, `test_consent` (`STUBS` and `GOOGLE`), `test_print` (`CHROME`), `test_layout` (`click_failure_reason` and `open_menu`), and `test_search` (`open_search`) from `tests/e2e/`. If you rename any of them, update these scripts in the same change.

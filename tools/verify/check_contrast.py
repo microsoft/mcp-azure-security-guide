@@ -1,34 +1,40 @@
 """Check WCAG AA contrast for the guide's color tokens in the light and dark schemes.
 
-Reads docs/stylesheets/tokens.css and checks every pair declared in PAIRS (text 4.5:1, large text 3:1,
-non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in both schemes.
-A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
-color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B. Translucent
-results are composited over --guide-bg. An unknown token or expression fails the check.
+Reads docs/stylesheets/guide/tokens.css and the theme's palette (the :root and .dark custom properties in
+mkdocs-shadcn's css/base.css, which the guide's tokens resolve to), and checks every pair declared in PAIRS (text
+4.5:1, large text 3:1, non-text UI 3:1) and every badge border against each background a badge sits on (3:1), in
+both schemes. A pair names colors with CSS expressions over the tokens: var(--x) or --x, #hex, rgb(r g b / a),
+oklch(L C H / a), color-mix(in srgb, A p%, B), transparent, and "A over B" for a translucent color drawn on B.
+Translucent results are composited over --guide-bg. An unknown token or expression fails the check.
 
-Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/tokens.css] [--verbose]
+Usage: python tools/verify/check_contrast.py [--tokens docs/stylesheets/guide/tokens.css] [--theme BASE_CSS] [--verbose]
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
+import math
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-TOKENS = REPO / "docs" / "stylesheets" / "tokens.css"
+TOKENS = REPO / "docs" / "stylesheets" / "guide" / "tokens.css"
 
 TEXT, LARGE, UI = 4.5, 3.0, 3.0
 
-# Surfaces that text and badges sit on, as guide.css draws them.
+# Surfaces that text and badges sit on, as the stylesheets draw them.
 ATTACK_BG = "color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg))"
-SPEC_BG = "color-mix(in srgb, var(--guide-accent) 5%, var(--guide-bg))"
-WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) 5%, var(--guide-bg))"
+SPEC_BG = "color-mix(in srgb, var(--g-adm-spec) var(--g-adm-tint), var(--guide-bg))"
+WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--guide-bg))"
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
+# The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
+# for a step still to come.
+UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) over var(--guide-card)"
 
 # (what, foreground, background, minimum ratio). Both schemes run every row.
 PAIRS: list[tuple[str, str, str, float]] = [
@@ -36,8 +42,10 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text", "--guide-muted", "--guide-bg", TEXT),
     ("secondary text on a surface", "--guide-muted", "--guide-surface", TEXT),
     ("text on a surface (chips, table headers)", "--guide-fg", "--guide-surface", TEXT),
+    ("text on a card (risk and path cards, coverage legend)", "--guide-fg", "--guide-card", TEXT),
+    ("secondary text on a card", "--guide-muted", "--guide-card", TEXT),
+    ("risk card title, hover", "--guide-accent", "--guide-card", TEXT),
     ("link", "--guide-accent", "--guide-bg", TEXT),
-    ("link, hover", "--guide-accent-strong", "--guide-bg", TEXT),
     ("link on a table row hover", "--guide-accent", "--guide-surface-2", TEXT),
     ("link in an attack scenario", "--guide-accent", ATTACK_BG, TEXT),
     ("text in an attack scenario", "--guide-fg", ATTACK_BG, TEXT),
@@ -45,7 +53,7 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("link in a warning", "--guide-accent", WARNING_BG, TEXT),
     ("risk id on a chip", "--guide-risk", "--guide-surface", TEXT),
     ("primary button and Continue", "--guide-accent-fg", "--guide-accent", TEXT),
-    ("primary button, hover", "--guide-accent-fg", "--guide-accent-strong", TEXT),
+    ("primary button, hover", "--guide-accent-fg", "color-mix(in srgb, var(--guide-accent) 80%, transparent)", TEXT),
     ("current navigation item on phones", "--guide-accent", "--guide-accent-surface", TEXT),
     ("Sherpa callout title", "--guide-sherpa-ink", SHERPA_BG, TEXT),
     ("Sherpa callout text", "--guide-muted", SHERPA_BG, TEXT),
@@ -65,8 +73,10 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("banner chip", "#ffffff", "rgb(255 255 255 / 0.08) over var(--guide-banner-to)", TEXT),
     ("banner badge", "#ffffff", "rgb(255 255 255 / 0.12) over var(--guide-banner-to)", TEXT),
     ("banner meta text", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, TEXT),
-    ("hero secondary button", "#ffffff", BANNER_LIGHT_END, TEXT),
     ("hero primary button", "--guide-banner-from", "#ffffff", TEXT),
+    ("hero primary button, hover and focus", "--guide-banner-from", "rgb(255 255 255 / 0.9) over var(--guide-banner-from)", TEXT),
+    ("hero outline button", "#ffffff", BANNER_LIGHT_END, TEXT),
+    ("hero outline button, hover and focus", "#ffffff", "rgb(255 255 255 / 0.1) over var(--guide-banner-to)", TEXT),
     ("page tool icon in the hero", "rgb(255 255 255 / 0.86) over var(--guide-banner-to)", BANNER_LIGHT_END, UI),
     ("copy status beside the page tools", "#ffffff", "--guide-banner-from", TEXT),
     ("focus ring on the hero and banners", "#ffffff", BANNER_LIGHT_END, UI),
@@ -85,8 +95,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("diagram attack edge on a zone", "--dg-risk", "--dg-zone", UI),
     ("focus ring", "--guide-focus", "--guide-bg", UI),
     ("focus ring on a surface", "--guide-focus", "--guide-surface", UI),
-    ("current journey step bar", "--guide-accent", "--guide-bg", UI),
-    ("completed journey step bar", "color-mix(in srgb, var(--guide-accent) 70%, var(--guide-bg))", "--guide-bg", UI),
+    ("journey bar of a done or current step on the card", "--guide-accent", "--guide-card", UI),
+    ("journey bar of a done or current step beside an upcoming step's bar", "--guide-accent", UPCOMING_STEP_BAR, UI),
     ("checklist box border", "color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg))", "--guide-bg", UI),
     ("caveat button ring", "--guide-muted", "--guide-bg", UI),
     ("caveat popover text", "--guide-fg", "--guide-surface-2", TEXT),
@@ -105,20 +115,31 @@ BADGES = {
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {
     "page": "--guide-bg",
+    "card": "--guide-card",
     "table row hover": "--guide-surface-2",
     "surface": "--guide-surface",
     "attack scenario": ATTACK_BG,
 }
 
-SCHEMES = {"light": '[data-md-color-scheme="default"]', "dark": '[data-md-color-scheme="slate"]'}
+# shadcn keys the dark scheme on a dark class on <html>; the light values sit on :root.
+SCHEMES = {"light": ":root", "dark": ".dark"}
 
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}")
 DECLARATION = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
 HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 RGB = re.compile(r"^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[/,]\s*([\d.]+%?))?\s*\)$")
+OKLCH = re.compile(r"^oklch\(\s*([\d.]+%?|none)\s+([\d.]+%?|none)\s+([\d.]+(?:deg)?|none)\s*(?:/\s*([\d.]+%?))?\s*\)$")
 VAR = re.compile(r"^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$")
 MIX = re.compile(r"^color-mix\(\s*in srgb\s*,(.+)\)$")
+
+
+def theme_css() -> Path | None:
+    """mkdocs-shadcn's compiled stylesheet, which declares the palette on :root and .dark."""
+    spec = importlib.util.find_spec("shadcn")
+    if spec is None or not spec.submodule_search_locations:
+        return None
+    return Path(next(iter(spec.submodule_search_locations))) / "css" / "base.css"
 
 
 class ContrastError(Exception):
@@ -156,7 +177,8 @@ def read_layers(css: str) -> dict[str, list[dict[str, str]]]:
     body: dict[str, dict[str, str]] = {scheme: {} for scheme in SCHEMES}
     for selector_list, body_text in BLOCK.findall(COMMENT.sub("", css)):
         selectors = {s.strip() for s in selector_list.split(",")}
-        declarations = dict(DECLARATION.findall(body_text))
+        # Minified CSS drops the semicolon after a block's last declaration.
+        declarations = dict(DECLARATION.findall(body_text + ";"))
         if ":root" in selectors:
             root.update(declarations)
         for scheme, attribute in SCHEMES.items():
@@ -207,6 +229,8 @@ class Scheme:
             alpha = match[4] or "1"
             a = float(alpha[:-1]) / 100 if alpha.endswith("%") else float(alpha)
             return Color(float(match[1]), float(match[2]), float(match[3]), a)
+        if match := OKLCH.match(text):
+            return oklch(*match.groups())
         if match := VAR.match(text):
             return self.token(match[1], seen) if match[1] in self.values or not match[2] else self.color(match[2], seen)
         if match := MIX.match(text):
@@ -220,6 +244,8 @@ class Scheme:
             raise ContrastError(f"color-mix needs two colors: {arguments!r}")
         colors, weights = [], []
         for part in parts:
+            # A percentage may come from a token, as in color-mix(in srgb, A var(--tint), B).
+            part = re.sub(r"\s+var\(\s*(--[\w-]+)\s*\)$", lambda m: " " + self.values.get(m[1], m[0]), part.strip())
             match = re.match(r"^(.*?)(?:\s+([\d.]+)%)?$", part)
             colors.append(self.color(match[1], seen))
             weights.append(float(match[2]) / 100 if match[2] else None)
@@ -244,6 +270,26 @@ class Scheme:
         return color
 
 
+def oklch(lightness: str, chroma: str, hue: str, alpha: str | None) -> Color:
+    """An sRGB color from CSS oklch() arguments (CSS Color 4), clipped to the sRGB gamut."""
+    number = lambda text, percent_of: 0.0 if text == "none" else (  # noqa: E731
+        float(text[:-1]) / 100 * percent_of if text.endswith("%") else float(text.removesuffix("deg")))
+    lum, chr_, hue_deg = number(lightness, 1), number(chroma, 0.4), number(hue, 1)
+    a_, b_ = chr_ * math.cos(math.radians(hue_deg)), chr_ * math.sin(math.radians(hue_deg))
+    l_ = (lum + 0.3963377774 * a_ + 0.2158037573 * b_) ** 3
+    m_ = (lum - 0.1055613458 * a_ - 0.0638541728 * b_) ** 3
+    s_ = (lum - 0.0894841775 * a_ - 1.2914855480 * b_) ** 3
+    linear = (
+        4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+        -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+        -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_,
+    )
+    encode = lambda c: 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055  # noqa: E731
+    r, g, b = (min(max(encode(min(max(c, 0.0), 1.0)), 0.0), 1.0) * 255 for c in linear)
+    a = 1.0 if alpha is None else number(alpha, 1) if alpha.endswith("%") else float(alpha)
+    return Color(r, g, b, a)
+
+
 def ratio(fg: Color, bg: Color) -> float:
     light, dark = sorted((fg.luminance(), bg.luminance()), reverse=True)
     return (light + 0.05) / (dark + 0.05)
@@ -263,10 +309,18 @@ def checks() -> list[tuple[str, str, str, float]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check WCAG AA contrast of the color tokens in both schemes.")
     parser.add_argument("--tokens", type=Path, default=TOKENS)
+    parser.add_argument("--theme", type=Path, default=theme_css(), help="the theme's css/base.css (default: installed)")
     parser.add_argument("--verbose", action="store_true", help="print every pair, not only failures")
     args = parser.parse_args()
+    if args.theme is None or not args.theme.is_file():
+        print("FAIL: mkdocs-shadcn's css/base.css was not found; install requirements-docs.txt or pass --theme")
+        return 1
 
-    layers = read_layers(args.tokens.read_text(encoding="utf-8"))
+    # The theme's palette sits in a cascade layer, and the guide's unlayered tokens win over any layered value,
+    # so the tokens apply after the theme's light and dark values.
+    theme = read_layers(args.theme.read_text(encoding="utf-8"))
+    tokens = read_layers(args.tokens.read_text(encoding="utf-8"))
+    layers = {name: theme[name] + tokens[name] for name in SCHEMES}
     rows = checks()
     failures, lowest = [], {}
     for name, scheme_layers in layers.items():

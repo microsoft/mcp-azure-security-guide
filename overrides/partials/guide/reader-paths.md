@@ -7,6 +7,6 @@
     {{ loop.index }}. [{{ step.title }}]({{ step.href }}) · {{ step.minutes }}-minute read
 {% endfor %}
 
-    [{{ path.end.label }}]({{ path.end.href }}){ .md-button .md-button--primary }
+    [{{ path.end.label }}]({{ path.end.href }}){ .button .primary }
 
 {% endfor %}

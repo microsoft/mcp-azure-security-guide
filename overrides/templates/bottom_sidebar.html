@@ -1,0 +1,49 @@
+{#- shadcn's phone menu, listing every nav page in the nav's declared order. Each section is a label over its pages and
+    nested sections, and its index page is its first item, as in the sidebar. The theme lists one level and puts pages
+    before sections. The dialog fills the screen below the header, so its last link can be scrolled into
+    view on any phone, and its inner panel drops the theme's second dialog role. The theme places it 58px from the
+    top, under its 56px header; the specification bar can push the header lower, so guide.js sets --g-menu-top to
+    2px under the header when the menu opens. -#}
+{% macro item_title(item) -%}
+{% if item.meta and item.meta.sidebar_title %}{{ item.meta.sidebar_title }}{% else %}{{ item.title }}{% endif %}
+{%- endmacro %}
+{% macro menu_section(section) %}
+<div class="flex flex-col gap-4">
+    <div class="text-muted-foreground text-sm font-medium">{{ section.title }}</div>
+    <div class="flex flex-col gap-3">
+        {% for item in section.children %}
+        {% if item.is_page %}
+        <a class="text-2xl font-medium" href="{{ item.url | url }}">{{ item_title(item) }}</a>
+        {% elif item.children %}
+        {{ menu_section(item) }}
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endmacro %}
+<dialog id="bottom-sidebar" onclick="onBottomSidebarDialogClick(event)" class="bg-transparent" aria-label="{{ _('Menu') }}"
+    style="position: fixed; left: 0px; top: 0px; transform: translate(0px, var(--g-menu-top, 58px)); min-width: max-content; --radix-popper-transform-origin: 0% 0px; will-change: transform; z-index: 50; --radix-popper-available-width: 100vw; --radix-popper-available-height: calc(100svh - var(--g-menu-top, 58px)); --radix-popper-anchor-width: 72.94999694824219px; --radix-popper-anchor-height: 32px;">
+    <div data-side="bottom" data-align="start" data-state="open" data-slot="popover-content"
+        class="text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 origin-(--radix-popover-content-transform-origin) border outline-hidden bg-background/90 no-scrollbar h-(--radix-popper-available-height) w-(--radix-popper-available-width) overflow-y-auto rounded-none border-none p-0 shadow-none backdrop-blur duration-100"
+        style="--radix-popover-content-transform-origin: var(--radix-popper-transform-origin); --radix-popover-content-available-width: var(--radix-popper-available-width); --radix-popover-content-available-height: var(--radix-popper-available-height); --radix-popover-trigger-width: var(--radix-popper-anchor-width); --radix-popover-trigger-height: var(--radix-popper-anchor-height);"
+        tabindex="-1">
+        <nav class="flex flex-col gap-12 overflow-auto px-6 py-6" aria-label="Navigation">
+            {% if nav|length > 1 %}
+            {% set top_items = nav|selectattr("is_page")|list %}
+            {% if top_items %}
+            <div class="flex flex-col gap-4">
+                <div class="text-muted-foreground text-sm font-medium">{{ _("Menu") }}</div>
+                <div class="flex flex-col gap-3">
+                    {% for top_item in top_items %}
+                    <a class="text-2xl font-medium" href="{{ top_item.url | url }}">{{ item_title(top_item) }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% for section in nav|selectattr("is_section") %}
+            {{ menu_section(section) }}
+            {% endfor %}
+            {% endif %}
+        </nav>
+    </div>
+</dialog>

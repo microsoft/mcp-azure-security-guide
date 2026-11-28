@@ -1,5 +1,5 @@
 ---
-summary: "Visual reference of every guide component and token, plus the Material blocks the guide uses."
+summary: "Visual reference for every guide component, token, and mkdocs-shadcn block the guide uses."
 eyebrow: "Reference · Components"
 icon: "palette-swatch-outline"
 search:
@@ -19,10 +19,10 @@ search:
 | Not yet verified | [[status:apim-mcp-2026-07-28]] |
 | Not available | [[status:purview-mcp-dlp]] |
 
-## Chips
+## References
 
-- [[svc:apim]] [[svc:entra-id]] [[svc:key-vault]]
-- [[risk:MCP01]] [[risk:MCP03]] [[risk:MCP10]]
+- [[svc:apim]], [[svc:entra-id]], [[svc:key-vault]]
+- [[risk:MCP01]], [[risk:MCP03]], [[risk:MCP10]]
 
 ## Capabilities
 

@@ -1,5 +1,5 @@
 ---
-summary: "Production lessons on tool curation, staged rollouts, audit trails, adversarial testing, versioning, and network egress boundaries."
+summary: "Curate MCP tools, stage rollouts, log audits, test threats, pin digests, and restrict egress."
 eyebrow: "Adoption · Operate"
 icon: clipboard-check-outline
 journey: operate
@@ -9,25 +9,23 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Platform engineers, security reviewers, and operations teams use this page to curate MCP tool catalogs, build audit pipelines, test for agent threats, and enforce egress boundaries.
+**Who this is for.** Platform engineers, security reviewers, and operations teams curate catalogs, log audits, test agent threats, and restrict egress.
 
 ## Curate tools intentionally
 
-**Mistake.** Publishing every internal API endpoint as an MCP tool without reviewing data sensitivity, tool descriptions, or composition risks.
+Never publish internal APIs as MCP tools without a review of sensitivity, descriptions, and composition risks. Agents call unready tools, misread vague descriptions, or chain low-risk tools such as `list_all_users` and `export_data` into high-risk actions.
 
-**Why it matters.** Agents invoke tools that are not production-ready, misread vague descriptions, or chain low-risk tools such as `list_all_users` and `export_data` into high-risk actions.
+Register approved MCP servers in [[cap:api-center-mcp-registry]]. Review each proposed tool in seven steps:
 
-**Azure approach.** Register approved MCP servers in [[cap:api-center-mcp-registry]] and run every proposed tool through a seven-step review:
+1. Define explicit input and output schemas.
+2. Threat-model trust boundaries and chained-tool risks.
+3. Review the description for clarity and ambiguity.
+4. Classify source data sensitivity.
+5. Run adversarial prompt tests.
+6. Approve the tool, register its MCP server in [[svc:api-center]], and record owner metadata per tool.
+7. Monitor production calls and remove unused tools quarterly.
 
-1. Propose the tool with explicit input and output schemas.
-2. Threat-model trust boundaries and tool-chaining risks.
-3. Review the tool description for clarity and ambiguity.
-4. Classify the sensitivity of the underlying data.
-5. Run adversarial prompt tests against the tool.
-6. Approve the tool, register its MCP server in [[svc:api-center]], and record ownership metadata for each tool.
-7. Monitor production invocations and remove unused tools every quarter.
-
-Record the review result as catalog metadata:
+Record the review in catalog metadata:
 
 ```yaml
 tool:
@@ -44,27 +42,32 @@ tool:
   review_frequency: "Quarterly"
 ```
 
-Hide experimental or internal-only tools from default discovery so agents see only tools they have permission to invoke.
+Hide experimental and internal-only tools from default discovery so agents see only permitted tools.
 
 ## Start small and expand gradually
 
-**Mistake.** Exposing 50 or more REST endpoints as MCP tools in week one before validating monitoring and governance.
+Never expose 50 or more REST endpoints as MCP tools in week one before you validate monitoring and governance. Large tool sets widen breaches, degrade tool selection, and leave no anomaly baseline.
 
-**Why it matters.** Large tool sets widen the impact of a compromise, degrade model tool selection, and leave no baseline for anomaly detection.
+Roll out MCP servers in stages across development, staging, and production. Add tools in this order:
 
-**Azure approach.** Roll out MCP servers in stages across development, staging, and production. Start with 3 to 5 read-only tools and monitor telemetry in [[svc:app-insights]] for 2 to 4 weeks. Expand read coverage once controls hold, and add write tools in weeks 9 to 12 only behind human approval workflows. Enforce deployment gates with [[cap:azure-policy-deny]] and [[cap:azure-policy-foundry-mcp-tools]].
+1. Start with 3 to 5 read-only tools and monitor [[svc:app-insights]] for 2 to 4 weeks.
+2. Expand read tools once controls hold.
+3. Add write tools in weeks 9 to 12 only behind human approvals.
+
+Enforce deployment gates with Azure Policy:
+
+- [[cap:azure-policy-deny]]
+- [[cap:azure-policy-foundry-mcp-tools]]
 
 ## Make audit trails first-class
 
-**Mistake.** Deploying MCP servers without logging which agent and user invoked each tool, which parameters they sent, and what outcome the tool returned.
+Log the agent, user, tool, parameters, and outcome for every MCP tool call. Without structured telemetry, you cannot detect abuse, troubleshoot failures, or prove GDPR, HIPAA, SOC 2, or ISO 27001 compliance.
 
-**Why it matters.** Without structured telemetry, you cannot detect abuse, troubleshoot failures, or produce compliance evidence for GDPR, HIPAA, SOC 2, or ISO 27001.
-
-**Azure approach.** Emit structured traces to [[svc:app-insights]], centralize them in [[svc:log-analytics]], build operational dashboards in [[svc:azure-monitor]], and create threat detection rules in [[svc:sentinel]].
+Send structured traces to [[svc:app-insights]] and centralize them in [[svc:log-analytics]]. Build dashboards in [[svc:azure-monitor]] and detection rules in [[svc:sentinel]].
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol sessions and `Mcp-Session-Id`. Log a correlation ID and any application-issued opaque state handle instead of a protocol session ID. See [What's new](../../whats-new.md).
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol sessions and `Mcp-Session-Id`. Log a correlation ID and any application-issued opaque state handle instead. See [What's new](../../whats-new.md).
 
 Log each tool call as a structured record:
 
@@ -95,9 +98,9 @@ Log each tool call as a structured record:
 }
 ```
 
-Never log full prompt text, raw PII from tool responses, or credentials. Hash or redact sensitive inputs, and route high-sensitivity tool records to a restricted audit workspace.
+Never log full prompt text, raw PII from tool responses, or credentials. Hash or redact sensitive inputs and route high-sensitivity records to a restricted audit workspace.
 
-The example record reuses core field names from [[risk:MCP08]] and adds operational fields such as `is_error`. Query workspace-based [[svc:app-insights]] `AppTraces` records in [[svc:log-analytics]] with the shared custom dimensions:
+This record extends [[risk:MCP08]] core fields with operational fields such as `is_error`. Query workspace-based [[svc:app-insights]] `AppTraces` custom dimensions in [[svc:log-analytics]]:
 
 === "Unusual export volume"
 
@@ -145,57 +148,66 @@ The example record reuses core field names from [[risk:MCP08]] and adds operatio
     | order by Invocations desc
     ```
 
-Configure [[svc:sentinel]] alerts for five high-signal conditions:
+Alert in [[svc:sentinel]] on five conditions:
 
-- A single user invokes tools more than 100 times per hour.
-- Authorization fails more than 5 times per hour for one caller.
+- One user exceeds 100 tool calls per hour.
+- One caller exceeds 5 authorization failures per hour.
 - A caller invokes a restricted tool outside business hours.
-- A tool exports more than 10 MB of data.
-- A caller invokes a tool that is missing from the approved catalog.
+- A tool exports over 10 MB.
+- A caller invokes a tool outside the approved catalog.
 
 ## Test for MCP-specific threats
 
-**Mistake.** Running only functional tests and skipping threat modeling, penetration testing, and adversarial prompt validation.
+Add threat models, penetration tests, and adversarial prompt validation beyond functional tests. Functional tests miss indirect prompt injection, poisoned tool descriptions, parameter manipulation, and unauthorized tool chains.
 
-**Why it matters.** Functional tests do not expose indirect prompt injection, poisoned tool descriptions, parameter manipulation, or unauthorized tool chaining.
+Include MCP servers in application security and red-team programs:
 
-**Azure approach.** Include MCP servers in your application security and red-team programs:
+- **Threat models.** Map trust boundaries between agents, MCP servers, and backends before deployment.
+- **Adversarial tests.** Test hidden instruction overrides, unauthorized admin calls, secret exfiltration, multi-tool chains, and SQL or command injection in arguments.
+- **Build scanning.** Run static analysis, secret scanning, and dependency scanning on every build. See [[risk:MCP04]] for supply-chain controls.
+- **Image scanning.** Scan Azure Container Registry images with [[cap:defender-containers-vulnerability-assessment]].
+- **Template scanning.** Scan infrastructure templates with [[cap:defender-devops-iac-scanning]].
+- **Red-team exercises.** Re-run adversarial suites on each tool release and hold quarterly MCP red-team exercises.
 
-- **Threat modeling.** Map trust boundaries between agents, MCP servers, and backends before deployment.
-- **Adversarial testing.** Test hidden instruction overrides, unauthorized admin tool requests, secret exfiltration attempts, multi-tool chaining, and SQL or command injection payloads in tool arguments.
-- **Continuous integration and delivery scanning.** Run static code analysis, secret scanning, and dependency scanning on every build. See [[risk:MCP04]] for supply-chain controls. Scan Azure Container Registry images with [[cap:defender-containers-vulnerability-assessment]] and scan infrastructure templates with [[cap:defender-devops-iac-scanning]].
-- **Continuous red teaming.** Re-run adversarial suites on every new tool release and run quarterly MCP red-team exercises.
+Verify eight threat classes before launch:
 
-Verify eight threat classes before production launch: prompt injection, command injection, tool poisoning, privilege escalation, authorization bypass, token leakage in logs or errors, external data exfiltration, and rate-limit evasion.
+- Prompt injection, command injection, and tool poisoning
+- Privilege escalation and authorization bypass
+- Token leakage in logs or errors
+- External data exfiltration and rate-limit evasion
 
 ## Version servers like APIs
 
-**Mistake.** Deploying container images with floating `latest` tags or changing tool schemas without a deprecation path.
+Do not deploy mutable `latest` tags or change tool schemas without a deprecation path. Unannounced schema changes break connected agents and block clean rollback after a security regression.
 
-**Why it matters.** Unannounced schema changes break connected agents and leave no clean rollback path when a release introduces a security regression.
+Tag images with semantic versions such as `crm-mcp:1.2.0` and pin production by `@sha256:...` digest. Shift revision traffic gradually with [[cap:container-apps-traffic-splitting]]. Publish version histories and deprecation notices in [[svc:api-center]].
 
-**Azure approach.** Tag images with semantic versions such as `crm-mcp:1.2.0` and pin production deployments by `@sha256:...` image digest. Shift traffic gradually between active revisions with [[cap:container-apps-traffic-splitting]], and publish version histories and deprecation notices in [[svc:api-center]]. Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
+Increment major versions for breaking changes, minor versions for new tools or optional parameters, and patch versions for bug fixes.
 
 ## Enforce strict network boundaries
 
-**Mistake.** Allowing MCP servers unrestricted outbound internet access.
+Do not grant MCP servers unrestricted outbound internet access. A compromised MCP server, poisoned tool, or prompt injection can exfiltrate data to attacker-controlled hosts or open command-and-control channels.
 
-**Why it matters.** A compromised MCP server, poisoned tool, or prompt injection can exfiltrate data to attacker-controlled hosts or open command-and-control channels.
+Deploy MCP servers in a [[svc:virtual-network]] with strict network security group rules. Apply these network controls:
 
-**Azure approach.** Deploy MCP servers inside a [[svc:virtual-network]] with strict network security group rules. Route Azure data access over [[svc:private-link]], and default-deny all other egress through [[cap:azure-firewall-fqdn]]. Allowlist only the exact fully qualified domain names of required external endpoints, such as `login.microsoftonline.com`, and keep database traffic off public endpoints by using private endpoints. Send Azure Firewall denied-egress logs to [[svc:log-analytics]], capture network traffic with [[cap:virtual-network-flow-logs]], and alert on unexpected outbound destinations.
+- Route Azure data over [[svc:private-link]] so database traffic stays off public endpoints.
+- Default-deny other egress with [[cap:azure-firewall-fqdn]].
+- Allowlist only exact fully qualified domain names of required external endpoints in Azure Firewall, such as `login.microsoftonline.com`.
+- Send Azure Firewall denied-egress logs to [[svc:log-analytics]] and alert on unexpected destinations.
+- Capture traffic with [[cap:virtual-network-flow-logs]].
 
 ## Operations checklist
 
-Verify these operational controls before production rollout:
+Confirm these controls before production rollout:
 
 - [ ] Review and register every production tool in [[svc:api-center]] with owner, sensitivity, and quarterly review metadata.
-- [ ] Log structured tool invocations with correlation IDs and verified user claims to [[svc:log-analytics]] without recording secrets or raw PII.
-- [ ] Run adversarial prompt, injection, and tool-chaining tests before releasing new or updated tools.
+- [ ] Log structured calls with correlation IDs and verified user claims to [[svc:log-analytics]], without secrets or raw PII.
+- [ ] Run adversarial prompt, injection, and chained-tool tests before each new or updated tool release.
 - [ ] Pin all MCP server container images by `@sha256:...` digest.
-- [ ] Enforce default-deny outbound traffic with [[svc:azure-firewall]] FQDN allowlists and [[svc:private-link]].
+- [ ] Enforce default-deny egress with [[svc:azure-firewall]] FQDN allowlists and [[svc:private-link]].
 
 ## Related risks and next steps
 
-Related risks: [[risk:MCP02]] [[risk:MCP03]] [[risk:MCP04]] [[risk:MCP06]] [[risk:MCP08]] [[risk:MCP09]]
+Related risks: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP04]], [[risk:MCP06]], [[risk:MCP08]], [[risk:MCP09]]
 
-Return to the [Enterprise patterns overview](../enterprise-patterns.md), or continue to [Extensions governance](../extensions-governance.md).
+Continue to [Extensions governance](../extensions-governance.md), or return to [Enterprise patterns](../enterprise-patterns.md).

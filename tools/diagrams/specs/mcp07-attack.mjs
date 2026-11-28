@@ -1,7 +1,7 @@
 export default {
   title: 'Cross-server token replay without audience validation',
   description:
-    'Microsoft Entra ID issues a valid token for the HR MCP server to an HR user. In step 1, an attacker obtains that HR token through social engineering. In step 2, the attacker replays the HR token against the Finance MCP server inside the Finance trust zone, which skips audience claim validation. In step 3, the Finance MCP server accepts the token and grants unauthorized access to financial data.',
+    'Microsoft Entra ID issues an HR user a valid token for the HR MCP server. In step 1, an attacker obtains that HR token through social engineering. In step 2, the attacker replays the HR token against the Finance MCP server in the Finance trust zone. In step 3, the Finance MCP server skips audience claim validation and grants unauthorized access to financial data.',
   grid: `
     entra     user      hr
     .         attacker  finance
