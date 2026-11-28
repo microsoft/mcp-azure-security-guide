@@ -35,6 +35,8 @@ TITLE_BOOST = 10
 PAGE_BOOST = 2
 WORKER_FIELD = "this.field('title');"
 WORKER_ADD = "this.add(doc);"
+WORKER_JSON_LOAD = "data = JSON.parse(this.responseText);"
+WORKER_XHR_LOAD = 'oReq.addEventListener("load", onJSONLoaded);'
 
 
 def without_excluded_elements(html: str) -> str:
@@ -93,10 +95,25 @@ class SearchPlan:
         data["docs"] = self.docs(data)
         index.write_text(json.dumps(data, sort_keys=True, separators=(",", ":"), default=str), encoding="utf-8")
         text = worker.read_text(encoding="utf-8")
-        if WORKER_FIELD not in text or WORKER_ADD not in text:
-            raise GuideError(f"{worker} no longer has {WORKER_FIELD} and {WORKER_ADD}, so search cannot weight titles")
+        missing = [
+            marker for marker in (WORKER_FIELD, WORKER_ADD, WORKER_JSON_LOAD, WORKER_XHR_LOAD) if marker not in text
+        ]
+        if missing:
+            raise GuideError(f"{worker} no longer has {', '.join(missing)}, so search cannot patch the worker")
         text = text.replace(WORKER_FIELD, f"this.field('title', {{boost: {TITLE_BOOST}}});")
-        worker.write_text(text.replace(WORKER_ADD, "this.add(doc, {boost: doc.boost || 1});"), encoding="utf-8")
+        text = text.replace(WORKER_ADD, "this.add(doc, {boost: doc.boost || 1});")
+        text = text.replace(
+            WORKER_JSON_LOAD,
+            "if (this.status && (this.status < 200 || this.status >= 300)) { postMessage({loadError: true}); return; } "
+            + WORKER_JSON_LOAD,
+        )
+        text = text.replace(
+            WORKER_XHR_LOAD,
+            WORKER_XHR_LOAD
+            + ' oReq.addEventListener("error", function () { postMessage({loadError: true}); });'
+            + ' oReq.addEventListener("abort", function () { postMessage({loadError: true}); });',
+        )
+        worker.write_text(text, encoding="utf-8")
         # ProperDocs' search/main.js eagerly spawns the worker on every page view and attaches a keyup listener that
         # races with debounced search and writes "No results found" on empty input. Search instead loads on first
         # intent through overrides/templates/search.html and docs/javascripts/guide.js.

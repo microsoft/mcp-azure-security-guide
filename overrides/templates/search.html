@@ -50,13 +50,35 @@
             if (state.worker || !window.Worker) return;
             var root = typeof base_url !== "undefined" ? base_url : ".";
             var url = root.slice(-1) === "/" ? root + "search/worker.js" : root + "/search/worker.js";
-            state.worker = new Worker(url);
-            state.worker.onmessage = function (event) {
+            var worker;
+            try {
+                worker = new Worker(url);
+            } catch (error) {
+                return;
+            }
+            state.worker = worker;
+            function drop() {
+                if (state.worker === worker) {
+                    state.worker = null;
+                    state.ready = false;
+                }
+                worker.terminate();
+            }
+            worker.onmessage = function (event) {
+                if (state.worker !== worker) return;
+                if (event.data && event.data.loadError) {
+                    drop();
+                    return;
+                }
                 if (event.data && event.data.config) state.config = event.data.config;
                 if (event.data && event.data.allowSearch) state.ready = true;
                 if (state.onMessage) state.onMessage(event);
             };
-            state.worker.postMessage({ init: true });
+            worker.onerror = function (event) {
+                if (event && typeof event.preventDefault === "function") event.preventDefault();
+                drop();
+            };
+            worker.postMessage({ init: true });
         },
         open: function (initialQuery) {
             if (!dialog) return;

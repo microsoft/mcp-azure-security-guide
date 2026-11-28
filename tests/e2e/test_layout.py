@@ -17,6 +17,14 @@ START = sitefacts.risk_page("MCP03")
 # A page deep in a section, one in a nested section, a section's only page, and the home page, which no section holds.
 TAB_PAGES = [START, sitefacts.page_path("adoption/build/testing.md"), sitefacts.page_path("workshop/index.md"), "/"]
 DIAGRAM_PAGES = [START, sitefacts.page_path("adoption/deployment-architecture.md")]
+# Reference tables that fit the column from a 768 px tablet up without scrolling sideways.
+TABLET_TABLES = [sitefacts.page_path("mcp/index.md"), sitefacts.page_path("mcp/crosswalk.md")]
+# How many pixels of a table sit outside its horizontal scroll box, hidden until a reader scrolls sideways.
+TABLE_HIDDEN_WIDTH = """table => {
+  let box = table.parentElement;
+  while (box && getComputedStyle(box).overflowX === "visible") box = box.parentElement;
+  return box ? Math.max(0, Math.ceil(box.scrollWidth - box.clientWidth)) : 0;
+}"""
 # The smallest text a diagram may draw, in CSS px, by the drawing that shows: the narrow one on a phone, the wide one
 # on a tablet or a desktop.
 TEXT_FLOORS = {"narrow": 14, "wide": 11.4}
@@ -183,6 +191,27 @@ def test_diagram_text_is_large_enough_to_read(open_tab, path, width):
         if min(sizes) < TEXT_FLOORS[layout]:
             small.append(f"{name} draws {layout} text at {min(sizes):.2f} px, under {TEXT_FLOORS[layout]} px")
     assert not small, f"on {path} at {width} px " + "; ".join(small)
+
+
+@pytest.mark.parametrize("width", [768, 1024])
+@pytest.mark.parametrize("path", TABLET_TABLES)
+def test_reference_table_shows_every_column_without_scrolling_on_a_tablet(open_tab, path, width):
+    page = open_tab(path, width=width, height=844).page
+    table = page.get_by_role("table").first
+
+    hidden = table.evaluate(TABLE_HIDDEN_WIDTH)
+    assert hidden == 0, f"on {path} at {width} px the table hides {hidden} px behind a sideways scroll"
+
+
+def test_mcp03_attack_diagram_shows_its_wide_drawing_on_a_tablet(open_tab):
+    page = open_tab(START, width=768, height=844).page
+    figure = page.locator("#diagram-mcp03-attack")
+
+    wide = figure.locator(".g-diagram__art--wide").get_by_role("img")
+    narrow = figure.locator(".g-diagram__art--narrow").get_by_role("img")
+    assert wide.is_visible() and not narrow.is_visible(), (
+        f"on {START} at 768 px the MCP03 attack diagram shows the narrow drawing instead of the wide one"
+    )
 
 
 def test_header_tabs_fit_where_they_appear(open_tab):

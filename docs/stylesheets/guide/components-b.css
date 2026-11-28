@@ -83,6 +83,10 @@
   text-underline-offset: 0.2em;
 }
 
+.g-announce .g-specbar__link:focus-visible {
+  outline-offset: -2px !important;
+}
+
 .g-announce__dismiss {
   display: inline-flex;
   padding: 0.25rem;
@@ -732,6 +736,7 @@
 /* Forced colors drop the arrow's background, and with it the masked arrow, so it takes the link color. */
 @media (forced-colors: active) {
   .typography .g-next__risks .g-chip::after,
+  .typography .g-next__risks .g-chip:hover::after,
   .typography .g-next__risks .g-chip:focus-visible::after {
     forced-color-adjust: none;
     background-color: LinkText;
@@ -837,6 +842,12 @@
   border: 1px solid var(--guide-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-bg);
+}
+
+@media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
+  .typography .g-diagram {
+    margin-inline: -1rem;
+  }
 }
 
 .typography .g-diagram__caption {
