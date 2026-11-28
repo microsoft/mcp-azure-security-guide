@@ -31,11 +31,17 @@
 
 /* ---------------------------------------------------------------- Specification bar */
 
-/* The specification bar above the header, on the banner's deep blue, with a dismiss button at its end. Its inner
-   wrappers mirror header.html so its edges match the header at every width, including 3xl fixed containers. */
+/* The specification bar above the header, with a dismiss button at its end. Its inner wrappers mirror header.html so
+   its edges match the header at every width, including 3xl fixed containers. The gradient sits on the inner wrapper,
+   whose left edge is the text's at every width and layout, so its stops track the text: navy to indigo under it,
+   orchid just past its end, then light pink behind the dismiss button. The bar's own two halves fill the gutters with
+   the gradient's end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
+   measures every glyph against the pixels behind it. */
 .g-announce {
-  color: rgb(255 255 255 / 0.88);
-  background: var(--guide-banner-from);
+  --g-specbar-via-at: 28rem;
+  --g-specbar-orchid-at: 46rem;
+  color: var(--guide-specbar-fg);
+  background: linear-gradient(90deg, var(--guide-specbar-from) 50%, var(--guide-specbar-to) 50%);
 }
 
 .g-announce[hidden] {
@@ -46,6 +52,13 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--guide-specbar-from) 0,
+    var(--guide-specbar-via) var(--g-specbar-via-at),
+    var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+    var(--guide-specbar-to) 100%
+  );
 }
 
 .g-announce__inner > .g-specbar {
@@ -57,7 +70,7 @@
    so a separator that starts a line is never visible. */
 .g-specbar {
   margin: 0.125rem auto 0.125rem -1.625rem;
-  color: rgb(255 255 255 / 0.88);
+  color: var(--guide-specbar-fg);
   font-size: var(--g-text-xs);
   line-height: 1.5;
   clip-path: inset(-0.25rem -0.375rem -0.25rem 1.625rem);
@@ -71,13 +84,13 @@
   content: "·";
   display: inline-block;
   width: 1.625rem;
-  color: rgb(255 255 255 / 0.55);
+  color: color-mix(in srgb, var(--guide-specbar-fg) 90%, transparent);
   text-align: center;
 }
 
 .g-announce .g-specbar__link {
   padding-block: 0.25rem;
-  color: #ffffff;
+  color: var(--guide-specbar-fg);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -87,13 +100,20 @@
   outline-offset: -2px !important;
 }
 
+/* The dismiss button sits on the pink end, so its icon and focus ring take the navy ink. Its ring stays inside the
+   button, and with it inside the bar, so no part of it lands on the header. */
 .g-announce__dismiss {
+  --guide-focus: var(--guide-specbar-ink);
   display: inline-flex;
   padding: 0.25rem;
-  color: #ffffff;
+  color: var(--guide-specbar-ink);
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+.g-announce__dismiss:focus-visible {
+  outline-offset: -2px !important;
 }
 
 .g-announce__dismiss svg {
@@ -105,6 +125,11 @@
 /* The bar keeps to one line. Below 864px it leaves out "Aligned with" and the review date, on phones the edition
    too, and on compact phones (under 368px) the word "specification" so the version and link fit down to 320px. */
 @media screen and (max-width: 53.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 19rem;
+    --g-specbar-orchid-at: 32rem;
+  }
+
   .g-specbar > .g-specbar__item--reviewed,
   .g-specbar__lead {
     display: none;
@@ -112,12 +137,22 @@
 }
 
 @media screen and (max-width: 39.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 10rem;
+    --g-specbar-orchid-at: 18rem;
+  }
+
   .g-specbar > .g-specbar__item--edition {
     display: none;
   }
 }
 
 @media screen and (max-width: 22.984375em) {
+  .g-announce {
+    --g-specbar-via-at: 7rem;
+    --g-specbar-orchid-at: 13.5rem;
+  }
+
   .g-specbar__word {
     display: none;
   }

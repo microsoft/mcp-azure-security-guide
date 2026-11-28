@@ -85,6 +85,14 @@
   --guide-banner-from: #0f1b3d;
   --guide-banner-to: #3949ab;
   --guide-banner-fg: #ffffff;
+  /* The specification bar runs from the banner's navy through its indigo and an orchid to a light pink. White text
+     stays on the run up to the orchid; the pink lies past the text, behind the navy dismiss button. */
+  --guide-specbar-from: var(--guide-banner-from);
+  --guide-specbar-via: var(--guide-banner-to);
+  --guide-specbar-orchid: #9d4b97;
+  --guide-specbar-to: #fbcfe8;
+  --guide-specbar-fg: #ffffff;
+  --guide-specbar-ink: var(--guide-banner-from);
   --guide-sherpa: #5eead4;
 
   /* Admonition accents, one per type, in both schemes: Sherpa's for the types it colors, the same family for the
@@ -211,6 +219,8 @@
     --guide-status-unverified: #9198a1;
     --guide-status-unavailable: #d4d4d8;
     --guide-sherpa-ink: #5eead4;
+    /* A softer rose ends the specification bar over the near-black header. */
+    --guide-specbar-to: #d98cb8;
 
     --g-code-keyword: #d2a8ff;
     --g-code-string: #7ee787;
