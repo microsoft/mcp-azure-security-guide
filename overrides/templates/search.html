@@ -1,20 +1,20 @@
-{#- shadcn's search: the button opens the search dialog on every width. The theme hides both below 768 px. The box
-    has the id that ProperDocs' search/main.js reads a ?q= link into, and guide.js opens the dialog for that link.
-    main.js would also search on every key released in the box, ahead of the theme's own search 300 ms after the last
-    input, so keyup stops at the box. -#}
+{#- shadcn's search: the button opens the search dialog on every width. The theme hides both below 768 px. The search
+    index loads on first intent (opening search, focusing its box, Ctrl+K, or a ?q= URL) instead of every page view;
+    this inline bootstrap captures early intent before deferred guide.js runs, and guide.js drives querying, result
+    rendering, and closing on result activation. -#}
 {% include "templates/partials/search_button.html" %}
 <dialog id="search-dialog" onclick="onSearchDialogClick(event)" aria-label="Search"
     class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background rounded-lg shadow-lg border overflow-hidden p-0">
-    <div class="w-lg gap-4">
+    <div class="w-lg">
         <div class="flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground">
-            <div data-slot="command-input-wrapper" class="flex h-9 items-center gap-2 border-b px-3">
+            <div data-slot="command-input-wrapper" class="flex h-10 items-center gap-2 border-b px-3">
                 {% include "templates/icons/search.svg" %}
                 <input id="{% if is_properdocs %}properdocs-search-query{% else %}mkdocs-search-query{% endif %}"
                     data-slot="command-input"
-                    class="placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                    class="placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
                     placeholder="{{ _('Search documentation...') }}" cmdk-input="" autocomplete="off" autocorrect="off"
-                    spellcheck="false" aria-label="{{ _('Search documentation') }}" type="search" value=""
-                    oninput="onInputHandler(event)" onkeyup="event.stopImmediatePropagation()">
+                    spellcheck="false" enterkeyhint="search" aria-label="{{ _('Search documentation') }}" type="search" value="">
+                <button type="button" class="g-search__close" aria-label="Close search">{{ icon_svg("close") }}</button>
             </div>
         </div>
         <div id="{% if is_properdocs %}properdocs-search-results{% else %}mkdocs-search-results{% endif %}">
@@ -23,6 +23,82 @@
     </div>
 </dialog>
 <script>
-    document.removeEventListener("keydown", searchShortcutHandler);
-    document.addEventListener("keydown", searchShortcutHandler);
+(function () {
+    var dialog = document.getElementById("search-dialog");
+    var input = document.getElementById("{% if is_properdocs %}properdocs-search-query{% else %}mkdocs-search-query{% endif %}");
+    var results = document.getElementById("{% if is_properdocs %}properdocs-search-results{% else %}mkdocs-search-results{% endif %}");
+    var state = {
+        dialog: dialog,
+        input: input,
+        results: results,
+        worker: null,
+        ready: false,
+        config: null,
+        onMessage: null,
+        onInput: null,
+        showLoading: function () {
+            if (!results || state.ready || results.querySelector("[data-search-loading]")) return;
+            results.textContent = "";
+            var status = document.createElement("p");
+            status.className = "g-search__status";
+            status.setAttribute("data-search-loading", "");
+            status.setAttribute("role", "status");
+            status.textContent = "Loading search...";
+            results.appendChild(status);
+        },
+        start: function () {
+            if (state.worker || !window.Worker) return;
+            var root = typeof base_url !== "undefined" ? base_url : ".";
+            var url = root.slice(-1) === "/" ? root + "search/worker.js" : root + "/search/worker.js";
+            state.worker = new Worker(url);
+            state.worker.onmessage = function (event) {
+                if (event.data && event.data.config) state.config = event.data.config;
+                if (event.data && event.data.allowSearch) state.ready = true;
+                if (state.onMessage) state.onMessage(event);
+            };
+            state.worker.postMessage({ init: true });
+        },
+        open: function (initialQuery) {
+            if (!dialog) return;
+            if (typeof initialQuery === "string" && input) input.value = initialQuery;
+            if (!dialog.open) dialog.showModal();
+            if (input) input.focus();
+            state.start();
+            if (!state.ready) state.showLoading();
+        },
+        close: function () {
+            if (dialog && dialog.open) dialog.close();
+        }
+    };
+    window.__guideSearch = state;
+
+    if (typeof searchShortcutHandler === "function") {
+        document.removeEventListener("keydown", searchShortcutHandler);
+    }
+    document.addEventListener("keydown", function (event) {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            state.open();
+        }
+    });
+    if (input) {
+        input.addEventListener("focus", function () {
+            state.start();
+            if (!state.ready) state.showLoading();
+        });
+        input.addEventListener("input", function () {
+            state.start();
+            if (state.onInput) state.onInput();
+            else if (!state.ready) state.showLoading();
+        });
+    }
+    var closeButton = dialog && dialog.querySelector(".g-search__close");
+    if (closeButton) {
+        closeButton.addEventListener("click", function () {
+            state.close();
+        });
+    }
+    var shared = new URLSearchParams(location.search).get("q");
+    if (shared) state.open(shared);
+})();
 </script>
