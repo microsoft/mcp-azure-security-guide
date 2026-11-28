@@ -461,33 +461,37 @@ article article {
 
 /* ---------------------------------------------------------------- Bottom navigation */
 
-/* The pager under the page (overrides/templates/bottom_navigation.html) takes the page column's width, and its 1rem
-   inline padding across 768 to 1279px, so it lines up with the article column at every width. On a phone the link
-   to the previous page sits over the next page's card; from 768px the link takes the left and the card the right,
-   where it stays when a page has no previous page. */
+/* The row under the page takes the page column's width, and its 1rem inline padding across 768 to 1279px so it
+   lines up with the article column at every width. */
 #bottom-navigation {
-  display: grid;
-  gap: 1rem;
   max-width: min(100%, 56rem);
-  margin-block: 1.5rem 1rem;
-}
-
-@media screen and (min-width: 48rem) {
-  #bottom-navigation {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: center;
-    column-gap: 2rem;
-  }
-
-  #bottom-navigation > .g-pager__next {
-    grid-column: 2;
-  }
 }
 
 @media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
   #bottom-navigation {
     max-width: min(100%, 58rem);
     padding-inline: 1rem;
+  }
+}
+
+/* The pager (overrides/templates/bottom_navigation.html) fills that row. On a phone the link to the previous page
+   sits over the next page's card; from 768px the link takes the left and the card the right, where it stays when a
+   page has no previous page. */
+.g-pager {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem 1rem;
+}
+
+@media screen and (min-width: 48rem) {
+  .g-pager {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  .g-pager > .g-pager__next {
+    grid-column: 2;
   }
 }
 
