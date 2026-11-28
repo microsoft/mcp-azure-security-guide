@@ -3,15 +3,19 @@
 {%- set site = config.extra.guide_site -%}
 {%- set whats_new = nav.pages | selectattr("file.src_uri", "equalto", "whats-new.md") | first %}
 <aside class="g-announce">
-  <div class="g-specbar">
-    <span class="g-specbar__item"><span class="g-specbar__lead">Aligned with </span>MCP specification {{ site.spec_version }}</span>
-    <span class="g-specbar__item g-specbar__item--edition">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
-    <span class="g-specbar__item g-specbar__item--reviewed">Reviewed {{ site.reviewed }}</span>
-    {%- if whats_new %}
-    <a class="g-specbar__link" href="{{ whats_new.url | url }}">What's new</a>
-    {%- endif %}
+  <div class="container-wrapper 3xl:fixed:px-0 px-6">
+    <div class="g-announce__inner 3xl:fixed:container">
+      <div class="g-specbar">
+        <span class="g-specbar__item"><span class="g-specbar__lead">Aligned with </span>MCP <span class="g-specbar__word">specification </span>{{ site.spec_version }}</span>
+        <span class="g-specbar__item g-specbar__item--edition">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
+        <span class="g-specbar__item g-specbar__item--reviewed">Reviewed {{ site.reviewed }}</span>
+        {%- if whats_new %}
+        <a class="g-specbar__link" href="{{ whats_new.url | url }}">What's new</a>
+        {%- endif %}
+      </div>
+      <button type="button" class="g-announce__dismiss" aria-label="Don't show this again">{{ icon_svg("close") }}</button>
+    </div>
   </div>
-  <button type="button" class="g-announce__dismiss" aria-label="Don't show this again">{{ icon_svg("close") }}</button>
   <script>
     (function (bar) {
       var key = "guide.announce";

@@ -52,12 +52,27 @@
 /* ---------------------------------------------------------------- Page column */
 
 /* The diagrams and the risk matrix were drawn for a 792px column at 1280px. Like Sherpa's layout, the sidebar
-   narrows from 1024px and the table of contents from 1280px, and the article takes up to 56rem; shadcn caps it at
-   42rem (672px). The sidebar width needs !important because the theme sets it in a style attribute. The page
-   starts close under the header, as Sherpa's does. */
+   narrows from 1024px and the table of contents from 1280px, and the article takes up to 56rem of content (58rem
+   with its 1rem side padding); shadcn caps it at 42rem (672px) and drops inline padding at 768px. Keeping 1rem
+   inline padding on top of the main wrapper's 0.5rem keeps the header's 24px gutter at every width. The page starts
+   close under the header, as Sherpa's does. */
 .g-page {
-  max-width: min(100%, 56rem);
+  max-width: min(100%, 58rem);
   padding-top: 1.25rem;
+  padding-inline: 1rem;
+}
+
+/* Short landscape viewports (phones turned sideways) have little vertical height; trim the space above the page
+   head and between the page head and the banner while keeping the sticky header intact. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .g-page {
+    gap: 0.5rem;
+    padding-top: 0.375rem;
+  }
+
+  .g-page > .g-page-head {
+    margin-bottom: 0;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -233,10 +248,11 @@ article article {
 
 /* ---------------------------------------------------------------- Bottom navigation */
 
-/* The row under the page takes the page column's width, as Sherpa's does; shadcn caps it at 42rem, its own column's
-   width, so at 768px and up it sat inside the guide's wider column. */
+/* The row under the page takes the page column's width and inline padding, as Sherpa's does; shadcn caps it at
+   42rem and drops inline padding at 768px, so at 768px and up it would sit off the guide's column edges. */
 #bottom-navigation {
-  max-width: min(100%, 56rem);
+  max-width: min(100%, 58rem);
+  padding-inline: 1rem;
 }
 
 /* The theme truncates the titles in its previous and next buttons under the page, but its button rule keeps the
@@ -402,8 +418,10 @@ article .codehilite > button {
   box-shadow: -0.625rem 0 0.5rem -0.125rem var(--g-code-bg), 0.5rem 0 0 var(--g-code-bg);
 }
 
-article .codehilite > button.ghost:hover {
-  background-color: color-mix(in srgb, var(--guide-fg) 6%, var(--g-code-bg));
+@media (hover: hover) and (pointer: fine) {
+  article .codehilite > button.ghost:hover {
+    background-color: color-mix(in srgb, var(--guide-fg) 6%, var(--g-code-bg));
+  }
 }
 
 /* A collapsible block shows its code at full height once a reader opens it; shadcn caps a code block at 650px. */
@@ -602,8 +620,10 @@ article .typography details[open]:not(.g-diagram__desc) > summary {
   border-bottom: 1px solid var(--guide-border);
 }
 
-article .typography details:not(.g-diagram__desc) > summary:hover {
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  article .typography details:not(.g-diagram__desc) > summary:hover {
+    text-decoration: none;
+  }
 }
 
 /* The card's padding sets the spacing inside an open block, not its first and last children's margins. */
