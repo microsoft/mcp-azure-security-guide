@@ -27,9 +27,19 @@ ELEMENT = re.compile(r"<(/?)([a-zA-Z][\w-]*)\b([^>]*)>")
 ABBR = re.compile(r'<abbr title="([^"]*)">([^<]*)</abbr>')
 # A hover card's trigger is a button, which cannot sit inside these, and a heading spells out its own terms.
 NO_HOVER_CARD_IN = frozenset({"a", "button", "summary", "h1", "h2", "h3", "h4", "h5", "h6"})
+# A reader takes in one of these at a time, so a term spelled out anywhere in one needs no card there.
+TERM_BLOCKS = frozenset({"p", "li", "dt", "dd", "td", "th", "caption", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6"})
+# Punctuation that must stay on the line of the card trigger it follows.
+CLOSING_PUNCTUATION = re.compile(r"[)\].,;:!?]*")
+BADGE = re.compile(r'<span class="g-badge\b')
+SPAN_TAG = re.compile(r"<(/?)span\b[^>]*>")
+SPAN_CLOSES = re.compile(r"(?:</span>)*")
+WORD = re.compile(r"[\w-]+")
 # shadcn's hover_card extension writes [trigger]^[card] as a trigger span holding its card span, shown on :hover only.
 THEME_HOVER_CARD = re.compile(
-    r'<span class="hover-card-trigger">((?:(?!<span\b).)*?)<span class="hover-card">((?:(?!<span\b).)*?)</span></span>', re.S
+    r'<span class="hover-card-trigger">((?:(?!<span\b).)*?)<span class="hover-card">((?:(?!<span\b).)*?)</span></span>'
+    rf"({CLOSING_PUNCTUATION.pattern})",
+    re.S,
 )
 # Tags become spaces so words in separate elements stay apart; these undo the spaces that leaves inside brackets
 # and before punctuation, as after a link that ends a sentence.
@@ -87,17 +97,22 @@ def fill(html: str, placeholders: Mapping[str, Placeholder]) -> str:
 def hover_cards(html: str, ctx: Context) -> str:
     """Turns each [trigger]^[card] of shadcn's hover_card extension, and the first use on the page of each
     abbreviation from docs/includes/abbreviations.md, into the guide's hover card, which the keyboard and a tap open
-    too. Later uses of an abbreviation, and uses where a button cannot go, stay plain text."""
+    too. A use in a block that spells the term out counts as its first use and stays plain text, as do later uses and
+    uses where a button cannot go. A card keeps the closing punctuation after it on its line."""
 
-    def card(trigger: str, body: str) -> str:
-        return ctx.render("hovercard.html", card={"id": hover_card_id(ctx), "trigger": Markup(trigger), "body": Markup(body)})
+    def card(trigger: str, body: str, tail: str) -> str:
+        return ctx.render(
+            "hovercard.html",
+            card={"id": hover_card_id(ctx), "trigger": Markup(trigger), "body": Markup(body), "tail": Markup(tail)},
+        )
 
-    html = THEME_HOVER_CARD.sub(lambda match: card(match[1], match[2]), html)
+    html = THEME_HOVER_CARD.sub(lambda match: card(match[1], match[2], match[3]), html)
     if 'class="hover-card' in html:
         raise GuideError(
             "has a hover card that only a mouse can open: write it inline as [trigger]^[card text], "
             "without the /// hover-card block, nested markup, or square brackets in the card"
         )
+    blocks = _term_blocks(html)
     out, position, blocked, spans, seen = [], 0, 0, [], set()
     for tag in ELEMENT.finditer(html):
         if tag.start() < position:
@@ -106,18 +121,69 @@ def hover_cards(html: str, ctx: Context) -> str:
         abbr = ABBR.match(html, tag.start()) if name == "abbr" and not closing else None
         if abbr:
             title, term = abbr.groups()
-            first_free_use = not blocked and not any(spans) and term not in seen
-            if first_free_use:
+            block = max((span for span in blocks if span[0] <= tag.start() < span[1]), default=(0, 0))
+            spelled_out = _spells_out(unescape_html(TAG.sub(" ", html[block[0] : block[1]])), term, unescape_html(title))
+            first_free_use = not blocked and not any(spans) and term not in seen and not spelled_out
+            if first_free_use or spelled_out:
                 seen.add(term)
-            out += [html[position : tag.start()], card(term, title) if first_free_use else term]
-            position = abbr.end()
+            tail = CLOSING_PUNCTUATION.match(html, abbr.end())[0] if first_free_use else ""
+            out += [html[position : tag.start()], card(term, title, tail) if first_free_use else term]
+            position = abbr.end() + len(tail)
         elif name in NO_HOVER_CARD_IN and not tag[3].rstrip().endswith("/"):
             blocked += -1 if closing else 1
         elif name == "span" and not closing:
             spans.append(" popover" in tag[3])
         elif name == "span" and spans:
             spans.pop()
+    return _badge_runs("".join(out) + html[position:])
+
+
+def _badge_runs(html: str) -> str:
+    """Puts each status badge and the closing punctuation right after it in one unbreakable run, as hovercard.html does
+    for a term. The punctuation moves inside the spans that close right after the badge, such as a capability's."""
+    out, position = [], 0
+    for badge in BADGE.finditer(html):
+        if badge.start() < position:
+            continue
+        depth = 0
+        for tag in SPAN_TAG.finditer(html, badge.start()):
+            depth += -1 if tag[1] else 1
+            if depth == 0:
+                break
+        closes = SPAN_CLOSES.match(html, tag.end())
+        tail = CLOSING_PUNCTUATION.match(html, closes.end())[0]
+        if not tail or "g-hovercard__trigger" not in html[badge.start() : tag.end()]:
+            continue
+        out += [html[position : badge.start()], '<span class="g-hovercard__run">', html[badge.start() : tag.end()], tail]
+        out += ["</span>", closes[0]]
+        position = closes.end() + len(tail)
     return "".join(out) + html[position:]
+
+
+def _term_blocks(html: str) -> list[tuple[int, int]]:
+    """The start and end of each element in TERM_BLOCKS."""
+    found, opened = [], {}
+    for tag in ELEMENT.finditer(html):
+        name = tag[2].lower()
+        if name not in TERM_BLOCKS:
+            continue
+        if tag[1] != "/":
+            opened.setdefault(name, []).append(tag.start())
+        elif opened.get(name):
+            found.append((opened[name].pop(), tag.end()))
+    return found
+
+
+def _spells_out(text: str, term: str, expansion: str) -> bool:
+    """Whether the text holds the expansion, or the term in brackets right after a word of the expansion, as in
+    "On-Behalf-Of (OBO) flow" for "On-Behalf-Of OAuth 2.0 flow"."""
+    text = SPACE_BEFORE_CLOSER.sub(r"\1", SPACE_AFTER_OPENER.sub(r"\1", " ".join(text.split()))).casefold()
+    expansion = expansion.casefold()
+    named = re.escape(f"({term.casefold()})")
+    if expansion in re.sub(rf"\s*{named}", "", text):
+        return True
+    words = set(WORD.findall(expansion))
+    return any(match[1] in words for match in re.finditer(rf"([\w-]+)\s*{named}", text))
 
 
 def name_task_checkboxes(html: str) -> str:

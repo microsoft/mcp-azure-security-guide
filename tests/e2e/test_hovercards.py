@@ -33,6 +33,44 @@ ON_TOP = """card => {
 }"""
 PAGE_SHAPE = """() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth,
   ...[...document.querySelectorAll("article h2, article table")].map((element) => element.getBoundingClientRect().top)]"""
+# The pages whose Markdown uses an abbreviation or writes a [trigger]^[card].
+TERM_PAGES = sorted(
+    path.relative_to(sitefacts.DOCS).as_posix()
+    for path in sitefacts.DOCS.rglob("*.md")
+    if path.parent.name != "includes"
+    and re.search(rf"\b(?:{'|'.join(map(re.escape, TERMS))})\b|\]\^\[", path.read_text("utf-8"))
+)
+# The text of each term or Markdown card whose block, without its cards, already holds that text.
+REPEATED_EXPANSIONS = """() => {
+  const words = (text) => text.split(/\\s+/).join(" ").trim().toLowerCase();
+  return [...document.querySelectorAll("article .g-hovercard__trigger:not(.g-badge__label)")].flatMap((trigger) => {
+    const block = trigger.closest("p, li, dt, dd, td, th, caption, figcaption, h1, h2, h3, h4, h5, h6");
+    const card = words(trigger.nextElementSibling.textContent);
+    if (!block) return [];
+    const copy = block.cloneNode(true);
+    copy.querySelectorAll(".g-hovercard").forEach((other) => other.remove());
+    return words(copy.textContent).includes(card) ? [`${trigger.textContent} (${card})`] : [];
+  });
+}"""
+# Each card trigger whose next character is closing punctuation that a line break has put on a later line.
+PUNCTUATION_ON_A_NEW_LINE = """() => {
+  const article = document.querySelector("article");
+  const texts = [];
+  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  return [...article.querySelectorAll(".g-hovercard__trigger")].flatMap((trigger) => {
+    const card = trigger.nextElementSibling;
+    const lines = trigger.getClientRects();
+    const next = texts.find((text) => text.data && !card.contains(text)
+      && card.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!lines.length || !next || !/^[)\\].,;:!?]/.test(next.data)) return [];
+    const range = document.createRange();
+    range.setStart(next, 0);
+    range.setEnd(next, 1);
+    const mark = range.getClientRects()[0];
+    return mark && mark.top >= lines[lines.length - 1].bottom - 1 ? [trigger.textContent.trim() + next.data[0]] : [];
+  });
+}"""
 
 
 @pytest.fixture(scope="module", params=["chromium", "webkit"])
@@ -211,3 +249,20 @@ def test_no_badge_prints_a_checked_date_on_the_page(open_tab, sitemap_page):
     text = open_tab(sitemap_page).page.locator("article").first.inner_text()
 
     assert not re.search(r"checked \d{4}-\d{2}-\d{2}", text, re.I), f"{sitemap_page} prints a checked date"
+
+
+def test_no_term_card_repeats_an_expansion_its_block_already_spells_out(open_tab, sitemap_page):
+    repeated = open_tab(sitemap_page).page.evaluate(REPEATED_EXPANSIONS)
+
+    assert not repeated, f"{sitemap_page}: these cards repeat their block, and print and Copy page double them: {repeated}"
+
+
+@pytest.mark.parametrize("doc", TERM_PAGES)
+def test_closing_punctuation_never_wraps_away_from_a_card_trigger(open_page, doc):
+    page = open_page(sitefacts.page_path(doc))
+    wrapped = {}
+    for width in (390, 768, 1280, 1600):
+        page.set_viewport_size({"width": width, "height": 900})
+        wrapped[width] = page.evaluate(PUNCTUATION_ON_A_NEW_LINE)
+
+    assert not any(wrapped.values()), f"{doc}: punctuation starts the line after these triggers: {wrapped}"

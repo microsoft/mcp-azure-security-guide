@@ -407,9 +407,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A card trigger, its card, and the punctuation after it are one run, so a ")" or "," never starts a line: a term's
+   from hovercard.html, a status badge's from decorate.py. */
+.typography .g-hovercard__run {
+  white-space: nowrap;
+}
+
 /* A term or a Markdown trigger is text with a dotted underline, as an abbreviation was; it turns solid while its card
    is open. */
 .typography .g-hovercard__trigger:not(.g-badge__label) {
+  white-space: normal;
   text-decoration: underline dotted color-mix(in srgb, var(--guide-muted) 70%, var(--guide-bg));
   text-decoration-thickness: from-font;
   text-underline-offset: 0.2em;
@@ -455,23 +462,33 @@ article .typography button.g-hovercard__trigger:focus-visible {
   letter-spacing: normal;
   text-align: left;
   white-space: normal;
-  border: 1px solid color-mix(in srgb, var(--guide-muted) 70%, var(--popover));
+  border: 1px solid color-mix(in srgb, var(--guide-muted) var(--guide-hovercard-edge), var(--popover));
   border-radius: var(--radius-lg);
   background: var(--popover);
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
-/* The theme's enter animation: the card grows from 95% and rises 5% into place in 150ms. */
+/* The theme's enter animation: the card grows from 95% at its trigger's side and rises 5% into place in 150ms, on a
+   strong ease-out. A card that a key or a warm hover opens (data-instant, from guide.js) shows at once. */
 .typography .g-hovercard:popover-open {
   --tw-enter-scale: 0.95;
   --tw-enter-translate-y: 5%;
-  animation: enter 0.15s ease;
+  transform-origin: top center;
+  animation: enter 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.typography .g-hovercard[data-above] {
+  transform-origin: bottom center;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .typography .g-hovercard:popover-open {
     animation: none;
   }
+}
+
+.typography .g-hovercard:popover-open[data-instant] {
+  animation: none;
 }
 
 /* The card opens under its trigger, centered on it where it fits and pushed in from a screen edge where it does not;
@@ -562,7 +579,7 @@ article .typography button.g-hovercard__trigger:focus-visible {
 
 /* In running text, as in a capability, a badge is a soft tint without an outline, so the sentence reads as words
    rather than a row of boxes. */
-.typography :is(.g-cap, p, li) > .g-badge:not(:is(.g-banner, .g-service__capabilities) .g-badge) > .g-badge__label {
+.typography :is(.g-cap, p, li, :is(.g-cap, p, li) > .g-hovercard__run) > .g-badge:not(:is(.g-banner, .g-service__capabilities) .g-badge) > .g-badge__label {
   border-color: transparent;
 }
 

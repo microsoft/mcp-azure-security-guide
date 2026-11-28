@@ -46,7 +46,7 @@ SCREEN_LIT = "var(--guide-screen-glow) over var(--guide-screen-lit)"
 SCREEN_SHADE = "var(--guide-screen-glow) over var(--guide-screen-shade)"
 # A hover card's border, drawn between the card and the page under it, and the dotted underline of a term that opens
 # one (components-a.css).
-HOVER_CARD_BORDER = "color-mix(in srgb, var(--guide-muted) 70%, var(--popover))"
+HOVER_CARD_BORDER = "color-mix(in srgb, var(--guide-muted) var(--guide-hovercard-edge), var(--popover))"
 TERM_UNDERLINE = "color-mix(in srgb, var(--guide-muted) 70%, var(--guide-bg))"
 
 # (what, foreground, background, minimum ratio). Both schemes run every row.

@@ -563,9 +563,10 @@
   // Hover cards. A trigger is a button whose popovertarget names the native popover card right after it
   // (overrides/partials/guide/hovercard.html). A click or tap opens and pins the card natively, and the browser
   // closes it on Escape or a click outside. A mouse resting on the trigger or the card opens it after a short wait,
-  // or at once while another card is open, and leaving both closes it unless it is pinned or holds the focus. Keyboard
-  // focus on the trigger opens it, and focus leaving the trigger and the card closes it. Without CSS anchor positioning
-  // the card is placed here, under its trigger or above it, inside the viewport.
+  // or at once and without its animation while another card is open, and leaving both closes it unless it is pinned or
+  // holds the focus. Keyboard focus on the trigger opens it without the animation, and focus leaving the trigger and
+  // the card closes it. Without CSS anchor positioning the card is placed here, under its trigger or above it, inside
+  // the viewport.
   var HOVER_OPEN_MS = 300;
   var HOVER_CLOSE_MS = 200;
   var CARD_GAP = 6;
@@ -586,9 +587,11 @@
     return card.matches(":popover-open");
   }
 
-  function openCard(parts) {
+  function openCard(parts, instant) {
     clearTimeout(hoverTimer);
-    if (!isOpen(parts.card)) parts.card.showPopover({ source: parts.trigger });
+    if (isOpen(parts.card)) return;
+    parts.card.toggleAttribute("data-instant", !!instant);
+    parts.card.showPopover({ source: parts.trigger });
   }
 
   function closeCard(card) {
@@ -613,6 +616,7 @@
     var top = below + height > viewport.clientHeight - CARD_EDGE && above >= CARD_EDGE ? above : below;
     var centered = box.left + box.width / 2 - width / 2;
     var left = Math.max(CARD_EDGE, Math.min(centered, viewport.clientWidth - CARD_EDGE - width));
+    card.toggleAttribute("data-above", top === above);
     card.style.top = top + "px";
     card.style.left = left + "px";
   }
@@ -633,7 +637,7 @@
       if (isOpen(parts.card)) return;
       var warm = document.querySelector(".g-hovercard:popover-open");
       hoverTimer = setTimeout(function () {
-        openCard(parts);
+        openCard(parts, warm);
       }, warm ? 0 : HOVER_OPEN_MS);
     });
     document.addEventListener("pointerout", function (event) {
@@ -648,7 +652,7 @@
     });
     document.addEventListener("focusin", function (event) {
       var parts = hoverCard(event.target);
-      if (parts && event.target === parts.trigger && parts.trigger.matches(":focus-visible")) openCard(parts);
+      if (parts && event.target === parts.trigger && parts.trigger.matches(":focus-visible")) openCard(parts, true);
     });
     document.addEventListener("focusout", function (event) {
       var parts = hoverCard(event.target);
@@ -669,6 +673,7 @@
         var card = event.target;
         if (!(card instanceof Element) || !card.matches(".g-hovercard")) return;
         if (event.newState === "closed" && pinnedCard === card) pinnedCard = null;
+        if (event.newState === "closed") card.removeAttribute("data-instant");
         if (event.newState === "open" && !anchored) {
           requestAnimationFrame(function () {
             if (isOpen(card)) placeCard(card);

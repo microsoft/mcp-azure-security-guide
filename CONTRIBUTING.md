@@ -151,9 +151,9 @@ Chips stay inside structured components such as banners, cards, and guide tables
 
 ### Hover cards and abbreviations
 
-Write `[trigger]^[card text]` to explain a term in its sentence. The trigger shows a dotted underline, and its card opens on hover, keyboard focus, or a tap. Keep the card text to one or two short sentences without square brackets. The hook turns each one into the guide's hover card (`overrides/partials/guide/hovercard.html`), the same card that status badges open.
+Write `[trigger]^[card text]` to explain a term in its sentence. The trigger shows a dotted underline, and its card opens on hover, keyboard focus, or a tap. Keep the trigger to one to three words, because it does not wrap across lines. Keep the card text to one or two short sentences without square brackets. The hook turns each one into the guide's hover card (`overrides/partials/guide/hovercard.html`), the same card that status badges open. The trigger, its card, and any closing punctuation right after it stay on one line.
 
-Each abbreviation in `docs/includes/abbreviations.md` gets that card, with its expansion, at its first use on a page. Uses in headings and links, and later uses, stay plain text.
+Each abbreviation in `docs/includes/abbreviations.md` gets that card, with its expansion, at its first use on a page. A use in a paragraph, list item, table cell, or heading that also spells out the term, as in `Proof Key for Code Exchange (PKCE)`, counts as the first use and gets no card. Uses in headings and links, and later uses, stay plain text.
 
 ### Block markers
 

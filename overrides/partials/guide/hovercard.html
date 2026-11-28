@@ -1,8 +1,9 @@
 {#- A hover card: a button, then the native popover it opens. The button names the card as its description, so a
     screen reader reads the card when the button takes the focus; guide.js opens the card on hover and keyboard focus.
     A click shows the card and never hides it, so a click on a card that hover opened keeps it open. Import the macro,
-    or render this file with card = {id, trigger, body} where trigger and body are HTML. -#}
+    or render this file with card = {id, trigger, body, tail} where each is HTML: the trigger and card then sit in one
+    unbreakable run with tail, the closing punctuation after the trigger, so that punctuation never starts a line. -#}
 {% macro hovercard(id, body, trigger_class="") -%}
 <button type="button" class="g-hovercard__trigger{{ ' ' ~ trigger_class if trigger_class }}" popovertarget="{{ id }}" popovertargetaction="show" aria-describedby="{{ id }}">{{ caller() }}</button><span class="g-hovercard" popover id="{{ id }}">{{ body }}</span>
 {%- endmacro %}
-{% if card is defined %}{% call hovercard(card.id, card.body) %}{{ card.trigger }}{% endcall %}{% endif %}
+{% if card is defined %}<span class="g-hovercard__run">{% call hovercard(card.id, card.body) %}{{ card.trigger }}{% endcall %}{{ card.tail }}</span>{% endif %}

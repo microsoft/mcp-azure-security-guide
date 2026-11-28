@@ -38,9 +38,49 @@ def test_abbreviations_in_headings_and_links_stay_plain_text(site):
     page = site.page("## PKCE in short\n\nSee [PKCE flows](https://example.com).\n\nThen PKCE.\n")
 
     assert cards(page) == [("PKCE", "Proof Key for Code Exchange")]
-    assert page.css_first(".g-hovercard__trigger").parent.tag == "p"
+    assert page.css_first("p .g-hovercard__trigger")
     assert text(page.css_first("p a")) == "PKCE flows"
     assert not page.css("abbr")
+
+
+@pytest.mark.parametrize(
+    "markdown",
+    [
+        "Proof Key for Code Exchange (PKCE) binds the code. Then PKCE.\n\nLater PKCE.\n",
+        "- Use PKCE (Proof Key for Code Exchange). Then PKCE.\n\nLater PKCE.\n",
+        "Grant the On-Behalf-Of (OBO) flow.\n\nLater OBO.\n",
+        "## Proof Key for Code Exchange (PKCE)\n\nUse PKCE.\n",
+    ],
+    ids=["expansion before", "expansion after in a list item", "expansion worded apart", "heading defines it"],
+)
+def test_a_term_spelled_out_in_its_block_counts_as_its_first_use_and_gets_no_card(site, markdown):
+    page = site.page(markdown)
+
+    assert cards(page) == []
+
+
+def test_a_term_spelled_out_only_in_a_later_block_keeps_its_card_on_the_first_use(site):
+    page = site.page("Use PKCE.\n\nProof Key for Code Exchange (PKCE) binds the code.\n")
+
+    assert cards(page) == [("PKCE", "Proof Key for Code Exchange")]
+
+
+@pytest.mark.parametrize(
+    "markdown, run",
+    [
+        ("Send the code (with PKCE), then the token.\n", "PKCE),"),
+        ("Keep an [opaque state handle]^[A value that only the server reads.]. Then stop.\n", "opaque state handle."),
+        ("Use PKCE and stop.\n", "PKCE"),
+        ("Front it with [[cap:apim-mcp]], then log.\n", "Preview,"),
+        ("Its status is [[status:apim-mcp]].\n", "Preview."),
+    ],
+)
+def test_a_card_its_trigger_and_the_closing_punctuation_after_it_form_one_unbreakable_run(site, markdown, run):
+    page = site.page(markdown)
+    runs = page.css("p .g-hovercard__run")
+
+    assert len(runs) == 1 and runs[0].css_first(".g-hovercard__trigger") and runs[0].css_first(".g-hovercard")
+    assert without_cards(runs[0]) == run
 
 
 def test_markdown_hover_card_becomes_a_trigger_and_its_card(site):

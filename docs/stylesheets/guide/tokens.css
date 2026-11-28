@@ -154,6 +154,8 @@
   --guide-card-surface: var(--guide-card);
   --guide-card-border: color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
   --guide-card-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
+  /* How much of --guide-muted a hover card's border mixes into the popover color: the least that keeps 3:1. */
+  --guide-hovercard-edge: 70%;
 
   /* Diagram palette (light scheme): Oxide-inspired quiet tiles, dim lines, bright labels, blue theme. */
   --dg-accent: #3949ab;
@@ -219,6 +221,7 @@
     --g-code-special: #ff7b72;
     --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    --guide-hovercard-edge: 55%;
     /* A card sinks a little toward the page. */
     --guide-card-surface: color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg));
     --guide-card-border: var(--guide-border);
