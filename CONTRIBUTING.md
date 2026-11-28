@@ -141,13 +141,13 @@ During `on_page_markdown`, the hook skips fenced code blocks and inline code spa
 
 | Token | Example | Renders |
 |---|---|---|
-| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, a soft status badge with its checked date outside the pill, and an info popover button when the capability has a `note`. |
+| `[[cap:ID]]` | `[[cap:entra-obo]]` | Inline capability phrase with a muted service link, the capability name linking to `source`, a soft status badge whose checked date only screen readers get, and an info popover button when the capability has a `note`. |
 | `[[capnote:ID]]` | `[[capnote:entra-obo]]` | The capability's `note` as escaped plain text, for table notes columns. |
 | `[[status:ID]]` | `[[status:entra-obo]]` | The capability's status pill with its checked date outside the pill, for table status cells. |
 | `[[svc:ID]]` | `[[svc:apim]]` | Plain underlined link (`ref.html`) to the service's Microsoft Learn URL. |
 | `[[risk:ID]]` | `[[risk:MCP03]]` | Plain underlined link (`ref.html`) to the risk page with its ID and title. |
 
-Chips stay inside structured components such as banners, cards, and guide tables, not in running text.
+Chips stay inside structured components such as banners, cards, and guide tables, not in running text. Write a comma between `[[svc:]]`, `[[risk:]]`, or `[[cap:]]` tokens in a row.
 
 ### Block markers
 
@@ -179,6 +179,7 @@ The hook also passes through `<!-- guide:stub -->` so draft builds succeed, but 
 
 - Invalid YAML, schema violations, duplicate IDs, broken cross-references, missing pages, or icons missing from `icons/` in `docs/data/*.yml` or front matter.
 - An unknown token kind, an unknown ID in any token, or `[[capnote:ID]]` for a capability without a `note`.
+- Service, risk, or capability tokens in a row with only spaces between them (`hooks/guide_lib/source.py`). Write a comma between references in a row.
 - A token inside an ATX Markdown heading (`#` through `######`, enforced in `hooks/guide_lib/source.py`), or a token whose placeholder Markdown drops or duplicates, such as inside an abbreviation definition (`fill` in `hooks/guide_lib/decorate.py`). Tokens render cleanly in plain text, lists, tables, admonitions, blockquotes, bold text, content tabs, footnotes, and definition lists. A token inside link text, image alt text, an HTML `title` attribute, or a link-reference title builds without error but renders broken HTML.
 - A `<!-- guide:... -->` comment that is not alone on its line, an unknown marker name, or an argument on a marker other than `diagram`.
 - Zero or more than one page containing `<!-- guide:reader-paths -->`, `<!-- guide:risk-matrix -->`, `<!-- guide:crosswalk -->`, or `<!-- guide:incidents -->`. Link generation (`Site.page_with` in `hooks/guide_lib/context.py`) requires each of those markers on exactly one page.
@@ -199,7 +200,7 @@ ProperDocs (`properdocs==1.6.7`) builds the site with `mkdocs-shadcn==0.13.0`, p
 
 Custom templates live under `overrides/`:
 
-- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades, and `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`), a right-aligned Next link (`next_bottom.html`), and a footer with no theme credit (`copyright.html`).
+- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades. The phone menu (`bottom_sidebar.html`) shows each section as a muted label with its pages below, index page first, as the desktop sidebar does. `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`). Every page keeps its Next link at the right (`next_bottom.html`) and ends with a footer that has no theme credit (`footer.html`, which includes `partials/copyright.html`).
 - `overrides/partials/` holds 4 guide partials (`actions.html`, `copyright.html`, `feedback.html`, and `specbar.html`) that those templates include. `actions.html` shows the **Copy page as Markdown** label from 768 px and only its icon on phones.
 - `overrides/partials/guide/` holds the Jinja partials that `hooks/guide.py` renders for tokens (including `ref.html` for inline links) and block markers.
 - `overrides/sitemap.xml` overrides ProperDocs' sitemap template to drop pages with `sitemap: false` or `search: {exclude: true}`.
@@ -211,9 +212,9 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 | File | Owns |
 |---|---|
 | `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
-| `base.css` | Focus rings (inset on the search row), `56rem` page and bottom-navigation width, empty-column collapse, page header and date, skip link, semibold active header tabs without pills, search dialog, and sidebar fade removal. Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), full-height code in opened collapsible blocks, Pygments syntax colors, Markdown tables (centered headers, one-line first-column code IDs, scroll cue), admonitions, pill content tabs on phones, task lists, and reduced-motion rules. |
-| `components-a.css` | Page banner, home hero, risk cards (with square 3 px accent bands), path cards, component chips, status badges (checked date outside the pill, soft style in running text), inline capabilities and popovers, and coverage legend. |
-| `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables and status cells, full-width adoption journey stepper, incident cards, Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
+| `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and bottom navigation (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
+| `components-a.css` | Page banner, home hero, risk cards (square 3 px coverage-color band), path cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. |
+| `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 
 ### Icons
@@ -231,8 +232,8 @@ To add a new icon:
 
 ProperDocs' built-in `search` plugin indexes every page and element with equal weight. `hooks/guide_lib/search.py` adjusts the index after each build:
 
-1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and cleaned HTML with heading permalink links (`a.headerlink`) and `data-search-exclude` elements removed.
-2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages without heading permalink marks or `data-search-exclude` elements. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
+1. During `on_page_context`, `SearchPlan` records `search: {exclude: true}` pages, `search: {boost: <number>}` values, and cleaned HTML. It drops heading permalink links (`a.headerlink`), `data-search-exclude` elements (including the banner eyebrow and risk metadata in `overrides/partials/guide/banner.html`), and inline tags outside code blocks. Dropping inline tags keeps punctuation next to linked words in snippets.
+2. During `on_post_build`, `SearchPlan.apply` rewrites `search/search_index.json` to drop excluded pages and reindex pages from that cleaned HTML. It sets each whole-page `boost` to twice the page boost and each section `boost` to the page boost.
 3. `SearchPlan.apply` patches `search/worker.js` so Lunr weights `title` fields by `10` and applies each entry's `boost` to added documents.
 
 For shared `?q=` links, `overrides/templates/search.html` sets the search input ID to `#properdocs-search-query` for ProperDocs' `search/main.js`. That input stops `keyup` propagation so `main.js` does not race the theme's 300 ms debounced search. `docs/javascripts/guide.js` opens the search dialog on load.
