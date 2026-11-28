@@ -225,7 +225,7 @@ AppTraces
 
 If you suspect a credential or token leak, act in order:
 
-1. Revoke and rotate the exposed Key Vault secret, or revoke the user's refresh tokens and sessions in Entra ID. Assume a replayed access token still works at your MCP server until it expires, 60 to 90 minutes by default.
+1. Revoke and rotate the exposed Key Vault secret, or revoke the affected user's refresh tokens and sessions in Entra ID. Assume a replayed access token still works at your MCP server until it expires, 60 to 90 minutes by default.
 2. Delete affected Managed Redis state and purge conversation history or retrieval entries with the value.
 3. Check Key Vault `AuditEvent` and Entra ID sign-in logs for the exposure window to list accessed APIs or records.
 4. Switch to a user-assigned managed identity or runtime Key Vault lookup before you restore traffic.

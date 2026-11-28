@@ -396,7 +396,7 @@ When an alert indicates intent flow subversion, respond in order:
     - For a service principal, set `accountEnabled=false` and rotate or remove its credentials.
     - For an agent identity, set `accountEnabled=false`. Its credentials belong to its blueprint, so rotation affects every agent identity from that blueprint.
 
-    Revocation stops new tokens only. Issued access tokens stay valid until expiry, about 1 hour by default and up to 24 hours on some resources after service principal credential revocation. Microsoft documents no Continuous Access Evaluation revocation events for custom APIs, so assume issued access tokens work at your MCP server until expiry.
+    Revocation stops new tokens only. Issued access tokens stay valid until expiry, 60 to 90 minutes by default and up to 24 hours on some resources after service principal credential revocation. Microsoft documents no Continuous Access Evaluation revocation events for custom APIs, so assume issued access tokens work at your MCP server until expiry.
 
 2. Add the misused tool to the [[svc:ai-gateway]] `blockList`, and block unauthorized destinations in [[svc:azure-firewall]].
 3. Correlate [[svc:app-insights]] and [[svc:sentinel]] logs by W3C `traceparent`. Match [[svc:defender-xdr]] alerts by time window, user, and resource to list every call after the poisoned read.
