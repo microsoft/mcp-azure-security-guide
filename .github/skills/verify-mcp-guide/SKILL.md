@@ -106,6 +106,7 @@ Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javasc
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
 - Capability notes open from `button.g-cap__info`, named `Note on <capability>`, into `span.g-cap__note[popover]`.
 - Page buttons are named `Copy page as Markdown` (omitted on the home page), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
+- The pager under each page (`#bottom-navigation`) holds a link named `Previous: <title>` and a card named `Next: <title>`, which the next page's summary describes.
 
 ## Evidence
 

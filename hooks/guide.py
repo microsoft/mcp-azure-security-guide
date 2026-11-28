@@ -82,7 +82,7 @@ def on_nav(nav: Navigation, config: ProperDocsConfig, files: Files) -> None:
         infos[file.src_uri] = scan_page(meta, body)
     if errors:
         raise PluginError("guide hook: front matter problems:\n" + "\n".join(f"  {error}" for error in errors))
-    _build.update(site=Site(infos, nav=frozenset(page.file.src_uri for page in nav.pages)), sections=sections)
+    _build.update(site=Site(infos, nav=tuple(page.file.src_uri for page in nav.pages)), sections=sections)
 
 
 def on_page_markdown(markdown: str, page: Page, config: ProperDocsConfig, files: Files) -> str:

@@ -32,8 +32,8 @@ WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--g
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
-# Every card (the home page's path and risk cards, the journey stepper, incident and service cards, the next-step
-# rows, and the coverage legend) draws --guide-card-surface, which the dark scheme sinks toward the page (on the
+# Every card (the home page's path and risk cards, the journey stepper, incident and service cards, the next-page
+# card, and the coverage legend) draws --guide-card-surface, which the dark scheme sinks toward the page (on the
 # light page the card and the page are both white).
 CARD_BG = "--guide-card-surface"
 # The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
@@ -55,8 +55,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text on a details block", "--guide-muted", "--guide-card", TEXT),
     ("text on a card (coverage legend, incident, service)", "--guide-fg", CARD_BG, TEXT),
     ("secondary text on a card", "--guide-muted", CARD_BG, TEXT),
-    ("next-step row label", "--guide-fg", CARD_BG, TEXT),
-    ("next-step row risk id", "--guide-risk", CARD_BG, TEXT),
+    ("next-page card title", "--guide-fg", CARD_BG, TEXT),
+    ("next-page card label and summary", "--guide-muted", CARD_BG, TEXT),
     ("home card title", "--guide-fg", CARD_BG, TEXT),
     ("home card summary or question", "--guide-muted", CARD_BG, TEXT),
     ("risk card id", "--guide-muted", CARD_BG, TEXT),

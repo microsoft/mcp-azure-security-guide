@@ -239,7 +239,7 @@ class GuideSite:
     ) -> LexborHTMLParser:
         guide = self.guide()
         texts = {**PAGES, **(extra_pages or {}), src_uri: body}
-        site = Site({path: scan_page({}, text) for path, text in texts.items()}, nav=frozenset(texts) - frozenset(off_nav))
+        site = Site({path: scan_page({}, text) for path, text in texts.items()}, nav=tuple(p for p in texts if p not in off_nav))
         ctx = Context(
             guide=guide,
             site=site,

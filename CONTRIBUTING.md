@@ -167,7 +167,7 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | `<!-- guide:journey -->` | `<!-- guide:journey -->` | Full-width adoption journey stepper. Marks the current step and shows a progress bar when `journey:` front matter is set. |
 | `<!-- guide:reader-paths -->` | `<!-- guide:reader-paths -->` | Content tabs for each reader path with ordered steps and computed reading times. |
 | `<!-- guide:hands-on -->` | `<!-- guide:hands-on -->` | Sherpa camp callout on a risk page (`full`, `partial`, or `none` state). |
-| `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips, crosswalk summary, incident links, and hub back link on a risk page. |
+| `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips and crosswalk ids on a risk page. It leaves out the risks the pager under the page already links. |
 | `<!-- guide:seen-in-production -->` | `<!-- guide:seen-in-production -->` | Links from a risk scenario admonition to matching anchors on `docs/mcp/incidents.md`. |
 | `<!-- guide:diagram NAME -->` | `<!-- guide:diagram mcp07-solution -->` | Figure with inline wide and narrow SVGs, caption, collapsible text description, and standalone SVG link. |
 
@@ -200,7 +200,7 @@ ProperDocs (`properdocs==1.6.7`) builds the site with `mkdocs-shadcn==0.13.0`, p
 
 Custom templates live under `overrides/`:
 
-- `overrides/templates/` holds 16 `mkdocs-shadcn` overrides (12 in `overrides/templates/` and 4 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades. The phone menu (`bottom_sidebar.html`) shows each section as a muted label with its pages below. Like the desktop sidebar, it lists the index page first. `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`). Every page keeps its Next link at the right (`next_bottom.html`) and ends with a footer that has no theme credit (`footer.html`, which includes `partials/copyright.html`).
+- `overrides/templates/` holds 15 `mkdocs-shadcn` overrides (13 in `overrides/templates/` and 2 in `overrides/templates/partials/`). They add head metadata, the skip link, the specification bar, header tabs with `aria-current`, phone search, and `?q=` links. They keep `div#toc` with `role="navigation"` for the table of contents. The sidebar lists each section's index page first without blurred fades. The phone menu (`bottom_sidebar.html`) shows each section as a muted label with its pages below. Like the desktop sidebar, it lists the index page first. `guide.js` sets `--g-menu-top` to open the phone menu under the header. On the home page, `page.html` omits the header row and date. Other pages show one UTC `Last update` date (`datetime.html`). Every page ends with the pager (`bottom_navigation.html`): a quiet link to the previous page and a card for the next page with its summary. Then comes a footer that has no theme credit (`footer.html`, which includes `partials/copyright.html`). The home page leaves out the footer's author credit, because its Contributors section names the authors.
 - `overrides/partials/` holds 4 guide partials (`actions.html`, `copyright.html`, `feedback.html`, and `specbar.html`) that those templates include. `actions.html` shows the **Copy page as Markdown** label from 768 px and only its icon on phones.
 - `overrides/partials/guide/` holds the Jinja partials that `hooks/guide.py` renders for tokens (including `ref.html` for inline links) and block markers.
 - `overrides/sitemap.xml` overrides ProperDocs' sitemap template to drop pages with `sitemap: false` or `search: {exclude: true}`.
@@ -212,9 +212,9 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 | File | Owns |
 |---|---|
 | `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. The `--guide-screen-*` tokens define the screen panel of a home page card and the glow behind the icon. Light mode uses a pale panel with an indigo dot grid, and dark mode uses a near-black panel with faint scanlines. |
-| `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and bottom navigation (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
+| `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and the pager's layout (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
 | `components-a.css` | Page banner, home hero, path and risk cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. Path and risk cards share 12 px corners, a screen panel, a border and glow on hover or keyboard focus, and a slight press. |
-| `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
+| `components-b.css` | Single-line specification bar (a navy to light pink gradient whose stops track the text; drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, the pager's previous link and next-page card, seen-in-production strip, diagrams and their phone bleed, the home page's contributors, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 
 ### Icons
@@ -395,8 +395,9 @@ The `pre-rehaul` tag currently exists only in the maintainer's local clone. Push
 
 `requirements-docs.txt` pins `mkdocs-shadcn` at `0.13.0`. Because `mkdocs-shadcn` is pre-1.0 and minor versions change its configuration and templates, Dependabot opens weekly pull requests only for patch updates. One maintainer owns theme upgrades.
 
-Before you merge a `mkdocs-shadcn` upgrade, diff each of the 16 overridden templates under `overrides/templates/` against its new upstream template:
+Before you merge a `mkdocs-shadcn` upgrade, diff each of the 15 overridden templates under `overrides/templates/` against its new upstream template:
 
+- `overrides/templates/bottom_navigation.html`
 - `overrides/templates/bottom_sidebar.html`
 - `overrides/templates/datetime.html`
 - `overrides/templates/extra_head.html`
@@ -409,8 +410,6 @@ Before you merge a `mkdocs-shadcn` upgrade, diff each of the 16 overridden templ
 - `overrides/templates/sidebar.html`
 - `overrides/templates/sidebar_section.html`
 - `overrides/templates/toc.html`
-- `overrides/templates/partials/next_bottom.html`
-- `overrides/templates/partials/previous_bottom.html`
 - `overrides/templates/partials/repo.html`
 - `overrides/templates/partials/site_title.html`
 

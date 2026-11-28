@@ -687,14 +687,55 @@
 
 /* ---------------------------------------------------------------- Next steps */
 
+/* A risk page's next steps are two quiet rows: its related risks as chips, and its ids in the OWASP crosswalk. Each
+   label sits over its row on a phone and beside it from 480px. The pager under the page is the way on. */
 .typography .g-next {
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
+  font-size: var(--g-text-sm);
+}
+
+.typography .g-next > dl {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.typography .g-next__row {
+  display: grid;
+  gap: 0.375rem;
+}
+
+@media screen and (min-width: 30rem) {
+  .typography .g-next > dl {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .typography .g-next__row {
+    display: contents;
+  }
+}
+
+.typography .g-next dt {
+  margin: 0;
+  color: var(--guide-muted);
+  font-weight: 500;
+}
+
+.typography .g-next dt > a {
+  color: inherit;
+}
+
+.typography .g-next dd {
+  margin: 0;
 }
 
 .typography ul.g-next__risks {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -704,13 +745,51 @@
 }
 
 .typography .g-next__risks .g-chip {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.35em;
+}
+
+/* ---------------------------------------------------------------- Pager */
+
+/* The pager under the page (overrides/templates/bottom_navigation.html). The previous page is a quiet link, muted
+   text after an arrow, whose title wraps beside the arrow. */
+.g-pager__previous {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  justify-self: start;
+  min-height: 1.5rem;
+  padding-block: 0.25rem;
+  color: var(--guide-muted);
   font-size: var(--g-text-sm);
-  border-color: var(--guide-card-border);
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  border-radius: var(--g-radius-sm);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.g-pager__previous svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+}
+
+.g-pager__previous:focus-visible {
+  color: var(--guide-fg);
+}
+
+/* The next page is the one card at the end of a page: a label, the title, and the page's summary as the reason to
+   read on, held to two lines, with an arrow at the right. It presses in on a tap, as the guide's other cards do. */
+.g-pager__next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  padding: 0.875rem 1rem 0.9375rem 1.125rem;
+  color: var(--guide-fg);
+  text-decoration: none;
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
@@ -719,123 +798,82 @@
   transition: border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.typography .g-next__risks a.g-chip:focus-visible {
-  border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-  background: var(--guide-card-surface);
+.g-pager__next > span {
+  grid-column: 1;
+  min-width: 0;
 }
 
-.typography .g-next__risks a.g-chip:active {
+.g-pager__label {
+  color: var(--guide-muted);
+  font-size: var(--g-text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.g-pager__title {
+  font-size: var(--g-text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.g-pager__reason {
+  display: -webkit-box;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  color: var(--guide-muted);
+  font-size: var(--g-text-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.g-pager__next svg {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--guide-muted);
+  transition: color 150ms ease;
+}
+
+.g-pager__next:focus-visible {
+  border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+}
+
+.g-pager__next:focus-visible svg {
+  color: var(--guide-accent);
+}
+
+.g-pager__next:active {
   transform: scale(0.985);
 }
 
-.typography .g-next__risks .g-chip__label {
-  flex: 1;
-}
-
-.typography .g-next__risks .g-chip::after {
-  content: "";
-  flex: none;
-  align-self: center;
-  width: 1.0625rem;
-  height: 1.0625rem;
-  background-color: var(--guide-muted);
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-}
-
-.typography .g-next__risks .g-chip:focus-visible::after {
-  background-color: var(--guide-accent);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .typography .g-next__risks a.g-chip:hover {
-    border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-    background: var(--guide-card-surface);
+  .g-pager__previous:hover {
+    color: var(--guide-fg);
   }
 
-  .typography .g-next__risks .g-chip:hover::after {
-    background-color: var(--guide-accent);
+  .g-pager__next:hover {
+    border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+  }
+
+  .g-pager__next:hover svg {
+    color: var(--guide-accent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .typography .g-next__risks .g-chip {
+  .g-pager__next,
+  .g-pager__next svg {
     transition: none;
   }
 
-  .typography .g-next__risks a.g-chip:active {
+  .g-pager__next:active {
     transform: none;
   }
-}
-
-/* Forced colors drop the arrow's background, and with it the masked arrow, so it takes the link color. */
-@media (forced-colors: active) {
-  .typography .g-next__risks .g-chip::after,
-  .typography .g-next__risks .g-chip:hover::after,
-  .typography .g-next__risks .g-chip:focus-visible::after {
-    forced-color-adjust: none;
-    background-color: LinkText;
-  }
-}
-
-.typography .g-next > p,
-.typography .g-next__incidents {
-  font-size: var(--g-text-sm);
-}
-
-.typography .g-next__crosswalk {
-  color: var(--guide-muted);
-}
-
-/* A lead-in names the incident list under it, as the attack card's documented cases do. */
-.typography .g-next > .g-next__label {
-  margin: 1.125rem 0 0;
-  color: var(--guide-fg);
-  font-weight: 600;
-}
-
-.typography .g-next__label + .g-next__incidents {
-  margin-top: 0.25rem;
-}
-
-/* The documented cases keep the theme's list indent, so their bullets stay inside the column. */
-.typography .g-next__incidents {
-  margin-block: 0.5rem 1rem;
-}
-
-.typography .g-next > p:last-child {
-  margin-top: 1.25rem;
-}
-
-/* The way back is Sherpa's previous-page button: shadcn's secondary button with a leading arrow. */
-.typography .g-next > p:last-child > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
-  color: var(--guide-fg);
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: var(--g-radius);
-  background: var(--guide-surface);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .typography .g-next > p:last-child > a:hover {
-    background: color-mix(in srgb, var(--guide-surface) 80%, transparent);
-  }
-}
-
-.typography .g-next > p:last-child > a::before {
-  content: "";
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  background-color: currentColor;
-  -webkit-mask: var(--g-icon-arrow) center / contain no-repeat;
-  mask: var(--g-icon-arrow) center / contain no-repeat;
-  transform: scaleX(-1);
 }
 
 /* ---------------------------------------------------------------- Seen in production (inside the attack card) */
@@ -1195,14 +1233,14 @@
   display: none;
 }
 
-/* Feedback widget, spaced as Sherpa's: a rule, then the question and the votes on one line, the votes 8px apart. */
+/* Feedback widget: one compact line under a rule, the question and then two small votes. */
 .g-feedback {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 0.5rem;
+  gap: 0.5rem 0.375rem;
   margin: 0;
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--guide-border);
 }
 
@@ -1213,9 +1251,13 @@
   font-weight: 500;
 }
 
-/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), with a wider target. */
+/* The vote buttons are shadcn outline buttons (overrides/partials/feedback.html), cut down to a 30px row that
+   keeps a 44px-wide target. */
 .g-feedback__button {
   min-width: 2.75rem;
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+  font-size: var(--g-text-sm);
   cursor: pointer;
 }
 

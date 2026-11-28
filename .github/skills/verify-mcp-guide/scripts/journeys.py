@@ -339,17 +339,41 @@ def risk_page(journey: Journey) -> None:
     )
 
     related = page.get_by_role("navigation", name="Related pages")
+    pages = sitefacts.nav_pages()
+    here = pages.index(path)
+    pager = set(pages[max(0, here - 1) : here] + pages[here + 1 : here + 2])
+    want = [risk_id for risk_id in entry["related"] if sitefacts.risk_page(risk_id) not in pager]
     chips = related.locator(".g-next__risks .g-chip__id").all_inner_texts()
     journey.step(
-        "Related risks", page, want=f"risk chips {entry['related']} from risks.yml", saw=str(chips),
-        ok=chips == entry["related"], region=related,
+        "Related risks", page,
+        want=f"risk chips {want}: the related list in risks.yml without the pages the pager links ({sorted(pager)})",
+        saw=str(chips), ok=chips == want, region=related,
     )
     related.locator(".g-next__risks a").first.click()
-    page.wait_for_url(on(sitefacts.risk_page(entry["related"][0])))
+    page.wait_for_url(on(sitefacts.risk_page(want[0])))
     heading = words(page.locator("h1").first)
     journey.step(
-        "Open a related risk", page, want=f"the first chip opens {entry['related'][0]}",
-        saw=f"{sitefacts.page_of(page.url)} with heading {heading!r}", ok=heading.startswith(entry["related"][0]),
+        "Open a related risk", page, want=f"the first chip opens {want[0]}",
+        saw=f"{sitefacts.page_of(page.url)} with heading {heading!r}", ok=heading.startswith(want[0]),
+    )
+
+    following = next(item for item in sitefacts.data("risks")["risks"] if sitefacts.risk_page(item["id"]) == pages[here + 1])
+    page = journey.open(path, **WIDE).page
+    name = f"Next: {following['id']}: {following['title']}"
+    card = page.get_by_role("link", name=name, exact=True)
+    reason = card.evaluate("link => document.getElementById(link.getAttribute('aria-describedby'))?.textContent.trim()")
+    summary = " ".join(following["summary"].split())
+    journey.step(
+        "Next page", page, want=f"one card named {name!r}, described by its summary in risks.yml",
+        saw=f"{card.count()} card; description {reason!r}", ok=card.count() == 1 and reason == summary,
+        region=page.locator("#bottom-navigation"),
+    )
+    card.click()
+    page.wait_for_url(on(pages[here + 1]))
+    heading = words(page.locator("h1").first)
+    journey.step(
+        "Open the next page", page, want=f"the card opens {following['id']}",
+        saw=f"{sitefacts.page_of(page.url)} with heading {heading!r}", ok=heading.startswith(following["id"]),
     )
 
 

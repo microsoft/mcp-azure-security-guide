@@ -85,7 +85,6 @@
   .g-diagram__open,
   .g-banner__icon,
   .typography .headerlink,
-  .typography .g-next > p:last-child,
   .typography .button {
     display: none !important;
   }

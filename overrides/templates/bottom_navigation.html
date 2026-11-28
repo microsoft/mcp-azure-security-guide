@@ -1,0 +1,27 @@
+{#- The pager under every page, in place of shadcn's two buttons: a quiet link back to the previous page, then the
+    next page as the one card at the page's end, with its title and its summary as the reason to read on. The summary
+    is the page description that hooks/guide.py sets from the page's summary, or a risk page's summary in risks.yml.
+    The links keep the names "Previous: <title>" and "Next: <title>"; the summary is the card's description. -#}
+{%- set previous = page.previous_page %}
+{%- set following = page.next_page %}
+{%- if previous or following %}
+<div id="bottom-navigation" class="g-pager mx-auto w-full px-4 md:px-0">
+    {%- if previous %}
+    <a class="g-pager__previous" href="{{ previous.url | url }}" aria-label="Previous: {{ previous.title | striptags }}">
+        {% include "templates/icons/tabler_icon_arrow_left.svg" %}
+        <span>{{ previous.title }}</span>
+    </a>
+    {%- endif %}
+    {%- if following %}
+    {%- set reason = following.meta.description %}
+    <a class="g-pager__next" href="{{ following.url | url }}" aria-label="Next: {{ following.title | striptags }}"{% if reason %} aria-describedby="g-pager-reason"{% endif %}>
+        <span class="g-pager__label">Next</span>
+        <span class="g-pager__title">{{ following.title }}</span>
+        {%- if reason %}
+        <span class="g-pager__reason" id="g-pager-reason">{{ reason }}</span>
+        {%- endif %}
+        {% include "templates/icons/tabler_icon_arrow_right.svg" %}
+    </a>
+    {%- endif %}
+</div>
+{%- endif %}

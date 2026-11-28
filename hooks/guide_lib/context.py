@@ -29,12 +29,20 @@ class PageInfo:
 @dataclass(frozen=True)
 class Site:
     pages: Mapping[str, PageInfo]
-    nav: frozenset[str]
+    nav: tuple[str, ...]
+    """The pages in the nav, in reading order: the order of the pager under each page."""
 
     def info(self, path: str) -> PageInfo:
         if path not in self.pages:
             raise GuideError(f"{path} is not a page in this build")
         return self.pages[path]
+
+    def pager(self, path: str) -> frozenset[str]:
+        """The pages the pager under path links to: the ones before and after it in the nav."""
+        if path not in self.nav:
+            return frozenset()
+        index = self.nav.index(path)
+        return frozenset(self.nav[max(0, index - 1) : index] + self.nav[index + 1 : index + 2])
 
     def title(self, path: str) -> str:
         title = self.info(path).title
