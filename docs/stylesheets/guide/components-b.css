@@ -263,9 +263,10 @@
   gap: 0.75rem 1rem;
   margin: 1.5rem 0;
   padding: 0.75rem 0.875rem;
-  border: 1px solid var(--guide-border);
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-card);
   background: var(--guide-card);
+  box-shadow: var(--guide-card-shadow);
 }
 
 /* Without a step count, as on the home page and the adoption overview, the steps take the whole card. */
@@ -323,12 +324,22 @@
   background: var(--g-segment);
 }
 
-.typography .g-journey__step > a:is(:hover, :focus-visible) {
+.typography .g-journey__step > a:focus-visible {
   color: var(--guide-fg);
 }
 
-.typography .g-journey__step:not(.g-journey__step--done, .g-journey__step--current) > a:is(:hover, :focus-visible) {
+.typography .g-journey__step:not(.g-journey__step--done, .g-journey__step--current) > a:focus-visible {
   --g-segment: color-mix(in srgb, var(--guide-accent) 50%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-journey__step > a:hover {
+    color: var(--guide-fg);
+  }
+
+  .typography .g-journey__step:not(.g-journey__step--done, .g-journey__step--current) > a:hover {
+    --g-segment: color-mix(in srgb, var(--guide-accent) 50%, transparent);
+  }
 }
 
 .typography .g-journey__step--done > a {
@@ -382,10 +393,10 @@
 .typography .g-incident {
   margin: 1.25rem 0;
   padding: 1.25rem 1.375rem 1.125rem;
-  border: 1px solid var(--guide-border);
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-card);
-  box-shadow: var(--g-shadow-sm);
+  box-shadow: var(--guide-card-shadow);
 }
 
 .typography .g-incident--research {
@@ -478,10 +489,10 @@
   container: g-service / inline-size;
   margin: 1rem 0;
   padding: 1.25rem 1.375rem 1.125rem;
-  border: 1px solid var(--guide-border);
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-card);
-  box-shadow: var(--g-shadow-sm);
+  box-shadow: var(--guide-card-shadow);
 }
 
 .typography .g-service__title {
@@ -645,8 +656,28 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   font-size: var(--g-text-sm);
-  border-radius: var(--g-radius);
+  border-color: var(--guide-card-border);
+  border-radius: var(--g-radius-lg);
   background: var(--guide-bg);
+  box-shadow: var(--guide-card-shadow);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Keep the chip's resting surface on touch taps, where a.g-chip:hover would otherwise fill it. */
+.typography .g-next__risks a.g-chip:hover {
+  border-color: var(--guide-card-border);
+  background: var(--guide-bg);
+}
+
+.typography .g-next__risks a.g-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+  background: var(--guide-bg);
+}
+
+.typography .g-next__risks a.g-chip:active {
+  transform: scale(0.985);
 }
 
 .typography .g-next__risks .g-chip__label {
@@ -664,8 +695,29 @@
   mask: var(--g-icon-arrow) center / contain no-repeat;
 }
 
-.typography .g-next__risks .g-chip:is(:hover, :focus-visible)::after {
+.typography .g-next__risks .g-chip:focus-visible::after {
   background-color: var(--guide-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-next__risks a.g-chip:hover {
+    border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
+    background: var(--guide-bg);
+  }
+
+  .typography .g-next__risks .g-chip:hover::after {
+    background-color: var(--guide-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typography .g-next__risks .g-chip {
+    transition: none;
+  }
+
+  .typography .g-next__risks a.g-chip:active {
+    transform: none;
+  }
 }
 
 .typography .g-next > p,

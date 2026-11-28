@@ -578,6 +578,13 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   list-style: none;
 }
 
+@container g-content (width < 20rem) {
+  .typography :is(ul.g-risk-grid, ul.g-path-grid) {
+    --g-screen: 2.75rem;
+    --g-screen-icon: 1.125rem;
+  }
+}
+
 @container g-content (min-width: 52rem) {
   .typography :is(ul.g-risk-grid, ul.g-path-grid) {
     --g-screen: 4.5rem;
@@ -588,6 +595,8 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 /* Paths: one column on a phone, two from 30rem, and four from 52rem, so they fill one row on a wide screen. */
 @container g-content (min-width: 30rem) {
   .typography ul.g-path-grid {
+    --g-screen: 4.5rem;
+    --g-screen-icon: 1.75rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
@@ -612,14 +621,14 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 .typography :is(.g-risk-card, .g-path-card) {
   position: relative;
   margin: 0;
-  border: 1px solid color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
+  border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
   background: var(--guide-card);
-  box-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
+  box-shadow: var(--guide-card-shadow);
   transition: transform 150ms var(--g-card-ease);
 }
 
-/* The hover and focus border, faded in over the card's own. On the light page it takes a little of the indigo. */
+/* The hover and focus border, faded in over the card's own, taking a little of the indigo in both schemes. */
 .typography :is(.g-risk-card, .g-path-card)::before {
   content: "";
   position: absolute;
@@ -674,7 +683,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(circle, var(--guide-screen-glow), transparent 72%);
-  opacity: 0.4;
+  opacity: 0.2;
   pointer-events: none;
   transition: opacity 150ms ease;
 }
@@ -705,13 +714,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
    keeps the light scheme's. */
 @media screen {
   .dark .typography :is(.g-risk-card, .g-path-card) {
-    border-color: var(--guide-border);
     background: color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg));
-    box-shadow: none;
-  }
-
-  .dark .typography :is(.g-risk-card, .g-path-card)::before {
-    border-color: var(--guide-border-strong);
   }
 
   .dark .typography :is(.g-risk-card__screen, .g-path-card__screen) {
@@ -766,6 +769,8 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-box: trim-start cap alphabetic;
   text-wrap: balance;
 }
 
@@ -774,6 +779,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   color: var(--guide-muted);
   font-size: 0.8125rem;
   line-height: 1.44;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -789,7 +795,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
 .typography .g-path-card__body {
   gap: 0.1875rem;
-  padding: 0.25rem 0.625rem 0.375rem 0;
+  padding: 0 0.625rem 0.375rem 0;
 }
 
 @container g-content (min-width: 30rem) {
@@ -825,7 +831,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 }
 
 .typography .g-risk-card__body {
-  padding: 0.25rem 0.625rem 0.375rem 0;
+  padding: 0 0.625rem 0.375rem 0;
 }
 
 .typography .g-risk-card__foot {
@@ -834,7 +840,7 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.4375rem 0.625rem 0.5rem 0;
+  padding: 0.4375rem 0.5625rem 0.5rem;
   font-size: var(--g-text-xs);
   line-height: 1.25;
   border-top: 1px solid color-mix(in srgb, var(--guide-border) 55%, transparent);
@@ -876,6 +882,22 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
 
   .typography :is(.g-risk-card, .g-path-card):active {
     transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .typography :is(.g-risk-card__screen, .g-path-card__screen) {
+    border: 1px solid CanvasText;
+  }
+
+  .typography :is(.g-risk-card__screen, .g-path-card__screen) > svg {
+    color: CanvasText;
+    fill: currentColor;
+  }
+
+  .typography .g-risk-card__coverage::before {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }
 

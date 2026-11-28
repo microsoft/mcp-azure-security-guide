@@ -32,7 +32,7 @@
 
   --g-radius-sm: var(--radius-sm);    /* 6 */
   --g-radius: var(--radius-md);       /* 8 */
-  --g-radius-card: var(--radius-lg);  /* 10: collapsible cards */
+  --g-radius-card: var(--radius-xl);  /* 12: cards and collapsible blocks */
   --g-radius-lg: var(--radius-xl);    /* 12 */
   --g-radius-pill: 999px;
   --g-focus-width: 2px;
@@ -107,6 +107,8 @@
   --g-code-special: #a40e26;
   --g-shadow-sm: 0 1px 2px rgb(9 9 11 / 0.05);
   --g-shadow-md: 0 10px 28px -12px rgb(15 27 61 / 0.22);
+  --guide-card-border: color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
+  --guide-card-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
 
   /* The control role of the diagrams keeps the guide's indigo. */
   --dg-accent: #3949ab;
@@ -120,7 +122,7 @@
   --guide-screen-rim: rgb(15 27 61 / 0.095);
   --guide-screen-dot: rgb(57 73 171 / 0.15);
   --guide-screen-scanline: transparent;
-  --guide-screen-glow: rgb(57 73 171 / 0.15);
+  --guide-screen-glow: rgb(57 73 171 / 0.3);
   --guide-screen-vignette: rgb(243 245 251 / 0.72);
 }
 
@@ -146,6 +148,8 @@
     --g-code-special: #ff7b72;
     --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    --guide-card-border: var(--guide-border);
+    --guide-card-shadow: none;
     --g-adm-edge: 50%;
     --g-adm-tint: 22%;
 
@@ -159,7 +163,7 @@
     --guide-screen-rim: rgb(255 255 255 / 0.085);
     --guide-screen-dot: transparent;
     --guide-screen-scanline: rgb(0 0 0 / 0.15);
-    --guide-screen-glow: rgb(140 158 255 / 0.22);
+    --guide-screen-glow: rgb(140 158 255 / 0.42);
     --guide-screen-vignette: rgb(7 9 14 / 0.58);
   }
 }
