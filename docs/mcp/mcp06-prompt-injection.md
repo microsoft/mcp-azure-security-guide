@@ -414,7 +414,7 @@ Review MCP servers, clients, and agent integrations against the [MCP implementat
 - [ ] Require MRTR (`InputRequiredResult`) human confirmation for destructive or external-egress actions. Verify HMAC or AEAD integrity, request binding, and single use on `requestState` (`MCP-09`, `MCP06:2025`).
 - [ ] Verify MCP clients identify the requesting MCP server and offer decline and cancel options. Confirm they display the full URL before they open a URL-mode elicitation link (`MCP-09`).
 - [ ] Confirm MCP servers never collect passwords, API keys, tokens, or payment credentials in form-mode elicitation (`MCP-09`).
-- [ ] Scan tool definitions and static resources for all five OWASP MCP03 static tool-poisoning indicators. Treat tool annotations as untrusted unless they come from trusted MCP servers (`MCP-12`).
+- [ ] Scan tool names, tool descriptions, parameter descriptions, prompts, and static resource metadata for all five OWASP MCP03 static tool-poisoning indicators. Treat tool annotations as untrusted unless they come from trusted MCP servers (`MCP-12`).
 - [ ] Enable Defender for Cloud AI threat protection. Log tool calls with W3C trace context and alert on intent drift in Azure Monitor and Sentinel (`MCP06:2025`).
 
 ## Try it hands-on

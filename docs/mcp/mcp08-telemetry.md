@@ -30,7 +30,7 @@ Without structured logs and traces, teams cannot detect active attacks, investig
 
 !!! spec "Changed in 2026-07-28"
 
-    [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) deprecates sampling and logging under SEP-2577 (a Specification Enhancement Proposal). Earliest removal is the first revision on or after 2027-07-28. MRTR (SEP-2322) replaces server-initiated requests and carries elicitation and, until its removal, deprecated sampling. SEP-2567 removes protocol sessions (`Mcp-Session-Id`). The specification removes `logging/setLevel`, so log notifications apply only when `_meta` sets `io.modelcontextprotocol/logLevel`.
+    [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) deprecates roots, sampling, and logging under SEP-2577 (a Specification Enhancement Proposal). Earliest removal is the first revision on or after 2027-07-28. MRTR (SEP-2322) replaces server-initiated requests and carries elicitation and, until its removal, deprecated sampling. SEP-2567 removes protocol sessions (`Mcp-Session-Id`). The specification removes `logging/setLevel`, so log notifications apply only when `_meta` sets `io.modelcontextprotocol/logLevel`.
 
     Build audit trails from server telemetry, not MCP log notifications. See [What's new](../whats-new.md).
 
