@@ -172,6 +172,7 @@ def test_risk_cards_link_their_title_and_show_summary_coverage_and_icon_but_no_s
         assert risk["id"] in shown
         assert risk["summary"] in shown
         assert labels[risk["coverage"]] in shown
+        assert f"g-risk-card--{risk['coverage']}" in card.attributes["class"].split()
         assert not [services[service] for service in risk["services"] if services[service] in shown]
         drawn = card.css_first("svg path").attributes["d"]
         assert drawn == LexborHTMLParser(icon(risk["icon"])).css_first("path").attributes["d"]

@@ -265,7 +265,7 @@
   padding: 0.75rem 0.875rem;
   border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-card);
-  background: var(--guide-card);
+  background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
 }
 
@@ -388,14 +388,14 @@
 
 /* ---------------------------------------------------------------- Incident cards */
 
-/* shadcn's card: a rounded border on the card surface, which the dark scheme lifts off the page as Sherpa's
-   collapsible cards are. */
+/* shadcn's card: a rounded border on the card surface, which the dark scheme sinks a little toward the page as it
+   does the home page's cards. */
 .typography .g-incident {
   margin: 1.25rem 0;
   padding: 1.25rem 1.375rem 1.125rem;
   border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
-  background: var(--guide-card);
+  background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
 }
 
@@ -491,7 +491,7 @@
   padding: 1.25rem 1.375rem 1.125rem;
   border: 1px solid var(--guide-card-border);
   border-radius: var(--g-radius-lg);
-  background: var(--guide-card);
+  background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
 }
 
@@ -658,7 +658,7 @@
   font-size: var(--g-text-sm);
   border-color: var(--guide-card-border);
   border-radius: var(--g-radius-lg);
-  background: var(--guide-bg);
+  background: var(--guide-card-surface);
   box-shadow: var(--guide-card-shadow);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -668,12 +668,12 @@
 /* Keep the chip's resting surface on touch taps, where a.g-chip:hover would otherwise fill it. */
 .typography .g-next__risks a.g-chip:hover {
   border-color: var(--guide-card-border);
-  background: var(--guide-bg);
+  background: var(--guide-card-surface);
 }
 
 .typography .g-next__risks a.g-chip:focus-visible {
   border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-  background: var(--guide-bg);
+  background: var(--guide-card-surface);
 }
 
 .typography .g-next__risks a.g-chip:active {
@@ -702,7 +702,7 @@
 @media (hover: hover) and (pointer: fine) {
   .typography .g-next__risks a.g-chip:hover {
     border-color: color-mix(in srgb, var(--dg-accent) 24%, var(--guide-border-strong));
-    background: var(--guide-bg);
+    background: var(--guide-card-surface);
   }
 
   .typography .g-next__risks .g-chip:hover::after {
@@ -717,6 +717,15 @@
 
   .typography .g-next__risks a.g-chip:active {
     transform: none;
+  }
+}
+
+/* Forced colors drop the arrow's background, and with it the masked arrow, so it takes the link color. */
+@media (forced-colors: active) {
+  .typography .g-next__risks .g-chip::after,
+  .typography .g-next__risks .g-chip:is(:hover, :focus-visible)::after {
+    forced-color-adjust: none;
+    background-color: LinkText;
   }
 }
 

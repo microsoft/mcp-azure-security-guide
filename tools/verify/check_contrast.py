@@ -32,13 +32,15 @@ WARNING_BG = "color-mix(in srgb, var(--g-adm-warning) var(--g-adm-tint), var(--g
 SHERPA_BG = "color-mix(in srgb, var(--guide-sherpa) 9%, var(--guide-bg))"
 BANNER_LIGHT_END = "var(--guide-banner-to)"
 BANNER_DARK_END = "var(--guide-banner-from)"
+# Every card (the home page's path and risk cards, the journey stepper, incident and service cards, the next-step
+# rows, and the coverage legend) draws --guide-card-surface, which the dark scheme sinks toward the page (on the
+# light page the card and the page are both white).
+CARD_BG = "--guide-card-surface"
 # The journey stepper draws a step's bar on its card: the accent for a step that is done or current, a faint accent
 # for a step still to come.
-UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) over var(--guide-card)"
-# The home page's path and risk cards: the card, which the dark scheme sinks toward the page (on the light page the
-# card and the page are both white), the coverage dot in a risk card's footer, and the screen behind a card's icon,
-# its glow turned full up, at the screen's lit end and at its shaded end.
-HOME_CARD_BG = "color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg))"
+UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) over var(--guide-card-surface)"
+# The coverage dot in a risk card's footer, and the screen behind a home card's icon, its glow turned full up, at the
+# screen's lit end and at its shaded end.
 COVERAGE_DOT = "color-mix(in srgb, var(--guide-cov-{}) 76%, var(--guide-muted))"
 SCREEN_LIT = "var(--guide-screen-glow) over var(--guide-screen-lit)"
 SCREEN_SHADE = "var(--guide-screen-glow) over var(--guide-screen-shade)"
@@ -49,18 +51,22 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("secondary text", "--guide-muted", "--guide-bg", TEXT),
     ("secondary text on a surface", "--guide-muted", "--guide-surface", TEXT),
     ("text on a surface (chips, table headers)", "--guide-fg", "--guide-surface", TEXT),
-    ("text on a card (coverage legend)", "--guide-fg", "--guide-card", TEXT),
-    ("secondary text on a card", "--guide-muted", "--guide-card", TEXT),
-    ("home card title", "--guide-fg", HOME_CARD_BG, TEXT),
-    ("home card summary or question", "--guide-muted", HOME_CARD_BG, TEXT),
-    ("risk card id", "--guide-muted", HOME_CARD_BG, TEXT),
-    ("risk card coverage label", "--guide-muted", HOME_CARD_BG, TEXT),
-    ("risk card dot, full coverage", COVERAGE_DOT.format("full"), HOME_CARD_BG, UI),
-    ("risk card dot, partial coverage", COVERAGE_DOT.format("partial"), HOME_CARD_BG, UI),
-    ("risk card dot, new guidance", COVERAGE_DOT.format("new"), HOME_CARD_BG, UI),
+    ("text on a details block", "--guide-fg", "--guide-card", TEXT),
+    ("secondary text on a details block", "--guide-muted", "--guide-card", TEXT),
+    ("text on a card (coverage legend, incident, service)", "--guide-fg", CARD_BG, TEXT),
+    ("secondary text on a card", "--guide-muted", CARD_BG, TEXT),
+    ("next-step row label", "--guide-fg", CARD_BG, TEXT),
+    ("next-step row risk id", "--guide-risk", CARD_BG, TEXT),
+    ("home card title", "--guide-fg", CARD_BG, TEXT),
+    ("home card summary or question", "--guide-muted", CARD_BG, TEXT),
+    ("risk card id", "--guide-muted", CARD_BG, TEXT),
+    ("risk card coverage label", "--guide-muted", CARD_BG, TEXT),
+    ("risk card dot, full coverage", COVERAGE_DOT.format("full"), CARD_BG, UI),
+    ("risk card dot, partial coverage", COVERAGE_DOT.format("partial"), CARD_BG, UI),
+    ("risk card dot, new guidance", COVERAGE_DOT.format("new"), CARD_BG, UI),
     ("home card icon on the screen's lit end", "--dg-accent", SCREEN_LIT, UI),
     ("home card icon on the screen's shaded end", "--dg-accent", SCREEN_SHADE, UI),
-    ("focus ring around a home card", "--guide-focus", HOME_CARD_BG, UI),
+    ("focus ring around a home card", "--guide-focus", CARD_BG, UI),
     ("link", "--guide-accent", "--guide-bg", TEXT),
     ("link on a table row hover", "--guide-accent", "--guide-surface-2", TEXT),
     ("link in an attack scenario", "--guide-accent", ATTACK_BG, TEXT),
@@ -111,7 +117,8 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("diagram attack edge on a zone", "--dg-risk", "--dg-zone", UI),
     ("focus ring", "--guide-focus", "--guide-bg", UI),
     ("focus ring on a surface", "--guide-focus", "--guide-surface", UI),
-    ("journey bar of a done or current step on the card", "--guide-accent", "--guide-card", UI),
+    ("journey current step label", "--guide-accent", CARD_BG, TEXT),
+    ("journey bar of a done or current step on the card", "--guide-accent", CARD_BG, UI),
     ("journey bar of a done or current step beside an upcoming step's bar", "--guide-accent", UPCOMING_STEP_BAR, UI),
     ("checklist box border", "color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg))", "--guide-bg", UI),
     ("caveat button ring", "--guide-muted", "--guide-bg", UI),
@@ -131,7 +138,7 @@ BADGES = {
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {
     "page": "--guide-bg",
-    "card": "--guide-card",
+    "card": CARD_BG,
     "table row hover": "--guide-surface-2",
     "surface": "--guide-surface",
     "attack scenario": ATTACK_BG,

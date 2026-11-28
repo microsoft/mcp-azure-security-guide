@@ -107,6 +107,7 @@
   --g-code-special: #a40e26;
   --g-shadow-sm: 0 1px 2px rgb(9 9 11 / 0.05);
   --g-shadow-md: 0 10px 28px -12px rgb(15 27 61 / 0.22);
+  --guide-card-surface: var(--guide-card);
   --guide-card-border: color-mix(in srgb, var(--guide-border) 75%, var(--guide-border-strong));
   --guide-card-shadow: 0 1px 2px rgb(9 9 11 / 0.03);
 
@@ -148,6 +149,8 @@
     --g-code-special: #ff7b72;
     --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --g-shadow-md: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    /* A card sinks a little toward the page. */
+    --guide-card-surface: color-mix(in srgb, var(--guide-card) 72%, var(--guide-bg));
     --guide-card-border: var(--guide-border);
     --guide-card-shadow: none;
     --g-adm-edge: 50%;
