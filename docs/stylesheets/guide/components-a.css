@@ -156,10 +156,18 @@
   background: rgb(255 255 255 / 0.08);
 }
 
-.typography .g-banner a.g-chip:is(:hover, :focus-visible) {
+.typography .g-banner a.g-chip:focus-visible {
   color: #ffffff;
   border-color: rgb(255 255 255 / 0.8);
   background: rgb(255 255 255 / 0.16);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-banner a.g-chip:hover {
+    color: #ffffff;
+    border-color: rgb(255 255 255 / 0.8);
+    background: rgb(255 255 255 / 0.16);
+  }
 }
 
 .typography .g-banner .g-badge {
@@ -223,6 +231,30 @@
   }
 }
 
+/* Keep the eyebrow pill on one line beside the icon tile down to 320px phones. */
+@media screen and (max-width: 23.984375em) {
+  .typography .g-banner {
+    column-gap: 0.75rem;
+    padding: 1.375rem 1.125rem 1.25rem;
+  }
+
+  .typography .g-banner__eyebrow {
+    padding: 0.1875rem 0.625rem;
+    letter-spacing: 0.06em;
+  }
+
+  .typography .g-banner__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+  }
+
+  .typography .g-banner__icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
 .typography .g-banner__meta > .g-banner__more {
   display: none;
 }
@@ -262,7 +294,15 @@
 }
 
 /* A risk or camp chip keeps one box that wraps inside its border: a row header, a risk or camp in a cell, a camp
-   in the hands-on card, and the risks of an incident or a service. A service name stays whole everywhere. */
+   in the hands-on card, and the risks of an incident or a service. A service name stays whole everywhere. Every
+   interactive chip keeps at least a 24px target height. */
+.typography a.g-chip {
+  display: inline-flex;
+  align-items: baseline;
+  min-height: 1.5rem;
+  padding-block: 0.15rem;
+}
+
 .typography th[scope="row"] .g-chip,
 .typography td :is(.g-chip--camp, .g-chip--risk),
 .typography .g-handson .g-chip,
@@ -271,7 +311,11 @@
   align-items: baseline;
   gap: 0.35em;
   max-width: 100%;
-  padding-block: 0.05em;
+  padding-block: 0.15rem;
+}
+
+.typography td > .g-chip {
+  margin-block: 0.125rem;
 }
 
 .typography :is(th[scope="row"], .g-incident__risks, .g-service__risks) .g-chip__label {
@@ -292,10 +336,18 @@
   background: none;
 }
 
-.typography a.g-chip:is(:hover, :focus-visible) {
+.typography a.g-chip:focus-visible {
   color: var(--guide-fg);
   border-color: color-mix(in srgb, var(--guide-accent) 60%, var(--guide-border));
   background: var(--guide-accent-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography a.g-chip:hover {
+    color: var(--guide-fg);
+    border-color: color-mix(in srgb, var(--guide-accent) 60%, var(--guide-border));
+    background: var(--guide-accent-surface);
+  }
 }
 
 .typography .g-chip__id {
@@ -331,9 +383,16 @@
   border-color: color-mix(in srgb, var(--guide-sherpa-ink) 45%, var(--guide-border));
 }
 
-.typography a.g-chip--camp:is(:hover, :focus-visible) {
+.typography a.g-chip--camp:focus-visible {
   border-color: var(--guide-sherpa-ink);
   background: color-mix(in srgb, var(--guide-sherpa) 16%, var(--guide-bg));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography a.g-chip--camp:hover {
+    border-color: var(--guide-sherpa-ink);
+    background: color-mix(in srgb, var(--guide-sherpa) 16%, var(--guide-bg));
+  }
 }
 
 /* ---------------------------------------------------------------- Badges */
@@ -439,9 +498,16 @@
   text-decoration: none;
 }
 
-.typography .g-cap__service:is(:hover, :focus-visible) {
+.typography .g-cap__service:focus-visible {
   color: var(--guide-fg);
   text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-cap__service:hover {
+    color: var(--guide-fg);
+    text-decoration: underline;
+  }
 }
 
 .typography .g-cap__name {
@@ -482,13 +548,23 @@
 }
 
 /* shadcn's hover and focus rules for a button in an article weigh 0,3,2 through an :is() list; the first selector
-   matches that weight and comes later, so the button keeps its own colors and no theme ring. */
-article .typography button.g-cap__info:is(:hover, :focus-visible),
+   matches that weight and comes later, so the button keeps its own colors and no theme ring. Hover is gated to
+   fine pointers so a touch tap returns the button to rest once its note closes. */
+article .typography button.g-cap__info:focus-visible,
 .typography .g-cap__status:has(+ .g-cap__note:popover-open) > .g-cap__info {
   color: var(--guide-accent-fg);
   border-color: var(--guide-accent);
   background: var(--guide-accent);
   box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  article .typography button.g-cap__info:hover {
+    color: var(--guide-accent-fg);
+    border-color: var(--guide-accent);
+    background: var(--guide-accent);
+    box-shadow: none;
+  }
 }
 
 .typography .g-cap__note[popover] {
@@ -1002,14 +1078,26 @@ article .typography button.g-cap__info:is(:hover, :focus-visible),
   background: transparent;
 }
 
-.typography .g-hero__actions > a.button.primary:is(:hover, :focus-visible) {
+.typography .g-hero__actions > a.button.primary:focus-visible {
   color: var(--guide-banner-from);
   background: rgb(255 255 255 / 0.9);
 }
 
-.typography .g-hero__actions > a.button.outline:is(:hover, :focus-visible) {
+.typography .g-hero__actions > a.button.outline:focus-visible {
   color: #ffffff;
   background: rgb(255 255 255 / 0.1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-hero__actions > a.button.primary:hover {
+    color: var(--guide-banner-from);
+    background: rgb(255 255 255 / 0.9);
+  }
+
+  .typography .g-hero__actions > a.button.outline:hover {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.1);
+  }
 }
 
 @container g-content (min-width: 52rem) {
