@@ -1,6 +1,6 @@
 # Risk page
 
-Each OWASP MCP Top 10 risk page opens with a banner built from `risks.yml`, renders attack and solution diagrams, explains Azure capabilities with popover notes, and links to related risks. This journey drives the MCP03 page.
+Each OWASP MCP Top 10 risk page opens with a banner built from `risks.yml`, renders attack and solution diagrams, explains Azure capabilities with status badges whose hover cards hold each check date, source, and note, and links to related risks. This journey drives the MCP03 page.
 
 ## Sub-features
 
@@ -10,7 +10,7 @@ This journey covers six behaviors:
 - `risk-diagram` shows the wide drawing on wide screens and the narrow drawing on phones.
 - `risk-diagram-text` opens a text description of the diagram.
 - `risk-diagram-full` opens the diagram as a full-size SVG file.
-- `risk-capability-note` opens a capability note popover from its `i` button and closes it with Escape.
+- `risk-status-card` opens a status badge's hover card on hover and closes it with Escape.
 - `risk-related` lists the related risks from `risks.yml` and opens them.
 
 ## How to get to it (user POV)
@@ -36,8 +36,8 @@ The journey runs nine steps in order:
 3. **Text description.** Choose the `Text description` summary. `details.g-diagram__desc` opens and shows the manifest `description`.
 4. **Full-size diagram.** Choose the link named `Open full-size diagram`. The browser opens `diagrams/mcp03-attack.svg`, which answers 200 with `image/svg+xml`.
 5. **Diagram on a phone.** Open `/mcp/mcp03-tool-poisoning/` at 390 by 844. `.g-diagram__art--narrow` shows and `.g-diagram__art--wide` stays hidden.
-6. **Capability note.** Return to the 1440 px page. Choose the first `button.g-cap__info`, named `Note on Agent guardrail tool-call and tool-response scanning`. The `span.g-cap__note[popover]` whose id matches `popovertarget` opens and shows that capability's `note` from `azure_services.yml`.
-7. **Close the note.** Press Escape. The popover closes.
+6. **Status card.** Return to the 1440 px page. Hover the status badge (`button.g-badge__label`) of the first `.g-cap` whose card holds a note, such as `Agent guardrail tool-call and tool-response scanning`. The `span.g-hovercard[popover]` whose id matches `popovertarget` opens and reads `Checked <checked> · Source page <note>` from that capability's entry in `azure_services.yml`, and its link goes to the entry's `source`.
+7. **Close the card.** Press Escape. The card closes.
 8. **Related risks.** Inspect the navigation named `Related pages`. `.g-next__risks .g-chip__id` reads the MCP03 `related` list in order: `MCP04`, `MCP06`, and `MCP08`.
 9. **Open a related risk.** Choose the first related chip. The MCP04 page opens, and its h1 starts with `MCP04`.
 
@@ -47,6 +47,6 @@ Watch for these rendering details on risk pages:
 
 - In `docs/stylesheets/guide/components-b.css`, container queries measure the figure content box inside its padding and border. Diagrams 900 to 1299 units wide switch to narrow below `52.5rem` (840 px), diagrams 830 to 879 units wide below `46.3rem`, and narrower ones below `43.75rem` (700 px). MCP03 figures take the 760 px page column (`--g-measure`) at 1280 px and at 1440 px. `mcp03-attack` (818 units) draws wide at both widths. The journey opens the page at 1440 px.
 - CSS transforms the banner eyebrow to uppercase. Compare `text_content()`, not `inner_text()`.
-- The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog. Risk banners and `Related pages` render `.g-chip` chips. In running text, `[[svc:]]` and `[[risk:]]` render as plain links (`a.g-ref`). `[[cap:]]` renders a muted service link, the capability link, and a soft status badge. Its checked date is visually hidden but stays in `inner_text()` and for screen readers. Only a status alone in a table cell and the service catalog show the date.
+- The banner's service chips link to each service's `url` on Microsoft Learn, not to the Azure services catalog. Risk banners and `Related pages` render `.g-chip` chips. In running text, `[[svc:]]` and `[[risk:]]` render as plain links (`a.g-ref`). `[[cap:]]` renders a muted service link, the capability link, and a soft status badge. No badge prints its checked date. The date, the source, and the note sit in the badge's hover card, which `text_content()` includes and `inner_text()` leaves out while the card is closed. A small `i` inside the pill marks a badge whose card holds a note.
 - The full-size SVG page has no `body` element. Take its ARIA snapshot from `:root`.
-- Popover ids count up through the page as `<capability>-note-<n>`. Read `popovertarget` instead of guessing the id.
+- Hover card ids count up through the page as `hovercard-<n>`. Read `popovertarget` instead of guessing the id.

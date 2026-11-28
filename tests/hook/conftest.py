@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 
 from guide_lib.context import Context, PageContext, Site  # noqa: E402
 from guide_lib.data import Guide, load_guide  # noqa: E402
-from guide_lib.decorate import decorate  # noqa: E402
+from guide_lib.decorate import decorate, load_terms  # noqa: E402
 from guide_lib.render import icon_lookup, renderer  # noqa: E402
 from guide_lib.source import WORDS_PER_MINUTE, expand, scan_page  # noqa: E402
 
@@ -246,6 +246,7 @@ class GuideSite:
             page=PageContext(src_uri=src_uri, meta=meta or {}, section=section, link=fake_link),
             render=renderer(PARTIALS, icon_lookup(ICONS)),
             docs_dir=self.tmp,
+            terms=load_terms(ROOT, SITE_CONFIG.mdx_configs["pymdownx.snippets"]),
         )
         expansion = expand(body, ctx)
         with contextlib.chdir(ROOT):

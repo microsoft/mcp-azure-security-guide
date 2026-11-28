@@ -568,19 +568,6 @@ article .typography :is(h3, h4)#summary {
   font-weight: 620;
 }
 
-.typography abbr {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
-  border-bottom: 0;
-  cursor: help;
-}
-
-/* A heading spells out the term beside its abbreviation, so it does not mark it. */
-.typography :is(h1, h2, h3, h4, h5, h6) abbr {
-  text-decoration: none;
-  cursor: inherit;
-}
-
 .typography img {
   border-radius: var(--g-radius);
 }

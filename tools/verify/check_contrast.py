@@ -44,6 +44,10 @@ UPCOMING_STEP_BAR = "color-mix(in srgb, var(--guide-accent) 20%, transparent) ov
 COVERAGE_DOT = "color-mix(in srgb, var(--guide-cov-{}) 76%, var(--guide-muted))"
 SCREEN_LIT = "var(--guide-screen-glow) over var(--guide-screen-lit)"
 SCREEN_SHADE = "var(--guide-screen-glow) over var(--guide-screen-shade)"
+# A hover card's border, drawn between the card and the page under it, and the dotted underline of a term that opens
+# one (components-a.css).
+HOVER_CARD_BORDER = "color-mix(in srgb, var(--guide-muted) var(--guide-hovercard-edge), var(--popover))"
+TERM_UNDERLINE = "color-mix(in srgb, var(--guide-muted) 70%, var(--guide-bg))"
 
 # (what, foreground, background, minimum ratio). Both schemes run every row.
 PAIRS: list[tuple[str, str, str, float]] = [
@@ -158,11 +162,15 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("code in a ticked checklist item", "--guide-muted", "--g-code-bg", TEXT),
     ("checklist progress count", "--guide-muted", "--guide-bg", TEXT),
     ("checklist reset button, hovered", "--guide-fg", "--guide-surface", TEXT),
-    ("caveat button ring", "--guide-muted", "--guide-bg", UI),
-    ("caveat popover text", "--guide-fg", "--guide-surface-2", TEXT),
+    ("hover card text", "--popover-foreground", "--popover", TEXT),
+    ("hover card border on the page", HOVER_CARD_BORDER, "--guide-bg", UI),
+    ("hover card border on the card", HOVER_CARD_BORDER, "--popover", UI),
+    ("hover card term underline", TERM_UNDERLINE, "--guide-bg", UI),
+    ("hover card term underline on a card", TERM_UNDERLINE, CARD_BG, UI),
 ]
 
-# Every badge kind: text on its own tint, the checked date on that tint, and its border on each background.
+# Every badge kind: text on its own tint and on the deeper tint of a status badge whose hover card is open, and its
+# border on each background.
 BADGES = {
     "full": "--guide-cov-full",
     "partial": "--guide-cov-partial",
@@ -173,6 +181,7 @@ BADGES = {
     "unavailable": "--guide-status-unavailable",
 }
 BADGE_FILL = "color-mix(in srgb, {color} 10%, var(--guide-bg))"
+BADGE_OPEN_FILL = "color-mix(in srgb, {color} 18%, var(--guide-bg))"
 BADGE_BACKGROUNDS = {
     "page": "--guide-bg",
     "card": CARD_BG,
@@ -360,7 +369,7 @@ def checks() -> list[tuple[str, str, str, float]]:
     for kind, color in BADGES.items():
         fill = BADGE_FILL.format(color=f"var({color})")
         rows.append((f"{kind} badge text", color, fill, TEXT))
-        rows.append((f"{kind} badge checked date", "--guide-muted", fill, TEXT))
+        rows.append((f"{kind} badge text with its hover card open", color, BADGE_OPEN_FILL.format(color=f"var({color})"), TEXT))
         for where, background in BADGE_BACKGROUNDS.items():
             rows.append((f"{kind} badge border on the {where}", color, background, UI))
     return rows

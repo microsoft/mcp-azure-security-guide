@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import pytest
-from playwright.sync_api import Browser, Page, Route, sync_playwright
+from playwright.sync_api import Browser, Page, Playwright, Route, sync_playwright
 
 import sitefacts
 import siteserver
@@ -77,11 +77,16 @@ def base_url(request: pytest.FixtureRequest) -> Iterator[str]:
 
 
 @pytest.fixture(scope="session")
-def browser() -> Iterator[Browser]:
+def playwright() -> Iterator[Playwright]:
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        yield browser
-        browser.close()
+        yield playwright
+
+
+@pytest.fixture(scope="session")
+def browser(playwright: Playwright) -> Iterator[Browser]:
+    browser = playwright.chromium.launch()
+    yield browser
+    browser.close()
 
 
 def new_blank_tab(
@@ -93,11 +98,12 @@ def new_blank_tab(
     scheme: str = "light",
     is_mobile: bool = False,
     stubs: dict[str, Stub] | None = None,
+    **context_options: Any,
 ) -> Tab:
     origin = base_url.removesuffix(siteserver.BASE_PATH)
     viewport = {"width": width, "height": height}
     context = browser.new_context(
-        viewport=viewport, color_scheme=scheme, is_mobile=is_mobile, locale="en-US", timezone_id="UTC"
+        viewport=viewport, color_scheme=scheme, is_mobile=is_mobile, locale="en-US", timezone_id="UTC", **context_options
     )
     context.set_default_timeout(10_000)
     off_origin_urls: list[str] = []

@@ -46,23 +46,35 @@ def camp_chip(camp: Entry) -> dict[str, Any]:
     return {"kind": "camp", "href": camp["url"], "id": None, "label": camp["title"]}
 
 
-def status_badge(ctx: Context, capability: Entry) -> dict[str, Any]:
+def hover_card_id(ctx: Context) -> str:
+    return f"hovercard-{next(ctx.page.counter)}"
+
+
+def status_badge(ctx: Context, capability: Entry, *, with_note: bool = True) -> dict[str, Any]:
+    """A status badge whose hover card holds the day the status was checked, its source, and the capability's note.
+    The service catalog prints each note beside its badge, so its cards leave the note out."""
     label = ctx.guide.statuses[capability["status"]]["label"]
-    return {"kind": capability["status"], "label": label, "date": capability["checked"], "id": None}
+    card = {
+        "id": hover_card_id(ctx),
+        "checked": capability["checked"],
+        "source": capability["source"],
+        "note": capability.get("note") if with_note else None,
+    }
+    return {"kind": capability["status"], "label": label, "card": card, "id": None}
 
 
 def coverage_badge(ctx: Context, risk: Entry, element_id: str | None = None) -> dict[str, Any]:
     label = ctx.guide.coverage[risk["coverage"]]["label"]
-    return {"kind": risk["coverage"], "label": label, "date": None, "id": element_id}
+    return {"kind": risk["coverage"], "label": label, "card": None, "id": element_id}
 
 
-def capability(ctx: Context, capability_id: str) -> dict[str, Any]:
+def capability(ctx: Context, capability_id: str, *, with_note: bool = True) -> dict[str, Any]:
     entry = _get(ctx.guide.capabilities, capability_id, "capability", "azure_services.yml")
     return {
         "service": service_chip(ctx, entry["service"]),
         "name": entry["name"],
         "source": entry["source"],
-        "badge": status_badge(ctx, entry),
+        "badge": status_badge(ctx, entry, with_note=with_note),
         "note": entry.get("note"),
     }
 
@@ -85,9 +97,7 @@ def primary_items(ctx: Context, risk: Entry) -> list[dict[str, Any]]:
 
 
 def cap_token(ctx: Context, capability_id: str) -> str:
-    view = capability(ctx, capability_id)
-    view["note_id"] = f"{capability_id}-note-{next(ctx.page.counter)}" if view["note"] else None
-    return ctx.render("cap.html", cap=view)
+    return ctx.render("cap.html", cap=capability(ctx, capability_id))
 
 
 def capnote_token(ctx: Context, capability_id: str) -> str:
@@ -174,7 +184,7 @@ def risk_matrix(ctx: Context, _: str | None) -> str:
 
 def coverage_legend(ctx: Context, _: str | None) -> str:
     levels = [
-        {"badge": {"kind": level["id"], "label": level["label"], "date": None, "id": None}, "definition": level["definition"]}
+        {"badge": {"kind": level["id"], "label": level["label"], "card": None, "id": None}, "definition": level["definition"]}
         for level in ctx.guide.coverage.values()
     ]
     return ctx.render("coverage-legend.html", levels=levels)
@@ -208,7 +218,7 @@ def service_catalog(ctx: Context, _: str | None) -> str:
                 key=lambda page: page["title"],
             ),
             "capabilities": [
-                capability(ctx, entry["id"])
+                capability(ctx, entry["id"], with_note=False)
                 for entry in ctx.guide.capabilities.values()
                 if entry["service"] == service["id"]
             ],
@@ -245,10 +255,7 @@ def incidents(ctx: Context, _: str | None) -> str:
             "date": incident["date"],
             "summary": incident["summary"],
             "risks": [risk_chip(ctx, risk_id) for risk_id in incident["risks"]],
-            "controls": [
-                {**capability(ctx, cap_id), "note_id": f"{cap_id}-note-{next(ctx.page.counter)}"}
-                for cap_id in incident.get("controls", [])
-            ],
+            "controls": [capability(ctx, cap_id) for cap_id in incident.get("controls", [])],
             "sources": incident["sources"],
         }
         for incident in ctx.guide.incidents.values()

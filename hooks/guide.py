@@ -16,7 +16,7 @@ from guide_lib import GuideError
 from guide_lib.assets import optimize_page_assets
 from guide_lib.context import Context, PageContext, Site
 from guide_lib.data import front_matter_errors, load_guide
-from guide_lib.decorate import decorate
+from guide_lib.decorate import decorate, load_terms
 from guide_lib.render import icon_lookup, icon_markup, renderer
 from guide_lib.search import SearchPlan
 from guide_lib.source import expand, scan_page
@@ -54,6 +54,7 @@ def on_config(config: ProperDocsConfig) -> None:
     _build.update(
         guide=guide,
         render=renderer(PARTIALS_DIR, icon_lookup(ICONS_DIR)),
+        terms=load_terms(Path(config.config_file_path).parent, config.mdx_configs.get("pymdownx.snippets", {})),
         pages={},
         search=SearchPlan(),
     )
@@ -98,6 +99,7 @@ def on_page_markdown(markdown: str, page: Page, config: ProperDocsConfig, files:
         ),
         render=_build["render"],
         docs_dir=Path(config.docs_dir),
+        terms=_build["terms"],
     )
     try:
         expansion = expand(markdown, ctx)

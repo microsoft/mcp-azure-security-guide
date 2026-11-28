@@ -9,6 +9,21 @@ def text(node) -> str:
     return " ".join(node.text().split())
 
 
+def hover_card(trigger):
+    """The card a hover card trigger opens, checked against its trigger's popovertarget and aria-describedby."""
+    card = trigger.next
+    assert trigger.tag == "button" and trigger.attributes["type"] == "button"
+    assert "popover" in card.attributes
+    assert trigger.attributes["popovertarget"] == trigger.attributes["aria-describedby"] == card.attributes["id"]
+    return card
+
+
+def without_cards(node) -> str:
+    for card in node.css(".g-hovercard"):
+        card.decompose()
+    return text(node)
+
+
 def test_capability_token_shows_service_capability_and_status_from_data(site):
     page = site.page("Expose it with [[cap:apim-mcp]] today.\n")
 
@@ -16,33 +31,27 @@ def test_capability_token_shows_service_capability_and_status_from_data(site):
     assert text(cap.css_first(".g-cap__service")) == "API Management"
     assert cap.css_first("a.g-cap__service").attributes["href"] == "https://learn.microsoft.com/azure/api-management/"
     assert text(cap.css_first(".g-cap__name")) == "MCP server support"
-    assert text(cap.css_first(".g-badge")) == "Preview · checked 2026-11-26"
-    assert cap.css_first("button") is None
+    card = hover_card(cap.css_first(".g-badge__label"))
+    assert text(card) == "Checked 2026-11-26 · Source page"
+    assert card.css_first("a").attributes["href"] == "https://learn.microsoft.com/azure/api-management/mcp-server-overview"
+    assert without_cards(page.css_first("p")) == "Expose it with API Management MCP server support Preview today."
 
 
-def test_capability_note_appears_only_in_the_popover_its_button_opens(site):
+def test_capability_note_appears_only_in_the_badges_hover_card(site):
     site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
 
     page = site.page("Expose it with [[cap:apim-mcp]] today.\n")
 
-    button, popover = page.css_first("button.g-cap__info"), page.css_first(".g-cap__note")
-    assert (button.attributes["type"], button.attributes["aria-label"]) == ("button", "Note on MCP server support")
-    assert button.attributes["popovertarget"] == popover.attributes["id"]
-    assert "popover" in popover.attributes
-    assert text(popover) == "Needs the v2 tiers."
-    popover.decompose()
-    assert text(page.css_first("p")) == "Expose it with API Management MCP server support Preview · checked 2026-11-26 i today."
+    assert text(hover_card(page.css_first(".g-badge__label"))) == "Checked 2026-11-26 · Source page Needs the v2 tiers."
+    assert without_cards(page.css_first("p")) == "Expose it with API Management MCP server support Preview today."
 
 
-def test_each_note_popover_on_a_page_gets_its_own_id(site):
-    site.data["azure_services"]["capabilities"][0]["note"] = "Needs the v2 tiers."
-
+def test_each_hover_card_on_a_page_gets_its_own_id(site):
     page = site.page("First [[cap:apim-mcp]].\n\n| Control | Capability |\n|---|---|\n| Gateway | [[cap:apim-mcp]] |\n")
 
-    ids = [popover.attributes["id"] for popover in page.css(".g-cap__note")]
+    ids = [hover_card(trigger).attributes["id"] for trigger in page.css(".g-hovercard__trigger")]
     assert len(ids) == 2
     assert len(set(ids)) == 2
-    assert [button.attributes["popovertarget"] for button in page.css("button.g-cap__info")] == ids
 
 
 def test_capnote_token_puts_the_note_in_a_table_cell_as_plain_text(site):
@@ -67,7 +76,8 @@ def test_changing_a_status_in_data_changes_every_badge(site):
 
     assert "g-badge--preview" in before.attributes["class"]
     assert "g-badge--ga" in after.attributes["class"]
-    assert text(after) == "Generally available · checked 2026-12-01"
+    assert text(after.css_first(".g-badge__label")) == "Generally available"
+    assert text(after.css_first(".g-hovercard time")) == "2026-12-01"
 
 
 def test_service_and_risk_tokens_link_to_their_pages(site):
@@ -82,7 +92,9 @@ def test_service_and_risk_tokens_link_to_their_pages(site):
 def test_tokens_work_in_table_cells(site):
     page = site.page("| Control | Status |\n|---|---|\n| Gateway | [[status:apim-mcp]] |\n")
 
-    assert text(page.css_first("td .g-badge")) == "Preview · checked 2026-11-26"
+    cell = page.css("td")[1]
+    assert text(hover_card(cell.css_first(".g-badge__label"))) == "Checked 2026-11-26 · Source page"
+    assert without_cards(cell) == "Preview"
 
 
 @pytest.mark.parametrize("body", ["Related risks: [[risk:MCP03]] [[risk:MCP04]]\n", "- [[svc:apim]]  [[cap:apim-mcp]]\n"])
@@ -132,7 +144,7 @@ def test_tokens_and_markers_inside_code_stay_untouched(site):
 def test_triple_backticks_inside_a_line_are_inline_code_not_a_fence(site):
     page = site.page("``` [[cap:not-a-capability]] ```\n\n[[status:apim-mcp]]\n")
 
-    assert text(page.css_first(".g-badge")) == "Preview · checked 2026-11-26"
+    assert text(page.css_first(".g-badge__label")) == "Preview"
 
 
 def test_marker_inside_an_admonition_renders_inside_it(site):

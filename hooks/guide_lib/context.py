@@ -66,3 +66,5 @@ class Context:
     page: PageContext
     render: Renderer
     docs_dir: Path
+    # The abbreviations appended to every page, term to expansion, for text the abbr extension never sees.
+    terms: Mapping[str, str] = field(default_factory=dict)

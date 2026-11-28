@@ -120,15 +120,6 @@ COVERED_LINES = """riskId => [...document.querySelectorAll("article section")].m
   }
   return [service.querySelector("h3").textContent.trim(), shared];
 }).filter((row) => row && row[1].length)"""
-# The text of each status cell whose border also encloses its checked date.
-DATES_INSIDE_A_BORDER = """() => [...document.querySelectorAll("article td")]
-  .filter((cell) => cell.textContent.includes("checked"))
-  .flatMap((cell) => [cell, ...cell.querySelectorAll("*")]
-    .filter((element) => {
-      const style = getComputedStyle(element);
-      return parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none" && element.textContent.includes("checked");
-    })
-    .map(() => cell.textContent.trim()))"""
 # For each label of the page's first tab set: its text, its background, and whether it is the selected tab.
 TAB_LABELS = """() => [...document.querySelector("article .tabbed-set").querySelectorAll(":scope > label")].map((label) => [
   label.textContent.trim(),
@@ -274,14 +265,6 @@ def test_service_cards_keep_risks_and_pages_on_separate_lines(open_tab, width):
 
     shared = page.evaluate(COVERED_LINES, RISK_ID)
     assert not shared, f"at {width} px these services run a risk and a guide page together on one line: {shared}"
-
-
-@pytest.mark.parametrize("width", [768, 1280])
-def test_a_status_cell_keeps_its_checked_date_outside_the_status_label(open_tab, width):
-    page = open_tab(MCP03, width=width).page
-
-    boxed = page.evaluate(DATES_INSIDE_A_BORDER)
-    assert not boxed, f"on {MCP03} at {width} px these status cells draw their border around the checked date: {boxed}"
 
 
 def test_risk_titles_line_up_across_each_row_of_the_grid(open_tab):

@@ -120,6 +120,8 @@ markdown_extensions:
   - def_list
   - footnotes
   - md_in_html
+  # [trigger]^[card text] writes a hover card; hooks/guide_lib/decorate.py makes it open on focus and tap too.
+  - shadcn.extensions.hover_card
   - tables
   - toc:
       permalink: true
