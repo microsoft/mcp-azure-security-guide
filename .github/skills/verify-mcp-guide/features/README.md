@@ -51,4 +51,4 @@ Six feature recipes cover these interactive behaviors:
 - [Azure services catalog](azure-services.md) covers the menu link, catalog sections, deep links, service details, and covering risks.
 - [Navigation](navigation.md) covers header tabs, the phone menu, old URL redirects, moved anchors, and the specification bar.
 - [Cookie consent and feedback](consent-and-feedback.md) covers analytics gating, the consent banner, the feedback vote, and Manage cookies.
-- [Copy page and print](copy-and-print.md) covers Copy page as Markdown, printing a risk page, and the baseline checklist.
+- [Copy page and print](copy-and-print.md) covers Copy page as Markdown, printing a risk page, and ticking, keeping, printing, and resetting the baseline checklist.

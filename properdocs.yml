@@ -131,8 +131,10 @@ markdown_extensions:
       slugify: !!python/object/apply:pymdownx.slugs.slugify
         kwds:
           case: lower
+  # Readers tick the boxes on screen, and docs/javascripts/guide.js keeps each page's ticks in the browser.
   - pymdownx.tasklist:
       custom_checkbox: true
+      clickable_checkbox: true
   # shadcn styles code blocks and adds their copy button through the codehilite class, and loads the
   # Pygments stylesheets only when the codehilite extension is listed.
   - codehilite
