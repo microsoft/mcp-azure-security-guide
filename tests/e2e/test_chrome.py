@@ -214,3 +214,28 @@ def test_page_ends_with_a_named_card_for_the_next_page_that_gives_its_summary(op
     expect(card).to_have_count(1)
     expect(card).to_have_accessible_description(" ".join(summary(following).split()))
     expect(pager.get_by_role("link", name=re.compile(r"^Next: "))).to_have_count(1)
+
+
+# The next-page card's reason: whether any of it is hidden, and whether it spills out of the card.
+REASON_CLIPPED = """reason => {
+  const box = reason.getBoundingClientRect(), card = reason.closest("a").getBoundingClientRect();
+  return reason.scrollHeight > reason.clientHeight || reason.scrollWidth > reason.clientWidth
+    || box.bottom > card.bottom || box.right > card.right;
+}"""
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("width", [390, 768, 1280])
+def test_next_page_card_shows_its_whole_reason_on_every_page(open_blank_tab, base_url, width, scheme):
+    page = open_blank_tab(width=width, scheme=scheme).page
+    clipped, carded = [], []
+    for path in sitefacts.nav_pages():
+        page.goto(base_url + path.removeprefix("/"))
+        reason = page.locator("#bottom-navigation .g-pager__reason")
+        if reason.count():
+            carded.append(path)
+            if reason.evaluate(REASON_CLIPPED):
+                clipped.append(path)
+
+    assert carded == sitefacts.nav_pages()[1:-1], "a page between home and the last page has no next card"
+    assert not clipped, f"at {width} px in the {scheme} scheme the next card cuts its reason short on {clipped}"

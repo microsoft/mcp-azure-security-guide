@@ -780,8 +780,8 @@
   color: var(--guide-fg);
 }
 
-/* The next page is the one card at the end of a page: a label, the title, and the page's summary as the reason to
-   read on, held to two lines, with an arrow at the right. It presses in on a tap, as the guide's other cards do. */
+/* The next page is the one card at the end of a page: a label, the title, and the page's summary in full as the
+   reason to read on, with an arrow at the right. It presses in on a tap, as the guide's other cards do. */
 .g-pager__next {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -824,15 +824,11 @@
 }
 
 .g-pager__reason {
-  display: -webkit-box;
   margin-top: 0.25rem;
-  overflow: hidden;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
   line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  text-wrap: pretty;
 }
 
 .g-pager__next svg {
