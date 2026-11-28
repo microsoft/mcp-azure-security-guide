@@ -16,7 +16,7 @@ This journey covers five behaviors:
 
 Readers trigger copy and print in three ways:
 
-- Choose the copy icon button beside the edit button above the page title.
+- Choose `Copy page as Markdown` beside the edit button above the page title on any content page. On phones below 768 px, it shows only its icon.
 - Run the browser's print command on any page.
 - Choose `Start here`, then choose `Minimum safe baseline`.
 
@@ -39,8 +39,9 @@ The journey runs five steps in order:
 
 Watch for these platform details when driving copy and print:
 
+- The home page omits the page header row (Edit, Copy page as Markdown, previous and next buttons) and the update date, so verify copy on a content page.
 - `guide.js` hides the copy button when `navigator.clipboard` is missing. Browsers expose the clipboard only in secure contexts, and `http://127.0.0.1` counts as secure.
 - Reading the clipboard requires `clipboard-read` permission. Without it, `navigator.clipboard.readText()` fails.
 - The Windows clipboard returns CRLF line endings. The journey normalizes them to LF before comparing text.
-- The checkboxes are disabled by design because `pymdownx.tasklist` runs without `clickable_checkbox`. Readers tick them on paper.
+- The checkboxes are disabled by design because `pymdownx.tasklist` runs without `clickable_checkbox`. Readers tick them on paper. `hooks/guide_lib/decorate.py` strips extra spaces inside brackets and before punctuation when naming each checkbox with `aria-label`.
 - `page.pdf()` works only in headless Chromium.

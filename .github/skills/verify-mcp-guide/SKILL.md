@@ -10,7 +10,7 @@ Readers use the static site that `properdocs build` writes. This skill builds th
 Two other commands check what a browser journey cannot see. Run them when your change touches their scope:
 
 - `python tools/verify/run_all.py` runs the strict build, anchors, links, parity, images, conformance, snippets, contrast, hook tests, diagram tests, and diagram freshness.
-- `python -m pytest tests/e2e --site <site>` runs the full browser suite for accessibility, page weight, layout budgets, print, consent, redirects, and search. Visual baselines run only in `python tests/e2e/container.py`.
+- `python -m pytest tests/e2e --site <site>` runs the full browser suite for accessibility, page weight, chrome and layout, content rendering, print, consent, redirects, and search. Visual baselines run only in `python tests/e2e/container.py`.
 
 ## Set up once
 
@@ -102,10 +102,10 @@ When a behavior changes on purpose, update its journey and feature file together
 Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javascripts/guide.js` instead of coordinates:
 
 - Search opens from the header button named `Search documentation...`, or `Search...` below 1024 px, into the dialog named `Search`. Its searchbox is named `Search documentation`, its result links are the links in that dialog, and `sitefacts.SEARCH_RESULTS` holds its answer.
-- Navigation landmarks are named `Tabs`, `Navigation`, and `Related pages`. The phone menu button is named `Toggle Menu` and opens the dialog named `Menu`.
+- Navigation landmarks are named `Tabs`, `Navigation`, `Table of contents` (`div#toc` with `role="navigation"`), and `Related pages`. The phone menu button is named `Toggle Menu` and opens the dialog named `Menu`.
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
 - Capability notes open from `button.g-cap__info`, named `Note on <capability>`, into `span.g-cap__note[popover]`.
-- Page buttons are named `Copy page as Markdown`, `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
+- Page buttons are named `Copy page as Markdown` (omitted on the home page), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
 
 ## Evidence
 
