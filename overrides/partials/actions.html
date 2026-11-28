@@ -1,12 +1,13 @@
-{#- The page tools: Edit on GitHub, and Copy page, which copies the rendered page as Markdown. guide.js shows the
-    Copy page button when the browser has a clipboard and announces the result in the status span. As Sherpa's Copy
-    Page button does, it shows its name from 768 px and only its icon on a phone. -#}
+{#- The page tools: Edit on GitHub, and Copy page, which copies the rendered page as Markdown. The Copy page button
+    renders visible from first paint so the toolbar never shifts when guide.js runs; guide.js hides it only when the
+    browser lacks navigator.clipboard and announces the result in the out-of-flow status span. As Sherpa's Copy Page
+    button does, it shows its name from 768 px and only its icon on a phone. -#}
 {% if page.edit_url %}
 <a href="{{ page.edit_url }}" title="Edit this page" class="button secondary icon sm g-page-tool" rel="edit">
   {{ icon_svg("file-edit-outline") }}
 </a>
 {% endif %}
-<button type="button" class="button secondary sm g-page-tool g-copy-page" aria-label="Copy page as Markdown" hidden>
+<button type="button" class="button secondary sm g-page-tool g-copy-page" aria-label="Copy page as Markdown">
   {{ icon_svg("content-copy") }}
   <span class="max-md:hidden">Copy page as Markdown</span>
 </button>

@@ -386,14 +386,13 @@
     });
   }
 
-  // shadcn opens its phone menu 58px from the top of the screen, under its 56px header. The specification bar above
-  // the header moves the header down until the page scrolls past it, so the menu opens 2px under the header wherever
-  // the header is, and stays there while the page scrolls behind it.
+  // Keep the phone menu flush under the header when open, as a fallback if the inline script in bottom_sidebar.html
+  // did not already wire it.
   function placeMenu() {
     var menu = document.getElementById("bottom-sidebar");
     var header = document.querySelector(".g-header");
     if (menu && menu.open && header) {
-      menu.style.setProperty("--g-menu-top", header.getBoundingClientRect().bottom + 2 + "px");
+      menu.style.setProperty("--g-menu-top", Math.max(0, header.getBoundingClientRect().bottom) + "px");
     }
   }
 
@@ -402,19 +401,71 @@
   function watchMenu() {
     var menu = document.getElementById("bottom-sidebar");
     var button = document.getElementById("burger-button");
-    if (!menu || !button) return;
+    if (!menu || !button || menu.dataset.menuWired === "true") return;
     menu.addEventListener("close", function () {
       button.setAttribute("data-state", "closed");
     });
+  }
+
+  // Keeps the active table-of-contents link inside the sticky scroll container (respecting reduced motion) and fades
+  // the bottom edge whenever links overflow below the container's bottom.
+  function watchToc() {
+    var toc = document.getElementById("toc");
+    if (!toc) return;
+
+    function updateFade() {
+      var last = toc.querySelector("a:last-of-type");
+      var overflows = last ? last.getBoundingClientRect().bottom > toc.getBoundingClientRect().bottom - 2 : false;
+      if (overflows) toc.setAttribute("data-overflow-bottom", "true");
+      else toc.removeAttribute("data-overflow-bottom");
+    }
+
+    function revealActive() {
+      var active = toc.querySelector('a[data-active="true"]');
+      if (!active) return;
+      var tocRect = toc.getBoundingClientRect();
+      if (!tocRect.height) return;
+      var linkRect = active.getBoundingClientRect();
+      var topPad = 36;
+      var bottomPad = 56;
+      var target = null;
+      if (linkRect.top < tocRect.top + topPad) {
+        target = toc.scrollTop + (linkRect.top - tocRect.top - topPad);
+      } else if (linkRect.bottom > tocRect.bottom - bottomPad) {
+        target = toc.scrollTop + (linkRect.bottom - tocRect.bottom + bottomPad);
+      }
+      if (target === null) return;
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      toc.scrollTo({ top: Math.max(0, target), behavior: reduced ? "instant" : "smooth" });
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var el = mutations[i].target;
+        if (el instanceof Element && el.getAttribute("data-active") === "true") {
+          revealActive();
+          break;
+        }
+      }
+    });
+    observer.observe(toc, { subtree: true, attributes: true, attributeFilter: ["data-active"] });
+
+    toc.addEventListener("scroll", updateFade, { passive: true });
+    window.addEventListener("resize", updateFade);
+    updateFade();
+    revealActive();
   }
 
   function onPage() {
     render();
     watchScrollers();
     watchMenu();
-    document.querySelectorAll(".g-copy-page").forEach(function (button) {
-      button.hidden = !navigator.clipboard;
-    });
+    watchToc();
+    if (!navigator.clipboard) {
+      document.querySelectorAll(".g-copy-page").forEach(function (button) {
+        button.hidden = true;
+      });
+    }
     followMovedAnchor();
     openSharedSearch();
   }

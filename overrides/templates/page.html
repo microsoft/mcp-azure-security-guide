@@ -2,11 +2,12 @@
     the hero, or the Markdown, and a page without one gets one. The header row holds the guide's page tools and the
     theme's previous and next buttons, the page's last update follows, and the feedback form closes the page. The
     home page opens on its hero, as Sherpa's does, so it has no header row or date. -#}
-<article class="g-page w-full" view-transition-name="page">
+{%- set hidden = page.meta.hide or [] -%}
+<article class="g-page w-full" view-transition-name="page"{% if "toc" not in hidden %} data-has-toc{% endif %}>
   {% if not page.is_homepage %}
   <div class="g-page-head flex flex-col gap-2">
     <div id="page-header" class="flex items-start justify-end">
-      <div class="flex items-start gap-2">
+      <div class="g-page-tools flex items-center gap-2">
         {% include "partials/actions.html" %}
         {% if page.previous_page %}
         {% include "templates/partials/previous.html" %}
