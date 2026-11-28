@@ -28,7 +28,7 @@ from test_search import open_search
 
 T = TypeVar("T")
 PHONE = {"width": 390, "height": 844}
-# Wide diagrams switch to narrow below 52.5rem (840 px) for 900 to 1299 unit SVGs and 43.75rem (700 px) for narrower ones. At 1440 px the content box is 870 px, so all show wide.
+# Wide diagrams switch to narrow below 52.5rem (840 px) for 900 to 1299 unit SVGs, 46.3rem for 830 to 879 unit SVGs, and 43.75rem (700 px) for narrower ones. At 1440 px the content box is the 760 px page column, so every diagram up to 879 units shows wide.
 WIDE = {"width": 1440, "height": 900}
 
 

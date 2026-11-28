@@ -51,20 +51,29 @@
 
 /* ---------------------------------------------------------------- Page column */
 
-/* The diagrams and the risk matrix were drawn for a 792px column at 1280px. Like Sherpa's layout, the sidebar
-   narrows from 1024px and the table of contents from 1280px, and the article takes up to 56rem; shadcn caps it at
-   42rem (672px). Between 768px and 1279px shadcn drops inline padding while the page's right edge still meets the
-   viewport (from 1280px the table of contents sits there), so the page keeps 1rem inline padding on top of the main
-   wrapper's 0.5rem to match the header's 24px gutter while tables and diagrams reclaim it below. The page starts
-   close under the header, as Sherpa's does. */
+/* One column holds every block of a page, so all of them share both edges at every width. --g-column sets it: the
+   reading measure on a page with navigation, and 56rem on the home page, which has no sidebar or table of contents
+   and fills its column with cards. The bottom navigation takes the same width. Like Sherpa's layout, the sidebar
+   narrows from 1024px and the table of contents from 1280px; shadcn caps the article at 42rem (672px). Between 768px
+   and 1279px shadcn drops inline padding while the page's right edge still meets the viewport (from 1280px the table
+   of contents sits there), so the page keeps 1rem inline padding on top of the main wrapper's 0.5rem to match the
+   header's 24px gutter. The page starts close under the header, as Sherpa's does. */
+[data-slot="docs"] {
+  --g-column: var(--g-measure);
+}
+
+[data-slot="docs"]:has(.g-hero) {
+  --g-column: 56rem;
+}
+
 .g-page {
-  max-width: min(100%, 56rem);
+  max-width: min(100%, var(--g-column));
   padding-top: 1.25rem;
 }
 
 @media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
   .g-page {
-    max-width: min(100%, 58rem);
+    max-width: min(100%, calc(var(--g-column) + 2rem));
     padding-inline: 1rem;
   }
 }
@@ -464,12 +473,12 @@ article article {
 /* The row under the page takes the page column's width, and its 1rem inline padding across 768 to 1279px so it
    lines up with the article column at every width. */
 #bottom-navigation {
-  max-width: min(100%, 56rem);
+  max-width: min(100%, var(--g-column));
 }
 
 @media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
   #bottom-navigation {
-    max-width: min(100%, 58rem);
+    max-width: min(100%, calc(var(--g-column) + 2rem));
     padding-inline: 1rem;
   }
 }
@@ -484,16 +493,10 @@ article article {
 
 /* ---------------------------------------------------------------- Typography */
 
-/* Prose keeps a reading measure once the column is wider than that. Headings, figures, tables, code, cards,
-   grids, and the adoption journey use the whole column, so diagrams get more width than text. */
+/* Components size themselves by the column, not the viewport. Every block takes the column's full width; the column
+   holds the reading measure (Page column). */
 .typography {
   container: g-content / inline-size;
-}
-
-@container g-content (min-width: 47.5rem) {
-  .typography > :is(p, ul:not(.g-risk-grid, .g-path-grid), ol, .admonition, details, .g-handson, .g-next) {
-    max-width: var(--g-measure);
-  }
 }
 
 /* shadcn hides the h1s of the content and titles the page itself. The guide's h1 is in the content, in the banner,
@@ -717,12 +720,6 @@ article .typography table:not([class]) td:first-child > code:only-child {
   scrollbar-width: thin;
 }
 
-@media screen and (min-width: 48rem) and (max-width: 79.984375rem) {
-  .g-table-wrap {
-    margin-inline: -1rem;
-  }
-}
-
 /* Scroll cue: a shade on each edge that still has table behind it. The shades stay at the scroller's edges,
    and covers that move with the table hide them once that edge of the table is in view. guide.js gives a
    scrolling wrapper a tab stop, so a keyboard can scroll it. */
@@ -761,8 +758,8 @@ article .typography table:not([class]) td:first-child > code:only-child {
 /* ---------------------------------------------------------------- Admonitions */
 
 /* shadcn's admonition card (rounded, 14px text, a bold title) in one accent per type, as Sherpa colors its blocks:
-   the edge in the accent over a light tint of it. The default sits at the lowest specificity so every type rule
-   below wins. */
+   a thin edge in the accent on all four sides over a light tint of it. A ??? block takes the same card. The default
+   sits at the lowest specificity so every type rule below wins. */
 .typography :where(.admonition, details) {
   --g-adm-accent: var(--g-adm-note);
 }
@@ -782,7 +779,10 @@ article .typography table:not([class]) td:first-child > code:only-child {
 .typography .attack { --g-adm-accent: var(--guide-risk); }
 .typography .spec { --g-adm-accent: var(--g-adm-spec); }
 
-article .typography .admonition {
+/* shadcn also pulls an admonition 0.25rem past the column on each side from 768px; it keeps to the column like
+   every other block. */
+article .typography :is(.admonition, details:not(.g-diagram__desc)) {
+  margin-inline: 0;
   border-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-edge), var(--guide-bg));
   background-color: color-mix(in srgb, var(--g-adm-accent) var(--g-adm-tint), var(--guide-bg));
 }
@@ -797,28 +797,24 @@ article .typography .admonition > .admonition-title + p {
   display: block;
 }
 
-/* Attack scenarios read as the risk: a stronger tint and a risk-colored edge. The edge is a 3px band in place of the
-   card's left border, which the rounded corners cut square instead of tapering it. */
+/* Attack scenarios read as the risk: a stronger tint, and an edge between the risk and the border. */
 article .typography :is(.admonition, details).attack {
   border-color: color-mix(in srgb, var(--guide-risk) 55%, var(--guide-border));
-  border-left-color: transparent;
-  background:
-    linear-gradient(var(--guide-risk), var(--guide-risk)) left / 3px 100% no-repeat border-box,
-    color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
+  background-color: color-mix(in srgb, var(--guide-risk-surface) 55%, var(--guide-bg));
 }
 
 /* ---------------------------------------------------------------- Collapsible blocks */
 
-/* A ??? block is Sherpa's collapsible card: a bordered card whose summary carries the type's accent as a tint.
-   The diagram's text description is a details element too and keeps its own look (components-b.css). shadcn
-   zeroes the top margin of every details after the first with !important, so these restate theirs the same way. */
+/* A ??? block is an admonition that folds: the type's edge and tint, the title as its summary, and shadcn's chevron
+   at the end of the title. The diagram's text description is a details element too and keeps its own look
+   (components-b.css). shadcn zeroes the top margin of every details after the first with !important, so these
+   restate theirs the same way. */
 article .typography details:not(.g-diagram__desc) {
   margin-top: 1.25rem !important;
-  padding: 0 1.25rem;
-  overflow: hidden;
-  border: 1px solid var(--guide-border);
+  padding: 0 1rem;
+  border-width: 1px;
+  border-style: solid;
   border-radius: var(--g-radius-card);
-  background: var(--guide-card);
 }
 
 article .typography > details:not(.g-diagram__desc, :first-of-type) {
@@ -826,23 +822,24 @@ article .typography > details:not(.g-diagram__desc, :first-of-type) {
 }
 
 article .typography details[open]:not(.g-diagram__desc) {
-  padding-bottom: 1.1rem;
+  padding-bottom: 0.75rem;
 }
 
 article .typography > details[open]:not(.g-diagram__desc) {
   margin-bottom: 1rem !important;
 }
 
+/* The summary spans the card, so the whole title row opens it. Its corners follow the card's, so the focus ring
+   does not stick out past them. */
 article .typography details:not(.g-diagram__desc) > summary {
-  margin: 0 -1.25rem;
-  padding: 0.8rem 2.5rem 0.8rem 1.25rem;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--g-adm-accent) 8%, var(--guide-card));
+  margin: 0 -1rem;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  border-radius: calc(var(--g-radius-card) - 1px);
+  font-weight: 700;
 }
 
 article .typography details[open]:not(.g-diagram__desc) > summary {
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--guide-border);
+  padding-bottom: 0.45rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -851,7 +848,16 @@ article .typography details[open]:not(.g-diagram__desc) > summary {
   }
 }
 
-/* The card's padding sets the spacing inside an open block, not its first and last children's margins. */
+/* The card's padding sets the spacing inside an open block, not shadcn's paragraph padding or its first and last
+   children's margins. A list keeps the spacing shadcn gives a list in an admonition. */
+article .typography details[open]:not(.g-diagram__desc) > p {
+  padding-block: 0;
+}
+
+article .typography details[open]:not(.g-diagram__desc) > ul {
+  margin-block: 0.25rem;
+}
+
 article .typography details[open]:not(.g-diagram__desc) > summary + * {
   margin-top: 0 !important;
 }
