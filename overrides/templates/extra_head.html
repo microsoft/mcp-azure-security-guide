@@ -1,10 +1,12 @@
-{#- The guide's head: the font preload, Open Graph and Twitter card tags, and #guide-config for guide.js. Pages
+{#- The guide's head: the font preloads, Open Graph and Twitter card tags, and #guide-config for guide.js. Pages
     without a page object, such as 404.html, get no seo.html from the theme, so their title is set here. The
-    preload names the theme's Geist file, the one its css/geist.css declares. -#}
+    preloads name the theme's Geist files, the ones its css/geist.css declares; hooks/guide_lib/assets.py drops
+    the Geist Mono preload on pages that render no monospace text. -#}
 {%- if not page %}
 <title>{{ config.site_name }}</title>
 {%- endif %}
 <link rel="preload" href="{{ 'fonts/Geist.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ 'fonts/GeistMono.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 {%- set meta = page.meta if page and page.meta else {} -%}
 {%- if page and page.title and not page.is_homepage -%}
   {%- set title = (meta.title or page.title) | striptags -%}

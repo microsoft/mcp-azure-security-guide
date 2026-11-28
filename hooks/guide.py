@@ -13,6 +13,7 @@ from properdocs.structure.pages import Page
 from properdocs.utils.meta import get_data
 
 from guide_lib import GuideError
+from guide_lib.assets import optimize_page_assets
 from guide_lib.context import Context, PageContext, Site
 from guide_lib.data import front_matter_errors, load_guide
 from guide_lib.decorate import decorate
@@ -124,6 +125,10 @@ def on_page_context(context, page: Page, config: ProperDocsConfig, nav: Navigati
     except GuideError as error:
         raise _fail(error, page.file.src_uri) from None
     return context
+
+
+def on_post_page(output: str, page: Page, config: ProperDocsConfig) -> str:
+    return optimize_page_assets(output)
 
 
 def on_post_build(config: ProperDocsConfig) -> None:
