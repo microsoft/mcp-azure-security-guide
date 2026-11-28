@@ -251,7 +251,7 @@
   var BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|UL)$/;
   var SKIP =
     "script, style, template, noscript, button, input, select, textarea, iframe, svg, canvas, form, [hidden], " +
-    "[aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow";
+    "[aria-hidden='true'], .headerlink, .footnote-backref, .g-banner__eyebrow, .g-checklist";
 
   function tidy(text) {
     return text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim();
@@ -447,6 +447,182 @@
     );
   }
 
+  // Every task list on a page makes one checklist. The page keeps its ticks in localStorage under its path, each tick
+  // named by its item's text (the aria-label the build gives each box), so moving an item keeps its tick and
+  // rewording it clears the tick. When storage is blocked or full, the boxes still work for the visit and the progress
+  // line says so.
+  var CHECKLIST_KEY = "guide.checklist:";
+  var PROGRESS = "{done} of {total} done";
+  var PROGRESS_ALL = "All {total} done";
+  var RESET = "Reset progress";
+  var RESTORE = "Restore progress";
+  var NOT_SAVED = "Progress is not saved and resets on reload";
+
+  function storage() {
+    try {
+      return window.localStorage;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // The item names a page saved, or null when it saved none or the value is not a list of names.
+  function savedTicks(store, key) {
+    try {
+      var ticks = JSON.parse(store.getItem(key));
+      return Array.isArray(ticks)
+        ? ticks.filter(function (tick) {
+            return typeof tick === "string";
+          })
+        : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveTicks(store, key, ticks) {
+    try {
+      if (ticks === null) store.removeItem(key);
+      else store.setItem(key, JSON.stringify(ticks));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function initChecklist() {
+    var boxes = document.querySelectorAll("article .typography .task-list-control > input[type=checkbox]");
+    if (!boxes.length) return;
+    var store = storage();
+    var key = CHECKLIST_KEY + location.pathname.replace(/index\.html$/, "");
+    var copies = {};
+    var items = Array.prototype.map.call(boxes, function (box) {
+      var name = box.getAttribute("aria-label") || "";
+      copies[name] = (copies[name] || 0) + 1;
+      return { box: box, row: box.closest(".task-list-item"), name: copies[name] > 1 ? name + " #" + copies[name] : name };
+    });
+    // The ticks the reset button removed, which the same button restores until the reader ticks a box again.
+    var cleared = null;
+    var saved = store !== null;
+    var pressedAt = null;
+    var byKeyboard = false;
+
+    var line = document.createElement("div");
+    line.className = "g-checklist";
+    line.innerHTML =
+      '<div class="g-checklist__status" role="status"><span></span> <span hidden></span></div>' +
+      '<button type="button" class="ghost g-checklist__reset"></button>';
+    var count = line.querySelector(".g-checklist__status > span");
+    var note = line.querySelector(".g-checklist__status > span + span");
+    var button = line.querySelector("button");
+
+    function ticked() {
+      return items
+        .filter(function (item) {
+          return item.box.checked;
+        })
+        .map(function (item) {
+          return item.name;
+        });
+    }
+
+    // Sets every box at once, without motion: to the named ticks, or to the page's own ticks when there are none.
+    function show(ticks) {
+      items.forEach(function (item) {
+        item.row.removeAttribute("data-motion");
+        item.box.checked = ticks ? ticks.indexOf(item.name) !== -1 : item.box.defaultChecked;
+      });
+    }
+
+    function save() {
+      var untouched = items.every(function (item) {
+        return item.box.checked === item.box.defaultChecked;
+      });
+      saved = saveTicks(store, key, untouched ? null : ticked());
+    }
+
+    function render() {
+      var done = ticked().length;
+      count.textContent = (done === items.length ? PROGRESS_ALL : PROGRESS)
+        .replace("{done}", done)
+        .replace("{total}", items.length);
+      note.textContent = saved ? "" : NOT_SAVED;
+      note.hidden = saved;
+      button.textContent = cleared ? RESTORE : RESET;
+      button.hidden = !cleared && !done;
+      line.setAttribute("data-done", done);
+    }
+
+    function sync() {
+      cleared = null;
+      show(savedTicks(store, key));
+      render();
+    }
+
+    sync();
+    var list = items[items.length - 1].row.parentElement;
+    while (list.parentElement.closest(".task-list-item")) list = list.parentElement.closest(".task-list-item").parentElement;
+    list.after(line);
+
+    // A tick made with a pointer moves; one made with a key does not.
+    items.forEach(function (item) {
+      item.box.addEventListener("change", function () {
+        item.row.toggleAttribute("data-motion", !byKeyboard);
+        cleared = null;
+        save();
+        render();
+      });
+    });
+
+    button.addEventListener("click", function () {
+      if (cleared) {
+        show(cleared);
+        cleared = null;
+      } else {
+        cleared = ticked();
+        show([]);
+      }
+      save();
+      render();
+    });
+
+    // A click on a row's text ticks its box, as a click on a label would, unless it lands on a link, in a nested
+    // list, or at the end of a drag that selects text.
+    document.addEventListener("click", function (event) {
+      var target = event.target instanceof Element ? event.target : null;
+      var row = target && target.closest("a, button, input, label, summary, ul, ol, .task-list-item");
+      if (!row || !row.classList.contains("task-list-item")) return;
+      if (pressedAt && Math.max(Math.abs(event.clientX - pressedAt.x), Math.abs(event.clientY - pressedAt.y)) > 6) return;
+      items.forEach(function (item) {
+        if (item.row === row) item.box.click();
+      });
+    });
+
+    document.addEventListener(
+      "pointerdown",
+      function (event) {
+        pressedAt = { x: event.clientX, y: event.clientY };
+        byKeyboard = false;
+      },
+      true
+    );
+    document.addEventListener(
+      "keydown",
+      function () {
+        byKeyboard = true;
+      },
+      true
+    );
+    // iOS Safari applies :active, which sinks a box on a press, only on a page with a touch listener.
+    document.addEventListener("touchstart", function () {}, { passive: true });
+    window.addEventListener("storage", function (event) {
+      if (event.key === key || event.key === null) sync();
+    });
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) sync();
+    });
+  }
+
   // A block that scrolls needs a tab stop, or a keyboard cannot scroll it. shadcn gives none to its code blocks,
   // which scroll down past their maximum height as well as sideways, or to its table wrappers, so each page view
   // marks both.
@@ -570,6 +746,7 @@
     }
     followMovedAnchor();
     initSearch();
+    initChecklist();
   }
 
   document.addEventListener("click", function (event) {

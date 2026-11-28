@@ -80,7 +80,7 @@ Each feature has a journey in `scripts/journeys.py` and a recipe in `features/`.
 | `azure-services` | The catalog link, one section per service, `#key-vault` deep link, service details, and covering risks | [azure-services.md](features/azure-services.md) |
 | `navigation` | Header tabs, two taps on a phone, old URL redirects, moved anchors, and the specification bar | [navigation.md](features/navigation.md) |
 | `consent-and-feedback` | No Google request before consent, Google Analytics after Accept, the feedback vote, and Manage cookies | [consent-and-feedback.md](features/consent-and-feedback.md) |
-| `copy-and-print` | Copy page as Markdown, printing a risk page, and the printable baseline checklist | [copy-and-print.md](features/copy-and-print.md) |
+| `copy-and-print` | Copy page as Markdown, printing a risk page, and ticking, keeping, printing, and resetting the baseline checklist | [copy-and-print.md](features/copy-and-print.md) |
 
 A journey opens every page in a fresh browser context through `conftest.new_tab`. That context blocks every host except the local server and records each blocked request. Steps click, type key by key, press keys, and open URLs as a reader does. Each step compares the page against the repository data files and stops the journey at the first mismatch. `drive` exits 0 when every step passes and 1 when a step fails.
 
@@ -105,7 +105,7 @@ Use these stable handles from `overrides/`, `hooks/guide_lib/`, and `docs/javasc
 - Navigation landmarks are named `Tabs`, `Navigation`, `Table of contents` (`div#toc` with `role="navigation"`), and `Related pages`. The phone menu button is named `Toggle Menu` and opens the dialog named `Menu`.
 - Risk banners use `header.g-banner--risk`. Diagrams use `figure#diagram-<name>` with `.g-diagram__art--wide` and `.g-diagram__art--narrow`.
 - Capability notes open from `button.g-cap__info`, named `Note on <capability>`, into `span.g-cap__note[popover]`.
-- Page buttons are named `Copy page as Markdown` (omitted on the home page), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
+- Page buttons are named `Copy page as Markdown` (omitted on the home page), `Reset progress` and `Restore progress` (under a page's last checklist), `Manage cookies`, `Yes`, and `No`. The feedback form is `form.g-feedback`.
 
 ## Evidence
 

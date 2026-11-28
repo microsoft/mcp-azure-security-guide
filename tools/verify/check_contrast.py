@@ -151,6 +151,13 @@ PAIRS: list[tuple[str, str, str, float]] = [
     ("journey bar of a done or current step on the card", "--guide-accent", CARD_BG, UI),
     ("journey bar of a done or current step beside an upcoming step's bar", "--guide-accent", UPCOMING_STEP_BAR, UI),
     ("checklist box border", "color-mix(in srgb, var(--guide-muted) 75%, var(--guide-bg))", "--guide-bg", UI),
+    ("checklist box border under a fine pointer", "--guide-fg", "--guide-bg", UI),
+    ("ticked checklist box", "--guide-accent", "--guide-bg", UI),
+    ("tick in a checklist box", "--guide-accent-fg", "--guide-accent", UI),
+    ("ticked checklist item text and links", "--guide-muted", "--guide-bg", TEXT),
+    ("code in a ticked checklist item", "--guide-muted", "--g-code-bg", TEXT),
+    ("checklist progress count", "--guide-muted", "--guide-bg", TEXT),
+    ("checklist reset button, hovered", "--guide-fg", "--guide-surface", TEXT),
     ("caveat button ring", "--guide-muted", "--guide-bg", UI),
     ("caveat popover text", "--guide-fg", "--guide-surface-2", TEXT),
 ]

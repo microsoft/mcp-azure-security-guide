@@ -568,18 +568,23 @@ def copy_and_print(journey: Journey) -> None:
         ok=button.is_visible(),
     )
 
+    review = page.locator("article li.task-list-item")
+    review.first.click(position={"x": 60, "y": 10})
     button.click()
     status = settled(lambda: words(page.locator(".g-copy-page__status")), ready=bool)
     # The Windows clipboard hands text back with CRLF line endings.
     markdown = page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n")
     (journey.folder / "copied-page.md").write_text(markdown, encoding="utf-8")
     start = f"# {entry['id']}: {entry['title']}\n\nSource: {journey.url(path)}\n"
+    ticks = [len(re.findall(rf"^- \[{mark}\] ", markdown, re.M)) for mark in ("x", " ")]
     ok = status == "Page copied as Markdown" and markdown.startswith(start)
-    ok = ok and "| --- |" in markdown and "[[" not in markdown
+    ok = ok and "| --- |" in markdown and "[[" not in markdown and ticks == [1, review.count() - 1]
     journey.step(
         "Copy page", page,
-        want=f"status 'Page copied as Markdown' and the clipboard starts {start!r} with tables and no [[tokens]]",
-        saw=f"status {status!r}; clipboard starts {markdown[:len(start)]!r}; {len(markdown)} characters in copied-page.md",
+        want=f"status 'Page copied as Markdown'; the clipboard starts {start!r}, has tables and no [[tokens]], and "
+        f"shows the one ticked review item as [x] and the other {review.count() - 1} as [ ]",
+        saw=f"status {status!r}; clipboard starts {markdown[:len(start)]!r}; {ticks[0]} [x] and {ticks[1]} [ ] items; "
+        f"{len(markdown)} characters in copied-page.md",
         ok=ok,
     )
 
@@ -596,20 +601,57 @@ def copy_and_print(journey: Journey) -> None:
     items = len(re.findall(r"^\s*- \[ \] ", source, re.M))
     page = journey.open("/start/baseline/").page
     boxes = page.locator("article input[type=checkbox]")
+    progress = page.get_by_role("status").filter(has_text=" done")
+    reset = page.get_by_role("button", name="Reset progress")
     names = boxes.evaluate_all("boxes => boxes.map(box => box.getAttribute('aria-label') || '')")
-    disabled = boxes.evaluate_all("boxes => boxes.every(box => box.disabled)")
+    enabled = boxes.evaluate_all("boxes => boxes.every(box => !box.disabled)")
     journey.step(
-        "Baseline checklist", page, want=f"{items} checklist items from start/baseline.md, each checkbox named by its item",
-        saw=f"{len(names)} checkboxes, {sum(map(bool, names))} named, {'all' if disabled else 'not all'} read-only",
-        ok=len(names) == items and all(names) and disabled, region=boxes.first.locator("xpath=ancestor::ul[1]"),
+        "Baseline checklist", page,
+        want=f"{items} checklist items from start/baseline.md, each checkbox named by its item and clickable; "
+        f"the progress line reads '0 of {items} done'",
+        saw=f"{len(names)} checkboxes, {sum(map(bool, names))} named, {'all' if enabled else 'not all'} clickable; "
+        f"progress {words(progress)!r}",
+        ok=len(names) == items and all(names) and enabled and words(progress) == f"0 of {items} done",
+        region=boxes.first.locator("xpath=ancestor::ul[1]"),
+    )
+
+    page.locator("article li.task-list-item").first.click(position={"x": 60, "y": 10})
+    ticked = boxes.evaluate_all("boxes => boxes.map(box => box.checked)")
+    journey.step(
+        "Tick an item", page, want=f"a click on the first item's text ticks its box; progress '1 of {items} done'",
+        saw=f"ticked items {[index + 1 for index, on in enumerate(ticked) if on]}; progress {words(progress)!r}",
+        ok=ticked == [True] + [False] * (items - 1) and words(progress) == f"1 of {items} done",
+        region=boxes.first.locator("xpath=ancestor::ul[1]"),
+    )
+
+    page.reload()
+    ticked = boxes.evaluate_all("boxes => boxes.map(box => box.checked)")
+    journey.step(
+        "Ticks stay after a reload", page, want=f"after a reload the first box is still ticked; progress '1 of {items} done'",
+        saw=f"ticked items {[index + 1 for index, on in enumerate(ticked) if on]}; progress {words(progress)!r}",
+        ok=ticked == [True] + [False] * (items - 1) and words(progress) == f"1 of {items} done",
+        region=boxes.first.locator("xpath=ancestor::ul[1]"),
     )
 
     page.emulate_media(media="print")
     chrome = [element.evaluate("e => e.className") for element in page.locator(CHROME).all() if element.is_visible()]
     page.pdf(path=journey.folder / "baseline.pdf")
     journey.step(
-        "Print the checklist", page, want="the checklist prints without the site header or navigation (baseline.pdf)",
-        saw=f"chrome shown: {chrome or 'none'}", ok=not chrome,
+        "Print the checklist", page,
+        want="the checklist prints its one tick without the site header, navigation, or Reset progress button (baseline.pdf)",
+        saw=f"chrome shown: {chrome or 'none'}; Reset progress {shown(reset)}", ok=not chrome and not reset.is_visible(),
+    )
+
+    page.emulate_media(media="screen")
+    reset.click()
+    ticked = boxes.evaluate_all("boxes => boxes.map(box => box.checked)")
+    restore = page.get_by_role("button", name="Restore progress")
+    journey.step(
+        "Reset progress", page,
+        want=f"Reset progress clears every box; progress '0 of {items} done'; the button now reads Restore progress",
+        saw=f"{sum(ticked)} boxes ticked; progress {words(progress)!r}; Restore progress {shown(restore)}",
+        ok=not any(ticked) and words(progress) == f"0 of {items} done" and restore.is_visible(),
+        region=progress.locator("xpath=.."),
     )
 
 

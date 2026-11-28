@@ -272,10 +272,31 @@
     content-visibility: visible;
   }
 
-  /* Empty boxes a reviewer can tick with a pen. */
-  .typography .task-list-control > input[type="checkbox"] {
+  /* Each box prints its tick: empty for a pen, or ticked in black. The progress line prints its count once a box is
+     ticked, without its button. */
+  .typography .task-list-control > input[type="checkbox"],
+  .typography .task-list-control > input[type="checkbox"]:checked {
     border: 1.2pt solid #000000;
     background: #ffffff;
+  }
+
+  .typography .task-list-indicator {
+    background: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .typography .task-list-item:has(> .task-list-control > input:checked) {
+    color: inherit;
+  }
+
+  .typography .g-checklist[data-done="0"],
+  .typography .g-checklist__reset {
+    display: none;
+  }
+
+  .typography .g-checklist:has(> .g-checklist__reset:not([hidden])) > .g-checklist__status::after {
+    content: none;
   }
 
   .typography .task-list-item {
