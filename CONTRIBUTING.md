@@ -156,8 +156,8 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | Marker | Example | Renders |
 |---|---|---|
 | `<!-- guide:hero -->` | `<!-- guide:hero -->` | Home page hero section from front matter `hero:`. |
-| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` with each path's icon, linking to `start/#<path-id>`. |
-| `<!-- guide:risk-grid -->` | `<!-- guide:risk-grid -->` | Risk cards grid with ID, title, coverage badge, up to 3 service chips, and lab tag. |
+| `<!-- guide:path-cards -->` | `<!-- guide:path-cards -->` | Reader role cards from `journey.yml` that link to `start/#<path-id>`. Each card shows the path's icon on a screen panel, the role label, and the role's question. |
+| `<!-- guide:risk-grid -->` | `<!-- guide:risk-grid -->` | Risk cards grid from `risks.yml`. Each card shows the risk's icon on a screen panel, the title, and the one-line `summary`. The footer has the risk ID and the coverage label beside a colored dot. |
 | `<!-- guide:risk-matrix -->` | `<!-- guide:risk-matrix -->` | Table of all 10 risks, coverage badges, services, primary crosswalk IDs, and Sherpa camps. |
 | `<!-- guide:coverage-legend -->` | `<!-- guide:coverage-legend -->` | Coverage level badges and definitions from `risks.yml`. |
 | `<!-- guide:service-catalog -->` | `<!-- guide:service-catalog -->` | Services grouped by category with covering risk chips, guide page links on a separate line, and capability badges. |
@@ -211,9 +211,9 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 
 | File | Owns |
 |---|---|
-| `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. |
+| `tokens.css` | Design tokens. Neutrals, fonts, radii, and warning accents (`--warning`) map to `mkdocs-shadcn` CSS variables. Risk, coverage, status, code, other admonition, banner, and diagram colors, plus icon mask data URIs, live here. The `--guide-screen-*` tokens define the screen panel of a home page card and the glow behind the icon. Light mode uses a pale panel with an indigo dot grid, and dark mode uses a near-black panel with faint scanlines. |
 | `base.css` | Focus rings (inset on the search row), `56rem` page width, empty-column collapse, page header and date, skip link, header and its tabs (semibold open tab, no pill), search dialog, sidebar (no fades), and bottom navigation (`56rem`). Typography (`#summary` reset, dark-mode raster dimming, disabled code ligatures), code blocks and Pygments syntax colors, Markdown tables (header labels centered vertically, one-line first-column code IDs, scroll cue), admonitions, collapsible blocks (full-height code when open), content tabs (pills on phones), task lists, and reduced-motion rules. |
-| `components-a.css` | Page banner, home hero, risk cards (square 3 px coverage-color band), path cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. |
+| `components-a.css` | Page banner, home hero, path and risk cards, component chips, status badges (checked date outside the pill, soft style and hidden date in running text), inline capabilities and popovers, and coverage legend. Path and risk cards share 12 px corners, a screen panel, a border and glow on hover or keyboard focus, and a slight press. |
 | `components-b.css` | Single-line specification bar (drops items below 864 px and 640 px), guide tables (header labels centered vertically, top-aligned body cells) and status cells, full-width adoption journey stepper, incident cards (theme list indent on mitigations, catalog-size risk chips), Azure service catalog, Sherpa hands-on callout, next steps, seen-in-production strip, diagrams and their phone bleed, footer, and feedback form. |
 | `print.css` | Print rules that switch paper to the light palette, expand all content tabs, hide site chrome, and append external link URLs. |
 
