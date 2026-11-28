@@ -34,8 +34,9 @@
 /* The specification bar above the header, with a dismiss button at its end. Its inner wrappers mirror header.html so
    its edges match the header at every width, including 3xl fixed containers. The gradient sits on the inner wrapper,
    whose left edge is the text's at every width and layout, so its stops track the text: navy to indigo under it,
-   orchid just past its end, then light pink behind the dismiss button. The bar's own two halves fill the gutters with
-   the gradient's end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
+   orchid just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon
+   and focus ring sit on the same pink at every width. The bar's own two halves fill the gutters with the gradient's
+   end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
    measures every glyph against the pixels behind it. */
 .g-announce {
   --g-specbar-via-at: 28rem;
@@ -57,7 +58,7 @@
     var(--guide-specbar-from) 0,
     var(--guide-specbar-via) var(--g-specbar-via-at),
     var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
-    var(--guide-specbar-to) 100%
+    var(--guide-specbar-to) calc(100% - 1.5rem)
   );
 }
 
@@ -123,11 +124,12 @@
 }
 
 /* The bar keeps to one line. Below 864px it leaves out "Aligned with" and the review date, on phones the edition
-   too, and on compact phones (under 368px) the word "specification" so the version and link fit down to 320px. */
+   too, and on compact phones (under 384px) the word "specification", so the version, the link, and the orchid to pink
+   blend before the dismiss button fit down to 320px. */
 @media screen and (max-width: 53.984375em) {
   .g-announce {
     --g-specbar-via-at: 19rem;
-    --g-specbar-orchid-at: 32rem;
+    --g-specbar-orchid-at: 31rem;
   }
 
   .g-specbar > .g-specbar__item--reviewed,
@@ -139,7 +141,7 @@
 @media screen and (max-width: 39.984375em) {
   .g-announce {
     --g-specbar-via-at: 10rem;
-    --g-specbar-orchid-at: 18rem;
+    --g-specbar-orchid-at: 17rem;
   }
 
   .g-specbar > .g-specbar__item--edition {
@@ -147,10 +149,10 @@
   }
 }
 
-@media screen and (max-width: 22.984375em) {
+@media screen and (max-width: 23.984375em) {
   .g-announce {
     --g-specbar-via-at: 7rem;
-    --g-specbar-orchid-at: 13.5rem;
+    --g-specbar-orchid-at: 12.5rem;
   }
 
   .g-specbar__word {

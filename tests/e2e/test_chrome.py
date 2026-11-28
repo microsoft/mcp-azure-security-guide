@@ -12,12 +12,14 @@ from properdocs.utils.meta import get_data
 
 import sitefacts
 
-TEXT, NON_TEXT = 4.5, 3.0
+# The dismiss icon and both focus rings keep the text's 4.5:1, a margin over the 3:1 that WCAG asks of them.
+TEXT = 4.5
 RISKS = sitefacts.data("risks")["risks"]
 PAGER_PAGES = ["/start/", sitefacts.risk_page("MCP01"), sitefacts.risk_page("MCP10"), "/adoption/build/tool-design/"]
 # A heading's text without its permalink.
 TITLE = "h => [...h.childNodes].filter((n) => !n.classList?.contains('headerlink')).map((n) => n.textContent).join('').trim()"
-BAR_WIDTHS = [320, 390, 768, 1280, 1920]
+# Each width range's narrowest end, where the dismiss button sits closest to the orchid stop, and common widths.
+BAR_WIDTHS = [320, 368, 375, 384, 390, 640, 768, 864, 1280, 1920]
 # The bar's text and dismiss icon made transparent, so a screenshot shows only the pixels behind them.
 BAR_BACKGROUND_ONLY = """
 .g-announce, .g-announce * { color: transparent !important; text-decoration-color: transparent !important; }
@@ -135,18 +137,17 @@ def test_specification_bar_text_icon_and_focus_rings_stand_out_from_the_pixels_b
     style.evaluate("style => style.remove()")
 
     found = {}
-    for kind, need in (("text", TEXT), ("icon", NON_TEXT)):
-        for part in parts[kind]:
-            value = lowest(background, origin, box_pixels(part, origin), part["color"])
-            found[part["what"]] = (min(value, found.get(part["what"], (value,))[0]), need)
+    for part in parts["text"] + parts["icon"]:
+        value = lowest(background, origin, box_pixels(part, origin), part["color"])
+        found[part["what"]] = min(value, found.get(part["what"], value))
     for name, selector in RINGS.items():
         assert tab_to(page, selector), f"Tab does not reach {selector}"
         ring = page.locator(selector).evaluate(FOCUS_RING)
-        found[name] = (lowest(background, origin, ring_pixels(ring, origin), ring["color"]), NON_TEXT)
+        found[name] = lowest(background, origin, ring_pixels(ring, origin), ring["color"])
 
-    low = {what: f"{value:.2f}:1, needs {need}:1" for what, (value, need) in found.items() if value < need}
+    low = {what: f"{value:.2f}:1" for what, value in found.items() if value < TEXT}
     assert parts["text"], "the bar shows no text"
-    assert not low, f"at {width} px in the {scheme} scheme these parts of the specification bar fall short: {low}"
+    assert not low, f"at {width} px in the {scheme} scheme these parts of the bar fall short of {TEXT}:1: {low}"
 
 
 def test_home_page_ends_by_crediting_each_author_once_in_its_contributors_list(open_tab):
