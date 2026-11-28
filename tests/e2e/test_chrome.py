@@ -1,0 +1,216 @@
+"""The page chrome: the specification bar's gradient, the home page's credits, and the end of each page."""
+
+from __future__ import annotations
+
+import io
+import re
+
+import pytest
+from PIL import Image
+from playwright.sync_api import Page, expect
+from properdocs.utils.meta import get_data
+
+import sitefacts
+
+TEXT, NON_TEXT = 4.5, 3.0
+RISKS = sitefacts.data("risks")["risks"]
+PAGER_PAGES = ["/start/", sitefacts.risk_page("MCP01"), sitefacts.risk_page("MCP10"), "/adoption/build/tool-design/"]
+# A heading's text without its permalink.
+TITLE = "h => [...h.childNodes].filter((n) => !n.classList?.contains('headerlink')).map((n) => n.textContent).join('').trim()"
+BAR_WIDTHS = [320, 390, 768, 1280, 1920]
+# The bar's text and dismiss icon made transparent, so a screenshot shows only the pixels behind them.
+BAR_BACKGROUND_ONLY = """
+.g-announce, .g-announce * { color: transparent !important; text-decoration-color: transparent !important; }
+.g-announce svg { visibility: hidden !important; }
+.g-specbar > ::before { color: transparent !important; }
+"""
+# Each visible glyph of the bar's text, each item's separator, and the dismiss icon: a box in the viewport and the
+# color drawn there.
+BAR_PARTS = """bar => {
+  const glyphs = [];
+  const texts = document.createTreeWalker(bar.querySelector(".g-specbar"), NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    if (!text.parentElement.checkVisibility()) continue;
+    const color = getComputedStyle(text.parentElement).color;
+    for (let i = 0; i < text.data.length; i++) {
+      if (/\\s/.test(text.data[i])) continue;
+      const range = document.createRange();
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      for (const box of range.getClientRects()) {
+        if (box.width) glyphs.push({what: `"${text.data[i]}"`, x: box.left, y: box.top, w: box.width, h: box.height,
+                                    color});
+      }
+    }
+  }
+  const items = [...bar.querySelectorAll(".g-specbar > *")].filter((item) => item.checkVisibility());
+  const separators = items.map((item) => {
+    const box = item.getClientRects()[0];
+    const dot = parseFloat(getComputedStyle(item, "::before").width);
+    return {what: "separator", x: box.left + dot / 2 - 3, y: box.top + 4, w: 6, h: box.height - 8,
+            color: getComputedStyle(item, "::before").color};
+  });
+  const button = bar.querySelector(".g-announce__dismiss");
+  const icon = button.querySelector("svg").getBoundingClientRect();
+  return {
+    box: bar.getBoundingClientRect().toJSON(),
+    text: [...glyphs, ...separators],
+    icon: [{what: "dismiss icon", x: icon.left, y: icon.top, w: icon.width, h: icon.height,
+            color: getComputedStyle(button).color}],
+  };
+}"""
+RINGS = {"focus ring on What's new": ".g-specbar__link", "focus ring on the dismiss button": ".g-announce__dismiss"}
+FOCUS_RING = """element => {
+  const box = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  return {focused: document.activeElement === element, x: box.left, y: box.top, w: box.width, h: box.height,
+          color: style.outlineColor, width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset)};
+}"""
+
+
+def rgba(css: str) -> tuple[float, float, float, float]:
+    """A computed color: rgb(), rgba(), or the color(srgb ...) that a color-mix() computes to."""
+    numbers = [float(n) for n in re.findall(r"[\d.]+", css)]
+    if css.startswith("color(srgb"):
+        return numbers[0] * 255, numbers[1] * 255, numbers[2] * 255, numbers[3] if len(numbers) > 3 else 1.0
+    return numbers[0], numbers[1], numbers[2], numbers[3] if len(numbers) > 3 else 1.0
+
+
+def luminance(rgb: tuple[float, ...]) -> float:
+    linear = [c / 255 / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in rgb[:3]]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(color: tuple[float, float, float, float], behind: tuple[int, ...]) -> float:
+    *rgb, alpha = color
+    drawn = [c * alpha + b * (1 - alpha) for c, b in zip(rgb, behind)]
+    high, low = sorted((luminance(drawn), luminance(behind)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def lowest(background: Image.Image, origin: tuple[float, float], pixels, color: str) -> float:
+    paint, image = rgba(color), background.load()
+    return min(
+        (contrast(paint, image[x, y]) for x, y in pixels if 0 <= x < background.width and 0 <= y < background.height),
+        default=99.0,
+    )
+
+
+def box_pixels(part: dict, origin: tuple[float, float]):
+    x0, y0 = int(part["x"] - origin[0]), int(part["y"] - origin[1])
+    return ((x, y) for y in range(y0, y0 + max(1, round(part["h"]))) for x in range(x0, x0 + max(1, round(part["w"]))))
+
+
+def ring_pixels(ring: dict, origin: tuple[float, float]):
+    """The band the outline paints: from outline-offset outside the border box to offset plus width."""
+    inner, outer = ring["offset"], ring["offset"] + ring["width"]
+    left, top = ring["x"] - origin[0], ring["y"] - origin[1]
+    for y in range(int(top - outer), int(top + ring["h"] + outer)):
+        for x in range(int(left - outer), int(left + ring["w"] + outer)):
+            if not (left - inner <= x < left + ring["w"] + inner and top - inner <= y < top + ring["h"] + inner):
+                yield x, y
+
+
+def tab_to(page: Page, selector: str) -> bool:
+    page.evaluate("() => { document.body.tabIndex = -1; document.body.focus(); }")
+    for _ in range(10):
+        page.keyboard.press("Tab")
+        if page.evaluate("(selector) => document.activeElement === document.querySelector(selector)", selector):
+            return True
+    return False
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("width", BAR_WIDTHS)
+def test_specification_bar_text_icon_and_focus_rings_stand_out_from_the_pixels_behind_them(open_tab, width, scheme):
+    page = open_tab("/", width=width, height=700, scheme=scheme).page
+    page.evaluate("() => document.fonts.ready")
+    bar = page.locator("aside.g-announce")
+    parts = bar.evaluate(BAR_PARTS)
+    box = parts["box"]
+    clip = {"x": 0, "y": max(0, box["y"] - 8), "width": width, "height": box["height"] + 16}
+    origin = (clip["x"], clip["y"])
+    style = page.add_style_tag(content=BAR_BACKGROUND_ONLY)
+    background = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
+    style.evaluate("style => style.remove()")
+
+    found = {}
+    for kind, need in (("text", TEXT), ("icon", NON_TEXT)):
+        for part in parts[kind]:
+            value = lowest(background, origin, box_pixels(part, origin), part["color"])
+            found[part["what"]] = (min(value, found.get(part["what"], (value,))[0]), need)
+    for name, selector in RINGS.items():
+        assert tab_to(page, selector), f"Tab does not reach {selector}"
+        ring = page.locator(selector).evaluate(FOCUS_RING)
+        found[name] = (lowest(background, origin, ring_pixels(ring, origin), ring["color"]), NON_TEXT)
+
+    low = {what: f"{value:.2f}:1, needs {need}:1" for what, (value, need) in found.items() if value < need}
+    assert parts["text"], "the bar shows no text"
+    assert not low, f"at {width} px in the {scheme} scheme these parts of the specification bar fall short: {low}"
+
+
+def test_home_page_ends_by_crediting_each_author_once_in_its_contributors_list(open_tab):
+    page = open_tab("/").page
+    authors = [name.strip() for name in sitefacts.config()["site_author"].split(",")]
+
+    lead = page.locator("h2#contributors + p")
+    items = page.locator("h2#contributors ~ ul").first.get_by_role("listitem")
+    marks = items.get_by_role("link").evaluate_all(
+        "links => links.map((link) => getComputedStyle(link, '::before').maskImage !== 'none')"
+    )
+    expect(lead).to_have_text("This guide was created and maintained by:")
+    expect(items).to_have_text([f"{authors[0]} - Author", f"{authors[1]} - Co-author"])
+    assert [link.get_attribute("href") for link in items.get_by_role("link").all()] == [
+        "https://github.com/dbarkol",
+        "https://github.com/Jitha-afk",
+    ]
+    assert marks == [True, True], "each author's link should start with the GitHub mark"
+    text = page.locator("body").inner_text()
+    assert {name: text.count(name) for name in authors} == dict.fromkeys(authors, 1), "the footer credits them again"
+    expect(page.locator(".g-footer__credit")).to_have_count(0)
+    expect(page.locator("#bottom-navigation")).to_have_count(0)
+
+
+@pytest.mark.parametrize("path", ["/start/", sitefacts.risk_page("MCP03"), "/adoption/deployment-architecture/"])
+def test_inner_pages_keep_the_footer_credit(open_tab, path):
+    page = open_tab(path).page
+
+    expect(page.locator("footer .g-footer__credit")).to_have_text(f"Built by {sitefacts.config()['site_author']}")
+
+
+@pytest.mark.parametrize("risk", RISKS, ids=[risk["id"] for risk in RISKS])
+def test_risk_page_ends_without_a_way_back_and_lists_its_documented_cases_once(open_tab, risk):
+    page = open_tab(sitefacts.risk_page(risk["id"])).page
+    incidents = sitefacts.page_path("mcp/incidents.md")
+
+    lists = page.locator("main article").get_by_text(re.compile(r"^Documented cases:"))
+    hrefs = lists.first.locator("a[href]").evaluate_all("links => links.map((link) => link.href)")
+    related = page.get_by_role("navigation", name="Related pages").locator("a[href]")
+    related_hrefs = related.evaluate_all("links => links.map((link) => link.href)")
+    expect(page.get_by_role("link", name=re.compile(r"^Back to\b"))).to_have_count(0)
+    expect(lists).to_have_count(1)
+    assert [sitefacts.page_of(href) == incidents and href.rsplit("#", 1)[-1] for href in hrefs] == risk["incidents"]
+    assert not [href for href in related_hrefs if sitefacts.page_of(href) == incidents], "the page end repeats the cases"
+
+
+def summary(path: str) -> str:
+    """The reason a pager card gives for its page: the risk's summary in risks.yml, or the page's front matter."""
+    risk = next((risk for risk in RISKS if sitefacts.page_path(risk["page"]) == path), None)
+    if risk:
+        return risk["summary"]
+    doc = next(doc for doc in re.findall(r"[\w/-]+\.md", str(sitefacts.config()["nav"])) if sitefacts.page_path(doc) == path)
+    return get_data((sitefacts.DOCS / doc).read_text(encoding="utf-8"))[1]["summary"]
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", PAGER_PAGES)
+def test_page_ends_with_a_named_card_for_the_next_page_that_gives_its_summary(open_tab, path, width):
+    pages = sitefacts.nav_pages()
+    following = pages[pages.index(path) + 1]
+    title = open_tab(following).page.locator("h1").first.evaluate(TITLE)
+    pager = open_tab(path, width=width).page.locator("#bottom-navigation")
+
+    card = pager.get_by_role("link", name=f"Next: {title}", exact=True)
+    expect(card).to_have_count(1)
+    expect(card).to_have_accessible_description(" ".join(summary(following).split()))
+    expect(pager.get_by_role("link", name=re.compile(r"^Next: "))).to_have_count(1)

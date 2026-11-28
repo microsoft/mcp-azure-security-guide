@@ -810,6 +810,12 @@
   line-height: 1.5;
 }
 
+/* The colon after the label is for screen readers, which read the card as "Next: <title>". It stays inline, so it
+   adds no space to that name, at no size. */
+.g-pager__colon {
+  font-size: 0;
+}
+
 .g-pager__title {
   font-size: var(--g-text-base);
   font-weight: 600;

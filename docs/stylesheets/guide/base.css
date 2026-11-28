@@ -469,7 +469,7 @@ article article {
   display: grid;
   gap: 1rem;
   max-width: min(100%, 56rem);
-  margin-block: 2rem 1rem;
+  margin-block: 1.5rem 1rem;
 }
 
 @media screen and (min-width: 48rem) {

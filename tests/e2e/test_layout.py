@@ -420,7 +420,7 @@ def test_sidebar_marks_the_open_page_and_only_it(open_tab, path):
 
 
 @pytest.mark.parametrize("width", [390, 1280])
-@pytest.mark.parametrize("path", ["/", START])
+@pytest.mark.parametrize("path", [sitefacts.page_path("start/index.md"), START])
 def test_previous_and_next_links_line_up_with_the_page_column(open_tab, path, width):
     page = open_tab(path, width=width, height=800).page
     left, right = page.locator("main article").first.evaluate(COLUMN_EDGES)
