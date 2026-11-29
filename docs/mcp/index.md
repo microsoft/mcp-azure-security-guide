@@ -10,7 +10,7 @@ Each risk page maps one [OWASP MCP Top 10, 2025 edition](https://owasp.org/proje
 
 ## Coverage method
 
-Scores check core mitigations in the upstream OWASP prevention list and each risk's Key takeaways. Maintainers re-score a risk when a capability reaches general availability or the OWASP MCP Top 10 or MCP specification changes. Levels reflect verified Azure capability status on 2026-11-26, not risk severity.
+Azure coverage scores check core mitigations in the upstream OWASP prevention list and each risk's Key takeaways. Maintainers re-score a risk when a capability reaches general availability or the OWASP MCP Top 10 or MCP specification changes. Levels reflect verified Azure capability status on 2026-11-26, not risk severity.
 
 <!-- guide:coverage-legend -->
 

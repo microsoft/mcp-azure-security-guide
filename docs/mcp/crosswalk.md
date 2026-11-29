@@ -35,7 +35,7 @@ The [OWASP MCP Top 10 repository](https://github.com/OWASP/www-project-mcp-top-1
 
 ### Client-side tool risk gating
 
-OWASP merged [Client-side tool risk gating](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f/2025/recommended-controls/Client-Side-Tool-Risk-Gating.md) on 2026-07-29. It scores tools on the MCP host without server changes or signing infrastructure; see [MCP03: Host-side controls](mcp03-tool-poisoning.md#host-side-controls) for the four mechanisms and limits.
+OWASP merged [Client-side tool risk gating](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f/2025/recommended-controls/Client-Side-Tool-Risk-Gating.md) on 2026-07-29. It scores tools on the MCP host without server changes or signing infrastructure. See [MCP03: Host-side controls](mcp03-tool-poisoning.md#host-side-controls) for the four mechanisms and limits.
 
 Upstream defines this risk scope:
 
@@ -49,7 +49,7 @@ Upstream defines this risk scope:
 
 OWASP merged [MCPS, or MCP Secure](https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f/2025/recommended-controls/MCPS-Cryptographic-Security-Layer.md) on 2026-04-14. One vendor, CyberSecAI Ltd, contributed this [open-source cryptographic envelope]^[Defines ECDSA P-256 agent passports, signed messages, signed tool definitions with pinned schema hashes, trust levels L0 to L4, and a self-hostable trust authority.] around JSON-RPC.
 
-Its Specification Enhancement Proposal (SEP), [SEP-2395](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2395), closed unmerged on 2026-03-15, so MCPS is not part of the MCP specification. Upstream defines this risk scope:
+Its Specification Enhancement Proposal (SEP), [SEP-2395](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2395), closed unmerged on 2026-03-15, so MCPS is not part of the Model Context Protocol (MCP) specification. Upstream defines this risk scope:
 
 - Maps to [[risk:MCP01]] through [[risk:MCP04]].
 - Maps to [[risk:MCP06]] through [[risk:MCP09]].

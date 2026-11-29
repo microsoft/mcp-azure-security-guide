@@ -115,7 +115,7 @@ Follow seven steps:
 3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 drops server-initiated requests. Use MRTR for elicitation, and for Sampling and Roots until you replace them in step 7.
 4. **Validate mirrored headers.** Require `Mcp-Method` on all requests, plus `Mcp-Name` on `tools/call`, `resources/read`, `prompts/get`, and Tasks `tasks/*`. Reject mismatches with HTTP `400` and JSON-RPC `-32020`.
 5. **Handle legacy requests.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint session IDs.
-6. **Leave HTTP plus Server-Sent Events now.** Move to Streamable HTTP immediately; [removal eligibility]^[Deprecated on 2025-03-26 and eligible for removal 3 months after SEP-2596 reached Final on 2026-05-18.] has already started.
+6. **Leave HTTP plus Server-Sent Events now.** Move to Streamable HTTP immediately. [Removal eligibility]^[Deprecated on 2025-03-26 and eligible for removal 3 months after SEP-2596 reached Final on 2026-05-18.] has already started.
 7. **Plan removals from 2027-07-28.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Support lasts at least 12 months, and revisions on or after 2027-07-28 may remove them per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). Active security risks can cut this window to 90 days. Replace each:
     - **Roots.** Pass directories or files in tool parameters, resource URIs, or server configuration.
     - **Sampling.** Call LLM provider APIs directly.

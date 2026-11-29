@@ -35,7 +35,7 @@ Unlike direct prompt injection at the user boundary, intent flow subversion happ
 - Instructions in persistent resources or shared memory can affect later requests.
 - System prompts, user intent, and untrusted outputs share one prompt window, so models cannot reliably separate instructions from data.
 
-In the [2025-05-26 GitHub MCP demonstration](incidents.md#github-mcp-exfiltration) ([Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability)), hidden instructions in a public issue steered an over-scoped agent to publish private repository data in a public pull request. GitHub later added opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict untrusted contributor content.
+In the [2025-05-26 GitHub MCP demonstration](incidents.md#github-mcp-exfiltration) ([Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability)), an agent ran with a broad GitHub MCP server token. Hidden instructions in a public issue caused it to publish private repository data in a public pull request. GitHub later added opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict untrusted contributor content.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -92,7 +92,7 @@ The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion]
 
 **Human confirmation with MRTR.** Require explicit human approval for destructive, state-changing, or data-export tools. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host names the MCP server and gets user consent before it retries with `inputResponses`. Sign `requestState` with HMAC or AEAD, and embed the caller principal, a short expiry, and a request digest. Enforce single use on the MCP server.
 
-**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]] ([text tokens only]^[Released 2025-05-01; excludes image and audio tokens.]) to send alerts to [[svc:defender-xdr]], and add [[cap:defender-foundry-agent-threat-protection]].
+**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]] to send alerts to [[svc:defender-xdr]], and add [[cap:defender-foundry-agent-threat-protection]]. That protection scans [text tokens only]^[Released 2025-05-01; excludes image and audio tokens.].
 
 Track these Defender for Cloud recommendations:
 

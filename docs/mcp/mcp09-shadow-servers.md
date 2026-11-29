@@ -63,7 +63,7 @@ API Center cannot block unregistered endpoints. Pair it with client allowlists a
 
 !!! warning "Tenant allow-all settings live in clients, not Azure"
 
-    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, set your allowlist in `managed-settings.json` and keep it aligned with API Center. GitHub recommends that method over its public-preview registry policy; use one method, not both. In Visual Studio Code, `chat.mcp.access` set to `none` overrides `allowedMcpServers`. See the **API Center and clients** tab below for setup steps.
+    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, set your allowlist in `managed-settings.json` and keep it aligned with API Center. GitHub recommends that method over its public-preview registry policy. Use one method, not both. In Visual Studio Code, `chat.mcp.access` set to `none` overrides `allowedMcpServers`. See the **API Center and clients** tab below for setup steps.
 
 ### Enforce deployment standards and lifecycle ownership
 

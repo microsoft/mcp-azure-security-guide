@@ -93,28 +93,28 @@ As of 2026-11-26, Stable extensions are OAuth Client Credentials, Enterprise-Man
 
 See the [2025-11-25 changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog) for the full release, published on 2025-11-25:
 
-- Recommended CIMD (SEP-991, PR #1296), and added incremental scope consent through `WWW-Authenticate` challenges (SEP-835) and OpenID Connect Discovery (PR #797). Aligned RFC 9728 Protected Resource Metadata (PRM) discovery (SEP-985) and required explicit PKCE `S256` and `code_challenge_methods_supported` checks. See [[risk:MCP07]].
-- Required Streamable HTTP MCP servers to return HTTP 403 Forbidden for invalid `Origin` headers (PR #1439), and added SSE polling and resumption (SEP-1699, removed in 2026-07-28). See [[risk:MCP07]] and [Deployment architecture](adoption/deployment-architecture.md).
-- Added URL-mode elicitation (SEP-1036), tool calling in sampling (SEP-1577), and experimental core tasks (SEP-1686, moved to an MCP extension in 2026-07-28). Soft-deprecated two `includeContext` values. See [[risk:MCP01]], [[risk:MCP06]], and [Development best practices](adoption/development-best-practices.md).
-- Made JSON Schema 2020-12 the default dialect (SEP-1613) and turned input validation errors into tool execution errors (SEP-1303). See [Development best practices](adoption/development-best-practices.md).
-- Added local server compromise and scope minimization guidance to Security Best Practices (SEP-1024). The release announcement introduced OAuth Client Credentials (SEP-1046) and Enterprise-Managed Authorization (SEP-990). See [[risk:MCP02]] and [Enterprise patterns](adoption/enterprise-patterns.md).
+- Specification 2025-11-25 recommended CIMD (SEP-991, PR #1296), incremental scope consent via `WWW-Authenticate` challenges (SEP-835), and OpenID Connect Discovery (PR #797). It aligned RFC 9728 Protected Resource Metadata (PRM) discovery (SEP-985) and required explicit PKCE `S256` and `code_challenge_methods_supported` checks. See [[risk:MCP07]].
+- Streamable HTTP MCP servers must return HTTP 403 Forbidden for invalid `Origin` headers (PR #1439). The release also added SSE polling and resumption (SEP-1699, removed in 2026-07-28). See [[risk:MCP07]] and [Deployment architecture](adoption/deployment-architecture.md).
+- Specification 2025-11-25 added URL-mode elicitation (SEP-1036), tool calls in sampling (SEP-1577), and experimental core tasks (SEP-1686, moved to an MCP extension in 2026-07-28). It soft-deprecated two `includeContext` values. See [[risk:MCP01]], [[risk:MCP06]], and [Development best practices](adoption/development-best-practices.md).
+- Specification 2025-11-25 made JSON Schema 2020-12 the default dialect (SEP-1613) and turned input validation errors into tool execution errors (SEP-1303). See [Development best practices](adoption/development-best-practices.md).
+- Specification 2025-11-25 added local server compromise and scope minimization guidance to the Security Best Practices page (SEP-1024). The release announcement introduced OAuth Client Credentials (SEP-1046) and Enterprise-Managed Authorization (SEP-990). See [[risk:MCP02]] and [Enterprise patterns](adoption/enterprise-patterns.md).
 
 ## MCP specification 2025-06-18
 
 See the [2025-06-18 changelog](https://modelcontextprotocol.io/specification/2025-06-18/changelog) for the full release, published on 2025-06-18:
 
-- Made MCP servers OAuth 2.1 resource servers with RFC 9728 Protected Resource Metadata (PR #338) and required MCP clients to implement RFC 8707 resource indicators (PR #734). See [[risk:MCP07]] and [[risk:MCP01]].
-- Added Security Best Practices banning token passthrough and covering confused deputy and session hijacking. Required PKCE from MCP clients and refresh token rotation for public clients at authorization servers. See [[risk:MCP01]] and [[risk:MCP07]].
-- Required the `MCP-Protocol-Version` HTTP header (PR #548) and removed JSON-RPC batching (PR #416). See [Deployment architecture](adoption/deployment-architecture.md).
-- Introduced elicitation (PR #382) and banned requesting sensitive information through it. Since 2025-11-25, that ban applies to form mode, and secrets use URL mode. See [[risk:MCP01]] and [[risk:MCP06]].
+- Specification 2025-06-18 made MCP servers OAuth 2.1 resource servers with RFC 9728 Protected Resource Metadata (PR #338). MCP clients must implement RFC 8707 resource indicators (PR #734). See [[risk:MCP07]] and [[risk:MCP01]].
+- The new Security Best Practices page banned token passthrough and covered confused deputy and session hijacking. MCP clients must use PKCE. Authorization servers must rotate refresh tokens for public clients. See [[risk:MCP01]] and [[risk:MCP07]].
+- Specification 2025-06-18 required the `MCP-Protocol-Version` HTTP header (PR #548) and removed JSON-RPC batching (PR #416). See [Deployment architecture](adoption/deployment-architecture.md).
+- Specification 2025-06-18 introduced elicitation (PR #382). MCP servers must not request sensitive information through it. Since 2025-11-25, that ban applies to form mode, and secrets use URL mode. See [[risk:MCP01]] and [[risk:MCP06]].
 
 ## MCP specification 2025-03-26
 
 See the [2025-03-26 changelog](https://modelcontextprotocol.io/specification/2025-03-26/changelog) for the full release, published on 2025-03-26:
 
-- Added an OAuth 2.1 authorization framework for HTTP-based MCP servers (PR #133). See [[risk:MCP07]].
-- Replaced HTTP plus Server-Sent Events with Streamable HTTP and `Mcp-Session-Id` (PR #206), keeping the 2024-11-05 `Origin` header validation rule against DNS rebinding. See [[risk:MCP07]], [Deployment architecture](adoption/deployment-architecture.md), and [Migration guidance](adoption/migration-guidance.md).
-- Added tool annotations (PR #185), which MCP clients must treat as untrusted unless they come from trusted servers. Added JSON-RPC batching (PR #228), which 2025-06-18 removed. See [[risk:MCP03]].
+- Specification 2025-03-26 added an OAuth 2.1 authorization framework for HTTP-based MCP servers (PR #133). See [[risk:MCP07]].
+- Specification 2025-03-26 replaced HTTP plus Server-Sent Events with Streamable HTTP and `Mcp-Session-Id` (PR #206). MCP servers still validate the `Origin` header against DNS rebinding under the 2024-11-05 rule. See [[risk:MCP07]], [Deployment architecture](adoption/deployment-architecture.md), and [Migration guidance](adoption/migration-guidance.md).
+- Specification 2025-03-26 added tool annotations (PR #185), which MCP clients must treat as untrusted unless they come from trusted servers. It also added JSON-RPC batching (PR #228), which 2025-06-18 removed. See [[risk:MCP03]].
 
 ## Guide changes
 

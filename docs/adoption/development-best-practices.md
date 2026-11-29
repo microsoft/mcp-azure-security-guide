@@ -22,7 +22,7 @@ Only Azure AI Gateway documents MCP specification 2026-07-28 support. Azure API 
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes protocol sessions and `initialize`, and servers must implement `server/discover`. Requests send `MCP-Protocol-Version` and `Mcp-Method`, plus `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. Specification Enhancement Proposal (SEP) SEP-2106 adds `$ref` and composition bounds, and SEP-2663 moves Tasks to `io.modelcontextprotocol/tasks`. See [What's new](../whats-new.md).
+    MCP specification 2026-07-28 removes protocol sessions and `initialize`, and servers must implement `server/discover`. Every request sends the `MCP-Protocol-Version` and `Mcp-Method` headers, plus `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. Specification Enhancement Proposal (SEP) SEP-2106 adds `$ref` and composition bounds, and SEP-2663 moves Tasks to `io.modelcontextprotocol/tasks`. See [What's new](../whats-new.md).
 
 ## Tool design principles {#tool-design-principles}
 
