@@ -16,16 +16,21 @@ COMPONENTS = "/reference/components/"
 TERMS = dict(re.findall(r"^\*\[([^\]]+)\]: (.+)$", (sitefacts.DOCS / "includes" / "abbreviations.md").read_text("utf-8"), re.M))
 CAPABILITIES = {cap["id"]: cap for cap in sitefacts.data("azure_services")["capabilities"]}
 # A browser without CSS anchor positioning, where guide.js places each card itself: CSS.supports denies it and the
-# stylesheet's anchored placement is switched off.
+# stylesheet's anchored placement, including its flip fallback, is switched off.
 NO_ANCHOR_POSITIONING = """{
   const supports = CSS.supports.bind(CSS);
   CSS.supports = (...query) => !query.join(":").includes("position-area") && supports(...query);
   addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("style"), {
-    textContent: ".g-hovercard[popover] { position-area: none !important; justify-self: auto !important; }",
+    textContent: ".g-hovercard[popover] { position-area: none !important; justify-self: auto !important;"
+      + " position-try-fallbacks: none !important; }",
   })));
 }"""
 IS_OPEN = "card => card.matches(':popover-open')"
 BOX = "element => { const box = element.getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; }"
+# Waits until a card sits where the reader sees it: guide.js places it in the frame after it opens, before that frame
+# paints, and it then grows into place.
+SETTLED = """card => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  .then(() => Promise.all(card.getAnimations().map((animation) => animation.finished)))"""
 # Whether the card is what a reader sees at its center, so no scroll box clips it and nothing covers it.
 ON_TOP = """card => {
   const box = card.getBoundingClientRect();
@@ -233,6 +238,7 @@ def test_cards_stay_inside_a_phone_screen_and_on_top_of_scrolling_tables(open_pa
         trigger.tap()
         card = card_of(trigger)
         expect(card).to_be_visible()
+        card.evaluate(SETTLED)
         left, top, right, bottom = card.evaluate(BOX)
         anchor_top, anchor_bottom = trigger.evaluate(BOX)[1::2]
         clear = bottom <= anchor_top + 1 or top >= anchor_bottom - 1
