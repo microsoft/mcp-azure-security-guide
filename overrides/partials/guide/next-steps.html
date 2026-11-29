@@ -11,7 +11,7 @@
 </div>
 {% endif %}
 <div class="g-next__row g-next__crosswalk">
-<dt><a href="{{ next_steps.crosswalk.href }}">{{ next_steps.crosswalk.title }}</a></dt>
+<dt>{{ next_steps.crosswalk.title }}</dt>
 <dd>{% for item in next_steps.crosswalk.ids %}<a href="{{ item.url }}">{{ item.label }}</a>{% if not loop.last %}, {% endif %}{% else %}No direct match{% endfor %}</dd>
 </div>
 </dl>

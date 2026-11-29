@@ -143,7 +143,10 @@ def test_next_steps_list_related_risks_and_crosswalk_ids_without_cases_or_a_way_
 
     assert nav.attributes["aria-label"] == "Related pages"
     assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp03/"]
-    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM03:2025", "ASI04:2026"]
+    # Both labels are plain text, so only the chips and the crosswalk ids are links.
+    assert [text(label) for label in nav.css("dt")] == ["Related risks", "Crosswalk"]
+    assert not nav.css("dt a")
+    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["LLM03:2025", "ASI04:2026"]
     hrefs = [link.attributes["href"] for link in nav.css("a")]
     assert not [href for href in hrefs if href.startswith("/mcp/incidents/") or href == "/mcp/"], hrefs
 

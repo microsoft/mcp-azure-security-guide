@@ -194,6 +194,25 @@ def test_risk_page_ends_without_a_way_back_and_lists_its_documented_cases_once(o
     assert not [href for href in related_hrefs if sitefacts.page_of(href) == incidents], "the page end repeats the cases"
 
 
+# How each label in Related pages is drawn, and whether it holds a link.
+RELATED_LABELS = """nav => [...nav.querySelectorAll("dt")].map((label) => {
+  const style = getComputedStyle(label.querySelector("a") || label);
+  return {text: label.textContent.trim(), link: !!label.querySelector("a"), color: style.color,
+          weight: style.fontWeight, size: style.fontSize, decoration: style.textDecorationLine};
+})"""
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_related_pages_draws_both_labels_alike_as_plain_text(open_tab, scheme):
+    page = open_tab(sitefacts.risk_page("MCP01"), scheme=scheme).page
+
+    labels = page.get_by_role("navigation", name="Related pages").evaluate(RELATED_LABELS)
+    looks = {tuple(value for key, value in label.items() if key != "text") for label in labels}
+    assert [label["text"] for label in labels] == ["Related risks", "OWASP framework crosswalk"]
+    assert len(looks) == 1, f"the labels are drawn differently: {labels}"
+    assert not labels[0]["link"] and labels[0]["decoration"] == "none", f"a label reads as a link: {labels[0]}"
+
+
 # The space from the page's last row (the feedback row, or the content when the reader has not allowed analytics) down
 # to the pager, and from the pager down to the first line of the footer's text.
 PAGER_SPACE = """() => {

@@ -690,7 +690,8 @@
 /* ---------------------------------------------------------------- Next steps */
 
 /* A risk page's next steps are two quiet rows: its related risks as chips, and its ids in the OWASP crosswalk. Each
-   label sits over its row on a phone and beside it from 480px. The pager under the page is the way on. */
+   label is plain muted text, so only the chips and the ids read as links, and sits over its row on a phone and beside
+   it from 480px. The pager under the page is the way on. */
 .typography .g-next {
   margin: 1rem 0 0;
   font-size: var(--g-text-sm);
@@ -723,10 +724,6 @@
   margin: 0;
   color: var(--guide-muted);
   font-weight: 500;
-}
-
-.typography .g-next dt > a {
-  color: inherit;
 }
 
 .typography .g-next dd {
