@@ -78,6 +78,13 @@
   }
 }
 
+/* The page's last block drops its bottom margin, so a page that ends in a list, a table, or a card leaves the same
+   space under it as one that ends in a paragraph: the article's padding and the pager's margin. The rule weighs an
+   element more than a component's own margin, such as .typography .g-incident's. */
+article .typography > :last-child {
+  margin-bottom: 0;
+}
+
 /* Short landscape viewports (phones turned sideways) have little vertical height; trim the space above the page
    head and between the page head and the banner while keeping the sticky header intact. */
 @media (max-height: 30rem) and (orientation: landscape) {

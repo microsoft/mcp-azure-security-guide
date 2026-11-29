@@ -213,28 +213,59 @@ def test_related_pages_draws_both_labels_alike_as_plain_text(open_tab, scheme):
     assert not labels[0]["link"] and labels[0]["decoration"] == "none", f"a label reads as a link: {labels[0]}"
 
 
-# The space from the page's last row (the feedback row, or the content when the reader has not allowed analytics) down
-# to the pager, and from the pager down to the first line of the footer's text.
-PAGER_SPACE = """() => {
-  const pager = [...document.querySelectorAll("#bottom-navigation > *")].map((part) => part.getBoundingClientRect());
-  const feedback = document.querySelector("form.g-feedback");
-  const last = feedback.checkVisibility() ? feedback : document.querySelector("article .typography");
+# The space a reader sees above and below the pager, with the feedback row shown or hidden: from the last ink of the
+# page (its last line of text, or the bottom of its last box with a fill, an edge, or an image), or of the feedback row
+# once the reader allows analytics, down to the pager's first ink, and from the pager's last ink down to the first line
+# of the footer's text. A margin under the page's last block is space the reader sees, so it counts.
+PAGER_SPACE = """(feedback) => {
+  document.querySelectorAll("form.g-feedback").forEach((form) => { form.hidden = !feedback; });
+  const clear = (color) => color === "transparent" || /[,\\/] 0\\)$/.test(color);
+  const ink = (root) => {
+    const tops = [], bottoms = [];
+    const mark = (top, bottom) => { tops.push(top); bottoms.push(bottom); };
+    const nodes = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+      const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+      if (!element.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+      if (node !== element) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const box of range.getClientRects()) if (node.data.trim() && box.width > 1) mark(box.top, box.bottom);
+        continue;
+      }
+      const style = getComputedStyle(element), box = element.getBoundingClientRect();
+      const edge = (side) => parseFloat(style[`border${side}Width`]) > 0 && !clear(style[`border${side}Color`]);
+      if (box.width <= 1 || box.height <= 1) continue;
+      if (["img", "svg"].includes(element.localName) || !clear(style.backgroundColor)
+          || ["Right", "Bottom", "Left"].some(edge)) mark(box.top, box.bottom);
+      else if (edge("Top")) mark(box.top, box.top + parseFloat(style.borderTopWidth));
+    }
+    return {top: Math.min(...tops), bottom: Math.max(...bottoms)};
+  };
+  const content = document.querySelector("article .typography"), form = document.querySelector("form.g-feedback");
+  const page = ink(form && form.checkVisibility() ? form : content);
+  const pager = ink(document.querySelector("#bottom-navigation"));
   const credit = document.createRange();
   credit.selectNodeContents(document.querySelector("footer .g-footer__credit").firstChild);
-  return [Math.min(...pager.map((box) => box.top)) - last.getBoundingClientRect().bottom,
-          credit.getClientRects()[0].top - Math.max(...pager.map((box) => box.bottom))];
+  const above = pager.top - page.bottom, below = credit.getClientRects()[0].top - pager.bottom;
+  return [above, below, content.lastElementChild.matches("ul, ol")];
 }"""
 
 
-@pytest.mark.parametrize("feedback", [True, False], ids=["feedback row", "no feedback row"])
 @pytest.mark.parametrize("width", [390, 768, 1280])
-def test_pager_sits_nearer_the_page_it_continues_than_the_footer(open_tab, width, feedback):
-    page = open_tab(sitefacts.risk_page("MCP05"), width=width).page
-    if feedback:
-        page.evaluate("() => document.querySelectorAll('form.g-feedback').forEach((form) => { form.hidden = false; })")
-
-    above, below = page.evaluate(PAGER_SPACE)
-    assert above < below, f"at {width} px the pager sits {above:.0f} px under the page and {below:.0f} px over the footer"
+def test_pager_sits_nearer_the_page_it_continues_than_the_footer(open_blank_tab, base_url, width):
+    page = open_blank_tab(width=width).page
+    farther, lists = [], 0
+    for path in sitefacts.nav_pages()[1:]:
+        page.goto(base_url + path.removeprefix("/"))
+        page.evaluate("() => document.fonts.ready")
+        for row in ("without", "with"):
+            above, below, ends_in_list = page.evaluate(PAGER_SPACE, row == "with")
+            lists += ends_in_list
+            if above >= below:
+                farther.append(f"{path} {row} the feedback row: {above:.0f} px under the page, {below:.0f} px over the footer")
+    assert lists, "no page ends in a list, the case this test guards"
+    assert not farther, f"at {width} px the pager sits nearer the footer than the page it continues on {farther}"
 
 
 def summary(path: str) -> str:
