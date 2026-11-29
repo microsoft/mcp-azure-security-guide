@@ -5,8 +5,6 @@ icon: book-open-variant
 
 # Glossary
 
-Each entry defines a term and links to its primary page.
-
 ## Agent identity blueprint
 
 A Microsoft Entra Agent ID template that holds credentials and settings for one or more agent identities. A blueprint's Conditional Access policies apply to every identity created from it. Status: [[cap:entra-agent-id-platform]]. See [MCP07: Insufficient Authentication and Authorization](mcp/mcp07-authz.md).
@@ -17,7 +15,7 @@ A protocol for task delegation between autonomous agents, unlike Model Context P
 
 ## Agentic Security Initiative (ASI)
 
-The OWASP initiative and item prefix (`ASI01` through `ASI10`) for the OWASP Top 10 for Agentic Applications 2026, published 2025-12-09. OWASP defines ASI as both Agentic Security Initiative and Agentic Security Item. See [OWASP framework crosswalk](mcp/crosswalk.md).
+The OWASP initiative and [item prefix]^[OWASP defines ASI as both Agentic Security Initiative and Agentic Security Item.] (`ASI01` through `ASI10`) for the OWASP Top 10 for Agentic Applications 2026, published 2025-12-09. See [OWASP framework crosswalk](mcp/crosswalk.md).
 
 ## Audience (`aud`) claim validation
 

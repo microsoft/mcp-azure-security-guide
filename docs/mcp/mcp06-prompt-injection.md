@@ -35,11 +35,11 @@ Unlike direct prompt injection at the user boundary, intent flow subversion happ
 - Instructions in persistent resources or shared memory can affect later requests.
 - System prompts, user intent, and untrusted outputs share one prompt window, so models cannot reliably separate instructions from data.
 
-On 2025-05-26, [Invariant Labs demonstrated](https://invariantlabs.ai/blog/mcp-github-vulnerability) this with hidden instructions in a public GitHub issue. An agent with a broad GitHub MCP server token read private repositories and published them in a public pull request. Neither Invariant Labs nor GitHub classified it as an MCP server or specification bug. GitHub later added opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict untrusted contributor content in public repositories.
+In the [2025-05-26 GitHub MCP demonstration](incidents.md#github-mcp-exfiltration) ([Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability)), an agent ran with a broad GitHub MCP server token. Hidden instructions in a public issue caused it to publish private repository data in a public pull request. GitHub later added opt-in [Lockdown mode](https://github.blog/changelog/2025-12-10-the-github-mcp-server-adds-support-for-tool-specific-configuration-and-more/) to restrict untrusted contributor content.
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers send elicitation, Sampling, and Roots inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. Specification 2026-07-28 deprecates Sampling and Roots, and MRTR carries them only during the deprecation window. URL-mode elicitation replaces `elicitationId` and `notifications/elicitation/complete` with an opaque `requestState` string.
+    Model Context Protocol (MCP) specification 2026-07-28 replaces server-initiated requests with [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) under SEP-2322, a Specification Enhancement Proposal (SEP). MCP servers send elicitation, plus deprecated [Sampling and Roots]^[Deprecated under SEP-2577; MRTR carries them only during the deprecation window.], inside `InputRequiredResult` on `tools/call`, `prompts/get`, or `resources/read`, and MCP clients retry with `inputResponses`. URL-mode elicitation replaces `elicitationId` and `notifications/elicitation/complete` with an opaque `requestState` string.
 
     The 2026-07-28 [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) and [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) pages require these controls:
 
@@ -58,8 +58,6 @@ On 2025-05-26, [Invariant Labs demonstrated](https://invariantlabs.ai/blog/mcp-g
 The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion](https://github.com/OWASP/www-project-mcp-top-10/blob/main/2025/MCP06-2025%E2%80%93Intent-Flow-Subversion.md) in GitHub on 2026-02-19. The [OWASP MCP Top 10 project page](https://owasp.org/projects/mcp-top-10) still shows the earlier title, Prompt Injection via Contextual Payloads.
 
 ## The Azure solution
-
-The model layer alone cannot eliminate intent flow subversion. Layer Azure controls to sanitize content, gate tools to user intent, require human confirmation of high-impact actions, and detect drift.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -94,7 +92,7 @@ The model layer alone cannot eliminate intent flow subversion. Layer Azure contr
 
 **Human confirmation with MRTR.** Require explicit human approval for destructive, state-changing, or data-export tools. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host names the MCP server and gets user consent before it retries with `inputResponses`. Sign `requestState` with HMAC or AEAD, and embed the caller principal, a short expiry, and a request digest. Enforce single use on the MCP server.
 
-**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]]. Released 2025-05-01, it sends alerts to [[svc:defender-xdr]] for correlation and excludes image and audio tokens. Add [[cap:defender-foundry-agent-threat-protection]].
+**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]] to send alerts to [[svc:defender-xdr]]. AI threat protection scans [text tokens only]^[Released 2025-05-01; excludes image and audio tokens.]. Add [[cap:defender-foundry-agent-threat-protection]].
 
 Track these Defender for Cloud recommendations:
 
@@ -421,6 +419,6 @@ Review MCP servers, clients, and agent integrations against the [MCP implementat
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

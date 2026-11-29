@@ -9,15 +9,13 @@ journey: build
 
 <!-- guide:journey -->
 
-Enable `io.modelcontextprotocol/tasks` only with unguessable IDs, per-request authorization, and operational bounds.
-
 !!! spec "Changed in 2026-07-28"
 
     Model Context Protocol (MCP) specification 2026-07-28 moves Tasks to the `io.modelcontextprotocol/tasks` MCP extension under Specification Enhancement Proposal (SEP) SEP-2663. It replaces `tasks/result` waits with `tasks/get` polls, adds `tasks/update`, keeps `tasks/cancel`, and removes `tasks/list`. Task responses set `resultType: "task"`. See [What's new](../../whats-new.md) and the [MCP Tasks extension overview](https://modelcontextprotocol.io/extensions/tasks/overview).
 
 ## Extension stage and opt-in rules
 
-MCP Tasks is Beta (`Beta, to Core`). Every MCP extension is off by default. Opt in explicitly via `extensions` in `server/discover` and per-request client capabilities.
+MCP Tasks is a [Beta extension]^[Tracked as Beta, to Core under SEP-3392.]. Every MCP extension is off by default. Opt in explicitly via `extensions` in `server/discover` and per-request client capabilities.
 
 Servers must return task results only to an MCP client that declared `io.modelcontextprotocol/tasks`.
 
@@ -69,6 +67,4 @@ OWASP MCP Top 10, 2025 edition risks:
 
 Next steps:
 
-- Continue to [Testing MCP servers](testing.md).
-- Return to [Schema design and error handling](schema-and-errors.md).
 - Review [Extensions governance](../extensions-governance.md).

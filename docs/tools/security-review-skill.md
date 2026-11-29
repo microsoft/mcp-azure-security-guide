@@ -35,8 +35,6 @@ All server targets run all 7 RCE checks. Control scope depends on the target typ
 
 ## Baseline controls
 
-The skill checks 12 baseline controls:
-
 | Control | Name | Checks |
 |---|---|---|
 | `MCP-01` | Identity isolation | Authenticates every inbound request, validates the audience (`aud`) claim, rejects invalid `Origin` headers with HTTP 403, and blocks token passthrough. |
@@ -64,7 +62,7 @@ The skill inspects every tool handler for 7 RCE categories:
 - Dependency hijacking (CWE-829)
 - Server-side request forgery (CWE-918)
 
-It maps observable evidence to all 10 [OWASP MCP Top 10, 2025 edition](../mcp/index.md) risks as `PASS`, `FAIL`, `NEEDS INVESTIGATION`, or `N/A`, and reuses baseline control results where they apply.
+It maps observable evidence to all 10 OWASP MCP Top 10 risks as `PASS`, `FAIL`, `NEEDS INVESTIGATION`, or `N/A`, and reuses baseline control results where they apply.
 
 ## Sample review output
 

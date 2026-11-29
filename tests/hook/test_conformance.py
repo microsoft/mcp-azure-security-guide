@@ -17,7 +17,7 @@ SECTIONS = {
     "Detect and respond": "Query the logs.",
     "Review checklist": "- [ ] Pinned.",
     "Try it hands-on": "<!-- guide:hands-on -->",
-    "Next steps": "<!-- guide:next-steps -->",
+    "Related": "<!-- guide:next-steps -->",
 }
 
 
@@ -60,7 +60,7 @@ def test_sections_out_of_order_empty_sections_and_stubs_fail(tmp_path):
     assert result.returncode == 1
     report = result.stdout.splitlines()
     stub_line = pages["mcp/mcp04.md"].splitlines().index("<!-- guide:stub -->") + 1
-    assert any(line.startswith("  mcp/mcp03.md: H2 sections are ['Next steps'") for line in report)
+    assert any(line.startswith("  mcp/mcp03.md: H2 sections are ['Related'") for line in report)
     assert "  mcp/mcp04.md: section 'Implement' is empty" in report
     assert f"  mcp/mcp04.md:{stub_line}: <!-- guide:stub --> is still in place" in report
     assert "  adoption/deploy.md:3: <!-- guide:stub --> is still in place" in report

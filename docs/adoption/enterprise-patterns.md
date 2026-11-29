@@ -9,15 +9,9 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Enterprise architects, platform leads, and security teams map an adoption phase, assign distinct agent identities, and apply twelve lessons here.
-
 ## Overview
 
 Treat enterprise MCP adoption as identity and governance first, then gateway control. Layer four boundaries: gateway, capability, data, and audit.
-
-!!! tip "Phase 1 starter pattern"
-
-    Start with read-only MCP servers, and keep approved servers in [[svc:api-center]]. Preserve user identity end to end, and require human approval for high-impact writes.
 
 Four guides cover enterprise MCP:
 

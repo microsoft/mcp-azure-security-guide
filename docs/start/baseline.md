@@ -51,7 +51,6 @@ Print this page as a pre-release checklist.
 
 Pick your next step:
 
-- Follow a role path in [Start here](index.md).
 - Run automated checks with the [MCP implementation security review skill](../tools/security-review-skill.md).
 - Check every risk and Azure service in the [OWASP MCP Top 10 risk matrix](../mcp/index.md).
 

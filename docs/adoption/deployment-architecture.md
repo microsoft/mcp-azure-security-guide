@@ -9,17 +9,13 @@ journey: deploy
 
 <!-- guide:journey -->
 
-**Who this is for.** You architect or operate MCP servers on Microsoft Azure. Pick a transport, plan 2026-07-28 gateways, and choose an Azure host with verified authentication and policy controls.
-
 ## Overview
 
 Deploy remote MCP servers over Streamable HTTP for production workloads that access network APIs or organizational data. Front them with an Azure gateway and authenticate callers with Microsoft Entra ID. Log traffic to Azure Monitor Application Insights and Azure Monitor Log Analytics. Reserve local `stdio` servers for prototyping or workstation tasks that do not access organizational data.
 
-See [Enterprise patterns and lessons learned](enterprise-patterns.md) for governance, registries, and identity lifecycles.
-
 ## Transport comparison {#transport-comparison-stdio-vs-http}
 
-MCP specification 2026-07-28 defines `stdio` for local processes and stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) for remote servers. Specification 2025-03-26 deprecated HTTP plus Server-Sent Events. Specification Enhancement Proposal (SEP) SEP-2596 reached Final on 2026-05-18 and makes HTTP plus Server-Sent Events eligible for removal. Do not use it for new deployments.
+MCP specification 2026-07-28 defines `stdio` for local processes and stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) for remote servers. Do not use HTTP plus Server-Sent Events for new deployments. That transport is [deprecated]^[MCP specification 2025-03-26 deprecated the HTTP plus Server-Sent Events transport. It is eligible for removal after Specification Enhancement Proposal (SEP) SEP-2596 reached Final on 2026-05-18.].
 
 | Aspect | stdio (local) | Streamable HTTP (remote) |
 |---|---|---|
@@ -96,15 +92,7 @@ Three Azure gateways support MCP:
 
 ### Key benefits
 
-A remote gateway architecture delivers five controls:
-
-| Benefit | How the remote architecture delivers it |
-|---|---|
-| Identity-based access | Entra ID OAuth tokens under Conditional Access instead of static keys |
-| Centralized policy | Gateway rate limits, token checks, and tool lists |
-| Centralized visibility | Gateways and hosts log calls to Application Insights and Log Analytics |
-| Server governance | Approved catalog in [[cap:api-center-mcp-registry]] |
-| Operational control | Automated pipelines and staged rollouts |
+A remote gateway architecture adds automated pipelines and staged rollouts to the transport table's identity, policy, and logging controls. Track approved servers in [[cap:api-center-mcp-registry]].
 
 ## Stateless MCP 2026-07-28 impact on gateways and hosts
 
@@ -222,8 +210,6 @@ Review these OWASP MCP Top 10, 2025 edition risks:
 - [[risk:MCP10]] for multi-tenant isolation and opaque state handles.
 
 ## Next steps
-
-Next, plan organizational governance and identity controls in [Enterprise patterns](enterprise-patterns.md).
 
 Use these guides for related tasks:
 

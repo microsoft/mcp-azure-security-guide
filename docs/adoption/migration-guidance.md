@@ -9,11 +9,9 @@ journey: migrate
 
 <!-- guide:journey -->
 
-**Who this is for.** Architects and API owners. Pick a pattern and check Azure gateway limits. Upgrade older MCP servers and plan for Model Context Protocol (MCP) specification 2026-07-28 deprecations.
-
 ## Overview
 
-Most organizations already run REST APIs, microservices, and integration endpoints. Keep them. Put an MCP server in front to translate tool calls into backend calls. Current clients still call backends directly.
+Keep your existing REST APIs and microservices. Put an MCP server in front to translate tool calls into backend calls while existing clients call backends directly.
 
 !!! tip "Smallest safe migration path"
 
@@ -104,7 +102,7 @@ Choose one path:
 
 ## Protocol version and deprecation plan
 
-Plan to upgrade servers on MCP specification 2025-11-25 or earlier to [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) during API migration.
+Plan to upgrade servers on Model Context Protocol (MCP) specification 2025-11-25 or earlier to [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) during API migration.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -117,7 +115,7 @@ Follow seven steps:
 3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 drops server-initiated requests. Use MRTR for elicitation, and for Sampling and Roots until you replace them in step 7.
 4. **Validate mirrored headers.** Require `Mcp-Method` on all requests, plus `Mcp-Name` on `tools/call`, `resources/read`, `prompts/get`, and Tasks `tasks/*`. Reject mismatches with HTTP `400` and JSON-RPC `-32020`.
 5. **Handle legacy requests.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint session IDs.
-6. **Leave HTTP plus Server-Sent Events now.** The specification deprecated it on 2025-03-26, and removal eligibility began three months after SEP-2596 reached Final on 2026-05-18. Move to Streamable HTTP now.
+6. **Leave HTTP plus Server-Sent Events now.** Move to Streamable HTTP immediately. [Removal eligibility]^[Deprecated on 2025-03-26 and eligible for removal 3 months after SEP-2596 reached Final on 2026-05-18.] has already started.
 7. **Plan removals from 2027-07-28.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Support lasts at least 12 months, and revisions on or after 2027-07-28 may remove them per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). Active security risks can cut this window to 90 days. Replace each:
     - **Roots.** Pass directories or files in tool parameters, resource URIs, or server configuration.
     - **Sampling.** Call LLM provider APIs directly.
@@ -167,8 +165,6 @@ Review these OWASP MCP Top 10, 2025 edition risks:
 
 Continue the journey:
 
-- Review the decision criteria in [When to use MCP](when-to-use-mcp.md).
-- [Development best practices](development-best-practices.md) for tool and schema design.
 - [Deployment architecture](deployment-architecture.md) for Azure hosting and gateways.
 - [Extensions governance](extensions-governance.md) for extension stages and deprecations.
 

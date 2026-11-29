@@ -27,7 +27,7 @@ risk: MCP05
 
 ## Understanding the risk
 
-Command injection happens when untrusted input reaches a shell, interpreter, or evaluator without parameterization or validation. MCP servers that run local utilities, scripts, expressions, or file reads cross the trust boundary to the host operating system. Because AI agents build arguments from natural-language prompts and external documents, crafted input can trigger arbitrary command execution.
+MCP servers that run local utilities, scripts, expressions, or file reads cross the trust boundary to the host operating system. Because AI agents build arguments from natural-language prompts and external documents, crafted input can trigger arbitrary command execution.
 
 On an MCP server, shell concatenation, `eval()`, `exec()`, or uncanonicalized paths let attackers break out of commands, run arbitrary commands, read environment secrets, or escape the process.
 
@@ -36,8 +36,6 @@ MCP clients face the same risk when unvalidated server metadata reaches an opera
 <!-- guide:diagram mcp05-attack -->
 
 ## The Azure solution
-
-Input inspection alone cannot reliably prevent command injection. On Azure, layer execution boundaries, runtime isolation, gateway validation, and detection.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -219,7 +217,7 @@ Use this checklist for design and pre-release reviews ([MCP implementation secur
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->
 

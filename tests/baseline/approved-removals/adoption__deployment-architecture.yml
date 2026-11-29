@@ -574,3 +574,15 @@
 - page: /adoption/deployment-architecture/
   sentence: Complete visibility
   reason: 'rewritten: replaced overclaim "Complete visibility" with "Centralized visibility" in the Key benefits table (unslop 27)'
+- page: /adoption/deployment-architecture/
+  sentence: Benefit
+  reason: 'cut: replaced the 5-row Key benefits table that repeated the transport comparison table with one summary sentence under Key benefits'
+- page: /adoption/deployment-architecture/
+  sentence: Identity-based access
+  reason: 'cut: replaced the 5-row Key benefits table that repeated the transport comparison table with one summary sentence under Key benefits'
+- page: /adoption/deployment-architecture/
+  sentence: Centralized policy
+  reason: 'cut: replaced the 5-row Key benefits table that repeated the transport comparison table with one summary sentence under Key benefits'
+- page: /adoption/deployment-architecture/
+  sentence: Operational control
+  reason: 'cut: replaced the 5-row Key benefits table that repeated the transport comparison table with one summary sentence under Key benefits'

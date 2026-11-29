@@ -9,11 +9,9 @@ journey: build
 
 <!-- guide:journey -->
 
-Enforce Model Context Protocol (MCP) specification 2026-07-28 schema rules and return sanitized errors that let agents recover.
-
 ## Input schema (required) {#input-schema-required}
 
-Every tool must define an `inputSchema` under MCP specification 2026-07-28:
+Every tool must define an `inputSchema` under Model Context Protocol (MCP) specification 2026-07-28:
 
 - Set `inputSchema` to a valid JSON Schema object with root `type: "object"`, never `null`.
 - Default to JSON Schema 2020-12 when no `$schema` field is present.
@@ -22,7 +20,7 @@ Every tool must define an `inputSchema` under MCP specification 2026-07-28:
 
 !!! spec "Changed in 2026-07-28"
 
-    Specification Enhancement Proposal (SEP) SEP-1613 made JSON Schema 2020-12 the default in specification 2025-11-25. Specification 2026-07-28 (SEP-2106) permits any 2020-12 keyword and adds 2 rules. Implementations must not auto-dereference a `$ref` that resolves to a network URI, and any opt-in must default off. They should bound composition by depth, subschema count, and time against denial of service. Servers should return `tools/list` in deterministic order for caching. See [What's new](../../whats-new.md).
+    Specification 2026-07-28, under Specification Enhancement Proposal (SEP) SEP-2106, permits any [JSON Schema 2020-12]^[Became the default dialect in MCP specification 2025-11-25 under SEP-1613.] keyword and adds 2 rules. Implementations must not auto-dereference a `$ref` that resolves to a network URI, and any opt-in must default off. They should bound composition by depth, subschema count, and time against denial of service. Servers should return `tools/list` in deterministic order for caching. See [What's new](../../whats-new.md).
 
 Keep schemas simple and self-documenting. Property descriptions state valid values and when to choose each option.
 
@@ -78,8 +76,6 @@ Tools can define an `outputSchema` to validate structured results. Three rules a
 - MCP clients should validate results against the schema.
 - Results can include both unstructured `content` and structured `structuredContent` fields.
 
-An `outputSchema` lets clients validate explicit fields for code and models.
-
 ## Output content guidelines {#output-content-guidelines}
 
 Return structured JSON, not HTML or verbose prose. Use richer content, such as base64 images or resource links, only for media.
@@ -116,8 +112,6 @@ Return `structuredContent` with serialized JSON in `content` for compatibility:
   }
 }
 ```
-
-Agents read `ticket_id` and `status` directly.
 
 ## Two types of errors {#two-types-of-errors}
 
@@ -175,9 +169,7 @@ State what failed, why, and the next step in each tool error.
     No order #12345 is in your account. Verify the order ID and try again.
     ```
 
-??? example "Poor error messages"
-
-    Never return vague messages such as `"Error"`, `"Invalid input"`, `"Permission denied"`, or `"Not found"`. They give no recovery step.
+Never return vague messages such as `"Error"`, `"Invalid input"`, `"Permission denied"`, or `"Not found"`. They give no recovery step.
 
 ## Security considerations {#security-considerations}
 
@@ -261,9 +253,6 @@ Verify before you expose tools:
 - [ ] State what failed, why, and the next step without internal paths, schemas, or credentials.
 - [ ] Add a sanitized request ID for log correlation.
 
-## Related risks and next steps
+## Related risks
 
 OWASP MCP Top 10, 2025 edition risks: [[risk:MCP05]], [[risk:MCP08]], [[risk:MCP10]]
-
-- Continue to [Tasks extension security](tasks-security.md).
-- Return to [Tool design principles](tool-design.md).
