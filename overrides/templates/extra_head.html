@@ -1,13 +1,16 @@
-{#- The guide's head: the font preloads, Open Graph and Twitter card tags, and #guide-config for guide.js. Pages
-    without a page object, such as 404.html, get no seo.html from the theme, so their title is set here. The
-    preloads name the theme's Geist files, the ones its css/geist.css declares; hooks/guide_lib/assets.py drops
-    the Geist Mono preload on pages that render no monospace text. -#}
+{#- The guide's head: the font preloads, the home hero Azure logo preload, Open Graph and Twitter card tags, and
+    #guide-config for guide.js. Pages without a page object, such as 404.html, get no seo.html from the theme, so
+    their title is set here. The font preloads name the theme's Geist files, the ones its css/geist.css declares;
+    hooks/guide_lib/assets.py drops the Geist Mono preload on pages that render no monospace text. -#}
 {%- if not page %}
 <title>{{ config.site_name }}</title>
 {%- endif %}
 <link rel="preload" href="{{ 'fonts/Geist.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ 'fonts/GeistMono.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 {%- set meta = page.meta if page and page.meta else {} -%}
+{%- if meta.hero %}
+<link rel="preload" href="{{ 'assets/images/azure.svg' | url }}" as="image" type="image/svg+xml" fetchpriority="high" media="(min-width: 55.625em)">
+{%- endif %}
 {%- if page and page.title and not page.is_homepage -%}
   {%- set title = (meta.title or page.title) | striptags -%}
 {%- else -%}
