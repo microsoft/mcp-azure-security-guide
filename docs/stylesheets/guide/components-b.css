@@ -116,8 +116,12 @@
   text-align: center;
 }
 
+/* What's new sits inside its own item, so the item's separator stays outside the link's focus ring. Inline padding,
+   taken back by a negative margin, gives the ring room around the words without moving them. */
 .g-announce .g-specbar__link {
-  padding-block: 0.25rem;
+  display: inline-block;
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
   color: var(--guide-specbar-fg);
   font-weight: 600;
   text-decoration: underline;
