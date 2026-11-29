@@ -173,7 +173,7 @@ Place each block marker alone on its own line. Indentation is preserved so marke
 | `<!-- guide:journey -->` | `<!-- guide:journey -->` | Full-width adoption journey stepper. Marks the current step and shows a progress bar when `journey:` front matter is set. |
 | `<!-- guide:reader-paths -->` | `<!-- guide:reader-paths -->` | Content tabs for each reader path with ordered steps and computed reading times. |
 | `<!-- guide:hands-on -->` | `<!-- guide:hands-on -->` | Sherpa camp callout on a risk page (`full`, `partial`, or `none` state). |
-| `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips and crosswalk ids on a risk page. It leaves out the risks the pager under the page already links. |
+| `<!-- guide:next-steps -->` | `<!-- guide:next-steps -->` | Related risk chips and crosswalk ids on a risk page. It leaves out the risks the pager under the page already links. The row labels link to the risk matrix on the MCP hub and to the crosswalk page. |
 | `<!-- guide:seen-in-production -->` | `<!-- guide:seen-in-production -->` | Links from a risk scenario admonition to matching anchors on `docs/mcp/incidents.md`. |
 | `<!-- guide:diagram NAME -->` | `<!-- guide:diagram mcp07-solution -->` | Figure with inline wide and narrow SVGs, caption, collapsible text description, and standalone SVG link. |
 
