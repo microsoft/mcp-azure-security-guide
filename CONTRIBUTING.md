@@ -228,7 +228,7 @@ Guide styles live under `docs/stylesheets/guide/` and load in this `extra_css` o
 
 `icons/` holds 35 vendored Material Design Icons SVGs and their Pictogrammers Apache 2.0 license in `icons/LICENSE`. Local SVGs let the build run without Iconify calls. The header logo and favicon live at `docs/assets/images/shield-check.svg` so the theme inlines a local SVG.
 
-`docs/assets/images/azure.svg` is the unmodified `10018-icon-service-Azure-A.svg` from Microsoft's Azure Public Service Icons V25, used in the home hero tile. Microsoft permits it in documentation, and it must not be recolored, cropped, rotated, or reshaped, so never optimize or edit the file. It may represent only Azure, and the hero's promise line names Microsoft Azure near it.
+`docs/assets/images/azure.svg` is the unmodified `10018-icon-service-Azure-A.svg` from Microsoft's Azure Public Service Icons V25, used in the home hero tile. Microsoft permits it in documentation, and it must not be recolored, cropped, flipped, rotated, or reshaped, so never optimize or edit the file. It may represent only Azure, and the hero's promise line names Microsoft Azure near it.
 
 To add a new icon:
 
