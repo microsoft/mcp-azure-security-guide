@@ -9,8 +9,6 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Cloud architects and platform leads pick gateways, isolation boundaries, and managed MCP services.
-
 ## Centralized MCP gateway
 
 Route all MCP clients through one gateway for authentication, authorization, rate limits, monitoring, and policy.
@@ -100,7 +98,7 @@ Validate the isolation boundary and target sites first. Enable opt-in "Run JavaS
 
 !!! warning "Pin stable versions and scope exposed tools"
 
-    Pin `@azure/mcp` to a 3.0 or later stable version in automation and developer configurations. The npm `latest` tag resolves to a 4.0 beta, not the 3.0 stable line. The "more than 500 tools" claim holds only for 4.0 beta with `--mode all`. Guide maintainers measured 577 tools over stdio `tools/list` in `4.0.0-beta.9` on 2026-11-26, compared to 410 in `3.0.0` `--mode all` and 69 in `3.0.0` default mode.
+    Pin `@azure/mcp` to a 3.0 or later stable version in automation and developer configurations. The npm `latest` tag resolves to a [4.0 beta]^[Guide maintainers measured 577 tools in `4.0.0-beta.9` with `--mode all` on 2026-11-26, versus 410 in `3.0.0` with `--mode all` and 69 in `3.0.0` default mode.], not the 3.0 stable line.
 
 Limit `azmcp server start` to required tools:
 
@@ -120,8 +118,6 @@ Verify these controls before rollout:
 - [ ] Set explicit `allowed_tools` lists on Foundry MCP tools and disable unreviewed browser code execution.
 - [ ] Pin Azure MCP Server to a stable 3.0 or later release and scope tools with `--namespace`, `--tool`, or `--read-only`.
 
-## Related risks and next steps
+## Related risks
 
 Related risks: [[risk:MCP02]], [[risk:MCP04]], [[risk:MCP05]], [[risk:MCP07]], [[risk:MCP09]]
-
-Continue to [Identity and governance for enterprise MCP](identity-and-governance.md), or return to [Enterprise patterns](../enterprise-patterns.md).

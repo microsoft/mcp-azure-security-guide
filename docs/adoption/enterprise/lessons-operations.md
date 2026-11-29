@@ -9,8 +9,6 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Platform engineers, security reviewers, and operations teams curate catalogs, log audits, test agent threats, and restrict egress.
-
 ## Curate tools intentionally
 
 Never publish internal APIs as MCP tools without a review of sensitivity, descriptions, and composition risks. Agents call unready tools, misread vague descriptions, or chain low-risk tools such as `list_all_users` and `export_data` into high-risk actions.
@@ -210,4 +208,4 @@ Confirm these controls before production rollout:
 
 Related risks: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP04]], [[risk:MCP06]], [[risk:MCP08]], [[risk:MCP09]]
 
-Continue to [Extensions governance](../extensions-governance.md), or return to [Enterprise patterns](../enterprise-patterns.md).
+Return to [Enterprise patterns](../enterprise-patterns.md).

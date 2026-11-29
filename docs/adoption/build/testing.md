@@ -9,11 +9,9 @@ journey: build
 
 <!-- guide:journey -->
 
-Test tool logic, Model Context Protocol (MCP) specification 2026-07-28 compliance, and model behavior across 3 layers. Confirm models discover tools, extract valid parameters, and recover from errors. A tool that works in isolation can still fail if its description is ambiguous or its schema is unclear.
+Confirm models discover tools, extract valid parameters, and recover from errors. A tool that works in isolation can still fail if its description is ambiguous or its schema is unclear.
 
 ## Three layers of testing {#three-layers-of-testing}
-
-Run tests in 3 layers. Each layer builds on the one below it.
 
 | Layer | Focus | Speed | What it catches |
 | --- | --- | --- | --- |
@@ -31,8 +29,6 @@ Test each tool as a pure function with mocked databases and APIs:
 - **Business logic.** Verify refund limits, permissions, and data transforms.
 - **Output structure.** Confirm results match your schema and include every required field.
 - **Error conditions.** Confirm network, not-found, and rate-limit failures return sanitized tool errors.
-
-Unit tests are fast and deterministic. Run them on every commit before server start.
 
 ??? example "Unit test examples"
 
@@ -77,7 +73,7 @@ Unit tests are fast and deterministic. Run them on every commit before server st
 
 ## Protocol tests for MCP compliance {#protocol-tests-mcp-compliance}
 
-Verify stateless specification 2026-07-28 requests, JSON-RPC format, and authentication.
+Verify stateless Model Context Protocol (MCP) specification 2026-07-28 requests, JSON-RPC format, and authentication.
 
 !!! spec "Changed in 2026-07-28"
 
@@ -179,7 +175,7 @@ Use MCP Inspector interactively, MCP SDK utilities for conformance, and a JSON S
 
 ## Agent tests for real-world usage {#agent-tests-real-world-usage}
 
-Test with real language-model agents to confirm that your tools work in practice. Agent tests verify 4 behaviors:
+Agent tests verify 4 behaviors on live language models:
 
 - **Tool selection.** Given a user request, the agent chooses the right tool.
 - **Parameter extraction.** The agent extracts valid arguments from user input.
@@ -259,5 +255,4 @@ Verify before production release:
 
 Related OWASP MCP Top 10, 2025 edition risks: [[risk:MCP03]], [[risk:MCP05]], [[risk:MCP06]]
 
-- Continue to [Deployment architecture](../deployment-architecture.md).
 - Return to [Development best practices](../development-best-practices.md).

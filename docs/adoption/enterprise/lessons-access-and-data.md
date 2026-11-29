@@ -9,8 +9,6 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Architects, developers, and security reviewers scope identities, preserve user context, and filter tool outputs.
-
 ## Enforce security at every layer
 
 Do not treat Azure API Management or another gateway as the only authorization boundary. A misconfiguration, internal network access, or leaked backend credentials can bypass the gateway. Gateways also miss context-dependent tool-handler rules.
@@ -24,7 +22,7 @@ Enforce authorization at every layer:
 
 ## Apply least privilege from day one
 
-Never assign `Contributor`, `Owner`, or other broad Azure role-based access control (RBAC) roles to MCP server identities. Never grant unused Microsoft Graph permissions to MCP app registrations. A compromised MCP server inherits every permission on its identity. Excess permissions widen breaches and hinder audits.
+Never assign `Contributor`, `Owner`, or other broad Azure role-based access control (RBAC) roles to MCP server identities. Never grant unused Microsoft Graph permissions to MCP app registrations. A compromised MCP server inherits every permission on its identity.
 
 Use [[cap:managed-identities-uami]] over service principals so Azure rotates credentials automatically. Define custom delegated scopes per operation, such as `read:customers` and `write:orders`. Avoid application permissions unless required. Schedule [[cap:entra-access-reviews]].
 
@@ -148,4 +146,4 @@ Confirm these controls before production rollout:
 
 Related risks: [[risk:MCP01]], [[risk:MCP02]], [[risk:MCP05]], [[risk:MCP06]], [[risk:MCP07]], [[risk:MCP08]], [[risk:MCP10]]
 
-Continue to [Lessons on governance, telemetry, and testing](lessons-operations.md), or return to [Enterprise patterns](../enterprise-patterns.md).
+Return to [Enterprise patterns](../enterprise-patterns.md).

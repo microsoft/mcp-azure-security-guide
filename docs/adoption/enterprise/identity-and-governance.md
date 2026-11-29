@@ -9,8 +9,6 @@ journey: operate
 
 <!-- guide:journey -->
 
-**Who this is for.** Identity architects and security engineers govern agent identities, apply Conditional Access, and layer controls.
-
 ## Why agent identity requires more than API authentication
 
 Unlike predictable web, mobile, or backend API callers, MCP agents pick tools and parameters from untrusted inputs:
@@ -29,7 +27,7 @@ Authentication alone does not stop an authorized agent that uses tainted context
 
 ## Microsoft Entra Agent ID
 
-Microsoft Entra ID models each agent as a single-tenant service principal with an `agent` subtype. Provision agents via [[cap:entra-agent-id-platform]]. It shipped to all tenants in April 2026. Entra ID documentation advises against traditional service principals for AI agents.
+Microsoft Entra ID models each agent as a [single-tenant service principal]^[Uses an `agent` subtype; available to all Microsoft Entra ID tenants since April 2026.]. Provision agents via [[cap:entra-agent-id-platform]]. Entra ID documentation advises against traditional service principals for AI agents.
 
 Entra ID agent security and observability require [[cap:agent-365-commercial]].
 
@@ -92,4 +90,4 @@ Confirm these controls before rollout:
 
 Related risks: [[risk:MCP01]], [[risk:MCP02]], [[risk:MCP07]], [[risk:MCP08]]
 
-Continue to [Lessons on access control and data protection](lessons-access-and-data.md), or return to [Enterprise patterns](../enterprise-patterns.md).
+Return to [Enterprise patterns](../enterprise-patterns.md).

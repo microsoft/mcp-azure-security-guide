@@ -31,7 +31,7 @@ Each tool call spends tokens and adds a decision. Composite tools cut steps and 
 
     - Split domains across MCP servers, such as Sales, Finance, and IT.
     - Group related operations into composite tools.
-    - Replace variant tools (`get_active_orders`, `get_pending_orders`) with a `status` parameter.
+    - Replace variant tools with a single tool and a `status` enum parameter.
 
 ??? tip "2. Use task-focused names"
 
@@ -146,9 +146,6 @@ Verify before schema design:
 - [ ] Write 2 to 3 sentence descriptions with action, automatic side effects, and trigger.
 - [ ] Enforce per-caller rate limits in the MCP server (MCP-03), with gateway limits as a second layer.
 
-## Related risks and next steps
+## Related risks
 
 OWASP MCP Top 10, 2025 edition risks: [[risk:MCP02]], [[risk:MCP03]], [[risk:MCP05]]
-
-- Continue to [Schema design and error handling](schema-and-errors.md).
-- Return to [Development best practices](../development-best-practices.md).
