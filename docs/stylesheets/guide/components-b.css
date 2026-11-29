@@ -32,11 +32,12 @@
 /* ---------------------------------------------------------------- Specification bar */
 
 /* The specification bar above the header, with a dismiss button at its end. Its inner wrappers mirror header.html so
-   its edges match the header at every width, including 3xl fixed containers. The gradient sits on the inner wrapper,
-   whose left edge is the text's at every width and layout, so its stops track the text: navy to indigo under it,
-   orchid just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon
-   and focus ring sit on the same pink at every width. The bar's own two halves fill the gutters with the gradient's
-   end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
+   its edges match the header at every width, including 3xl fixed containers. The gradient fills the inner wrapper's
+   content box, whose left edge is the text's and whose right edge is the dismiss button's at every width and layout
+   (from 1600px the fixed container pads the wrapper), so its stops track both: navy to indigo under the text, orchid
+   just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon and focus
+   ring sit on the same pink at every width. The bar's own two halves fill the wrapper's padding and the gutters with
+   the gradient's end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
    measures every glyph against the pixels behind it. */
 .g-announce {
   --g-specbar-via-at: 28rem;
@@ -50,16 +51,42 @@
 }
 
 .g-announce__inner {
+  --g-specbar-pink-at: calc(100% - 1.5rem);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   background: linear-gradient(
-    90deg,
-    var(--guide-specbar-from) 0,
-    var(--guide-specbar-via) var(--g-specbar-via-at),
-    var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
-    var(--guide-specbar-to) calc(100% - 1.5rem)
-  );
+      90deg,
+      var(--guide-specbar-from) 0,
+      var(--guide-specbar-via) var(--g-specbar-via-at),
+      var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+      var(--guide-specbar-to) var(--g-specbar-pink-at)
+    )
+    content-box no-repeat;
+}
+
+/* The orchid eases into the pink through four mixed stops, so the slope of the run steps down to the flat pink and the
+   pink end has no edge. Mixed colors would move the whole gradient into Oklab, so it keeps the sRGB of the stops above;
+   a browser without gradient color spaces keeps the straight run. */
+@supports (background-image: linear-gradient(in srgb, red, blue)) {
+  .g-announce__inner {
+    --g-specbar-run: calc(var(--g-specbar-pink-at) - var(--g-specbar-orchid-at));
+    background-image: linear-gradient(
+      90deg in srgb,
+      var(--guide-specbar-from) 0,
+      var(--guide-specbar-via) var(--g-specbar-via-at),
+      var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+      color-mix(in srgb, var(--guide-specbar-to) 11%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.2),
+      color-mix(in srgb, var(--guide-specbar-to) 33%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.4),
+      color-mix(in srgb, var(--guide-specbar-to) 67%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.6),
+      color-mix(in srgb, var(--guide-specbar-to) 89%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.8),
+      var(--guide-specbar-to) var(--g-specbar-pink-at)
+    );
+  }
 }
 
 .g-announce__inner > .g-specbar {
