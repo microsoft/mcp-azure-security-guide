@@ -6,10 +6,12 @@ from pathlib import Path
 from typing import Any
 
 import jinja2
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 from guide_lib import GuideError
 from guide_lib.context import Renderer
+
+ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 
 
 def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
@@ -25,6 +27,12 @@ def icon_lookup(icons_dir: Path) -> Callable[[str], str]:
 def icon_markup(icon: Callable[[str], str]) -> Callable[[str], Markup]:
     """The icon_svg global of the guide partials and the theme templates."""
     return lambda name: Markup(icon(name))
+
+
+def nowrap_dates(text: str) -> Markup:
+    """The nowrap_dates filter of the theme templates: the text, escaped, with each ISO date in a time element, which
+    the guide's CSS keeps on one line. Browsers otherwise break a date after its hyphens."""
+    return Markup(ISO_DATE.sub(lambda date: f'<time datetime="{date[0]}">{date[0]}</time>', str(escape(text))))
 
 
 MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]#|])")

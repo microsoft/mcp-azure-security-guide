@@ -240,3 +240,40 @@ def test_next_page_card_shows_its_whole_reason_on_every_page(open_blank_tab, bas
 
     assert carded == sitefacts.nav_pages()[1:-1], "a page between home and the last page has no next card"
     assert not clipped, f"at {width} px in the {scheme} scheme the next card cuts its reason short on {clipped}"
+
+
+ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+# The pages whose next card gives a reason that holds a date.
+DATED_REASONS = [
+    path
+    for path, following in zip(sitefacts.nav_pages()[1:-1], sitefacts.nav_pages()[2:])
+    if ISO_DATE.search(summary(following))
+]
+# Each date in the reason whose characters a line break splits.
+SPLIT_DATES = r"""reason => {
+  const split = [];
+  const texts = document.createTreeWalker(reason, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    for (const date of text.data.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) {
+      const range = document.createRange();
+      range.setStart(text, date.index);
+      range.setEnd(text, date.index + date[0].length);
+      if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) split.push(date[0]);
+    }
+  }
+  return split;
+}"""
+
+
+@pytest.mark.parametrize("path", DATED_REASONS)
+def test_next_page_card_keeps_each_date_of_its_reason_on_one_line(open_tab, path):
+    page = open_tab(path, width=320).page
+    reason = page.locator("#bottom-navigation .g-pager__reason")
+
+    split = {}
+    for width in (320, 360, 375, 390, 414, 768, 1024):
+        page.set_viewport_size({"width": width, "height": 800})
+        if dates := reason.evaluate(SPLIT_DATES):
+            split[width] = dates
+    assert ISO_DATE.search(reason.inner_text()), "the reason shows no date"
+    assert not split, f"the next card on {path} breaks these dates at their hyphens: {split}"

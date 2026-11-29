@@ -17,7 +17,7 @@ from guide_lib.assets import optimize_page_assets
 from guide_lib.context import Context, PageContext, Site
 from guide_lib.data import front_matter_errors, load_guide
 from guide_lib.decorate import decorate, load_terms
-from guide_lib.render import icon_lookup, icon_markup, renderer
+from guide_lib.render import icon_lookup, icon_markup, nowrap_dates, renderer
 from guide_lib.search import SearchPlan
 from guide_lib.source import expand, scan_page
 
@@ -62,6 +62,7 @@ def on_config(config: ProperDocsConfig) -> None:
 
 def on_env(env: Environment, config: ProperDocsConfig, files: Files) -> Environment:
     env.globals["icon_svg"] = icon_markup(icon_lookup(ICONS_DIR))
+    env.filters["nowrap_dates"] = nowrap_dates
     return env
 
 

@@ -833,6 +833,11 @@
   text-wrap: pretty;
 }
 
+/* A date in the reason stays on one line (the template wraps each date in a time element). */
+.g-pager__reason time {
+  white-space: nowrap;
+}
+
 .g-pager__next svg {
   grid-column: 2;
   grid-row: 1 / span 3;
