@@ -133,6 +133,28 @@ def test_search_index_leaves_out_excluded_pages_and_elements(tmp_path):
     assert not [doc["location"] for doc in docs if "Quokka" in doc["text"] or "Platypus" in doc["text"]]
 
 
+def test_search_index_reads_each_hover_card_in_parentheses_after_its_trigger(tmp_path):
+    config = CONFIG.replace(
+        "markdown_extensions:\n",
+        "markdown_extensions:\n  - abbr\n  - shadcn.extensions.hover_card\n"
+        "  - pymdownx.snippets:\n      base_path: [docs]\n      auto_append:\n        - includes/abbreviations.md\n",
+    )
+    cards = (
+        "# Cards\n\nSign in with PKCE. Keep an [opaque state handle]^[A value that only the server reads.]. "
+        "Its status is [[status:apim-mcp]].\n"
+    )
+    pages = {"cards.md": cards, "includes/abbreviations.md": "*[PKCE]: Proof Key for Code Exchange\n"}
+
+    result = build(tmp_path, pages, config=config + "exclude_docs: |\n  /includes/\n")
+
+    assert result.returncode == 0, result.stderr
+    docs = json.loads((tmp_path / "site" / "search" / "search_index.json").read_text(encoding="utf-8"))["docs"]
+    text = next(doc["text"] for doc in docs if doc["location"] == "cards/")
+    assert "Sign in with PKCE (Proof Key for Code Exchange)." in text, text
+    assert "Keep an opaque state handle (A value that only the server reads.)." in text, text
+    assert "Its status is Preview (Checked 2026-11-26)." in text, text
+
+
 def test_search_weights_titles_whole_pages_and_front_matter_boost(tmp_path):
     boosted = "---\nsummary: Boosted.\nsearch:\n  boost: 1.5\n---\n\n# Boosted\n\n## Part\n\nText.\n"
 
