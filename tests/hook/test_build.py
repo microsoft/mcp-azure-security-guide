@@ -95,6 +95,24 @@ def test_risk_page_builds_with_relative_links_banner_and_description(tmp_path):
     assert home_page.css_first("article .g-banner__icon svg") is not None
 
 
+def test_pager_reason_and_description_metas_escape_a_summary_with_markup_characters(tmp_path):
+    summary = "Tampered <b>packages</b> & \"trusted\" builds run in the server's process."
+    data = copy.deepcopy(DATA)
+    data["risks"]["risks"][1]["summary"] = summary
+    risk = "---\nrisk: MCP04\n---\n\n# MCP04: Software Supply Chain Attacks\n\nBody.\n"
+
+    result = build(tmp_path, {"mcp/mcp04.md": risk}, data=data)
+
+    assert result.returncode == 0, result.stderr
+    # The pager under MCP03 gives MCP04's summary as its reason to read on, and MCP04's head describes MCP04 with it.
+    before = LexborHTMLParser((tmp_path / "site" / "mcp" / "mcp03" / "index.html").read_text(encoding="utf-8"))
+    reason = before.css_first("#bottom-navigation .g-pager__reason")
+    assert (reason.text(), [element.tag for element in reason.iter()]) == (summary, [])
+    page = LexborHTMLParser((tmp_path / "site" / "mcp" / "mcp04" / "index.html").read_text(encoding="utf-8"))
+    metas = page.head.css('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+    assert [meta.attributes["content"] for meta in metas] == [summary] * 3
+
+
 def test_unknown_id_fails_the_strict_build_naming_page_and_id(tmp_path):
     result = build(tmp_path, {"mcp/mcp03.md": "# MCP03\n\n[[cap:no-such-capability]]\n"})
 
