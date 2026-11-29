@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+from urllib.parse import urlsplit
 
 import pytest
 from PIL import Image
@@ -194,23 +195,45 @@ def test_risk_page_ends_without_a_way_back_and_lists_its_documented_cases_once(o
     assert not [href for href in related_hrefs if sitefacts.page_of(href) == incidents], "the page end repeats the cases"
 
 
-# How each label in Related pages is drawn, and whether it holds a link.
-RELATED_LABELS = """nav => [...nav.querySelectorAll("dt")].map((label) => {
-  const style = getComputedStyle(label.querySelector("a") || label);
-  return {text: label.textContent.trim(), link: !!label.querySelector("a"), color: style.color,
-          weight: style.fontWeight, size: style.fontSize, decoration: style.textDecorationLine};
-})"""
+# A label in Related pages: its text, where it links, how it is drawn, and whether the keyboard focuses it.
+RELATED_LABEL = """label => {
+  const link = label.querySelector("a"), style = getComputedStyle(link || label);
+  return {text: label.textContent.trim(), href: link && link.href, focus: !!link && link.matches(":focus-visible"),
+          look: [style.color, style.fontWeight, style.fontSize, style.textDecorationLine]};
+}"""
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_related_pages_draws_both_labels_alike_as_plain_text(open_tab, scheme):
+def test_related_pages_labels_link_their_whole_tables_and_are_drawn_alike(open_tab, scheme):
     page = open_tab(sitefacts.risk_page("MCP01"), scheme=scheme).page
+    page.add_style_tag(content="*, ::before, ::after { transition: none !important; }")
+    labels = page.get_by_role("navigation", name="Related pages").locator("dt").all()
 
-    labels = page.get_by_role("navigation", name="Related pages").evaluate(RELATED_LABELS)
-    looks = {tuple(value for key, value in label.items() if key != "text") for label in labels}
-    assert [label["text"] for label in labels] == ["Related risks", "OWASP framework crosswalk"]
-    assert len(looks) == 1, f"the labels are drawn differently: {labels}"
-    assert not labels[0]["link"] and labels[0]["decoration"] == "none", f"a label reads as a link: {labels[0]}"
+    rest = [label.evaluate(RELATED_LABEL) for label in labels]
+    assert [label["text"] for label in rest] == ["Related risks", "OWASP framework crosswalk"]
+    assert [(sitefacts.page_of(label["href"] or ""), urlsplit(label["href"] or "").fragment) for label in rest] == [
+        (sitefacts.page_path("mcp/index.md"), "risk-matrix"),
+        (sitefacts.page_path("mcp/crosswalk.md"), ""),
+    ], "each label should link the whole table its row comes from"
+    focused, hovered = [], []
+    for label in labels:
+        label.get_by_role("link").focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        focused.append(label.evaluate(RELATED_LABEL))
+    page.evaluate("() => document.activeElement.blur()")
+    for label in labels:
+        label.get_by_role("link").hover()
+        hovered.append(label.evaluate(RELATED_LABEL)["look"])
+
+    assert all(label["focus"] for label in focused), f"Tab does not focus each label: {focused}"
+    focused = [label["look"] for label in focused]
+    for state, looks in {"at rest": [label["look"] for label in rest], "focused": focused, "hovered": hovered}.items():
+        assert len({tuple(look) for look in looks}) == 1, f"{state}, the labels are drawn differently: {looks}"
+    assert rest[0]["look"][3] == "none", f"a label is underlined at rest: {rest[0]}"
+    for state, looks in {"focused": focused, "hovered": hovered}.items():
+        assert looks[0][3] == "underline", f"{state}, a label has no underline: {looks}"
+        assert looks[0][0] != rest[0]["look"][0], f"{state}, a label keeps its muted color: {looks}"
 
 
 # The space a reader sees above and below the pager, with the feedback row shown or hidden: from the last ink of the
