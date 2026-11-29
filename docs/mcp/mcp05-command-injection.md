@@ -217,7 +217,7 @@ Use this checklist for design and pre-release reviews ([MCP implementation secur
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->
 

@@ -34,7 +34,7 @@ TEMPLATE = (
     "Detect and respond",
     "Review checklist",
     "Try it hands-on",
-    "Related",
+    "See also",
 )
 KEPT_IDS = ("understanding-the-risk", "the-azure-solution", "next-steps")
 SCHEMA_DIR = sitecheck.REPO / "schema"

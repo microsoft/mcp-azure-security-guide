@@ -288,6 +288,6 @@ Run these checks in design and pre-release reviews, aligned with the [MCP implem
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->

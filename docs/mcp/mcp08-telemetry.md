@@ -426,7 +426,7 @@ Checks match the [MCP implementation security review skill](../tools/security-re
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->
 

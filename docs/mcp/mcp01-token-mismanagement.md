@@ -239,6 +239,6 @@ Run these checks alongside the [MCP implementation security review](../tools/sec
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->

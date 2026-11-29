@@ -419,6 +419,6 @@ Review MCP servers, clients, and agent integrations against the [MCP implementat
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->

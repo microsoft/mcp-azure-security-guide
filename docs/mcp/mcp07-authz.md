@@ -304,6 +304,6 @@ Run these [MCP implementation security review skill](../tools/security-review-sk
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->

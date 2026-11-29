@@ -312,6 +312,6 @@ Use these review checks. Control IDs match the [MCP implementation security revi
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->

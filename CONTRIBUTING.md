@@ -259,7 +259,7 @@ Start every risk page with `# MCPNN: <Exact OWASP Title>`. The hook renders that
 6. `## Detect and respond` (Kusto detection queries and containment steps)
 7. `## Review checklist` (task list mirroring `skills/mcp-implementation-security-review/SKILL.md`)
 8. `## Try it hands-on` (`<!-- guide:hands-on -->`)
-9. `## Related {#next-steps}` (`<!-- guide:next-steps -->`, keeps slug `#next-steps`)
+9. `## See also {#next-steps}` (`<!-- guide:next-steps -->`, keeps slug `#next-steps`)
 
 Every section must contain content.
 

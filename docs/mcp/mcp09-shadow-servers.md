@@ -301,6 +301,6 @@ Run these checks before deployment approval and during shadow-server audits. IDs
 
 <!-- guide:hands-on -->
 
-## Related {#next-steps}
+## See also {#next-steps}
 
 <!-- guide:next-steps -->
