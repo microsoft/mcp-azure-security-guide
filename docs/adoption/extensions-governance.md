@@ -9,11 +9,9 @@ journey: govern
 
 <!-- guide:journey -->
 
-**Who this is for.** Microsoft Azure architects, reviewers, and governance leads set stage policies, inventory MCP servers, and schedule deprecation migrations here.
-
 ## How MCP extensions work
 
-Model Context Protocol (MCP) specification 2026-07-28 added the `extensions` capability field via Specification Enhancement Proposal (SEP) SEP-2133, merged 2026-01-26. MCP clients and MCP servers negotiate `{vendor-prefix}/{extension-name}` extensions per request:
+Model Context Protocol (MCP) specification 2026-07-28 added the `extensions` capability field ([SEP-2133]^[Specification Enhancement Proposal (SEP) 2133, merged 2026-01-26.]). MCP clients and MCP servers negotiate `{vendor-prefix}/{extension-name}` extensions per request:
 
 - Official extensions use `io.modelcontextprotocol`, such as `io.modelcontextprotocol/tasks` and `io.modelcontextprotocol/enterprise-managed-authorization`.
 - Third-party extensions use the vendor's reversed domain name.
@@ -36,7 +34,7 @@ MCP clients declare them in `_meta["io.modelcontextprotocol/clientCapabilities"]
 
 Two extensions need Azure checks:
 
-- **Enterprise-Managed Authorization.** The MCP project declared `io.modelcontextprotocol/enterprise-managed-authorization` Stable on 2026-06-18 and published revision 2026-07-28 on 2026-10-23. That stage tracks MCP maturity, not Microsoft Entra ID support. See [Enterprise-Managed Authorization](enterprise/identity-and-governance.md#enterprise-managed-authorization) for Azure alternatives.
+- **Enterprise-Managed Authorization.** Stable status tracks MCP maturity, not Microsoft Entra ID support. See [Enterprise-Managed Authorization](enterprise/identity-and-governance.md#enterprise-managed-authorization) for dates and Azure alternatives.
     - **Entra ID support today.** [[cap:entra-ema-id-jag]]
 - **MCP Tasks.** `io.modelcontextprotocol/tasks` is Beta, so Stable-only policies block it.
     - **Microsoft Foundry support today.** [[cap:foundry-mcp-tasks]]
@@ -46,7 +44,7 @@ Two extensions need Azure checks:
 Block unapproved MCP extensions by default across all production environments:
 
 - **Allow only reviewed Stable extensions.** Review every Stable extension for security before production use on an MCP server or MCP host. Check sandbox and content security controls for client-facing extensions such as MCP Apps. MCP Apps runs in a sandboxed iframe with `_meta.ui.csp`.
-- **Require Beta exceptions.** Record an exception with an owner, review date, and compensating controls for any Beta extension such as `io.modelcontextprotocol/tasks`. Enforce both SEP-2663 rules on Tasks: unguessable task IDs with sufficient entropy, and authentication and authorization on every `tasks/get`, `tasks/update`, and `tasks/cancel` call. Set time-to-live (TTL) and polling rate limits, which this guide recommends although the specification leaves them optional. See [Tasks extension security](build/tasks-security.md).
+- **Require Beta exceptions.** Record an exception with an owner, review date, and compensating controls for any Beta extension such as `io.modelcontextprotocol/tasks`. For Tasks controls and recommended TTL and polling bounds, follow [Tasks extension security](build/tasks-security.md).
 - **Block Experimental and unreviewed vendor extensions.** Reject Experimental extensions in production. Require third-party `{vendor-prefix}/{extension-name}` vendors to publish a source specification, security model, and deprecation commitment before review.
 
 ## Inventory extensions in Azure API Center
@@ -66,7 +64,7 @@ Pair the registry with metadata, discovery, and enforcement:
 
     Use API Center as an inventory, not a runtime extension firewall. Neither API Center nor Foundry has a tenant-wide "allow all" MCP switch. [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/restrict-based-on-registry) offers "Restrict MCP access to registry servers" in public preview, but GitHub recommends its generally available `managed-settings.json` allowlist. Visual Studio Code gates MCP access with `chat.mcp.access`.
 
-    Do not treat the preview public [MCP Registry](https://modelcontextprotocol.io/registry/about) as security approval. Its [minimal moderation policy](https://modelcontextprotocol.io/registry/moderation-policy) removes only illegal content, malware, spam, and broken servers. Vulnerable servers stay listed.
+    Do not treat the preview public [MCP Registry](https://modelcontextprotocol.io/registry/about) as security approval; its [minimal moderation policy](https://modelcontextprotocol.io/registry/moderation-policy) leaves vulnerable servers listed (see [[risk:MCP04]]).
 
 ## Track deprecation windows
 

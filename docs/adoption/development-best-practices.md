@@ -9,8 +9,6 @@ journey: build
 
 <!-- guide:journey -->
 
-**Who this is for.** Developers and architects use this page once MCP fits to design tools, enforce 2026-07-28 schemas and Tasks controls, and run three-layer tests.
-
 ## Overview {#overview}
 
 Pick an Azure host or gateway for your MCP server:
@@ -24,18 +22,7 @@ Only Azure AI Gateway documents MCP specification 2026-07-28 support. Azure API 
 
 !!! spec "Changed in 2026-07-28"
 
-    MCP specification 2026-07-28 removes protocol sessions and `initialize`, and servers must implement `server/discover`. Every request sends the `MCP-Protocol-Version` and `Mcp-Method` headers, plus `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. Specification Enhancement Proposal (SEP) SEP-2106 adds JSON Schema 2020-12 `$ref` and composition security rules. SEP-2663 moves Tasks to `io.modelcontextprotocol/tasks`. See [What's new](../whats-new.md).
-
-!!! tip "Quick-start checklist"
-
-    Apply six defaults:
-
-    - Keep tool sets small and focused, at most 15 tools per server.
-    - Use task-oriented names and clear descriptions.
-    - Define JSON Schema 2020-12 contracts for tool inputs and outputs.
-    - Return structured, decision-ready JSON data.
-    - Enforce business rules and authorization server-side, not in the model.
-    - Test at the unit, protocol, and agent levels.
+    MCP specification 2026-07-28 removes protocol sessions and `initialize`, and servers must implement `server/discover`. Requests send `MCP-Protocol-Version` and `Mcp-Method`, plus `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`. Specification Enhancement Proposal (SEP) SEP-2106 adds `$ref` and composition bounds, and SEP-2663 moves Tasks to `io.modelcontextprotocol/tasks`. See [What's new](../whats-new.md).
 
 ## Tool design principles {#tool-design-principles}
 
@@ -85,10 +72,6 @@ Verify protocol compliance and model behavior before release. See [Testing MCP s
 - [Server Discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover). Discovery endpoint, versions, and capabilities.
 - [Resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources). Resource links and embedded resources.
 - [MCP Tasks Extension Overview](https://modelcontextprotocol.io/extensions/tasks/overview). Beta `io.modelcontextprotocol/tasks` overview.
-
-!!! note "JSON Schema 2020-12 and 2026-07-28 schema rules"
-
-    MCP specification 2025-11-25 made JSON Schema 2020-12 the default (SEP-1613). Specification 2026-07-28 bans `$ref` network dereferences and bounds composition (SEP-2106). See [Input schema (required)](build/schema-and-errors.md#input-schema-required).
 
 ### Tool design best practices {#tool-design-best-practices}
 

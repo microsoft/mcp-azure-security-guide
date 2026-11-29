@@ -9,26 +9,17 @@ journey: when
 
 <!-- guide:journey -->
 
-**Who this is for.** Architects and platform leads. Score an API, pick MCP, REST or gRPC, or Agent-to-Agent (A2A), and choose Azure services for a pilot.
-
 ## Overview
 
 MCP lets AI systems discover and call tools and data, but it does not fit every API. Each MCP server adds protocol translation, authorization, and governance work.
 
 !!! spec "Changed in 2026-07-28"
 
-    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake. Every request carries protocol version and client capabilities in `_meta`. Servers implement `server/discover`. Stateless servers scale without session affinity. See [What's new](../whats-new.md).
+    Model Context Protocol (MCP) specification 2026-07-28 removes protocol-level sessions, so MCP servers scale without session affinity. See [What's new](../whats-new.md).
 
 ## Decision framework
 
-Answer four questions first:
-
-1. Does an AI agent need to discover and call this capability without hardcoded integration?
-2. Does the operation have clear semantics that a language model can reliably understand?
-3. Is the capability part of a multi-tool workflow?
-4. Do you need interoperability across multiple AI clients and frameworks?
-
-Use MCP for yes on 1 and 2, plus 3 or 4. If 1 is yes and 2 is no, fix the contract first. Otherwise, keep REST or gRPC.
+Use MCP when an AI agent needs dynamic discovery of an operation with clear semantics, plus multi-tool orchestration or multi-client reuse. Otherwise keep REST or gRPC, or use Agent-to-Agent (A2A) for autonomous agent delegation.
 
 !!! tip "Safe starting point"
 
@@ -158,7 +149,6 @@ Review these OWASP MCP Top 10, 2025 edition risks:
 
 Continue the journey:
 
-- [Migration guidance](migration-guidance.md) to expose current APIs as MCP servers.
 - [Development best practices](development-best-practices.md) for tool, schema, and testing design.
 - [Deployment architecture](deployment-architecture.md) for remote MCP servers on Azure.
 - [Enterprise patterns](enterprise-patterns.md) for scale, identity, and governance.
