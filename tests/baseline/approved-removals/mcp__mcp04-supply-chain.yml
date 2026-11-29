@@ -160,3 +160,9 @@
 - page: /mcp/mcp04-supply-chain/
   sentence: "In MCP environments, this risk also includes compromised connectors, poisoned server images, modified manifests, and dependency confusion attacks that change what code or tooling is actually deployed."
   reason: "rewritten: Cut adverb 'actually' and tightened in Understanding the risk per unslop rule 30."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "A vulnerability, tampering event, or malicious package anywhere in that chain can affect your MCP server."
+  reason: "rewritten: merged the two opening paragraphs under Understanding the risk into two concrete MCP-specific sentences."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Supply chain attacks cannot be prevented with a single control."
+  reason: "cut: removed the filler intro sentence before the solution table across all 10 risk pages."

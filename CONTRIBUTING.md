@@ -259,13 +259,13 @@ Start every risk page with `# MCPNN: <Exact OWASP Title>`. The hook renders that
 6. `## Detect and respond` (Kusto detection queries and containment steps)
 7. `## Review checklist` (task list mirroring `skills/mcp-implementation-security-review/SKILL.md`)
 8. `## Try it hands-on` (`<!-- guide:hands-on -->`)
-9. `## Next steps` (`<!-- guide:next-steps -->`, keeps slug `#next-steps`)
+9. `## Related {#next-steps}` (`<!-- guide:next-steps -->`, keeps slug `#next-steps`)
 
 Every section must contain content.
 
 ### Adoption pages
 
-Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include a "Who this is for" line with 3 outcomes, platform options as `[[cap:]]` references, and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` links.
+Set `journey: <step>` in front matter and place `<!-- guide:journey -->` at the top of the page. Include platform options as `[[cap:]]` references and platform limits in `!!! warning` admonitions. Call out specification changes in `!!! spec "Changed in 2026-07-28"` admonitions linked to `docs/whats-new.md`, and close with a checklist and related `[[risk:]]` links.
 
 Keep every adoption page at or under 300 lines. When a page grows past 300 lines, move the section to a subpage with the parent's `journey:` value in front matter, and leave a summary section on the parent page whose heading keeps the original slug.
 

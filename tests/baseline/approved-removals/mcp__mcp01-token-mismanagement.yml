@@ -231,3 +231,6 @@
 - page: /mcp/mcp01-token-mismanagement/
   sentence: 'Back to: OWASP MCP Top 10'
   reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp01-token-mismanagement/
+  sentence: 'MCP servers require credentials to access databases, APIs, and downstream services.'
+  reason: 'cut: removed throat-clearing opener under Understanding the risk; the next sentence carries the blast-radius risk'

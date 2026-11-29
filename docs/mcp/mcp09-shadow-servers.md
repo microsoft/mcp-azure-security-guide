@@ -34,13 +34,11 @@ Three patterns create shadow MCP servers:
 - **Unapproved internal.** Teams run MCP servers in corporate subscriptions or virtual networks outside central review.
 - **Client-connected external.** Workstations or MCP hosts call unvetted public MCP servers from community catalogs or package registries.
 
-The official MCP Registry is in preview, with a stable v0.1 API since 2025-10-24 and an OpenAPI specification for public and private sub-registries. Moderation removes only illegal content, malware, spam, and broken servers, so vulnerable MCP servers stay listed. Review public listings before use.
+Review public listings in the preview official MCP Registry before use because its minimal moderation leaves vulnerable servers listed (see [[risk:MCP04]]).
 
 <!-- guide:diagram mcp09-attack -->
 
 ## The Azure solution
-
-Use pre-deployment governance, subscription-wide discovery, and network controls to prevent shadow MCP servers and limit exposure when governance fails.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -65,9 +63,7 @@ API Center cannot block unregistered endpoints. Pair it with client allowlists a
 
 !!! warning "Tenant allow-all settings live in clients, not Azure"
 
-    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, define your enterprise allowlist in `managed-settings.json` and keep it aligned with API Center. GitHub recommends this generally available control over its public-preview registry policy. Use one GitHub method, not both. With an allowlist, GitHub recommends that you set the public-preview **Restrict MCP access to registry servers** policy to **Allow all**. That keeps the allowlist as the single source of truth.
-
-    In Visual Studio Code, `chat.mcp.access` accepts `all`, `registry`, or `none`, and a policy setting of `none` overrides `allowedMcpServers`.
+    Neither Azure nor Foundry documents a tenant-wide MCP allow-all setting. For GitHub Copilot, set your allowlist in `managed-settings.json` and keep it aligned with API Center. GitHub recommends that method over its public-preview registry policy; use one method, not both. In Visual Studio Code, `chat.mcp.access` set to `none` overrides `allowedMcpServers`. See the **API Center and clients** tab below for setup steps.
 
 ### Enforce deployment standards and lifecycle ownership
 
@@ -305,6 +301,6 @@ Run these checks before deployment approval and during shadow-server audits. IDs
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

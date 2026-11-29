@@ -29,7 +29,7 @@ risk: MCP01
 
 ## Understanding the risk
 
-MCP servers require credentials to access databases, APIs, and downstream services. Because one MCP server often connects to many tools with broad privileges, one exposed credential can compromise several backends.
+Because one MCP server often connects to many tools with broad privileges, one exposed credential can compromise several backends.
 
 Tool arguments, tool outputs, or opaque state handles can leak secrets into model context, conversation history, telemetry logs, or retrieval stores. That failure, called contextual secret leakage, lets attackers or other users extract those secrets with a crafted prompt.
 
@@ -40,22 +40,12 @@ Tool arguments, tool outputs, or opaque state handles can leak secrets into mode
 Three rules govern secrets in MCP specification 2026-07-28:
 
 - **Token passthrough ban.** Since 2025-06-18, the [MCP authorization security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) require an MCP server to validate the audience (`aud`) claim and accept only tokens issued for itself. The MCP server must not pass inbound tokens upstream. Passthrough or a static client ID proxy without per-client consent creates a confused deputy vulnerability.
-- **No secrets in form-mode elicitation.** Under the [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation), MCP servers must not request passwords, API keys, access tokens, or payment credentials in form mode. Form inputs cross the MCP client and can enter model context or logs. Revision 2025-06-18 banned sensitive elicitation, and 2025-11-25 added URL mode to limit that ban to form mode. Never use URL mode to authorize the MCP client to the MCP server. In [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), attackers control `requestState`, so protect its integrity with HMAC or AEAD when it affects authorization, resource access, or business logic.
+- **No secrets in form-mode elicitation.** Under the [MCP specification 2026-07-28 elicitation rules](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation), MCP servers must not request passwords, API keys, access tokens, or payment credentials in [form mode]^[MCP specification 2025-06-18 banned sensitive elicitation; 2025-11-25 added URL mode and limited the ban to form mode.], because form inputs cross the MCP client and can enter model context or logs. Never use URL mode to authorize the MCP client to the MCP server. In [Multi Round-Trip Requests (MRTR)](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr), attackers control `requestState`, so protect its integrity with HMAC or AEAD when it affects authorization, resource access, or business logic.
 - **No secrets in mirrored headers.** MCP servers should not annotate passwords, keys, tokens, or personal data with `x-mcp-header`, because intermediaries inspect HTTP headers.
 
 <!-- guide:diagram mcp01-attack -->
 
-Common mistakes expose MCP secrets:
-
-- Hardcoded passwords or API keys in source control or plain-text configuration files.
-- Build-time environment variables instead of runtime secret lookups.
-- Logging full API responses, headers, or tool outputs that contain tokens.
-- Long-lived tokens that never expire, or skipped audience validation.
-- Credentials that persist in model context memory, opaque state handles, or retrieval stores.
-
 ## The Azure solution
-
-Replace embedded credentials with workload identities and Key Vault.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -249,6 +239,6 @@ Run these checks alongside the [MCP implementation security review](../tools/sec
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

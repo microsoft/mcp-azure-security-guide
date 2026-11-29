@@ -39,8 +39,6 @@ Other flaws expose MCP deployments:
 
 ## The Azure solution
 
-Layer identity, gateway, and network controls so one misconfiguration cannot grant unauthorized access.
-
 | Control | Service | Status | Layer |
 |---|---|---|---|
 | Audience and scope validation at the gateway | [[svc:apim]] | [[status:apim-validate-entra-token]] | Gateway |
@@ -306,6 +304,6 @@ Run these [MCP implementation security review skill](../tools/security-review-sk
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

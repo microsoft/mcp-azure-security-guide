@@ -27,7 +27,7 @@ risk: MCP02
 
 ## Understanding the risk
 
-Teams add permissions for new capabilities and rarely revoke them when capabilities change or retire. That drift creates scope creep. The MCP server accumulates more authority than it uses. Because MCP servers often serve many users, excess permissions let one compromised token, identity, or service account unlock unintended capabilities.
+Teams add permissions for new capabilities and rarely revoke them when capabilities change or retire. That drift creates scope creep. Because MCP servers often serve many users, excess permissions let one compromised token, identity, or service account unlock unintended capabilities.
 
 Model Context Protocol (MCP) specification 2026-07-28 defines request metadata headers under Specification Enhancement Proposal (SEP) SEP-2243 for [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). MCP clients send `MCP-Protocol-Version` and `Mcp-Method` on every request. They send `Mcp-Name` on `tools/call`, `resources/read`, and `prompts/get`, plus `tasks/get`, `tasks/update`, and `tasks/cancel` with the Tasks extension. Servers that process the body must reject header-body mismatches with HTTP 400 and JSON-RPC error `-32020` (`HeaderMismatchError`). Gateway checks without server-side body verification let callers spoof headers to bypass per-tool rules.
 
@@ -36,8 +36,6 @@ Default-open hosts worsen scope creep. In Microsoft Foundry's MCP tool, an empty
 <!-- guide:diagram mcp02-attack -->
 
 ## The Azure solution
-
-Control scope creep with explicit scopes, expiration, per-tool checks, and periodic reviews.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -57,7 +55,7 @@ Control scope creep with explicit scopes, expiration, per-tool checks, and perio
 
 Define explicit delegated permission scopes in Microsoft Entra ID per MCP tool, such as `mcp.repos.read` or `mcp.docs.update`. Avoid broad or catch-all roles and scopes that grant more access than required.
 
-Give each autonomous agent a dedicated [[svc:entra-agent-id]] identity instead of a shared service principal. A stolen token then affects only that agent. Agent identities are single-tenant service principals with an `agent` subtype. Group related agents under an agent identity blueprint so one Conditional Access policy covers every identity created from it. Agent Conditional Access requires Microsoft 365 E7, or Microsoft Agent 365 plus Entra ID P1 or Microsoft 365 E3. Agent Conditional Access excludes delegated on-behalf-of user requests, which follow the signed-in user's policies.
+Give each autonomous agent a dedicated [[svc:entra-agent-id]] identity instead of a shared service principal so a stolen token affects only that agent. Group related agents under an agent identity blueprint so one Conditional Access policy covers every identity created from it. Agent Conditional Access requires Microsoft 365 E7, or Microsoft Agent 365 plus Entra ID P1 or Microsoft 365 E3. Agent Conditional Access excludes delegated on-behalf-of user requests, which follow the signed-in user's policies.
 
 Make elevated built-in and custom Azure resource roles eligible and time-bound at resource scope with [[cap:entra-pim-azure-resources]]. Operators activate them just in time, so elevated access expires automatically. Isolate each MCP server in its own container with the Network security controls to block access to other workloads.
 
@@ -126,7 +124,7 @@ Enforce server-wide gateway token checks and restrict MCP server tools. Verify h
 
 === "Bash"
 
-    Pin Azure MCP Server to the stable 3.0.0 release and limit exposed namespaces or tools to the minimum. Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
+    Never pass `--dangerously-disable-http-incoming-auth`, `--dangerously-disable-elicitation`, or `--dangerously-disable-ssrf-protections-by-namespace` in production.
 
     ```bash
     # Run only read-only storage tools (7 tools with --namespace storage alone)
@@ -356,6 +354,6 @@ Run these checks alongside the [MCP implementation security review](../tools/sec
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

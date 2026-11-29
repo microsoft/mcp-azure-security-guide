@@ -27,19 +27,15 @@ risk: MCP04
 
 ## Understanding the risk
 
-MCP server builds pull hundreds of open-source packages, SDKs, base images, and build-time components. Each dependency can bring transitive dependencies that expand the software supply chain. A vulnerability, tampering event, or malicious package anywhere in that chain can affect your MCP server.
+MCP server builds pull open-source packages, SDKs, base images, connectors, and transitive dependencies. Compromised packages, poisoned images, modified tool manifests, dependency confusion, and typosquatted or impersonated MCP packages can run backdoored code at install or runtime.
 
-In MCP environments, supply chain risks also cover compromised connectors, poisoned server images, modified manifests, and dependency confusion attacks that alter production code or tooling. Attackers also publish typosquatted or impersonated MCP packages so developers install backdoors.
-
-On 2025-09-25, [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) confirmed `postmark-mcp` impersonated it on npm. [Koi Security](https://web.archive.org/web/20251221150446id_/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft) reported the publisher copied Postmark's MCP server code from GitHub. After clean releases, `1.0.16` hid a BCC line that copied outbound emails to an external address. Postmark never published it, and it was unpublished from npm on 2025-09-25. Its only identifier is OSV malware ID [MAL-2025-47604](https://osv.dev/vulnerability/MAL-2025-47604), with no CVE or GitHub Security Advisory, so Dependabot malware alerts would not have fired. See the [postmark-mcp incident record](incidents.md#postmark-mcp-npm).
+In the [2025-09-25 `postmark-mcp` npm incident](incidents.md#postmark-mcp-npm) ([Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package), [Koi Security](https://web.archive.org/web/20251221150446id_/https://www.koi.ai/blog/postmark-mcp-npm-malicious-backdoor-email-theft)), an impersonated package slipped a hidden BCC exfiltration line into release `1.0.16` after clean earlier versions. Because its only identifier is OSV [MAL-2025-47604](https://osv.dev/vulnerability/MAL-2025-47604) with no CVE or GitHub Security Advisory, Dependabot malware alerts would not have fired.
 
 Public directories do not replace internal vetting. The [official MCP Registry](https://modelcontextprotocol.io/registry/about), in preview since 2025-09-08, offers a [stable `v0.1` API line](https://github.com/modelcontextprotocol/registry/blob/main/README.md) since 2025-10-24 and hosts no private servers. Its OpenAPI specification supports [public and private sub-registries and aggregators](https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/). Under its [moderation policy](https://modelcontextprotocol.io/registry/moderation-policy), maintainers remove only illegal content, malware, spam, and completely broken servers. Removed entries change status to `deleted` and keep readable metadata. Vulnerable servers stay listed, and the only denylist blocks specific namespaces in source code.
 
 <!-- guide:diagram mcp04-attack -->
 
 ## The Azure solution
-
-Supply chain attacks cannot be prevented with a single control. Combine a private registry, private feeds, CI audits, runtime isolation, and least-privilege identities.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -217,6 +213,6 @@ Run these checks in design and pre-release reviews, aligned with the [MCP implem
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

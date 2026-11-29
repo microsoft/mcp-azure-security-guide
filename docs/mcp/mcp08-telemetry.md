@@ -30,9 +30,7 @@ Without structured logs and traces, teams cannot detect active attacks, investig
 
 !!! spec "Changed in 2026-07-28"
 
-    [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) deprecates roots, sampling, and logging under SEP-2577 (a Specification Enhancement Proposal). Earliest removal is the first revision on or after 2027-07-28. MRTR (SEP-2322) replaces server-initiated requests and carries elicitation and, until their removal, deprecated roots and sampling. SEP-2567 removes protocol sessions (`Mcp-Session-Id`). The specification removes `logging/setLevel`, so log notifications apply only when `_meta` sets `io.modelcontextprotocol/logLevel`.
-
-    Build audit trails from server telemetry, not MCP log notifications. See [What's new](../whats-new.md).
+    [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) deprecates [MCP logging]^[Deprecated under Specification Enhancement Proposal (SEP) SEP-2577 with earliest removal on or after 2027-07-28. Without `logging/setLevel`, log notifications apply only when `_meta` sets `io.modelcontextprotocol/logLevel`.] and removes `Mcp-Session-Id` (SEP-2567). Build audit trails from server telemetry, not MCP log notifications. See [What's new](../whats-new.md).
 
 Log these signals per request:
 
@@ -44,8 +42,6 @@ Log these signals per request:
 <!-- guide:diagram mcp08-attack -->
 
 ## The Azure solution
-
-Correlate telemetry across identity, gateway, application, storage, and network layers.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -430,7 +426,7 @@ Checks match the [MCP implementation security review skill](../tools/security-re
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->
 

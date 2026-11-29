@@ -43,8 +43,6 @@ The [MCP specification 2026-07-28 changelog](https://modelcontextprotocol.io/spe
 
 ## The Azure solution
 
-Preventing cross-tenant context leakage requires strict isolation at every layer where context is stored, cached, or processed. Detection alone is insufficient.
-
 !!! warning "Architecture responsibility"
 
     Enforce tenant boundaries in your application. No Azure service knows which tenant owns context data.
@@ -84,7 +82,7 @@ Scan responses for PII, secrets, tokens, and internal identifiers, and redact ma
 
 ### Data security posture with Microsoft Purview
 
-Monitor AI data security posture with [[cap:purview-dspm]]. [Microsoft Purview Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about) replaces "DSPM for AI", now named "DSPM for AI (classic)". For Agent 365 workloads, [[cap:purview-agent-365]] provides default audit logging, sensitive-data classification, and Compliance Manager assessments. Purview documents no MCP-specific control, and Microsoft states data loss prevention (DLP) does not automatically cover arbitrary tool-call parameters. Isolate context in your application.
+Monitor AI data security posture with [[cap:purview-dspm]] via [Microsoft Purview Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about) ([product rename]^[Replaces "DSPM for AI", now named "DSPM for AI (classic)".]). For Agent 365 workloads, [[cap:purview-agent-365]] provides default audit logging, sensitive-data classification, and Compliance Manager assessments. Purview documents no MCP-specific control, and Microsoft states data loss prevention (DLP) does not automatically cover arbitrary tool-call parameters. Isolate context in your application.
 
 <!-- guide:diagram mcp10-solution -->
 
@@ -314,6 +312,6 @@ Use these review checks. Control IDs match the [MCP implementation security revi
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->

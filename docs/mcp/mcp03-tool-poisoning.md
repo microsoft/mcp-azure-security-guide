@@ -27,7 +27,7 @@ risk: MCP03
 
     <!-- guide:seen-in-production -->
 
-Invariant Labs published this 2025-04-01 proof of concept against Cursor, not an in-the-wild attack. No MCP specification advisory or CVE classifies tool poisoning as a protocol bug.
+Invariant Labs published this [proof of concept]^[Disclosed 2025-04-01, not an in-the-wild attack. No MCP specification advisory or CVE classifies tool poisoning as a protocol bug.] against Cursor.
 
 ## Understanding the risk
 
@@ -54,8 +54,6 @@ It combines indirect prompt injection with supply chain risk. Users rarely inspe
 Review control `MCP-12` also scans prompts and static resource metadata.
 
 ## The Azure solution
-
-No single Azure service blocks every tool poisoning path. Combine CI scans, signing, registries, allowlists, agent pipeline checks, posture recommendations, telemetry, and egress rules.
 
 | Control | Service | Status | Layer |
 |---|---|---|---|
@@ -109,7 +107,7 @@ Check each [[svc:prompt-shields]] and [[svc:defender-for-cloud]] scope:
 
 - **Document attacks.** Per [Prompt Shields documentation](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection), [[cap:prompt-shields-documents]] is off by default in Foundry and does not reach agent MCP outputs. Send MCP outputs to the Prompt Shields API in the `documents` field from your agent pipeline. [[cap:prompt-shields-user]] is on by default.
 - **Tool metadata.** No Foundry guardrail scans tool descriptions automatically. Per the [Azure MCP Server security guide](https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/security), call Azure AI Content Safety Prompt Shields from your agent pipeline when you load dynamic metadata.
-- **Agent guardrails.** Per [Foundry guardrail intervention points](https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points), [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool. Call Prompt Shields from your agent pipeline.
+- **Agent guardrails.** Per [Foundry guardrail intervention points](https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points), [[cap:foundry-guardrails-tool-response]] does not take effect on the Foundry MCP tool.
 - **Spotlighting.** Per [Spotlighting concepts](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields), [[cap:prompt-shields-spotlighting]] is off by default and covers only Chat Completions API calls, not Foundry agents.
 - **Defender for Cloud.** Track 2 [Defender for Cloud AI recommendations](https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-ai) for Foundry agents:
   - **Foundry Agent's MCP tool should be configured with allowed tools list (Preview)**, Medium severity, [[status:defender-mcp-allowed-tools]].
@@ -290,6 +288,6 @@ Run these checks in design and pre-release reviews, aligned with the [MCP implem
 
 <!-- guide:hands-on -->
 
-## Next steps
+## Related {#next-steps}
 
 <!-- guide:next-steps -->
