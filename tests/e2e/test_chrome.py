@@ -236,6 +236,18 @@ def test_related_pages_labels_link_their_whole_tables_and_are_drawn_alike(open_t
         assert looks[0][0] != rest[0]["look"][0], f"{state}, a label keeps its muted color: {looks}"
 
 
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_related_pages_labels_show_they_are_links_on_a_touch_screen(open_tab, scheme):
+    page = open_tab(
+        sitefacts.risk_page("MCP01"), width=390, height=844, scheme=scheme, is_mobile=True, has_touch=True
+    ).page
+    labels = page.get_by_role("navigation", name="Related pages").locator("dt").all()
+    looks = [label.evaluate(RELATED_LABEL)["look"] for label in labels]
+
+    assert len(labels) == 2 and len({tuple(look) for look in looks}) == 1, f"the labels are drawn differently: {looks}"
+    assert looks[0][3] == "underline", f"a touch screen cannot hover, so a label must look like a link at rest: {looks}"
+
+
 # The space a reader sees above and below the pager, with the feedback row shown or hidden: from the last ink of the
 # page (its last line of text, or the bottom of its last box with a fill, an edge, or an image), or of the feedback row
 # once the reader allows analytics, down to the pager's first ink, and from the pager's last ink down to the first line

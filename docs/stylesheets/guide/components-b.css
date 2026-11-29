@@ -691,9 +691,9 @@
 
 /* A risk page's next steps are two quiet rows: its related risks as chips, and its ids in the OWASP crosswalk. Each
    label links the whole table its row comes from, the risk matrix or the crosswalk. Both read alike, as muted labels
-   that take the text color and an underline only under a fine pointer or keyboard focus, so the chips and the ids
-   stay the links that stand out. Each label sits over its row on a phone and beside it from 480px. The pager under
-   the page is the way on. */
+   that take the text color and an underline under a fine pointer or keyboard focus, so the chips and the ids stay the
+   links that stand out. On a touch screen they keep a faint underline instead. Each label sits over its row on a phone
+   and beside it from 480px. The pager under the page is the way on. */
 .typography .g-next {
   margin: 1rem 0 0;
   font-size: var(--g-text-sm);
@@ -743,6 +743,15 @@
   .typography .g-next dt > a:hover {
     color: var(--guide-fg);
     text-decoration-line: underline;
+  }
+}
+
+/* Without a fine pointer that can hover, a reader never sees that underline, so the labels keep a faint one. */
+@media not all and (hover: hover) and (pointer: fine) {
+  .typography .g-next dt > a {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.2em;
   }
 }
 
