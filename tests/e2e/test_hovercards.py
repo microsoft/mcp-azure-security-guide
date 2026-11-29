@@ -191,6 +191,38 @@ def test_a_tap_opens_a_card_and_a_tap_outside_closes_it(open_page):
     expect(card).to_be_hidden()
 
 
+# Chromium focuses a badge on a click, so a press inside its card moves the focus, and the card must keep it.
+@pytest.mark.parametrize("leave", ["Escape", "a click outside", "Tab"])
+def test_a_clicked_card_stays_open_while_a_reader_selects_its_date_until_the_reader_leaves(open_tab, leave):
+    page = open_tab(RISK).page
+    checked = str(first_status_in_a_table()["checked"])
+    trigger = page.locator("td .g-badge__label").first
+    card = card_of(trigger)
+
+    trigger.click()
+    date = card.locator("time").bounding_box()
+    middle = date["y"] + date["height"] / 2
+    page.mouse.move(date["x"] - 2, middle)
+    page.mouse.down()
+    page.mouse.move(date["x"] + date["width"] + 2, middle, steps=4)
+    page.mouse.up()
+
+    assert is_open(card), "a press inside the card closed it"
+    assert checked in page.evaluate("() => getSelection().toString()"), "the drag selected no date"
+    assert not page.evaluate("() => document.activeElement.matches(':focus-visible')"), "the press drew a focus ring"
+    if leave == "Escape":
+        page.keyboard.press("Escape")
+        assert trigger.evaluate("trigger => trigger === document.activeElement"), "Escape left the focus off the badge"
+    elif leave == "a click outside":
+        page.mouse.click(2, 400)
+    else:
+        for _ in range(3):
+            page.keyboard.press("Tab")
+            if not card.evaluate("card => card.contains(document.activeElement)"):
+                break
+    expect(card).to_be_hidden()
+
+
 @pytest.mark.parametrize("positioning", ["anchored", "placed by guide.js"])
 def test_cards_stay_inside_a_phone_screen_and_on_top_of_scrolling_tables(open_page, positioning):
     script = NO_ANCHOR_POSITIONING if positioning != "anchored" else None
