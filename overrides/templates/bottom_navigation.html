@@ -22,7 +22,7 @@
         <span class="g-pager__label">Next<span class="g-pager__colon">:</span></span>
         <span class="g-pager__title">{{ following.title }}</span>
         {%- if reason %}
-        <span class="g-pager__reason" id="g-pager-reason" aria-hidden="true">{{ reason | nowrap_dates }}</span>
+        <span class="g-pager__reason" id="g-pager-reason" aria-hidden="true">{{ reason | e | nowrap_dates }}</span>
         {%- endif %}
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 18l6-6M13 6l6 6"/></svg>
     </a>
