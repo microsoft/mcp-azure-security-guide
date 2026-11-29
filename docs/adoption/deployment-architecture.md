@@ -15,7 +15,7 @@ Deploy remote MCP servers over Streamable HTTP for production workloads that acc
 
 ## Transport comparison {#transport-comparison-stdio-vs-http}
 
-MCP specification 2026-07-28 defines `stdio` for local processes and stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) for remote servers. Do not use HTTP plus [Server-Sent Events]^[Deprecated in MCP specification 2025-03-26 and eligible for removal after Specification Enhancement Proposal (SEP) SEP-2596 reached Final on 2026-05-18.] for new deployments.
+MCP specification 2026-07-28 defines `stdio` for local processes and stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) for remote servers. Do not use HTTP plus Server-Sent Events for new deployments. That transport is [deprecated]^[MCP specification 2025-03-26 deprecated the HTTP plus Server-Sent Events transport. It is eligible for removal after Specification Enhancement Proposal (SEP) SEP-2596 reached Final on 2026-05-18.].
 
 | Aspect | stdio (local) | Streamable HTTP (remote) |
 |---|---|---|

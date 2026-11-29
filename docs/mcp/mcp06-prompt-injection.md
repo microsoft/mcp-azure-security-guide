@@ -92,7 +92,7 @@ The OWASP MCP Top 10, 2025 edition renamed this risk to [Intent Flow Subversion]
 
 **Human confirmation with MRTR.** Require explicit human approval for destructive, state-changing, or data-export tools. Return `InputRequiredResult` with an `ElicitRequest` so the MCP host names the MCP server and gets user consent before it retries with `inputResponses`. Sign `requestState` with HMAC or AEAD, and embed the caller principal, a short expiry, and a request digest. Enforce single use on the MCP server.
 
-**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]] to send alerts to [[svc:defender-xdr]], and add [[cap:defender-foundry-agent-threat-protection]]. That protection scans [text tokens only]^[Released 2025-05-01; excludes image and audio tokens.].
+**Threat protection and drift detection.** Enable [[cap:defender-ai-threat-protection]] to send alerts to [[svc:defender-xdr]]. AI threat protection scans [text tokens only]^[Released 2025-05-01; excludes image and audio tokens.]. Add [[cap:defender-foundry-agent-threat-protection]].
 
 Track these Defender for Cloud recommendations:
 
