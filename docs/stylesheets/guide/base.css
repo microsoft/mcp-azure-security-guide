@@ -485,11 +485,11 @@ article article {
 
 /* The pager (overrides/templates/bottom_navigation.html) fills that row. On a phone the link to the previous page
    sits over the next page's card; from 768px the link takes the left and the card the right, where it stays when a
-   page has no previous page. */
+   page has no previous page. It sits nearer the page it continues than the footer under it. */
 .g-pager {
   display: grid;
   gap: 1rem;
-  margin-block: 1.5rem 1rem;
+  margin-block: 0.5rem 2rem;
 }
 
 @media screen and (min-width: 48rem) {

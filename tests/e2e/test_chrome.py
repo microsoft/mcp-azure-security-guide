@@ -194,6 +194,30 @@ def test_risk_page_ends_without_a_way_back_and_lists_its_documented_cases_once(o
     assert not [href for href in related_hrefs if sitefacts.page_of(href) == incidents], "the page end repeats the cases"
 
 
+# The space from the page's last row (the feedback row, or the content when the reader has not allowed analytics) down
+# to the pager, and from the pager down to the first line of the footer's text.
+PAGER_SPACE = """() => {
+  const pager = [...document.querySelectorAll("#bottom-navigation > *")].map((part) => part.getBoundingClientRect());
+  const feedback = document.querySelector("form.g-feedback");
+  const last = feedback.checkVisibility() ? feedback : document.querySelector("article .typography");
+  const credit = document.createRange();
+  credit.selectNodeContents(document.querySelector("footer .g-footer__credit").firstChild);
+  return [Math.min(...pager.map((box) => box.top)) - last.getBoundingClientRect().bottom,
+          credit.getClientRects()[0].top - Math.max(...pager.map((box) => box.bottom))];
+}"""
+
+
+@pytest.mark.parametrize("feedback", [True, False], ids=["feedback row", "no feedback row"])
+@pytest.mark.parametrize("width", [390, 768, 1280])
+def test_pager_sits_nearer_the_page_it_continues_than_the_footer(open_tab, width, feedback):
+    page = open_tab(sitefacts.risk_page("MCP05"), width=width).page
+    if feedback:
+        page.evaluate("() => document.querySelectorAll('form.g-feedback').forEach((form) => { form.hidden = false; })")
+
+    above, below = page.evaluate(PAGER_SPACE)
+    assert above < below, f"at {width} px the pager sits {above:.0f} px under the page and {below:.0f} px over the footer"
+
+
 def summary(path: str) -> str:
     """The reason a pager card gives for its page: the risk's summary in risks.yml, or the page's front matter."""
     risk = next((risk for risk in RISKS if sitefacts.page_path(risk["page"]) == path), None)
