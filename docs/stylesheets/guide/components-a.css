@@ -1154,6 +1154,8 @@ article .typography button.g-badge__label:is(:hover, :focus-visible) {
   }
 }
 
+/* extra_head.html preloads the tile's logo from 55.625em, the viewport width where this query starts to match, so the
+   logo never pops in after its tile. test_layout.py checks that the two agree. */
 @container g-content (min-width: 52rem) {
   .typography .g-hero {
     grid-template-columns: minmax(0, 1fr) auto;

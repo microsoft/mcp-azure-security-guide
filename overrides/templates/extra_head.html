@@ -9,6 +9,8 @@
 <link rel="preload" href="{{ 'fonts/GeistMono.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 {%- set meta = page.meta if page and page.meta else {} -%}
 {%- if meta.hero %}
+{#- The media query is the viewport width where the hero tile's 52rem container query in components-a.css starts to
+    match. test_layout.py checks that the two agree. -#}
 <link rel="preload" href="{{ 'assets/images/azure.svg' | url }}" as="image" type="image/svg+xml" fetchpriority="high" media="(min-width: 55.625em)">
 {%- endif %}
 {%- if page and page.title and not page.is_homepage -%}

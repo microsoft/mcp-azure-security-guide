@@ -178,6 +178,34 @@ def test_home_page_fits_its_screen_budget(open_tab, width, height, screens):
     )
 
 
+# Whether the hero's Azure tile shows, and whether the head's preload of its logo applies, at the page's current width.
+HERO_LOGO = """() => {
+  const link = document.querySelector('link[rel="preload"][as="image"][href$="assets/images/azure.svg"]');
+  const hero = document.querySelector(".g-hero");
+  return {
+    preloads: !!link && matchMedia(link.media || "all").matches,
+    shows: !!hero && getComputedStyle(hero, "::after").display !== "none",
+  };
+}"""
+
+
+def test_home_hero_preloads_its_logo_exactly_where_the_tile_shows(open_tab):
+    page = open_tab("/", width=1280, height=800).page
+    differ = []
+    for width in range(840, 941):
+        page.set_viewport_size({"width": width, "height": 800})
+        state = page.evaluate(HERO_LOGO)
+        if state["preloads"] != state["shows"]:
+            differ.append(f"{width} px {state}")
+
+    assert not differ, (
+        "the logo preload's media query in extra_head.html and the hero tile's container query in components-a.css "
+        "disagree: " + ", ".join(differ)
+    )
+    inner = open_tab(sitefacts.page_path("start/index.md"), width=1280, height=800).page
+    assert not inner.evaluate(HERO_LOGO)["preloads"], "a page without the hero preloads its logo"
+
+
 @pytest.mark.parametrize(
     ("width", "is_mobile"),
     [(390, False), (390, True), (768, False), (1024, False), (1280, False)],
