@@ -4,7 +4,8 @@ ProperDocs indexes every page and every element, puts a space at every tag, and 
 word. Material left out a page whose front matter sets search: exclude: true, an element that carries
 data-search-exclude, and the permalink mark of each heading, ranked a title match and a whole-page match above a
 section match, and applied a page's search: boost. After the build, SearchPlan rewrites search/search_index.json and
-the search worker to do the same, and keeps the text of a link or an abbreviation in its sentence.
+the search worker to do the same, keeps the text of a link or an abbreviation in its sentence, and puts the text of
+each hover card in parentheses after its trigger, as print and Copy page show it.
 """
 
 from __future__ import annotations
@@ -29,6 +30,13 @@ PERMALINK = re.compile(r'<a\b[^>]*\bclass="headerlink"[^>]*>[^<]*</a>')
 # Code blocks keep their tags, which split code into the words that search finds.
 INLINE_TAG = re.compile(r"</?(?:a|abbr|b|cite|code|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|time|u|var)\b[^>]*>")
 CODE_BLOCK = re.compile(r"<pre\b.*?</pre>", re.S)
+# A hover card (overrides/partials/guide/hovercard.html), the span tags that nest inside it, and in a status card the
+# source link and the start of each note. ProperDocs indexed a card's text right after its trigger, so results read
+# "Preview Checked 2026-11-26 · Source page" and spliced a term's expansion into its sentence.
+CARD = re.compile(r'<span class="g-hovercard"[^>]*>')
+SPAN_TAG = re.compile(r"<(/?)span\b[^>]*>")
+CARD_SOURCE = re.compile(r'<span class="g-hovercard__source">.*?</span>', re.S)
+CARD_NOTE = '<span class="g-hovercard__note">'
 # Measured on the search tests' 53 queries: with these weights 52 find the right page first, as with Material,
 # and the miss is the one Material had. Any title weight from 5 to 20 and page weight from 2 to 3 gives the same.
 TITLE_BOOST = 10
@@ -64,6 +72,24 @@ def with_inline_text_joined(html: str) -> str:
     return "".join(kept) + INLINE_TAG.sub("", html[position:])
 
 
+def with_cards_in_parentheses(html: str) -> str:
+    """The HTML with each hover card's text in parentheses right after its trigger, as print.css prints it: a status
+    card's checked date and each note after a semicolon, without the source link. The page keeps its cards."""
+    kept, position = [], 0
+    while card := CARD.search(html, position):
+        depth, end = 1, card.end()
+        while depth:
+            tag = SPAN_TAG.search(html, end)
+            if tag is None:
+                raise GuideError("a hover card has no closing tag")
+            depth += -1 if tag[1] else 1
+            end = tag.end()
+        body = CARD_SOURCE.sub("", html[card.end() : tag.start()]).replace(CARD_NOTE, CARD_NOTE + ";")
+        kept += [html[position : card.start()], " (", body, ")"]
+        position = end
+    return "".join(kept) + html[position:]
+
+
 @dataclass
 class SearchPlan:
     """What the build learns about each page, by page URL, for the search index."""
@@ -83,7 +109,7 @@ class SearchPlan:
         content = PERMALINK.sub("", page.content)
         if "data-search-exclude" in content:
             content = without_excluded_elements(content)
-        content = with_inline_text_joined(content)
+        content = with_inline_text_joined(with_cards_in_parentheses(content))
         if content != page.content:
             self.reindexed[page.url] = SimpleNamespace(url=page.url, title=page.title, toc=page.toc, content=content)
 

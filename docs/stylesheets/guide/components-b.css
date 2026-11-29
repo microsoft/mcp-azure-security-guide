@@ -32,11 +32,12 @@
 /* ---------------------------------------------------------------- Specification bar */
 
 /* The specification bar above the header, with a dismiss button at its end. Its inner wrappers mirror header.html so
-   its edges match the header at every width, including 3xl fixed containers. The gradient sits on the inner wrapper,
-   whose left edge is the text's at every width and layout, so its stops track the text: navy to indigo under it,
-   orchid just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon
-   and focus ring sit on the same pink at every width. The bar's own two halves fill the gutters with the gradient's
-   end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
+   its edges match the header at every width, including 3xl fixed containers. The gradient fills the inner wrapper's
+   content box, whose left edge is the text's and whose right edge is the dismiss button's at every width and layout
+   (from 1600px the fixed container pads the wrapper), so its stops track both: navy to indigo under the text, orchid
+   just past its end, then light pink that is solid from the dismiss button's left edge, so the button's icon and focus
+   ring sit on the same pink at every width. The bar's own two halves fill the wrapper's padding and the gutters with
+   the gradient's end colors. Each width range below moves the stops with the items it shows; tests/e2e/test_chrome.py
    measures every glyph against the pixels behind it. */
 .g-announce {
   --g-specbar-via-at: 28rem;
@@ -50,16 +51,42 @@
 }
 
 .g-announce__inner {
+  --g-specbar-pink-at: calc(100% - 1.5rem);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   background: linear-gradient(
-    90deg,
-    var(--guide-specbar-from) 0,
-    var(--guide-specbar-via) var(--g-specbar-via-at),
-    var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
-    var(--guide-specbar-to) calc(100% - 1.5rem)
-  );
+      90deg,
+      var(--guide-specbar-from) 0,
+      var(--guide-specbar-via) var(--g-specbar-via-at),
+      var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+      var(--guide-specbar-to) var(--g-specbar-pink-at)
+    )
+    content-box no-repeat;
+}
+
+/* The orchid eases into the pink through four mixed stops, so the slope of the run steps down to the flat pink and the
+   pink end has no edge. Mixed colors would move the whole gradient into Oklab, so it keeps the sRGB of the stops above;
+   a browser without gradient color spaces keeps the straight run. */
+@supports (background-image: linear-gradient(in srgb, red, blue)) {
+  .g-announce__inner {
+    --g-specbar-run: calc(var(--g-specbar-pink-at) - var(--g-specbar-orchid-at));
+    background-image: linear-gradient(
+      90deg in srgb,
+      var(--guide-specbar-from) 0,
+      var(--guide-specbar-via) var(--g-specbar-via-at),
+      var(--guide-specbar-orchid) var(--g-specbar-orchid-at),
+      color-mix(in srgb, var(--guide-specbar-to) 11%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.2),
+      color-mix(in srgb, var(--guide-specbar-to) 33%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.4),
+      color-mix(in srgb, var(--guide-specbar-to) 67%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.6),
+      color-mix(in srgb, var(--guide-specbar-to) 89%, var(--guide-specbar-orchid))
+        calc(var(--g-specbar-orchid-at) + var(--g-specbar-run) * 0.8),
+      var(--guide-specbar-to) var(--g-specbar-pink-at)
+    );
+  }
 }
 
 .g-announce__inner > .g-specbar {
@@ -89,8 +116,12 @@
   text-align: center;
 }
 
+/* What's new sits inside its own item, so the item's separator stays outside the link's focus ring. Inline padding,
+   taken back by a negative margin, gives the ring room around the words without moving them. */
 .g-announce .g-specbar__link {
-  padding-block: 0.25rem;
+  display: inline-block;
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
   color: var(--guide-specbar-fg);
   font-weight: 600;
   text-decoration: underline;
@@ -659,7 +690,10 @@
 /* ---------------------------------------------------------------- Next steps */
 
 /* A risk page's next steps are two quiet rows: its related risks as chips, and its ids in the OWASP crosswalk. Each
-   label sits over its row on a phone and beside it from 480px. The pager under the page is the way on. */
+   label links the whole table its row comes from, the risk matrix or the crosswalk. Both read alike, as muted labels
+   that take the text color and an underline only under a fine pointer or keyboard focus, so the chips and the ids
+   stay the links that stand out. Each label sits over its row on a phone and beside it from 480px. The pager under
+   the page is the way on. */
 .typography .g-next {
   margin: 1rem 0 0;
   font-size: var(--g-text-sm);
@@ -696,6 +730,20 @@
 
 .typography .g-next dt > a {
   color: inherit;
+  text-decoration-line: none;
+  transition: color 150ms ease;
+}
+
+.typography .g-next dt > a:focus-visible {
+  color: var(--guide-fg);
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .typography .g-next dt > a:hover {
+    color: var(--guide-fg);
+    text-decoration-line: underline;
+  }
 }
 
 .typography .g-next dd {
@@ -722,14 +770,16 @@
 /* ---------------------------------------------------------------- Pager */
 
 /* The pager under the page (overrides/templates/bottom_navigation.html). The previous page is a quiet link, muted
-   text after an arrow, whose title wraps beside the arrow. */
+   text after an arrow, whose title wraps beside the arrow. Inline padding, taken back by a negative margin, gives its
+   focus ring room around the arrow, which stays on the column's edge. It presses in on a tap like the card. */
 .g-pager__previous {
   display: inline-flex;
   align-items: flex-start;
   gap: 0.5rem;
   justify-self: start;
   min-height: 1.5rem;
-  padding-block: 0.25rem;
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
   color: var(--guide-muted);
   font-size: var(--g-text-sm);
   font-weight: 500;
@@ -738,6 +788,7 @@
   border-radius: var(--g-radius-sm);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  transition: color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .g-pager__previous svg {
@@ -749,6 +800,11 @@
 
 .g-pager__previous:focus-visible {
   color: var(--guide-fg);
+}
+
+.g-pager__previous:active {
+  color: var(--guide-fg);
+  transform: scale(0.985);
 }
 
 /* The next page is the one card at the end of a page: a label, the title, and the page's summary in full as the
@@ -802,6 +858,11 @@
   text-wrap: pretty;
 }
 
+/* A date in the reason stays on one line (the template wraps each date in a time element). */
+.g-pager__reason time {
+  white-space: nowrap;
+}
+
 .g-pager__next svg {
   grid-column: 2;
   grid-row: 1 / span 3;
@@ -839,11 +900,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .g-pager__previous,
   .g-pager__next,
   .g-pager__next svg {
     transition: none;
   }
 
+  .g-pager__previous:active,
   .g-pager__next:active {
     transform: none;
   }

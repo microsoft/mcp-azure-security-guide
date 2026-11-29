@@ -2,7 +2,7 @@
 <dl>
 {% if next_steps.risks %}
 <div class="g-next__row">
-<dt>Related risks</dt>
+<dt><a href="{{ next_steps.matrix.href }}">Related risks</a></dt>
 <dd><ul class="g-next__risks">
 {% for chip in next_steps.risks %}
 <li>{% include "chip.html" %}</li>

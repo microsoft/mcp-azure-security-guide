@@ -95,6 +95,24 @@ def test_risk_page_builds_with_relative_links_banner_and_description(tmp_path):
     assert home_page.css_first("article .g-banner__icon svg") is not None
 
 
+def test_pager_reason_and_description_metas_escape_a_summary_with_markup_characters(tmp_path):
+    summary = "Tampered <b>packages</b> & \"trusted\" builds run in the server's process."
+    data = copy.deepcopy(DATA)
+    data["risks"]["risks"][1]["summary"] = summary
+    risk = "---\nrisk: MCP04\n---\n\n# MCP04: Software Supply Chain Attacks\n\nBody.\n"
+
+    result = build(tmp_path, {"mcp/mcp04.md": risk}, data=data)
+
+    assert result.returncode == 0, result.stderr
+    # The pager under MCP03 gives MCP04's summary as its reason to read on, and MCP04's head describes MCP04 with it.
+    before = LexborHTMLParser((tmp_path / "site" / "mcp" / "mcp03" / "index.html").read_text(encoding="utf-8"))
+    reason = before.css_first("#bottom-navigation .g-pager__reason")
+    assert (reason.text(), [element.tag for element in reason.iter()]) == (summary, [])
+    page = LexborHTMLParser((tmp_path / "site" / "mcp" / "mcp04" / "index.html").read_text(encoding="utf-8"))
+    metas = page.head.css('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+    assert [meta.attributes["content"] for meta in metas] == [summary] * 3
+
+
 def test_unknown_id_fails_the_strict_build_naming_page_and_id(tmp_path):
     result = build(tmp_path, {"mcp/mcp03.md": "# MCP03\n\n[[cap:no-such-capability]]\n"})
 
@@ -131,6 +149,28 @@ def test_search_index_leaves_out_excluded_pages_and_elements(tmp_path):
     section = next(doc for doc in docs if doc["location"] == "mcp/mcp03/#mitigations")
     assert "Wombat stays." in section["text"] and "Numbat stays too." in section["text"]
     assert not [doc["location"] for doc in docs if "Quokka" in doc["text"] or "Platypus" in doc["text"]]
+
+
+def test_search_index_reads_each_hover_card_in_parentheses_after_its_trigger(tmp_path):
+    config = CONFIG.replace(
+        "markdown_extensions:\n",
+        "markdown_extensions:\n  - abbr\n  - shadcn.extensions.hover_card\n"
+        "  - pymdownx.snippets:\n      base_path: [docs]\n      auto_append:\n        - includes/abbreviations.md\n",
+    )
+    cards = (
+        "# Cards\n\nSign in with PKCE. Keep an [opaque state handle]^[A value that only the server reads.]. "
+        "Its status is [[status:apim-mcp]].\n"
+    )
+    pages = {"cards.md": cards, "includes/abbreviations.md": "*[PKCE]: Proof Key for Code Exchange\n"}
+
+    result = build(tmp_path, pages, config=config + "exclude_docs: |\n  /includes/\n")
+
+    assert result.returncode == 0, result.stderr
+    docs = json.loads((tmp_path / "site" / "search" / "search_index.json").read_text(encoding="utf-8"))["docs"]
+    text = next(doc["text"] for doc in docs if doc["location"] == "cards/")
+    assert "Sign in with PKCE (Proof Key for Code Exchange)." in text, text
+    assert "Keep an opaque state handle (A value that only the server reads.)." in text, text
+    assert "Its status is Preview (Checked 2026-11-26)." in text, text
 
 
 def test_search_weights_titles_whole_pages_and_front_matter_boost(tmp_path):

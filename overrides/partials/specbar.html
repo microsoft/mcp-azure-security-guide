@@ -10,7 +10,7 @@
         <span class="g-specbar__item g-specbar__item--edition">OWASP MCP Top 10, {{ config.extra.guide.risks.edition }} edition</span>
         <span class="g-specbar__item g-specbar__item--reviewed">Reviewed {{ site.reviewed }}</span>
         {%- if whats_new %}
-        <a class="g-specbar__link" href="{{ whats_new.url | url }}">What's new</a>
+        <span class="g-specbar__item"><a class="g-specbar__link" href="{{ whats_new.url | url }}">What's new</a></span>
         {%- endif %}
       </div>
       <button type="button" class="g-announce__dismiss" aria-label="Don't show this again">{{ icon_svg("close") }}</button>

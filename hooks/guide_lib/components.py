@@ -356,11 +356,14 @@ def hands_on(ctx: Context, _: str | None) -> str:
 
 def next_steps(ctx: Context, _: str | None) -> str:
     risk = _page_risk(ctx, "next-steps")
+    matrix_page = ctx.site.page_with("risk-matrix")
     crosswalk_page = ctx.site.page_with("crosswalk")
     pager = ctx.site.pager(ctx.page.src_uri)
     view = {
         # The pager under the page already links the previous and the next page, so their chips would only repeat it.
         "risks": [risk_chip(ctx, risk_id) for risk_id in risk["related"] if ctx.guide.risks[risk_id]["page"] not in pager],
+        # Each label links the whole table its row comes from. risk-matrix is the id of the heading over the matrix.
+        "matrix": {"href": ctx.page.link(matrix_page, "risk-matrix")},
         "crosswalk": {
             "href": ctx.page.link(crosswalk_page),
             "title": ctx.site.title(crosswalk_page),

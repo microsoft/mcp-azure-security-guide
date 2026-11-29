@@ -133,6 +133,9 @@ COLUMN_EDGES = """article => {
   const style = getComputedStyle(article);
   return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
 }"""
+# Where an element's content starts: the previous link draws no edge, so its arrow is what lines up, and its padding
+# gives its focus ring room past the column's edge.
+CONTENT_LEFT = "element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft)"
 # Each link that the sidebar shows whole, and that something else covers at a point a reader might click.
 COVERED_LINKS = """nav => [...nav.querySelectorAll("a[href]")].flatMap((link) => {
   const box = link.getBoundingClientRect();
@@ -428,7 +431,7 @@ def test_previous_and_next_links_line_up_with_the_page_column(open_tab, path, wi
     edges = {}
     previous = page.get_by_role("link", name=PREVIOUS_PAGE)
     if previous.count():
-        edges["previous starts"] = (previous.bounding_box()["x"], left)
+        edges["previous starts"] = (previous.evaluate(CONTENT_LEFT), left)
     following = page.get_by_role("link", name=NEXT_PAGE).bounding_box()
     edges["next ends"] = (following["x"] + following["width"], right)
     off = {name: f"at x = {got:.0f}, not {want:.0f}" for name, (got, want) in edges.items() if abs(got - want) > 1}

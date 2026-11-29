@@ -134,7 +134,7 @@ def test_hands_on_callout_without_any_camp(site):
     assert not aside.css(".g-chip")
 
 
-def test_next_steps_list_related_risks_and_crosswalk_ids_without_cases_or_a_way_back(site):
+def test_next_steps_list_related_risks_and_crosswalk_ids_under_labels_that_link_their_tables(site):
     # MCP03 is off the nav here, so the pager under MCP04 does not link it and its chip stays.
     page = site.page(
         "# MCP04\n\n<!-- guide:next-steps -->\n", meta={"risk": "MCP04"}, src_uri="mcp/mcp04.md", off_nav=("mcp/mcp03.md",)
@@ -143,7 +143,13 @@ def test_next_steps_list_related_risks_and_crosswalk_ids_without_cases_or_a_way_
 
     assert nav.attributes["aria-label"] == "Related pages"
     assert [chip.attributes["href"] for chip in nav.css(".g-next__risks a.g-chip--risk")] == ["/mcp/mcp03/"]
-    assert [text(link) for link in nav.css(".g-next__crosswalk a")] == ["Crosswalk", "LLM03:2025", "ASI04:2026"]
+    # Each label links the whole table its row comes from: the risk matrix on the hub page, and the crosswalk.
+    assert [text(label) for label in nav.css("dt")] == ["Related risks", "Crosswalk"]
+    assert [link.attributes["href"] for link in nav.css("dt > a")] == ["/mcp/#risk-matrix", "/mcp/crosswalk/"]
+    assert [(text(link), link.attributes["href"]) for link in nav.css(".g-next__crosswalk dd a")] == [
+        ("LLM03:2025", "https://genai.owasp.org/llmrisk/llm03/"),
+        ("ASI04:2026", "https://genai.owasp.org/asi04/"),
+    ]
     hrefs = [link.attributes["href"] for link in nav.css("a")]
     assert not [href for href in hrefs if href.startswith("/mcp/incidents/") or href == "/mcp/"], hrefs
 
