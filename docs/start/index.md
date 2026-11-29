@@ -7,8 +7,6 @@ hide:
 
 # Start here
 
-Each tab lists ordered pages, estimated read times, and a next step.
-
 <!-- guide:reader-paths -->
 
 ## Other starting points

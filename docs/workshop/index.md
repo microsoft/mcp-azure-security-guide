@@ -28,18 +28,11 @@ This table maps each camp to the OWASP MCP Top 10 risks it covers in a lab or on
 
 ## What you learn {#what-youll-learn}
 
-The labs teach these controls and tests:
-
-- Configure authentication with managed identities and Entra ID.
-- Store and read secrets in Key Vault, not code or local files.
-- Isolate traffic with an Azure Virtual Network and Azure Private Link private endpoints.
-- Capture tool telemetry and security alerts in Application Insights.
-- Enforce authorization at the gateway and the MCP server.
-- Test MCP servers for command injection, prompt injection, and context over-sharing.
+The labs teach managed identity and Entra ID authentication, Key Vault secrets, private network isolation, gateway and server authorization, Application Insights telemetry, and injection testing.
 
 ## Prerequisites
 
-You need these prerequisites to complete the workshop exercises:
+Have these ready before you start:
 
 - An Azure subscription.
 - Basic familiarity with Azure services and command-line tools.
@@ -49,12 +42,11 @@ Check [Sherpa prerequisites](https://azure-samples.github.io/sherpa/prerequisite
 
 ## Getting started
 
-Review attacks and specification 2026-07-28 controls before you run the 2025-era lab scripts:
+Pair the guide with the labs in three steps:
 
 1. Read the [OWASP MCP Top 10](../mcp/index.md) pages for your camp.
-2. Check [What's new](../whats-new.md) where specification 2026-07-28 differs from workshop scripts.
-3. Open the [Sherpa workshop](https://azure-samples.github.io/sherpa/) and run labs at your own pace.
-4. Audit your MCP server code with the [MCP implementation security review skill](../tools/security-review-skill.md) before production.
+2. Open the [Sherpa workshop](https://azure-samples.github.io/sherpa/) and complete each lab.
+3. Audit your MCP server code with the [MCP implementation security review skill](../tools/security-review-skill.md) before production.
 
 ## Feedback and contributions
 

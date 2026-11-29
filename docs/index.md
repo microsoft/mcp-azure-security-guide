@@ -18,8 +18,6 @@ hero:
 
 ## Choose a path
 
-Select your role for an ordered path.
-
 <!-- guide:path-cards -->
 
 ## OWASP MCP Top 10
@@ -33,8 +31,6 @@ Each page covers the attack mechanism, Azure controls, checked configurations, a
 The dot and label show coverage from generally available Azure services, not risk severity. See the [coverage method](mcp/index.md#coverage-method) and [Azure services](mcp/azure-services.md).
 
 ## MCP adoption strategy
-
-Follow six stages from workload fit to extension governance.
 
 <!-- guide:journey -->
 
