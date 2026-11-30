@@ -5,9 +5,9 @@ properdocs==1.6.7
 mkdocs==1.6.1
 # shadcn is pre-1.0 and changes its configuration in minor versions, so pin it exactly.
 mkdocs-shadcn==0.13.0
-mkdocs-glightbox==0.5.2
+mkdocs-glightbox==0.5.3
 mkdocs-redirects==1.2.3
-pymdown-extensions==13.1
+pymdown-extensions==13.1.2
 # Syntax highlighting. Without it code blocks are plain <pre> elements, which get no colors and no copy button.
 Pygments==2.21.0
 # The guide hook (hooks/guide.py): JSON Schema validation of data files and front matter, and image dimensions.
