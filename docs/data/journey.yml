@@ -1,0 +1,76 @@
+adoption:
+  - id: when
+    label: When
+    page: adoption/when-to-use-mcp.md
+  - id: migrate
+    label: Migrate
+    page: adoption/migration-guidance.md
+  - id: build
+    label: Build
+    page: adoption/development-best-practices.md
+  - id: deploy
+    label: Deploy
+    page: adoption/deployment-architecture.md
+  - id: operate
+    label: Operate
+    page: adoption/enterprise-patterns.md
+  - id: govern
+    label: Govern
+    page: adoption/extensions-governance.md
+
+reader_paths:
+  - id: architect
+    icon: sitemap
+    label: Architect
+    question: "Should we adopt MCP, and how do we deploy it safely on Azure?"
+    steps:
+      - adoption/when-to-use-mcp.md
+      - adoption/deployment-architecture.md
+      - adoption/enterprise-patterns.md
+      - adoption/extensions-governance.md
+      - mcp/index.md
+    end:
+      label: Review the baseline checklist
+      page: start/baseline.md
+
+  - id: developer
+    icon: code-braces
+    label: Developer
+    question: "What must I change in my MCP server code?"
+    steps:
+      - adoption/development-best-practices.md
+      - mcp/mcp07-authz.md
+      - mcp/mcp01-token-mismanagement.md
+      - mcp/mcp05-command-injection.md
+      - mcp/mcp03-tool-poisoning.md
+    end:
+      label: Run the security review skill
+      page: tools/security-review-skill.md
+
+  - id: security-reviewer
+    icon: clipboard-check-outline
+    label: Security reviewer
+    question: "What do I check, and how do MCP risks map across OWASP frameworks?"
+    steps:
+      - mcp/index.md
+      - mcp/crosswalk.md
+      - mcp/incidents.md
+      - whats-new.md
+      - tools/security-review-skill.md
+    end:
+      label: Open the printable baseline
+      page: start/baseline.md
+
+  - id: workshop-attendee
+    icon: school-outline
+    label: Workshop attendee
+    question: "Which Sherpa lab teaches each risk, and where is the reference guidance?"
+    steps:
+      - workshop/index.md
+      - mcp/mcp01-token-mismanagement.md
+      - mcp/mcp07-authz.md
+      - mcp/mcp06-prompt-injection.md
+      - mcp/mcp08-telemetry.md
+    end:
+      label: Browse all 10 risks
+      page: mcp/index.md

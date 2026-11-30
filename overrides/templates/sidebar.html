@@ -1,0 +1,32 @@
+{#- shadcn's sidebar, in the nav's declared order. With header sections, it lists the active section's pages and
+    nested sections, as Sherpa's does: the section's index page comes first under its own title, so the open page is
+    always a marked item, and the header tab names the section. Front matter hide: [navigation] leaves the sidebar
+    empty. The theme's blurred fade under the list is left out: the guide's sections run past the screen, and it
+    covered the last links in view. -#}
+{%- set hidden = (page.meta.hide or []) if page else [] -%}
+{% if "navigation" not in hidden and nav|length > 1 %}
+
+{% set section = (nav|active_section) if config.theme.topbar_sections else none %}
+{% if section %}
+{% set items = section.children %}
+{% elif config.theme.topbar_sections %}
+{% set items = nav|selectattr("is_page")|list %}
+{% else %}
+{% set items = nav %}
+{% endif %}
+
+<nav aria-label="Navigation" data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2 pt-6">
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            {% for sidebar_item in items %}
+            {% if sidebar_item.is_page %}
+            {% include "templates/sidebar_item.html" %}
+            {% elif sidebar_item.children %}
+            {% include "templates/sidebar_section.html" %}
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+</nav>
+
+{% endif %}

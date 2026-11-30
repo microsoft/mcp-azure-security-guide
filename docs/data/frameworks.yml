@@ -1,0 +1,108 @@
+frameworks:
+  - id: llm2025
+    name: "OWASP Top 10 for LLM Applications 2025"
+    short: "LLM 2025"
+    url: https://genai.owasp.org/llm-top-10/
+    items:
+      - id: LLM01
+        name: "Prompt Injection"
+        url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+      - id: LLM02
+        name: "Sensitive Information Disclosure"
+        url: https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/
+      - id: LLM03
+        name: "Supply Chain"
+        url: https://genai.owasp.org/llmrisk/llm032025-supply-chain/
+      - id: LLM04
+        name: "Data and Model Poisoning"
+        url: https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/
+      - id: LLM05
+        name: "Improper Output Handling"
+        url: https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/
+      - id: LLM06
+        name: "Excessive Agency"
+        url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+      - id: LLM07
+        name: "System Prompt Leakage"
+        url: https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/
+      - id: LLM08
+        name: "Vector and Embedding Weaknesses"
+        url: https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/
+      - id: LLM09
+        name: "Misinformation"
+        url: https://genai.owasp.org/llmrisk/llm092025-misinformation/
+      - id: LLM10
+        name: "Unbounded Consumption"
+        url: https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/
+
+  - id: llm2026
+    name: "OWASP Top 10 for LLM Applications 2026"
+    short: "LLM 2026"
+    url: https://genai.owasp.org/top-10-for-llm-applications-2026/
+    items:
+      - id: LLM01
+        name: "Prompt Injection"
+        url: https://genai.owasp.org/llm2026/llm012026-prompt-injection/
+      - id: LLM02
+        name: "Sensitive Information Disclosure"
+        url: https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/
+      - id: LLM03
+        name: "Excessive Agency"
+        url: https://genai.owasp.org/llm2026/llm032026-excessive-agency/
+      - id: LLM04
+        name: "Supply Chain"
+        url: https://genai.owasp.org/llm2026/llm042026-supply-chain/
+      - id: LLM05
+        name: "Data and Model Poisoning"
+        url: https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/
+      - id: LLM06
+        name: "Unbounded Consumption"
+        url: https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/
+      - id: LLM07
+        name: "Misinformation"
+        url: https://genai.owasp.org/llm2026/llm072026-misinformation/
+      - id: LLM08
+        name: "Hidden Context Exposure"
+        url: https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/
+      - id: LLM09
+        name: "Vector and Embedding Weaknesses"
+        url: https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/
+      - id: LLM10
+        name: "Improper Output Handling"
+        url: https://genai.owasp.org/llm2026/llm102026-improper-output-handling/
+
+  - id: asi2026
+    name: "OWASP Top 10 for Agentic Applications 2026"
+    short: "Agentic 2026"
+    url: https://genai.owasp.org/top-10-for-agentic-applications-2026/
+    items:
+      - id: ASI01
+        name: "Agent Goal Hijack"
+        url: https://genai.owasp.org/agentic-applications-2026/asi01-agent-goal-hijack/
+      - id: ASI02
+        name: "Tool Misuse and Exploitation"
+        url: https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/
+      - id: ASI03
+        name: "Identity and Privilege Abuse"
+        url: https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/
+      - id: ASI04
+        name: "Agentic Supply Chain Vulnerabilities"
+        url: https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/
+      - id: ASI05
+        name: "Unexpected Code Execution (RCE)"
+        url: https://genai.owasp.org/agentic-applications-2026/asi05-unexpected-code-execution-rce/
+      - id: ASI06
+        name: "Memory and Context Poisoning"
+        url: https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/
+      - id: ASI07
+        name: "Insecure Inter-Agent Communication"
+        url: https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/
+      - id: ASI08
+        name: "Cascading Failures"
+        url: https://genai.owasp.org/agentic-applications-2026/asi08-cascading-failures/
+      - id: ASI09
+        name: "Human-Agent Trust Exploitation"
+        url: https://genai.owasp.org/agentic-applications-2026/asi09-human-agent-trust-exploitation/
+      - id: ASI10
+        name: "Rogue Agents"
+        url: https://genai.owasp.org/agentic-applications-2026/asi10-rogue-agents/

@@ -1,0 +1,6 @@
+<dl>
+{% for level in levels %}
+<dt>{% with badge = level.badge %}{% include "badge.html" %}{% endwith %}</dt>
+<dd>{{ level.definition }}</dd>
+{% endfor %}
+</dl>

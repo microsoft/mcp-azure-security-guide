@@ -1,0 +1,168 @@
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Real-World Scenario: The Compromised Dependency"
+  reason: "rewritten: Replaced with H2 'Real-world scenario' and attack admonition title 'Scenario: The compromised dependency' per risk page template."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "An attacker compromises that developers's npm account and publishes a new version containing malicious code that runs during installation."
+  reason: "rewritten: Fixed typo 'developers''s' to 'developer''s' in the scenario admonition under Real-world scenario."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "The code silently copies environment variables (including your Azure credentials) to an external server."
+  reason: "rewritten: Replaced parentheses with commas per unslop rule 13 in the scenario admonition under Real-world scenario."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Think of it like: Building a house where one of the suppliers was secretly compromised."
+  reason: "cut: Removed 'Think of it like' analogy per voice.md Section 7 and writer-briefs.md."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "The lumber looks fine, the nails look fine, but unknown to you, the electrical wiring has been tampered with."
+  reason: "cut: Removed 'Think of it like' analogy per voice.md Section 7 and writer-briefs.md."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "The house appears to work normally until one day it catches fire."
+  reason: "cut: Removed 'Think of it like' analogy per voice.md Section 7 and writer-briefs.md."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Azure addresses this risk by combining build-time inspection, controlled dependency sourcing, runtime isolation, and cloud-level blast radius reduction."
+  reason: "rewritten: Expanded in The Azure solution lead sentence to include the private server registry and least-privilege identity controls."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Build-time dependency inspection"
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Microsoft Defender for Cloud (DevOps Security) integrates with GitHub and other CI/CD platforms to scan repositories and pipelines for vulnerable or malicious dependencies."
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "It surfaces risks early and can be used to gate builds that include critical issues before they reach production MCP servers."
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Controlled dependency sourcing"
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Azure Artifacts enables private package feeds for vetted and approved dependencies."
+  reason: "rewritten: Updated in The Azure solution control table and prose using [[cap:azure-artifacts-upstream]] with the ledger caveat that upstream sources do not scan for malware."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "MCP server builds pull packages from internal feeds rather than directly from public registries, reducing exposure to compromised or typosquatted packages."
+  reason: "rewritten: Updated in The Azure solution and Implement (Azure Artifacts tab) to reflect private feeds and upstream caching."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Software Bill of Materials (SBOM)"
+  reason: "rewritten: Expanded to 'Signed components, provenance, SBOM, and CBOM.' in The Azure solution per OWASP MCP04 upstream mitigations."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Generating an SBOM using Microsoft's SBOM tooling creates a complete inventory of all components included in an MCP server deployment."
+  reason: "rewritten: Expanded in The Azure solution and Implement (YAML tab) to cover both SBOM and CBOM generation with sbom-tool."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "When new vulnerabilities or malicious packages are discovered, teams can quickly determine whether their MCP servers are affected."
+  reason: "rewritten: Covered in Key takeaways and Detect and respond step 2."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Blast-radius reduction for MCP servers"
+  reason: "rewritten: Consolidated under 'Runtime isolation and blast-radius reduction.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Even with strong build controls, assume compromise is possible."
+  reason: "rewritten: Restated as 'Assume a compromised dependency can reach runtime.' under Runtime isolation and blast-radius reduction."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "MCP servers should run with Managed Identity and least-privilege access so that compromised code cannot access unrelated Azure resources."
+  reason: "rewritten: Updated with canonical product name 'managed identities for Azure resources' under Runtime isolation and blast-radius reduction."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Limiting permissions and enforcing network egress controls reduces the impact of stolen credentials or malicious runtime behavior."
+  reason: "rewritten: Covered in The Azure solution (Runtime isolation and Network security) with Azure Firewall FQDN allowlisting."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Automated dependency updates"
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Tools such as Dependabot or Renovate automatically propose dependency updates across GitHub-based workflows."
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Consider auto-merge only for low-risk, well-tested patch updates; require review for runtime-critical or security-sensitive dependencies."
+  reason: "rewritten: Consolidated under 'Controlled dependency sourcing and build inspection.' in The Azure solution without semicolon."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Run npm audit / pip-audit in your CI/CD pipeline and fail builds on high-severity issues"
+  reason: "rewritten: Covered in Key takeaways, Implement (Bash and YAML tabs), and Review checklist."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Generate an SBOM for every deployment to track all components"
+  reason: "rewritten: Expanded in Key takeaways and Review checklist to cover both SBOM and CBOM."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Use private Azure Artifacts feeds for vetted packages and base images"
+  reason: "rewritten: Updated in Key takeaways and The Azure solution using [[svc:azure-artifacts]]."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Verify provenance, signatures, or checksums for critical dependencies and artifacts"
+  reason: "rewritten: Expanded in Key takeaways, The Azure solution, and Review checklist to require verification at install time and startup."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Enable Defender for Cloud DevOps Security on all repositories"
+  reason: "rewritten: Covered in The Azure solution under Controlled dependency sourcing and build inspection."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Set up automated dependency updates with human review for sensitive changes"
+  reason: "rewritten: Covered in The Azure solution under Controlled dependency sourcing and build inspection."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Related risks: MCP03: Tool Poisoning | MCP09: Shadow MCP Servers"
+  reason: "rewritten: Replaced by <!-- guide:next-steps --> hook marker backed by docs/data/risks.yml."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Monitoring: MCP08: Lack of Audit & Telemetry to track dependency changes"
+  reason: "rewritten: Replaced by <!-- guide:next-steps --> hook marker backed by docs/data/risks.yml (related: [MCP03, MCP09, MCP08])."
+
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for version management best practices"
+  reason: "rewritten: Replaced by <!-- guide:next-steps --> hook marker per risk page template."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'MCP04: Software Supply Chain Attacks & Dependency Tampering'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp04-supply-chain/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Azure Implementation: NEW GUIDANCE'
+  reason: 'rewritten: the coverage level is now a badge in the page banner that keeps this heading''s old id'
+- page: /mcp/mcp04-supply-chain/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Within hours, attackers are using your credentials to spin up cryptocurrency miners in your Azure subscription."
+  reason: "rewritten: Replaced idiom 'spin up' with 'start' in active present tense in Real-world scenario per technical-writing Global English rules."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Modern software relies on hundreds of open-source packages, SDKs, base images, and build-time components."
+  reason: "rewritten: Replaced generic opener 'Modern software relies on' with concrete 'MCP server builds pull' in Understanding the risk per unslop rule 27."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Each dependency can bring its own transitive dependencies, creating a broad software supply chain."
+  reason: "rewritten: Removed trailing -ing phrase in Understanding the risk per unslop rule 3."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "In MCP environments, this risk also includes compromised connectors, poisoned server images, modified manifests, and dependency confusion attacks that change what code or tooling is actually deployed."
+  reason: "rewritten: Cut adverb 'actually' and tightened in Understanding the risk per unslop rule 30."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "A vulnerability, tampering event, or malicious package anywhere in that chain can affect your MCP server."
+  reason: "rewritten: merged the two opening paragraphs under Understanding the risk into two concrete MCP-specific sentences."
+- page: /mcp/mcp04-supply-chain/
+  sentence: "Supply chain attacks cannot be prevented with a single control."
+  reason: "cut: removed the filler intro sentence before the solution table across all 10 risk pages."

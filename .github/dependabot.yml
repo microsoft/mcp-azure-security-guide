@@ -9,3 +9,40 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+  - package-ecosystem: "pip"
+    directory: "/"
+    groups:
+      docs-build:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "properdocs"
+        update-types: ["version-update:semver-major"]
+      # mkdocs is installed only because plugins require it, and they allow nothing newer than 1.6.1.
+      - dependency-name: "mkdocs"
+      # shadcn is pre-1.0 and changes its configuration in minor versions.
+      - dependency-name: "mkdocs-shadcn"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: "pip"
+    directory: "/tools/verify"
+    groups:
+      verify-tools:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "npm"
+    directories:
+      - "/tests/e2e"
+      - "/tools/verify/kusto"
+    groups:
+      test-tools:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

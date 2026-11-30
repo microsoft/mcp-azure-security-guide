@@ -421,3 +421,12 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Browser test output: results, screenshots, and Lighthouse reports (tests/e2e, lighthouserc.json)
+test-results/
+.lighthouseci/
+
+#agents
+.agents/
+.scratch/
+.hermes/

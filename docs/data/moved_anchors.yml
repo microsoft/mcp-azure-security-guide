@@ -1,0 +1,5 @@
+# Anchors removed from the rebuilt home page and redirected to their new locations.
+index.md#what-is-the-model-context-protocol-mcp: adoption/when-to-use-mcp.md#overview
+index.md#why-security-matters: mcp/index.md
+index.md#reference-architecture: mcp/index.md#reference-architecture
+index.md#putting-it-all-together: start/baseline.md

@@ -1,0 +1,28 @@
+{#- Material's head meta: the title with the site name, description, author, canonical URL, and previous and next
+    links. The guide's Open Graph and Twitter card tags are in extra_head.html. -#}
+{%- if page.meta and page.meta.title %}
+<title>{{ page.meta.title }} - {{ config.site_name }}</title>
+{%- elif page.title and not page.is_homepage %}
+<title>{{ page.title | striptags }} - {{ config.site_name }}</title>
+{%- else %}
+<title>{{ config.site_name }}</title>
+{%- endif %}
+{%- if page.meta and page.meta.description %}
+<meta name="description" content="{{ page.meta.description | e }}">
+{%- elif config.site_description %}
+<meta name="description" content="{{ config.site_description | e }}">
+{%- endif %}
+{%- if page.meta and page.meta.author %}
+<meta name="author" content="{{ page.meta.author }}">
+{%- elif config.site_author %}
+<meta name="author" content="{{ config.site_author }}">
+{%- endif %}
+{%- if page.canonical_url %}
+<link rel="canonical" href="{{ page.canonical_url }}">
+{%- endif %}
+{%- if page.previous_page %}
+<link rel="prev" href="{{ page.previous_page.url | url }}">
+{%- endif %}
+{%- if page.next_page %}
+<link rel="next" href="{{ page.next_page.url | url }}">
+{%- endif %}

@@ -1,0 +1,137 @@
+- page: /mcp/mcp07-authz/
+  sentence: "Real-World Scenario: The Wrong Audience"
+  reason: "rewritten: promoted to H2 'Real-world scenario' and attack admonition title 'Scenario: The wrong audience' per risk page template."
+- page: /mcp/mcp07-authz/
+  sentence: 'Think of it like: A concert ticket that only says "VALID TICKET" without specifying which concert.'
+  reason: "cut: removed 'Think of it like' analogy per voice.md Section 7 and risk page template."
+- page: /mcp/mcp07-authz/
+  sentence: "You could use a ticket for last week's jazz concert to get into tonight's rock show because nobody checks which event the ticket was for."
+  reason: "cut: removed 'Think of it like' analogy per voice.md Section 7 and risk page template."
+- page: /mcp/mcp07-authz/
+  sentence: 'For remote MCP deployments, use OAuth 2.1 with Resource Indicators (RFC 8707) so tokens are issued for a specific "audience" (the intended MCP server), and servers validate that tokens were issued for them.'
+  reason: "rewritten: split and updated in 'Understanding the risk' to cite MCP specification 2026-07-28 and 2025-06-18."
+- page: /mcp/mcp07-authz/
+  sentence: "Without proper audience validation, tokens issued for one MCP server can be replayed against another, resulting in unauthorized access across trust boundaries."
+  reason: "rewritten: active voice in 'Understanding the risk' without trailing -ing phrase."
+- page: /mcp/mcp07-authz/
+  sentence: "Strong identity boundaries per MCP server"
+  reason: "rewritten: promoted to H3 'Strong identity boundaries and per-request authorization' under 'The Azure solution'."
+- page: /mcp/mcp07-authz/
+  sentence: "Each MCP server must have its own Entra ID App Registration with a unique Application ID URI."
+  reason: "rewritten: uses canonical product name 'Microsoft Entra ID app registration' in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Clients must explicitly request tokens for the specific MCP server they intend to call."
+  reason: "rewritten: specifies the RFC 8707 resource parameter in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Audience validation at the gateway"
+  reason: "rewritten: moved to the control table and 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Azure API Management validates the aud (audience) claim on every request."
+  reason: "rewritten: covered in the control table, 'Strong identity boundaries and per-request authorization', and 'Implement'."
+- page: /mcp/mcp07-authz/
+  sentence: "Tokens issued for the HR MCP server are rejected by the Finance MCP server because the audience does not match."
+  reason: "rewritten: illustrated in mcp07-solution diagram and 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Defense-in-depth token validation"
+  reason: "rewritten: folded into 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Audience validation must occur in both APIM (first layer) and within the MCP server code (second layer)."
+  reason: "rewritten: uses canonical service chip [[svc:apim]] and active voice per voice.md Section 8."
+- page: /mcp/mcp07-authz/
+  sentence: "If the gateway is misconfigured or bypassed, the server still enforces authorization correctly."
+  reason: "rewritten: active voice per voice.md Section 8 in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Authorization must also be enforced per tool or operation, not just at the server boundary."
+  reason: "rewritten: active voice with deny-by-default RBAC/ABAC in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Protected Resource Metadata"
+  reason: "rewritten: folded into 'Strong identity boundaries and per-request authorization' and control table."
+- page: /mcp/mcp07-authz/
+  sentence: "MCP servers publish OAuth metadata at /.well-known/oauth-protected-resource (RFC 9728), clearly advertising required audiences and scopes."
+  reason: "rewritten: active imperative voice in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "This ensures clients request correctly scoped tokens and reduces accidental misconfiguration."
+  reason: "rewritten: folded into the Protected Resource Metadata sentence in 'Strong identity boundaries and per-request authorization'."
+- page: /mcp/mcp07-authz/
+  sentence: "Network isolation as a backstop"
+  reason: "rewritten: promoted to H3 'Network security' per risk page template."
+- page: /mcp/mcp07-authz/
+  sentence: "Even with a valid token, network isolation limits who can reach the MCP server:"
+  reason: "rewritten: addresses reader as 'you' in 'Network security'."
+- page: /mcp/mcp07-authz/
+  sentence: "MCP servers have no public IP addresses"
+  reason: "rewritten: imperative bullet in 'Network security' with [[svc:virtual-network]]."
+- page: /mcp/mcp07-authz/
+  sentence: "Servers are reachable only through APIM"
+  reason: "rewritten: imperative bullet in 'Network security' using [[svc:apim]] and [[svc:ai-gateway]]."
+- page: /mcp/mcp07-authz/
+  sentence: "NSG rules allow inbound traffic exclusively from the APIM subnet"
+  reason: "rewritten: spells out 'network security group' per voice.md Section 4 in 'Network security'."
+- page: /mcp/mcp07-authz/
+  sentence: "Stolen tokens cannot be used directly from the internet"
+  reason: "rewritten: active voice in 'Network security'."
+- page: /mcp/mcp07-authz/
+  sentence: "This combines identity validation and network enforcement for true defense-in-depth."
+  reason: "rewritten: plain wording without trailing -ing phrase in 'Network security'."
+- page: /mcp/mcp07-authz/
+  sentence: "Create a separate Entra ID App Registration for each MCP server"
+  reason: "rewritten: updated with full product name and Application ID URI in 'Key takeaways'."
+- page: /mcp/mcp07-authz/
+  sentence: "Configure APIM to validate the 'aud' claim matches the specific server"
+  reason: "rewritten: updated with [[svc:apim]] and server-code validation in 'Key takeaways'."
+- page: /mcp/mcp07-authz/
+  sentence: "Deploy MCP servers in private subnets with no public Ips"
+  reason: "rewritten: fixed 'Ips' typo and combined with gateway-only ingress in 'Key takeaways'."
+- page: /mcp/mcp07-authz/
+  sentence: "Use NSGs to allow inbound traffic only from APIM subnet"
+  reason: "rewritten: spells out network security group and gateway subnet in 'Key takeaways' and 'Network security'."
+- page: /mcp/mcp07-authz/
+  sentence: "Also validate JWT audience inside your MCP server code (defense-in-depth)"
+  reason: "rewritten: combined into the second bullet of 'Key takeaways'."
+- page: /mcp/mcp07-authz/
+  sentence: "Monitoring: MCP08: Lack of Audit & Telemetry to track authentication failures"
+  reason: "rewritten: replaced by <!-- guide:next-steps --> hook marker which links MCP08 from risks.yml."
+- page: /mcp/mcp07-authz/
+  sentence: "Strategic guidance: Enterprise Patterns & Lessons Learned for identity architecture patterns"
+  reason: "rewritten: replaced by direct link to Identity and governance for enterprise MCP under Microsoft Entra Agent ID and Conditional Access."
+- page: /mcp/mcp07-authz/
+  sentence: "A company runs two MCP servers: one for HR (with access to employee data) and one for Finance (with access to accounting systems)."
+  reason: "rewritten: split into two short paragraphs without parenthetical asides per voice.md Section 2 and review-r3."
+- page: /mcp/mcp07-authz/
+  sentence: "Both use OAuth tokens from the same identity provider."
+  reason: "rewritten: uses canonical term 'MCP servers' in ## Real-world scenario per voice.md Section 3."
+- page: /mcp/mcp07-authz/
+  sentence: "An attacker obtains a valid token intended for the HR server through social engineering."
+  reason: "rewritten: uses canonical term 'HR MCP server' in ## Real-world scenario per voice.md Section 3."
+- page: /mcp/mcp07-authz/
+  sentence: "They then present this token to the Finance server."
+  reason: "rewritten: uses canonical term 'Finance MCP server' and combined with setup sentence in ## Real-world scenario."
+- page: /mcp/mcp07-authz/
+  sentence: "Because the Finance server only checks that the token is valid, and not that it was issued specifically for Finance, the attacker gains unauthorized access to financial data using an HR credential."
+  reason: "rewritten: split 32-word sentence and fixed 'only' placement in ## Real-world scenario per review-r3 and technical-writing."
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /mcp/mcp07-authz/
+  sentence: 'MCP07: Insufficient Authentication & Authorization'
+  reason: 'rewritten: risk titles now render from docs/data/risks.yml with ''and'' instead of ''&'' (voice.md)'
+- page: /mcp/mcp07-authz/
+  sentence: 'Azure Implementation: FULL'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: Understanding the Risk
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: The Azure Solution
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: 'Key Takeaways:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /mcp/mcp07-authz/
+  sentence: 'Related risks: MCP01: Token Mismanagement | MCP02: Privilege Escalation'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /mcp/mcp07-authz/
+  sentence: 'Back to: OWASP MCP Top 10'
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

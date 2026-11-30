@@ -1,247 +1,220 @@
-# Deployment Patterns for MCP Servers
+---
+summary: "Choose a transport, Azure host, and gateway for remote Model Context Protocol (MCP) servers under specification 2026-07-28."
+eyebrow: "Adoption · Deploy"
+icon: "server-network"
+journey: deploy
+---
+
+# Deployment architecture for MCP servers {#deployment-patterns-for-mcp-servers}
+
+<!-- guide:journey -->
 
 ## Overview
 
-This page provides technical guidance for deploying MCP servers in enterprise Azure environments. We cover transport options, implementation patterns, and operational considerations to help you build secure, scalable, and governable MCP infrastructure.
+Deploy remote MCP servers over Streamable HTTP for production workloads that access network APIs or organizational data. Front them with an Azure gateway and authenticate callers with Microsoft Entra ID. Log traffic to Azure Monitor Application Insights and Azure Monitor Log Analytics. Reserve local `stdio` servers for prototyping or workstation tasks that do not access organizational data.
 
-!!! tip "Default production pattern: remote MCP servers over HTTP"
+## Transport comparison {#transport-comparison-stdio-vs-http}
 
-    While local stdio MCP servers are convenient for prototyping, they create credential sprawl, bypass enterprise identity and policy controls, and provide zero visibility. Remote MCP servers integrate with Microsoft Entra ID, enforce centralized policies via Azure API Management, and provide comprehensive monitoring.
-    
-    **Use stdio by exception** for prototyping or truly local operations (filesystem access, IDE integrations). For production use cases involving network APIs or organizational data, deploy remote MCP servers over HTTP.
+MCP specification 2026-07-28 defines `stdio` for local processes and stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) for remote servers. Do not use HTTP plus Server-Sent Events for new deployments. That transport is [deprecated]^[MCP specification 2025-03-26 deprecated the HTTP plus Server-Sent Events transport. It is eligible for removal after Specification Enhancement Proposal (SEP) SEP-2596 reached Final on 2026-05-18.].
 
-For organizational patterns and governance approaches, see [Enterprise Patterns & Lessons Learned](./enterprise-patterns.md).
+| Aspect | stdio (local) | Streamable HTTP (remote) |
+|---|---|---|
+| Deployment | Local process on a workstation | Centralized Azure service |
+| Authentication | Static keys or local tokens | Entra ID and OAuth 2.1 |
+| Identity | No user attribution by default | User, workload, and device context |
+| Policy enforcement | Per workstation or Windows containment | Centralized at the gateway |
+| Monitoring | Local logs only | Application Insights and Log Analytics |
+| Credential management | Manual rotation per host | Managed identities for Azure resources |
+| Governance | Unvetted user-installed packages | Approved catalog in Azure API Center |
+| Primary use | Prototyping and local file tasks | Production APIs and organizational data |
 
----
+### stdio challenges in enterprise
 
-## Transport Comparison: Stdio vs HTTP
+Uncontained local `stdio` servers create five risks:
 
-MCP supports two primary transports. Understanding their tradeoffs is essential for choosing the right deployment pattern.
+- **Credential sprawl.** Local config files store static API keys or personal access tokens. In March 2026, [GitGuardian's State of Secrets Sprawl 2026](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/) reported 24,008 unique secrets in MCP-related config files on public GitHub. Of those, 2,117 remained valid. See [[risk:MCP01]].
+- **No user attribution.** Local processes rarely link calls to an Entra ID user or managed device. See [[risk:MCP07]].
+- **Policy bypass.** Workstations cannot enforce central rate limits, access rules, or data boundaries. See [[risk:MCP07]].
+- **Limited visibility.** Standard `stdio` servers send no audit trail to Log Analytics. See [[risk:MCP08]].
+- **Supply chain risk.** Developers run unvetted packages through `npx`, `uvx`, or local containers. See [[risk:MCP04]].
 
-| Aspect | Stdio (Local) | HTTP (Remote) |
-|--------|---------------|---------------|
-| **Deployment** | Runs as local process on workstation | Deployed as centralized service |
-| **Authentication** | Static API keys/PATs in config files | Microsoft Entra ID + OAuth |
-| **Identity** | No user attribution | Full user identity and device context |
-| **Policy Enforcement** | None (each workstation independent) | Centralized via API Management |
-| **Monitoring** | None | Comprehensive (Application Insights, Log Analytics) |
-| **Credential Management** | Manual distribution and rotation | Managed Identity, automatic token refresh |
-| **Governance** | Ungoverned (users install arbitrary servers) | Controlled (approved servers only) |
-| **Best For** | Prototyping, local file operations | Production, network API access, enterprise data |
+Windows 11 containment runs local MSIX-packaged `.exe` servers in a separate Windows agent session and agent user account. Unpackaged `.mcpb` bundles and remote servers cannot run contained. User file access needs a per-host grant, though contained servers can still reach the internet.
 
-### Stdio Challenges in Enterprise
+[[cap:windows-mcp-containment]]
 
-Local stdio servers create several enterprise challenges:
+!!! warning "Do not weaken Windows containment in production"
 
-- **Credential sprawl**: API keys stored in plaintext on every workstation ([MCP01](../mcp/mcp01-token-mismanagement.md))
-- **No attribution**: Cannot link actions to users or devices ([MCP07](../mcp/mcp07-authz.md))
-- **Policy bypass**: Cannot enforce DLP, rate limiting, or access controls ([MCP07](../mcp/mcp07-authz.md))
-- **Zero visibility**: No logs or monitoring ([MCP08](../mcp/mcp08-telemetry.md))
-- **Supply chain risk**: Unvetted packages installed via `npx`, `uvx`, or Docker ([MCP04](../mcp/mcp04-supply-chain.md))
+    Never enable **Reduce protections for agent connectors** under **Settings > System > Advanced > AI components** on production devices. That testing setting grants local servers broader device access and privileges.
 
-According to [Astrix Security's State of MCP report](https://astrix.security/learn/blog/state-of-mcp-server-security-2025/), 88% of MCP servers require credentials, and 53% rely on long-lived static secrets, which makes stdio inappropriate for most enterprise scenarios.
+### When to use each transport
 
-### When to Use Each Transport
+Use `stdio` only for these cases:
 
-**Use stdio for**:
+- Prototyping and local learning without organizational credentials.
+- Local filesystem or IDE tasks with no network calls.
+- Personal tools with no organizational data.
 
-:material-check: Prototyping and learning  
-:material-check: Local filesystem operations  
-:material-check: IDE integrations (no network calls)  
-:material-check: Personal tools with no org data  
+Use stateless Streamable HTTP for these production workloads:
 
-**Use HTTP for**:
+- Network API access and multi-user workflows.
+- Servers that read or write organizational data.
+- Workloads under audit, compliance, or Entra ID Conditional Access.
 
-:material-check: Production deployments  
-:material-check: Network API access  
-:material-check: Organizational data access  
-:material-check: Multi-user scenarios  
-:material-check: Compliance requirements  
+## Remote MCP architecture
 
----
+Front remote MCP servers with an Azure gateway that validates Entra ID tokens, enforces rate limits, and logs traffic. Backend hosts reach downstream Azure services with managed identities.
 
-## Remote MCP Architecture
+<!-- guide:diagram deployment-remote -->
 
-Remote MCP servers run as Azure services behind a gateway that handles authentication, policy, and routing:
+Three Azure gateways support MCP:
 
-```
-┌─────────────────────────────────────────────────┐
-│          AI Agent (Claude Desktop, VS Code      │
-│       GitHub Copilot, Copilot Studio)           │
-└────────────────────┬────────────────────────────┘
-                     │ HTTP + OAuth/OIDC
-                     │ (No local credentials)
-                     ▼
-┌─────────────────────────────────────────────────┐
-│         Centralized MCP Gateway                 │
-│      (Azure API Management)                     │
-│  • Microsoft Entra ID authentication            │
-│  • Rate limiting and throttling                 │
-│  • Policy enforcement (data loss prevention)    │
-│  • Centralized monitoring and logging           │
-└────────────────────┬────────────────────────────┘
-                     │
-        ┌────────────┼────────────┐
-        ▼            ▼            ▼
-    ┌────────┐  ┌────────┐   ┌────────┐
-    │ Sales  │  │Finance │   │   HR   │
-    │  MCP   │  │  MCP   │   │  MCP   │
-    │ Server │  │ Server │   │ Server │
-    └───┬────┘  └───┬────┘   └───┬────┘
-        │           │            │
-        │ Managed   │ Managed    │ Managed
-        │ Identity  │ Identity   │ Identity
-        ▼           ▼            ▼
-     [Azure      [Azure       [Azure
-      Services]   Services]    Services]
-```
+- **Azure API Management.** Supports MCP on Developer, Basic, Standard, Premium, v2 tiers, and the self-hosted gateway.
+    - [[cap:apim-rest-to-mcp]]
+    - [[cap:apim-mcp-passthrough]]
+- **Azure AI Gateway.** Uses a separate resource type (`Microsoft.ApiManagement/aigateways`) for AI and MCP traffic.
+    - [[cap:ai-gateway-mcp]]
+    - [[cap:ai-gateway-mcp-2026-07-28]]
+    - [[cap:ai-gateway-tool-controls]]
+- **Application Gateway for Containers.** Routes Kubernetes MCP traffic through the `MCPRoute` API (`alb.networking.azure.io/v1alpha1`).
+    - [[cap:app-gateway-containers-mcp]]
 
-### Key Benefits
+!!! warning "Azure API Management MCP limits"
 
-This architecture solves the fundamental problems of stdio deployments while enabling enterprise-grade security and operations:
+    Check these [[svc:apim]] limits:
 
-| Benefit | How Remote Architecture Delivers |
-|---------|----------------------------------|
-| **Identity-based access** | Entra ID authentication + Conditional Access, no static credentials |
-| **Centralized policy** | API Management enforces rate limits, DLP, time/location restrictions |
-| **Complete visibility** | All requests logged to Application Insights and Log Analytics |
-| **Governance** | Only approved servers accessible, version control enforced |
-| **Operational control** | CI/CD pipelines, blue/green deployments, centralized updates |
+    - REST API mode exposes tools only, with no resources or prompts. MCP passthrough exposes tools and resources, not prompts.
+    - Workspaces and the Consumption tier do not support MCP.
+    - Policies apply server-wide, not per tool.
+    - Do not read `context.Response.Body` in MCP-scope policies, or streaming breaks. Set **Frontend Response** payload bytes to log to `0` at global diagnostic scope.
+    - Built-in `cache-lookup` and `cache-store` policies cache HTTP `GET` requests only, not MCP `POST` calls.
 
----
+    Use [[svc:ai-gateway]] for gateway-enforced per-server tool allowlists, blocklists, or `accessState` controls. Do not front servers that expose MCP prompts with API Management because neither mode forwards prompts. Azure Functions hosts prompts through [[cap:functions-mcp-prompt-trigger]]. For a non-Microsoft open-source example, [Docker MCP Gateway interceptors](https://github.com/docker/mcp-gateway/blob/main/examples/interceptors/README.md) filter per-tool `before` and `after` requests.
 
-## Azure Deployment Patterns
+### Key benefits
 
-The following patterns show how to implement remote MCP servers on Azure, from simple single-server deployments to complex multi-tenant architectures. Choose the pattern that matches your scale and governance requirements.
+A remote gateway architecture adds automated pipelines and staged rollouts to the transport table's identity, policy, and logging controls. Track approved servers in [[cap:api-center-mcp-registry]].
 
-??? example "Pattern 1: Single Remote MCP Server"
+## Stateless MCP 2026-07-28 impact on gateways and hosts
 
-    Deploy a single remote MCP server with Entra ID authentication and basic monitoring.
+!!! spec "Changed in 2026-07-28"
 
-    **Architecture**:
+    MCP specification 2026-07-28 removes protocol sessions, `Mcp-Session-Id`, and `initialize` (SEP-2567, SEP-2575). Every request carries `_meta["io.modelcontextprotocol/protocolVersion"]` and `_meta["io.modelcontextprotocol/clientCapabilities"]`. Requests that omit either key return HTTP `400` and JSON-RPC error `-32602`. See [What's new](../whats-new.md).
 
-    ```
-    ┌──────────┐       ┌──────────────┐        ┌──────────────────┐
-    │   User   │──────▶│  Entra ID    │──────▶ │  API Management  │
-    │  Agent   │       │   (OAuth)    │        │  • Auth policies │
-    └──────────┘       └──────────────┘        │  • Rate limiting │
-                                               └────────┬─────────┘
-                                                        │
-                                                        ▼
-                                               ┌────────────────────┐
-                                               │   Container App    │
-                                               │   (MCP Server)     │
-                                               └─────────┬──────────┘
-                                                         │ Managed
-                                                         │ Identity
-                                                         ▼
-                                               ┌────────────────────┐
-                                               │  Azure Services    │
-                                               │  (Cosmos, Storage) │
-                                               └────────────────────┘
-    ```
+Design gateways, load balancers, and hosts for five stateless behaviors:
 
-    **Components**:
+- **Scale out without session affinity.** Core requests carry no session, so load balancers distribute traffic across stateless replicas. The Beta Tasks extension is an exception. It sets `Mcp-Name` to `taskId` and typically needs affinity or shared state.
+- **Route `server/discover`.** Servers must implement [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) for version and capability queries, though clients may skip it.
+- **Return HTTP `405` on `GET` and `DELETE`.** For older clients, servers should return `405 Method Not Allowed` on `GET` and `DELETE` requests to the MCP endpoint. Servers should also ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint or echo session IDs.
+- **Set idle timeouts for `subscriptions/listen`.** Resource subscriptions hold a long-lived `POST` stream. Set idle timeouts above your keep-alive interval. The specification encourages Server-Sent Events comment keep-alives and recommends `X-Accel-Buffering: no` so proxies do not buffer events.
+- **Plan for retries without stream resumability.** Specification 2026-07-28 removes stream resumability. A dropped stream loses the in-flight request, so clients must send a new request with a new request ID. Make write tools idempotent.
 
-    | Component | Azure Service | Purpose |
-    |-----------|---------------|---------|
-    | MCP Server | Container Apps | HTTP transport, web endpoint |
-    | Authentication | Entra ID | OAuth 2.0, JWT validation |
-    | Gateway | API Management | Routing, policies, rate limiting |
-    | Identity | Managed Identity | Server-to-service auth (no secrets) |
-    | Monitoring | Application Insights | Logs, metrics, alerts |
+Verify each Azure service's 2026-07-28 readiness:
 
-    **Benefits**: Simple setup, eliminates credential sprawl, basic observability.
+| Service | 2026-07-28 readiness | Verified notes |
+|---|---|---|
+| [[svc:ai-gateway]] | [[status:ai-gateway-mcp-2026-07-28]] | Supports stateless 2026-07-28 requests. Rejects 2026-07-28 calls without a required header or `params._meta` with HTTP `400` and `-32602`. |
+| [[svc:apim]] | [[status:apim-mcp-2026-07-28]] | No Microsoft Learn page documents 2026-07-28, `Mcp-Method`, `Mcp-Name`, or `server/discover`. Passthrough requires backend MCP 2025-06-18 or later. |
+| [[svc:functions]] | [[status:functions-mcp-2026-07-28]] | Open [issue #290](https://github.com/Azure/azure-functions-mcp-extension/issues/290) reports the extension still uses `initialize` and `Mcp-Session-Id`. Self-hosted SDK servers [[status:functions-mcp-self-hosted]] require stateless Streamable HTTP, but that requirement does not confirm 2026-07-28 support. |
+| [[svc:container-apps]] | [[status:container-apps-mcp-2026-07-28]] | Dynamic sessions documentation reports protocol 2025-03-26 with `initialize`, and Container Apps authentication documentation lists `Mcp-Session-Id` for CORS. Custom containers depend on your packaged MCP SDK. |
+| [[svc:app-service]] | [[status:app-service-mcp-2026-07-28]] | Built-in MCP lists Streamable HTTP but does not confirm stateless 2026-07-28 behavior. |
+| [[svc:foundry]] | [[status:foundry-mcp-2026-07-28]] | No Microsoft Learn page confirms 2026-07-28, though Microsoft Foundry requires stateless hosted local MCP servers. |
 
-??? example "Pattern 2: Gateway with Multiple Servers"
+## Azure deployment patterns
 
-    Deploy a centralized gateway that routes to multiple backend MCP servers. This pattern is detailed in [Enterprise Patterns - Centralized MCP Gateway](./enterprise-patterns.md#emerging-adoption-patterns).
+Choose the hosting and topology pattern that fits your authentication, isolation, and scaling needs.
 
-    **Architecture**:
+### Single remote MCP server and Azure host authentication
 
-    ```
-                      ┌─── API Management ───┐
-    User → Entra ID → │  • Auth & Policy     │ ──┬─→ Sales MCP
-                      │  • Rate Limiting     │   ├─→ Finance MCP
-                      │  • Monitoring        │   ├─→ HR MCP
-                      └──────────────────────┘   └─→ IT MCP
-    ```
+Host one MCP server behind a gateway. Use [[cap:managed-identities-uami]] for downstream Azure access and Application Insights for telemetry.
 
-    **Benefits**: Centralized control, consistent policies, simplified client config.
+#### Azure Functions
 
-    See [detailed gateway pattern](./enterprise-patterns.md#emerging-adoption-patterns) in Enterprise Patterns.
+Point clients at the `/runtime/webhooks/mcp` Streamable HTTP endpoint, not the legacy `/runtime/webhooks/mcp/sse` endpoint. By default, `extensions.mcp.system.webhookAuthorizationLevel` is `System` and requires the `mcp_extension` system key. Send the key in the `x-functions-key` header, not the `code` query string, because query strings can leak into logs.
 
-??? example "Pattern 3: Multi-Tenant Deployment"
+Switch from system keys to OAuth with these steps:
 
-    Deploy MCP servers that serve multiple tenants with data isolation.
+1. Enable App Service built-in authentication with Microsoft Entra ID.
+2. Set **Restrict access** to **Require authentication** and return HTTP `401` for unauthenticated calls.
+3. Set `extensions.mcp.system.webhookAuthorizationLevel` to `Anonymous` in `host.json`.
+4. Set the `WEBSITE_AUTH_PRM_DEFAULT_WITH_SCOPES` application setting to comma-separated scopes, such as `api://<client-id>/user_impersonation`.
 
-    **Architecture Options**:
+Built-in authorization grants server-level access only. Keep `extensions.mcp.encryptClientState` at `true` in `host.json` outside debugging. Azure Functions supports these MCP capabilities:
 
-    - **Separate Subscriptions**: Complete isolation per tenant, managed via Azure Lighthouse
-        - Use when: Strict compliance, separate billing, complete isolation required
-    
-    - **Shared Infrastructure**: Single server farm with tenant-aware routing and row-level security
-        - Use when: Cost efficiency matters, strong data isolation can be enforced
+- [[cap:functions-mcp-tool-trigger]]
+- [[cap:functions-mcp-resource-trigger]]
+- [[cap:functions-mcp-prompt-trigger]]
+- [[cap:functions-mcp-self-hosted]]
+- [[cap:functions-mcp-auth-prm]]
 
-    **Implementation Considerations**:
+#### Azure Container Apps
 
-    - Pass tenant ID in JWT claims
-    - Validate tenant ID on every request
-    - Use row-level security in databases
-    - Implement tenant-scoped Managed Identities
-    - Monitor for cross-tenant leakage
+Custom containers run any MCP SDK over Streamable HTTP. Built-in authentication (EasyAuth) omits RFC 9728 Protected Resource Metadata (PRM), tracked in open [issue #1736](https://github.com/microsoft/azure-container-apps/issues/1736). No official Microsoft Learn workaround exists, though issue comments describe two options. You can serve `/.well-known/oauth-protected-resource` from app code and list it in `excludedPaths`. Alternatively, set `AllowAnonymous` and send HTTP `401` from app code because the built-in `401` omits `resource_metadata`.
 
-    **Benefits**: Scales to many tenants, supports SaaS models, enforces data residency.
+API Management in front of the app relies on API Management PRM samples, not a documented Container Apps pattern. For dynamic sessions, set `isMCPServerApiKeyDisabled=true` to require Entra ID tokens with audience `https://dynamicsessions.io` and the **Azure ContainerApps Session Executor** role. Container Apps has these MCP statuses:
 
----
+- [[cap:container-apps-easyauth-prm]]
+- [[cap:container-apps-dynamic-sessions-mcp]]
 
-## Operational Considerations
+#### Azure App Service
 
-Remote MCP deployments introduce operational complexity that should be planned for:
+App Service exposes an OpenAPI 3.0.x REST API as one tools-only Streamable HTTP MCP server per app and publishes `/.well-known/oauth-protected-resource`. Enforce route authorization in your app alongside built-in MCP authorization. App Service supports these MCP capabilities:
+
+- [[cap:app-service-built-in-mcp]]
+- [[cap:app-service-mcp-auth-prm]]
+
+### Centralized gateway with multiple servers
+
+Route domain MCP servers, such as sales, finance, and HR, through one gateway. Centralize Entra ID JWT validation, rate limiting, and Log Analytics diagnostics so clients call one governed gateway instead of backend URLs. See [Architecture patterns](enterprise/architecture-patterns.md).
+
+### Multi-tenant deployment
+
+Isolate tenant data with two topologies:
+
+- **Separate subscriptions.** Deploy dedicated infrastructure per tenant when compliance requires strict isolation and separate billing.
+- **Shared infrastructure.** Run shared stateless replicas with tenant-aware routing, per-request JWT `tid` validation, database row-level security, tenant-scoped managed identities, and cross-tenant monitoring.
+
+## Operational considerations
+
+Plan for five production tradeoffs:
 
 | Consideration | Impact | Mitigation |
-|---------------|--------|------------|
-| **Infrastructure complexity** | Requires deployment pipelines, monitoring, HA | Use managed services (Container Apps, APIM), start simple |
-| **Multi-tenant security** | Risk of confused deputy, cross-user data leakage | Implement on-behalf-of flows, row-level security, extensive testing |
-| **Versioning** | Centralized upgrades affect all users | Blue/green deployments, feature flags, API versioning |
-| **Discovery** | No standard mechanism for agents to find servers | Deploy internal registry (Azure API Center), document catalog |
-| **Network latency** | Remote calls slower than local stdio | Design tools to minimize round-trips, use regional deployment, cache where appropriate |
-
----
+|---|---|---|
+| Infrastructure operations | Gateways, certificates, and scaling add maintenance | Start with managed services: [[svc:ai-gateway]], [[svc:container-apps]], or [[svc:functions]] |
+| Multi-tenant isolation | Risk of confused deputy calls or cross-user data leakage | Use On-Behalf-Of OAuth with [[svc:entra-id]], row-level security, and principal-bound opaque state handles ([[risk:MCP10]]) |
+| Versioning and rollouts | Breaking tool changes affect every connected agent | Use staged deployments, semantic tool versions, and `server/discover` |
+| Discovery | Agents cannot find approved endpoints safely | Catalog approved endpoints in [[cap:api-center-mcp-registry]] ([[risk:MCP09]]) |
+| Network latency | Remote hops add latency over local `stdio` | Design coarse-grained tools, deploy regionally, and avoid unsafe gateway caching |
 
 ## Summary
 
-For enterprise MCP deployments:
+Complete this checklist before production deployment:
 
-✅ **Default to remote HTTP servers** - Integrate with Entra ID, enforce centralized policy, enable complete monitoring  
-✅ **Deploy behind API Management** - Centralized gateway for authentication, rate limiting, and routing  
-✅ **Design experience-oriented tools** - See [Development Best Practices](./development-best-practices.md) for tool design guidance  
-✅ **Start with read-only** - Prove security controls before adding write capabilities  
-✅ **Use stdio only for local operations** - Prototyping, filesystem access, no network APIs  
+- [ ] Deploy remote MCP servers on stateless Streamable HTTP, not `stdio` or deprecated HTTP plus Server-Sent Events.
+- [ ] Front servers with [[svc:ai-gateway]] or [[svc:apim]] within each gateway's documented MCP limits.
+- [ ] Verify 2026-07-28 readiness, including `server/discover`, HTTP `405` on `GET` and `DELETE`, and retry idempotency.
+- [ ] Disable static pool keys on Container Apps dynamic sessions and replace Functions `mcp_extension` keys with Entra ID OAuth where supported.
+- [ ] Address the Container Apps EasyAuth PRM gap before you expose Container Apps directly to OAuth MCP clients.
+- [ ] Register approved servers in [[svc:api-center]] and ship read-only tools before write operations.
+- [ ] Keep Windows testing settings disabled on production workstations if you approve any local MSIX-packaged `stdio` server.
 
-!!! tip "Getting Started with Remote MCP"
+## Related security topics
 
-    **Phase 1: Pilot** - Deploy single remote server for read-only use case  
-    **Phase 2: Governance** - Establish approval process and server catalog  
-    **Phase 3: Gateway** - Build centralized APIM infrastructure with monitoring  
-    **Phase 4: Scale** - Migrate existing servers and expand approved catalog  
-    **Phase 5: Mature** - Enable write operations with appropriate controls
+Review these OWASP MCP Top 10, 2025 edition risks:
 
----
+- [[risk:MCP01]] for credential storage, managed identities, and secret hygiene.
+- [[risk:MCP02]] for gateway tool allowlists and least-privilege scopes.
+- [[risk:MCP04]] for registry governance and supply-chain verification.
+- [[risk:MCP07]] for Entra ID authentication, PRM, and token validation.
+- [[risk:MCP08]] for Application Insights and Log Analytics audit trails.
+- [[risk:MCP09]] to prevent shadow MCP servers with API Center and Azure Policy.
+- [[risk:MCP10]] for multi-tenant isolation and opaque state handles.
 
-## Related Security Topics
+## Next steps
 
-- [MCP01 - Token Mismanagement](../mcp/mcp01-token-mismanagement.md) - Credential security
-- [MCP07 - Insufficient Authentication & Authorization](../mcp/mcp07-authz.md) - Identity and access control
-- [MCP08 - Lack of Audit & Telemetry](../mcp/mcp08-telemetry.md) - Monitoring and logging
-- [MCP09 - Shadow MCP Servers](../mcp/mcp09-shadow-servers.md) - Preventing unauthorized deployments
+Use these guides for related tasks:
 
----
+- Design tools and input validation in [Development best practices](development-best-practices.md).
+- Plan protocol upgrades and deprecations in [Migration guidance](migration-guidance.md).
+- Set MCP extension policies in [Extensions governance](extensions-governance.md).
+- Audit your architecture against the [OWASP MCP Top 10](../mcp/index.md).
 
-## Next Steps
-
-- **Understanding deployment trade-offs?** → Review transport comparison and architecture diagrams above
-- **Need tool design guidance?** → [Development Best Practices](development-best-practices.md) for building effective tools
-- **Ready for governance?** → [Enterprise Patterns](enterprise-patterns.md) for organizational controls
-- **Wrapping existing APIs?** → [Migration Guidance](migration-guidance.md) for adapter patterns
-- **Securing your deployment?** → [OWASP MCP Top 10](../index.md#owasp-mcp-top-10) for security guidance

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Kusto (KQL) syntax check for tools/verify/check_snippets.py",
+  "dependencies": {
+    "@kusto/language-service-next": "12.4.1"
+  }
+}

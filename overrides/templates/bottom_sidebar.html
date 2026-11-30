@@ -1,0 +1,72 @@
+{#- shadcn's phone menu, listing every nav page in the nav's declared order. Each section is a label over its pages and
+    nested sections, and its index page is its first item, as in the sidebar. The theme lists one level and puts pages
+    before sections. The dialog fills the screen below the header with an opaque surface, so its last link can be
+    scrolled into view on any phone, and its inner panel drops the theme's second dialog role. An inline script sets
+    --g-menu-top to the header's bottom on parse, on menu open, and on scroll/resize so it positions accurately before
+    deferred guide.js loads. -#}
+{% macro item_title(item) -%}
+{% if item.meta and item.meta.sidebar_title %}{{ item.meta.sidebar_title }}{% else %}{{ item.title }}{% endif %}
+{%- endmacro %}
+{% macro menu_section(section) %}
+<div class="flex flex-col gap-4">
+    <div class="text-muted-foreground text-sm font-medium">{{ section.title }}</div>
+    <div class="flex flex-col gap-3">
+        {% for item in section.children %}
+        {% if item.is_page %}
+        <a class="text-2xl font-medium" href="{{ item.url | url }}">{{ item_title(item) }}</a>
+        {% elif item.children %}
+        {{ menu_section(item) }}
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endmacro %}
+<dialog id="bottom-sidebar" onclick="onBottomSidebarDialogClick(event)" class="bg-transparent" aria-label="{{ _('Menu') }}">
+    <div data-side="bottom" data-align="start" data-state="open" data-slot="popover-content"
+        class="text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 origin-top-left bg-background no-scrollbar h-full w-full overflow-y-auto rounded-none border-none p-0 shadow-none duration-100"
+        tabindex="-1">
+        <nav class="flex flex-col gap-12 px-6 py-6" aria-label="Navigation">
+            {% if nav|length > 1 %}
+            {% set top_items = nav|selectattr("is_page")|list %}
+            {% if top_items %}
+            <div class="flex flex-col gap-4">
+                <div class="text-muted-foreground text-sm font-medium">{{ _("Menu") }}</div>
+                <div class="flex flex-col gap-3">
+                    {% for top_item in top_items %}
+                    <a class="text-2xl font-medium" href="{{ top_item.url | url }}">{{ item_title(top_item) }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% for section in nav|selectattr("is_section") %}
+            {{ menu_section(section) }}
+            {% endfor %}
+            {% endif %}
+        </nav>
+    </div>
+</dialog>
+<script>
+(function () {
+    var menu = document.getElementById("bottom-sidebar");
+    var header = document.querySelector(".g-header");
+    if (!menu || !header) return;
+    function place() {
+        menu.style.setProperty("--g-menu-top", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+    }
+    place();
+    var burger = document.getElementById("burger-button");
+    if (burger) {
+        burger.addEventListener("click", place, true);
+        menu.addEventListener("close", function () {
+            burger.setAttribute("data-state", "closed");
+        });
+    }
+    window.addEventListener("scroll", function () {
+        if (menu.open) place();
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+        if (menu.open) place();
+    });
+    menu.dataset.menuWired = "true";
+})();
+</script>

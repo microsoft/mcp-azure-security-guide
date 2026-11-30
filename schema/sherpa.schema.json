@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sherpa.schema.json",
+  "title": "docs/data/sherpa.yml",
+  "description": "Sherpa workshop camps. The only place that says which camp covers which risk; lab false means the camp's page names the risk but has no lab step.",
+  "type": "object",
+  "required": ["site_url", "camps"],
+  "additionalProperties": false,
+  "properties": {
+    "repo_url": {"$ref": "#/$defs/url"},
+    "site_url": {"$ref": "#/$defs/url"},
+    "protocol_note": {"$ref": "#/$defs/text"},
+    "camps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "url", "covers"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "title": {"$ref": "#/$defs/text"},
+          "url": {"$ref": "#/$defs/url"},
+          "protocol_note": {"$ref": "#/$defs/text"},
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["risk", "lab"],
+              "additionalProperties": false,
+              "properties": {
+                "risk": {"type": "string", "pattern": "^MCP(0[1-9]|10)$"},
+                "lab": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"}
+  }
+}

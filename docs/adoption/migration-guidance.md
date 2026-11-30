@@ -1,318 +1,170 @@
-# Migration Guidance for Existing APIs
+---
+summary: "Wrap REST APIs with MCP patterns and plan for MCP specification 2026-07-28 deprecations."
+eyebrow: "Adoption · Migrate"
+icon: "swap-horizontal"
+journey: migrate
+---
+
+# Migration guidance for existing APIs
+
+<!-- guide:journey -->
 
 ## Overview
 
-Most organizations already have APIs, microservices, and integration endpoints. The question isn't whether to replace them with MCP—it's **when and how to expose existing capabilities through MCP** while maintaining existing integrations.
-
-This page provides practical patterns for migrating or wrapping existing APIs to support MCP-based AI agent workflows.
+Keep your existing REST APIs and microservices. Put an MCP server in front to translate tool calls into backend calls while existing clients call backends directly.
 
 !!! tip "Smallest safe migration path"
 
-    Start with one or two read-only operations that are already well documented and low risk. Expose them through a remote MCP server behind Azure API Management (APIM), observe how agents use them, and only then consider adding write operations or broader workflow coverage.
+    Start with one or two read-only operations that are already well documented and low risk. Expose them behind Azure API Management or Azure AI Gateway and observe calls. Add writes only after you verify authorization and telemetry.
 
-!!! tip "Key Principle: MCP as an Adapter, Not a Replacement"
+## Migration scenarios
 
-    Think of MCP as a translation layer that makes existing APIs consumable by AI agents. Your REST APIs, GraphQL endpoints, and microservices continue to operate as they do today. MCP servers sit in front of them, translating agent requests into API calls and responses back into agent-friendly formats.
-
----
+Match your API to a pattern:
 
-## Migration Scenarios
+| Current state | Recommended pattern | Effort | Key consideration |
+|---|---|---|---|
+| OpenAPI specification | Pattern 1: OpenAPI wrapper | Low | Add descriptions where schemas are sparse. |
+| Selective endpoints only | Pattern 2: selective exposure | Medium | Split read-only, approval-gated write, and excluded endpoints. |
+| New API built for agents | Pattern 3: MCP-first design | Medium | Design tools, schemas, and responses for models. |
+| Legacy API with inconsistent schemas | Pattern 4: legacy API modernization | High | Standardize the API or build a facade. |
 
-Different starting points require different approaches. The table below maps your current state to a recommended migration pattern.
+## Pattern 1: OpenAPI wrapper
 
-| **Current State** | **Recommended Approach** | **Effort** | **Key Considerations** |
-|-------------------|-------------------------|-----------|------------------------|
-| **Existing OpenAPI spec** | Build MCP adapter using spec as source of truth | **Low** | Use tools to auto-generate MCP tool descriptions from OpenAPI schema |
-| **Selective endpoints** | Expose only AI-safe operations via filtered manifest | **Medium** | Decide which operations are read-only, which require approval, which are excluded |
-| **New API for agents** | Design MCP-first with clear tool semantics | **Medium** | Opportunity to optimize for agent usability from the start |
-| **Legacy APIs with inconsistent schemas** | Hold off until modernized or standardized | **High** | Fix the API design first; MCP won't solve poor API quality |
-
----
-
-## Pattern 1: OpenAPI Wrapper
-
-**When to use**: You have a well-documented REST API with an OpenAPI specification and want to expose some or all of its endpoints to AI agents.
-
-??? info "How It Works"
-
-    1. **Parse the OpenAPI spec** to extract endpoints, parameters, and response schemas
-    2. **Generate MCP tool descriptions** that map each endpoint to a tool with natural-language semantics
-    3. **Deploy an MCP server** that translates tool invocations into HTTP API calls
-    4. **Apply filtering and governance** to control which endpoints are exposed
-
-    ### Architecture
-
-    ```
-    ┌──────────────┐       ┌──────────────────┐       ┌──────────────────┐
-    │  AI Agent    │──────▶│  MCP Server      │──────▶│  REST API        │
-    │              │       │  (Adapter)       │       │  (Existing)      │
-    └──────────────┘       └──────────────────┘       └──────────────────┘
-                                  │
-                                  │ Reads
-                                  ▼
-                           ┌──────────────────┐
-                           │  OpenAPI Spec    │
-                           │  (Single Source  │
-                           │   of Truth)      │
-                           └──────────────────┘
-    ```
-
-??? example "Azure Implementation"
-
-    **Azure API Management (APIM) as an MCP gateway**
-    
-    Use APIM policies to:
-
-    - Expose a subset of APIs as MCP tools
-    - Add rate limiting, caching, and transformation
-    - Enforce authentication and authorization at the gateway layer
-    - Route to backend APIs with header injection
-
-??? tip "Benefits & Considerations"
-
-    **Benefits**:
-    
-    - **Low effort**: Automated generation from existing documentation
-    - **Single source of truth**: OpenAPI spec remains authoritative
-    - **Gradual rollout**: Start with a few endpoints, expand over time
-
-    **Considerations**:
-    
-    - Not all REST operations map cleanly to agent tools (e.g., streaming, file uploads)
-    - Need to add natural-language descriptions if OpenAPI spec is sparse
-    - Agent may not understand complex parameter dependencies
-
----
-
-## Pattern 2: Selective Exposure
-
-**When to use**: Your API has dozens of endpoints, but only a few are appropriate or safe for AI agents. You want to expose a curated subset with additional governance.
-
-??? info "How It Works"
-
-    1. **Identify AI-safe operations**: Read-only, non-destructive, well-documented
-    2. **Create an MCP server** that exposes only these operations
-    3. **Apply security controls**: Separate authentication, stricter rate limits, approval workflows for sensitive operations
-    4. **Monitor and expand**: Add more operations as confidence grows
-
-    ### Architecture
-
-    ```
-    ┌──────────────────┐
-    │   Full REST API  │
-    │   50 endpoints   │
-    └────────┬─────────┘
-             │
-             │ Filters & Governance
-             │
-             ▼
-    ┌──────────────────┐       ┌──────────────────┐
-    │  MCP Server      │◀──────│  AI Agent        │
-    │  (Filtered)      │       │                  │
-    │  - 5 read tools  │       └──────────────────┘
-    │  - 2 write tools │
-    │    (w/ approval) │
-    └──────────────────┘
-    ```
-
-??? example "Azure Implementation"
-
-    **Governance-First Architecture**
-    
-    This pattern emphasizes **policy-driven filtering** rather than automatic generation:
-    
-    - Maintain an authoritative registry of approved tools with governance metadata
-    - MCP server dynamically loads and exposes only tools that pass governance checks
-    - Each tool declaration includes metadata: operation type (read/write), sensitivity level, and approval requirements
-    
-    **Identity & Authorization Strategy**
-    
-    Implement defense-in-depth with layered access controls:
-    
-    - **Entra ID App Roles & Scopes**: Define granular permissions (`Orders.Read`, `Orders.Write`) for tool-level authorization
-    - **Token Validation**: MCP server validates both audience (was token issued for this server?) and scopes/roles (does token have required permissions for this operation?)
-    - **Human Approval Workflows**: Route sensitive operations through approval gates before execution
-    
-    **Key Differentiator**: Unlike Pattern 1's automated approach, this pattern gives security teams explicit control over each exposed operation with runtime policy enforcement and approval gates.
-
-??? tip "Benefits & Considerations"
-
-    **Benefits**:
-    
-    - **Granular control**: Choose exactly what agents can access
-    - **Risk mitigation**: Start with safe operations, expand carefully
-    - **Human-in-the-loop**: Approval workflows for sensitive actions
-
-    **Considerations**:
-    
-    - Requires ongoing maintenance as API evolves
-    - Agents may request unsupported operations
-    - Need clear documentation explaining what's available and why
-
----
-
-## Pattern 3: MCP-First Design
-
-**When to use**: You're building a new API specifically for AI agents or re-architecting an existing API.
-
-??? info "How It Works"
-
-    1. **Start with agent use cases**: What tasks should the agent accomplish?
-    2. **Design tools with clear semantics**: Each tool has a single, well-defined purpose
-    3. **Build the MCP server first**: Implement the tool interface
-    4. **Deploy through Azure API Management**: Use APIM as a gateway for both MCP and REST clients
-    5. **Optionally expose REST API**: If needed for traditional clients, add REST endpoints alongside MCP
-
-    ### Architecture
-
-    ```
-    ┌──────────────────────────────────────┐
-    │   MCP-First API Design               │
-    │                                      │
-    │  ┌────────────────────────────────┐  │
-    │  │  MCP Server (Primary Interface)│  │
-    │  │  - get_order                   │  │
-    │  │  - create_order                │  │
-    │  │  - cancel_order                │  │
-    │  └────────────┬───────────────────┘  │
-    │               │                      │
-    │               ▼                      │
-    │  ┌────────────────────────────────┐  │
-    │  │  Business Logic Layer          │  │
-    │  └────────────┬───────────────────┘  │
-    │               │                      │
-    │               ▼                      │
-    │  ┌────────────────────────────────┐  │
-    │  │  Data Layer (Cosmos DB, SQL)   │  │
-    │  └────────────────────────────────┘  │
-    └──────────────────────────────────────┘
-    ```
-
-??? example "Azure Implementation"
-
-    **Design Principles for Agent-Optimized Tools**
-    
-    - **Clear naming**: Use simple, action-oriented tool names that describe what the tool does
-    - **Natural language descriptions**: Write descriptions that help LLMs understand when and how to use each tool
-    - **Consistent schemas**: Define predictable input/output formats using JSON Schema
-    - **Single responsibility**: Each tool should accomplish one well-defined task
-    
-    **Azure API Management as Gateway**
-    
-    Always deploy MCP servers behind Azure API Management, regardless of whether you need REST support:
-    
-    - **MCP-only scenarios**: APIM acts as a passthrough gateway, providing security, rate limiting, monitoring, and token validation without protocol translation
-    - **Hybrid scenarios**: APIM exposes both MCP and REST interfaces to the same backend, applying consistent policies across protocols
-    
-    **Security & Identity Architecture**
-    
-    - **Microsoft Entra ID**: Authenticate both the MCP server and connecting clients
-    - **APIM policy enforcement**: Validate tokens, enforce rate limits, and apply conditional access at the gateway
-    - **Managed identities**: Use for backend data access (databases, storage, other Azure services)
-    - **Application Insights**: Centralize logging and telemetry for both APIM and backend services
-
-??? tip "Benefits & Considerations"
-    - **Optimized for agents**: No retrofitting or translation overhead
-    - **Simpler architecture**: Single interface to maintain
-    - **Better agent experience**: Tools designed for natural-language invocation
+Wrap documented REST APIs with OpenAPI.
 
-    ### Considerations
-    - Requires team buy-in to MCP-first approach
-    - May need to support REST clients eventually
-    - Fewer established patterns and examples (emerging space)
+### How it works {#architecture}
 
----
+Parse the OpenAPI specification to extract endpoints, parameters, and response schemas, then expose selected operations as MCP tools. Two managed Azure options generate MCP tools:
 
-## Pattern 4: Legacy API Modernization
+- [[cap:apim-rest-to-mcp]]
+- [[cap:app-service-built-in-mcp]]
 
-**When to use**: Your API is a legacy system with inconsistent schemas, poor documentation, or complex interdependencies.
+Check three tradeoffs:
 
-### Recommendation
+- **Single source of truth.** OpenAPI stays authoritative during incremental rollouts.
+- **Translation limits.** Streaming, file uploads, and complex cross-parameter rules rarely map cleanly.
+- **Route authorization.** Azure App Service built-in MCP skips route authorization. Enforce authentication and authorization in your gateway or app.
 
-??? danger "Do NOT attempt to MCP-enable directly"
+## Pattern 2: selective exposure
 
-    **Instead**: 
+Use this when only a curated subset of a large API is safe for agents.
 
-    1. **Modernize the API first**:
-        - Standardize schemas (use JSON Schema or OpenAPI)
-        - Add comprehensive documentation
-        - Simplify complex operations
-        - Improve error handling
+### How it works {#architecture_1}
 
-    2. **Then apply Pattern 1 or 2**: Once the API is clean and well-documented, wrap it with an MCP adapter
+Build an MCP server for approved operations only, proxy it, and register it in Azure API Center. Enforce controls with:
 
-    3. **Or build a facade**: Create a new MCP-first API (Pattern 3) that internally calls the legacy system
+- [[cap:apim-mcp-passthrough]]
+- [[cap:ai-gateway-mcp]]
+- [[cap:ai-gateway-tool-controls]]
+- [[cap:api-center-mcp-registry]]
+- [[cap:apim-validate-entra-token]]
 
-    **Why This Approach?**
+Apply three layers of control:
 
-    - **MCP won't fix API quality issues**: An LLM can't understand a poorly designed API better than a human can
-    - **Security risks**: Inconsistent APIs are harder to govern and easier to exploit
-    - **Wasted effort**: You'll spend more time debugging agent behavior than improving the underlying system
+- **Per-tool controls.** Filter tools with AI Gateway allowlists and blocklists, where block rules win.
+- **Layered authorization.** Define Microsoft Entra ID scopes or app roles such as `Orders.Read` and `Orders.Write`. Validate the audience (`aud`) claim and scopes at the gateway and server.
+- **Approval gates.** Require human approval before destructive or high-impact writes.
 
----
+## Pattern 3: MCP-first design
 
-## Azure-Specific Considerations
+Use this for a new agent service or redesigned domain API.
 
-When migrating existing APIs to MCP on Azure, these four areas require special attention. Each presents common challenges and Azure-native solutions.
+### How it works {#architecture_2}
 
-??? tip "1. Authentication & Identity"
+Put the MCP server over business logic and data behind API Management or AI Gateway. Add REST if non-agent clients need it.
 
-    **Challenge**: Existing APIs may use API keys, JWT tokens, or custom auth schemes. 
+Apply three rules:
 
-    **Solution**:
+- **Action-oriented tools.** Give each tool one job, a verb-noun name, a description, and a strict JSON Schema.
+- **Gateway enforcement.** Put every production MCP server behind a gateway for token validation, rate limits, and Azure Monitor Application Insights telemetry.
+- **Backend access.** Call downstream APIs with separate tokens or managed identities for Azure resources. Never forward caller tokens:
+    - [[cap:managed-identities-uami]]
+    - [[cap:entra-obo]]
 
-    - Use **Azure API Management** to translate between authentication schemes
-    - Backend API uses service principals or managed identities
-    - MCP clients authenticate with Entra ID, APIM handles token exchange
+### Considerations {#considerations}
 
-??? tip "2. Rate Limiting & Quotas"
+MCP-first cuts translation overhead, requires team tool conventions, and may still need REST for non-agent clients.
 
-    **Challenge**: AI agents can generate high request volumes, potentially overwhelming backend APIs.
+## Pattern 4: legacy API modernization
 
-    **Solution**:
+Use this for legacy backends with inconsistent schemas, sparse documentation, or tightly coupled operations.
 
-    - Apply rate limiting policies in APIM based on client identity
-    - Use caching features in APIM (traditional and semantic) to cache frequent queries
-    - Monitor with Application Insights and set alerts for anomalies
+### Recommendation {#recommendation}
 
-??? tip "3. Data Transformation"
+!!! note "Do not wrap a poorly structured legacy API directly"
 
-    **Challenge**: Backend APIs may return verbose, nested, or legacy formats that aren't agent-friendly.
+    MCP does not fix weak APIs. Models cannot infer undocumented dependencies better than developers can, and inconsistent endpoints are harder to govern and easier to exploit.
 
-    **Solution**:
+Choose one path:
 
-    - Use APIM transformation policies to simplify responses
-    - MCP server can perform schema mapping (e.g., flatten nested objects)
-    - Return only fields relevant to the agent use case
+- **Modernize the API first.** Standardize OpenAPI or JSON Schema, document errors, and simplify multi-step calls before Pattern 1 or 2.
+- **Build a facade.** Build a Pattern 3 facade to hide legacy quirks and translate tool calls.
 
-??? tip "4. Versioning & Rollout"
+## Protocol version and deprecation plan
 
-    **Challenge**: Backend APIs evolve over time. How to manage MCP tool versions?
+Plan to upgrade servers on Model Context Protocol (MCP) specification 2025-11-25 or earlier to [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) during API migration.
 
-    **Solution**:
+!!! spec "Changed in 2026-07-28"
 
-    - Use API versioning in APIM (`/v1/`, `/v2/`)
-    - MCP server can expose multiple tool versions (`get_order_v1`, `get_order_v2`)
-    - Gradually deprecate old versions with client notifications
+    Specification 2026-07-28 removes protocol-level sessions, `Mcp-Session-Id`, and the `initialize` handshake under Specification Enhancement Proposals (SEPs) SEP-2567 and SEP-2575. Migrate servers that require `initialize`. See [What's new](../whats-new.md).
 
----
+Follow seven steps:
 
-## Migration Checklist
+1. **Implement `server/discover`.** Every 2026-07-28 server must return `supportedVersions`, `capabilities`, `instructions`, `ttlMs`, and `cacheScope` on [`server/discover`](https://modelcontextprotocol.io/specification/2026-07-28/server/discover).
+2. **Test `UnsupportedProtocolVersionError`.** Pin supported versions. Verify unsupported ones return HTTP `400` and JSON-RPC `-32022` with `data.supported` and `data.requested` per [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
+3. **Adopt Multi Round-Trip Requests (MRTR).** Specification 2026-07-28 drops server-initiated requests. Use MRTR for elicitation, and for Sampling and Roots until you replace them in step 7.
+4. **Validate mirrored headers.** Require `Mcp-Method` on all requests, plus `Mcp-Name` on `tools/call`, `resources/read`, `prompts/get`, and Tasks `tasks/*`. Reject mismatches with HTTP `400` and JSON-RPC `-32020`.
+5. **Handle legacy requests.** Return HTTP `405 Method Not Allowed` on `GET` and `DELETE` to the MCP endpoint. Ignore `Mcp-Session-Id` and `Last-Event-ID` and never mint session IDs.
+6. **Leave HTTP plus Server-Sent Events now.** Move to Streamable HTTP immediately. [Removal eligibility]^[Deprecated on 2025-03-26 and eligible for removal 3 months after SEP-2596 reached Final on 2026-05-18.] has already started.
+7. **Plan removals from 2027-07-28.** SEP-2577 deprecates Roots, Sampling, and Logging, and 2026-07-28 deprecates Dynamic Client Registration (DCR). Support lasts at least 12 months, and revisions on or after 2027-07-28 may remove them per the [deprecated features registry](https://modelcontextprotocol.io/specification/2026-07-28/deprecated). Active security risks can cut this window to 90 days. Replace each:
+    - **Roots.** Pass directories or files in tool parameters, resource URIs, or server configuration.
+    - **Sampling.** Call LLM provider APIs directly.
+    - **Logging.** Log to `stderr` for `stdio` and use OpenTelemetry.
+    - **Dynamic Client Registration (DCR).** Use pre-registered credentials or Client ID Metadata Documents (CIMD). Entra ID offers [[cap:entra-cimd]].
 
-  :material-check: **Assess current API quality**: Is it well-documented? Consistent? Secure?  
-  :material-check: **Identify AI-safe operations**: Which endpoints are read-only or low-risk?  
-  :material-check: **Choose migration pattern**: OpenAPI wrapper, selective exposure, or MCP-first?  
-  :material-check: **Implement authentication**: Integrate with Microsoft Entra ID  
-  :material-check: **Add governance controls**: Rate limiting, monitoring, approval workflows  
-  :material-check: **Test with sample agents**: Validate tool descriptions and behavior  
-  :material-check: **Deploy incrementally**: Start with 1-2 tools, expand based on feedback  
-  :material-check: **Monitor and iterate**: Use Application Insights to track usage and errors  
-  :material-check: **Document for developers**: Explain what's available and how to use it  
+## Azure-specific considerations
 
----
+Check API Management MCP limits on [Deployment architecture](deployment-architecture.md#remote-mcp-architecture) first.
 
-## Next Steps
+Verify 2026-07-28 gateway support before cutover:
 
-- **Need help deciding?** → [When to Use MCP](when-to-use-mcp.md) for decision framework
-- **Want to learn from real-world examples?** → [Enterprise Patterns & Lessons Learned](enterprise-patterns.md)
-- **Ready to secure your implementation?** → [OWASP MCP Top 10](../index.md#owasp-mcp-top-10)
+- [[cap:apim-mcp-2026-07-28]]
+- [[cap:ai-gateway-mcp-2026-07-28]]
+
+Cover four areas:
+
+- **Identity.** Validate Entra ID tokens at the gateway and server. Use Entra ID On-Behalf-Of or managed identities downstream, never client tokens.
+- **Rate limits.** Set per-caller gateway limits against high-volume agent loops. Watch anomalies in Application Insights.
+- **Data transformation.** In the MCP server, flatten verbose or nested payloads to return only needed fields.
+- **Versioning and rollout.** Version backend routes like `/v1/` and `/v2/`. Give a deprecation window before breaking changes to tool schemas.
+
+## Migration checklist
+
+Verify before rollout:
+
+- [ ] Audit schemas, documentation, and error responses first.
+- [ ] Start read-only and gate writes behind approval.
+- [ ] Pick a pattern and register in [[svc:api-center]].
+- [ ] Validate [[svc:entra-id]] tokens with separate downstream authentication, never passthrough.
+- [ ] Pin protocol versions and implement `server/discover`.
+- [ ] Test HTTP `400` and JSON-RPC `-32022` `UnsupportedProtocolVersionError`.
+- [ ] Move HTTP plus Server-Sent Events to Streamable HTTP now.
+- [ ] Replace Roots, Sampling, Logging, and DCR before 2027-07-28.
+- [ ] Set rate limits, [[svc:app-insights]] telemetry, and agent tests before wider scope.
+
+## Next steps
+
+Review these OWASP MCP Top 10, 2025 edition risks:
+
+- [[risk:MCP01]]
+- [[risk:MCP02]]
+- [[risk:MCP07]]
+- [[risk:MCP08]]
+- [[risk:MCP09]]
+- [[risk:MCP10]]
+
+Continue the journey:
+
+- [Deployment architecture](deployment-architecture.md) for Azure hosting and gateways.
+- [Extensions governance](extensions-governance.md) for extension stages and deprecations.
+

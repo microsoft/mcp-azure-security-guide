@@ -1,0 +1,19 @@
+<div class="g-table-wrap" tabindex="0" role="region" aria-label="Sherpa camps">
+<table class="g-table g-table--camps">
+<thead>
+<tr><th scope="col">Camp</th><th scope="col">Hands-on lab</th><th scope="col">Mention only</th></tr>
+</thead>
+<tbody>
+{% for row in rows %}
+<tr>
+<th scope="row">{% with chip = row.camp %}{% include "chip.html" %}{% endwith %}</th>
+<td>{% for chip in row.labs %}{% include "chip.html" %}{% if not loop.last %} {% endif %}{% endfor %}</td>
+<td>{% for chip in row.mentions %}{% include "chip.html" %}{% if not loop.last %} {% endif %}{% endfor %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if protocol_note %}
+<p>{{ protocol_note }}</p>
+{% endif %}

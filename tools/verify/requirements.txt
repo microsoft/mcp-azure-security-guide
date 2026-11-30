@@ -1,0 +1,5 @@
+PyYAML==6.0.3
+selectolax==1.0.2
+# Also run: python -m playwright install chromium webkit
+playwright==1.65.2
+pytest==9.2.0

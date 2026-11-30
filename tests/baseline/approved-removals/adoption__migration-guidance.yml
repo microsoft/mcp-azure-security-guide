@@ -1,0 +1,596 @@
+- page: /adoption/migration-guidance/
+  sentence: Migration Guidance for Existing APIs
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: Most organizations already have APIs, microservices, and integration endpoints.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: The question isn't whether to replace them with MCP-it's when and how to expose existing capabilities through MCP while maintaining existing integrations.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: This page provides practical patterns for migrating or wrapping existing APIs to support MCP-based AI agent workflows.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Expose them through a remote MCP server behind Azure API Management (APIM), observe how agents use them, and only then consider adding write operations or broader workflow coverage.
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Key Principle: MCP as an Adapter, Not a Replacement'
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Think of MCP as a translation layer that makes existing APIs consumable by AI agents.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Your REST APIs, GraphQL endpoints, and microservices continue to operate as they do today.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: MCP servers sit in front of them, translating agent requests into API calls and responses back into agent-friendly formats.
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Migration Scenarios
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: Different starting points require different approaches.
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: The table below maps your current state to a recommended migration pattern.
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Current State
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Recommended Approach
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Key Considerations
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Existing OpenAPI spec
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Build MCP adapter using spec as source of truth
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Use tools to auto-generate MCP tool descriptions from OpenAPI schema
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Selective endpoints
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Expose only AI-safe operations via filtered manifest
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Decide which operations are read-only, which require approval, which are excluded
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: New API for agents
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Design MCP-first with clear tool semantics
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Opportunity to optimize for agent usability from the start
+  reason: 'rewritten: Migration scenarios table in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Legacy APIs with inconsistent schemas
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Hold off until modernized or standardized
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Fix the API design first; MCP won't solve poor API quality
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: 'Pattern 1: OpenAPI Wrapper'
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: 'When to use: You have a well-documented REST API with an OpenAPI specification and want to expose some or all of its endpoints to AI agents.'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: How It Works
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Parse the OpenAPI spec to extract endpoints, parameters, and response schemas
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Generate MCP tool descriptions that map each endpoint to a tool with natural-language semantics
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Deploy an MCP server that translates tool invocations into HTTP API calls
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Apply filtering and governance to control which endpoints are exposed
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: ┌──────────────┐ ┌──────────────────┐ ┌──────────────────┐
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ AI Agent │──────▶│ MCP Server │──────▶│ REST API │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ │ (Adapter) │ │ (Existing) │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: └──────────────┘ └──────────────────┘ └──────────────────┘
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ Reads
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: ┌──────────────────┐
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ OpenAPI Spec │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ (Single Source │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ of Truth) │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: └──────────────────┘
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Azure Implementation
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Azure API Management (APIM) as an MCP gateway
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Use APIM policies to:'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Expose a subset of APIs as MCP tools
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Add rate limiting, caching, and transformation
+  reason: 'outdated: azure-platform.md rows 3c and 3g (APIM cache policies cache HTTP GET only and reading context.Response.Body at MCP scope breaks streaming)'
+- page: /adoption/migration-guidance/
+  sentence: Enforce authentication and authorization at the gateway layer
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Route to backend APIs with header injection
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Benefits & Considerations
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Low effort: Automated generation from existing documentation'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Single source of truth: OpenAPI spec remains authoritative'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Gradual rollout: Start with a few endpoints, expand over time'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Not all REST operations map cleanly to agent tools (e.g., streaming, file uploads)
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Need to add natural-language descriptions if OpenAPI spec is sparse
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Agent may not understand complex parameter dependencies
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Pattern 2: Selective Exposure'
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: 'When to use: Your API has dozens of endpoints, but only a few are appropriate or safe for AI agents.'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: You want to expose a curated subset with additional governance.
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Identify AI-safe operations: Read-only, non-destructive, well-documented'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Create an MCP server that exposes only these operations
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Apply security controls: Separate authentication, stricter rate limits, approval workflows for sensitive operations'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Monitor and expand: Add more operations as confidence grows'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: │ Full REST API │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ 50 endpoints │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ Filters & Governance
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: ┌──────────────────┐ ┌──────────────────┐
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ MCP Server │◀──────│ AI Agent │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ (Filtered) │ │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ - 5 read tools │ └──────────────────┘
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ - 2 write tools │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ (w/ approval) │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Governance-First Architecture
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'This pattern emphasizes policy-driven filtering rather than automatic generation:'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Maintain an authoritative registry of approved tools with governance metadata
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: MCP server dynamically loads and exposes only tools that pass governance checks
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Each tool declaration includes metadata: operation type (read/write), sensitivity level, and approval requirements'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Identity & Authorization Strategy
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Implement defense-in-depth with layered access controls:'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Entra ID App Roles & Scopes: Define granular permissions (Orders.Read, Orders.Write) for tool-level authorization'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Token Validation: MCP server validates both audience (was token issued for this server?)'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: and scopes/roles (does token have required permissions for this operation?)
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Human Approval Workflows: Route sensitive operations through approval gates before execution'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Key Differentiator: Unlike Pattern 1''s automated approach, this pattern gives security teams explicit control over each exposed operation with runtime policy enforcement and approval gates.'
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Granular control: Choose exactly what agents can access'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Risk mitigation: Start with safe operations, expand carefully'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Human-in-the-loop: Approval workflows for sensitive actions'
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Requires ongoing maintenance as API evolves
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Agents may request unsupported operations
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Need clear documentation explaining what's available and why
+  reason: 'rewritten: Pattern 2: selective exposure in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Pattern 3: MCP-First Design'
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: 'When to use: You''re building a new API specifically for AI agents or re-architecting an existing API.'
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: 'Start with agent use cases: What tasks should the agent accomplish?'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Design tools with clear semantics: Each tool has a single, well-defined purpose'
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: 'Build the MCP server first: Implement the tool interface'
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: 'Deploy through Azure API Management: Use APIM as a gateway for both MCP and REST clients'
+  reason: 'rewritten: Pattern 1: OpenAPI wrapper in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Optionally expose REST API: If needed for traditional clients, add REST endpoints alongside MCP'
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: ┌──────────────────────────────────────┐
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ MCP-First API Design │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ ┌────────────────────────────────┐ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ MCP Server (Primary Interface)│ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ - get_order │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ - create_order │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ - cancel_order │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ └────────────┬───────────────────┘ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ ▼ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ Business Logic Layer │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ │ Data Layer (Cosmos DB, SQL) │ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: │ └────────────────────────────────┘ │
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: └──────────────────────────────────────┘
+  reason: 'cut: ASCII box diagram replaced by prose under Pattern 1 to Pattern 3 to keep page under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Design Principles for Agent-Optimized Tools
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Clear naming: Use simple, action-oriented tool names that describe what the tool does'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Natural language descriptions: Write descriptions that help LLMs understand when and how to use each tool'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Consistent schemas: Define predictable input/output formats using JSON Schema'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Single responsibility: Each tool should accomplish one well-defined task'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Azure API Management as Gateway
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Always deploy MCP servers behind Azure API Management, regardless of whether you need REST support:'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'MCP-only scenarios: APIM acts as a passthrough gateway, providing security, rate limiting, monitoring, and token validation without protocol translation'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Hybrid scenarios: APIM exposes both MCP and REST interfaces to the same backend, applying consistent policies across protocols'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Security & Identity Architecture
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Microsoft Entra ID: Authenticate both the MCP server and connecting clients'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'APIM policy enforcement: Validate tokens, enforce rate limits, and apply conditional access at the gateway'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Managed identities: Use for backend data access (databases, storage, other Azure services)'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Application Insights: Centralize logging and telemetry for both APIM and backend services'
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Optimized for agents: No retrofitting or translation overhead'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Simpler architecture: Single interface to maintain'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Better agent experience: Tools designed for natural-language invocation'
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Requires team buy-in to MCP-first approach
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: May need to support REST clients eventually
+  reason: 'rewritten: Pattern 3: MCP-first design in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Fewer established patterns and examples (emerging space)
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Pattern 4: Legacy API Modernization'
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: 'When to use: Your API is a legacy system with inconsistent schemas, poor documentation, or complex interdependencies.'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Do NOT attempt to MCP-enable directly
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Instead:'
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'Modernize the API first:'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Standardize schemas (use JSON Schema or OpenAPI)
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Add comprehensive documentation
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Simplify complex operations
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Improve error handling
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Then apply Pattern 1 or 2: Once the API is clean and well-documented, wrap it with an MCP adapter'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Or build a facade: Create a new MCP-first API (Pattern 3) that internally calls the legacy system'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Why This Approach?
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 'MCP won''t fix API quality issues: An LLM can''t understand a poorly designed API better than a human can'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Security risks: Inconsistent APIs are harder to govern and easier to exploit'
+  reason: 'rewritten: Pattern 4: legacy API modernization in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Wasted effort: You''ll spend more time debugging agent behavior than improving the underlying system'
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Azure-Specific Considerations
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: When migrating existing APIs to MCP on Azure, these four areas require special attention.
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Each presents common challenges and Azure-native solutions.
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: 1. Authentication & Identity
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Challenge: Existing APIs may use API keys, JWT tokens, or custom auth schemes.'
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Solution:'
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Use Azure API Management to translate between authentication schemes
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Backend API uses service principals or managed identities
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: MCP clients authenticate with Entra ID, APIM handles token exchange
+  reason: 'outdated: spec.md rows 36 and 37 (MCP forbids token passthrough; use Entra ID On-Behalf-Of or managed identities)'
+- page: /adoption/migration-guidance/
+  sentence: 2. Rate Limiting & Quotas
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Challenge: AI agents can generate high request volumes, potentially overwhelming backend APIs.'
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Apply rate limiting policies in APIM based on client identity
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Use caching features in APIM (traditional and semantic) to cache frequent queries
+  reason: 'outdated: azure-platform.md rows 3c and 3g (APIM cache-lookup and cache-store cache HTTP GET only; MCP calls use HTTP POST)'
+- page: /adoption/migration-guidance/
+  sentence: Monitor with Application Insights and set alerts for anomalies
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 3. Data Transformation
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Challenge: Backend APIs may return verbose, nested, or legacy formats that aren''t agent-friendly.'
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Use APIM transformation policies to simplify responses
+  reason: 'outdated: azure-platform.md rows 1g and 3g (policies at MCP scope must not access context.Response.Body because MCP responses are streamed)'
+- page: /adoption/migration-guidance/
+  sentence: MCP server can perform schema mapping (e.g., flatten nested objects)
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Return only fields relevant to the agent use case
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 4. Versioning & Rollout
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Challenge: Backend APIs evolve over time.'
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: How to manage MCP tool versions?
+  reason: 'rewritten: Overview and introduction in docs/adoption/migration-guidance.md (voice.md and unslop)'
+- page: /adoption/migration-guidance/
+  sentence: Use API versioning in APIM (/v1/, /v2/)
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: MCP server can expose multiple tool versions (get_order_v1, get_order_v2)
+  reason: 'rewritten: Azure-specific considerations section in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Gradually deprecate old versions with client notifications
+  reason: 'outdated: spec.md rows 1 and 8 (2026-07-28 removes protocol sessions and server-initiated notifications; plan explicit schema deprecation windows)'
+- page: /adoption/migration-guidance/
+  sentence: Migration Checklist
+  reason: 'rewritten: sentence-case heading in docs/adoption/migration-guidance.md (voice.md Section 6)'
+- page: /adoption/migration-guidance/
+  sentence: 'Assess current API quality: Is it well-documented?'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Consistent?
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Secure?
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Identify AI-safe operations: Which endpoints are read-only or low-risk?'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Choose migration pattern: OpenAPI wrapper, selective exposure, or MCP-first?'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Implement authentication: Integrate with Microsoft Entra ID'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Add governance controls: Rate limiting, monitoring, approval workflows'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Test with sample agents: Validate tool descriptions and behavior'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Deploy incrementally: Start with 1-2 tools, expand based on feedback'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Monitor and iterate: Use Application Insights to track usage and errors'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: 'Document for developers: Explain what''s available and how to use it'
+  reason: 'rewritten: Migration checklist task list in docs/adoption/migration-guidance.md'
+- page: /adoption/migration-guidance/
+  sentence: Need help deciding?
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: Want to learn from real-world examples?
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+- page: /adoption/migration-guidance/
+  sentence: → Enterprise Patterns & Lessons Learned
+  reason: 'rewritten: Next steps links in docs/adoption/migration-guidance.md without arrow glyphs (unslop rule 33)'
+- page: /adoption/migration-guidance/
+  sentence: Ready to secure your implementation?
+  reason: 'cut: redundant heading, filler, or collapsible wrapper label removed in rehaul to fit adoption template under 300 lines'
+
+# Integration: sentences shared across pages that disappeared once every page was rewritten
+- page: /adoption/migration-guidance/
+  sentence: │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: ▼
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: 'Benefits:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: 'Considerations:'
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: └────────┬─────────┘
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: │ │ │
+  reason: 'cut: ASCII diagram fragment; the diagrams are now drawn by tools/diagrams with text descriptions'
+- page: /adoption/migration-guidance/
+  sentence: Next Steps
+  reason: 'rewritten: short label or table header from a restructured table or heading on the rewritten page'
+- page: /adoption/migration-guidance/
+  sentence: → When to Use MCP for decision framework
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'
+- page: /adoption/migration-guidance/
+  sentence: → OWASP MCP Top 10
+  reason: 'rewritten: cross-page links now render from data through the next-steps marker and the adoption journey'

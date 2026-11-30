@@ -1,0 +1,12 @@
+{#- The authors, then the guide's legal and site links. guide.js shows Manage cookies where consent applies. The home
+    page credits the authors in its Contributors section, so its footer leaves them out. -#}
+{% if config.site_author and not (page and page.is_homepage) %}
+<p class="g-footer__credit">{{ _("Built by") }} {{ config.site_author | parse_author }}</p>
+{% endif %}
+<nav class="g-footer-links" aria-label="Legal and site">
+  <a href="https://go.microsoft.com/fwlink/?LinkId=521839">Privacy and cookies</a>
+  <a href="https://go.microsoft.com/fwlink/?LinkID=206977">Terms of use</a>
+  <a href="https://www.microsoft.com/trademarks">Trademarks</a>
+  <a href="{{ config.repo_url }}/blob/main/CONTRIBUTING.md">Contributing</a>
+  <button type="button" class="g-footer-links__cookies" hidden>Manage cookies</button>
+</nav>

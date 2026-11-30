@@ -1,0 +1,112 @@
+# Workshop page rehaul (gap report R42, UX plan Decision 5, voice.md)
+- page: /workshop/
+  sentence: "MCP Security Summit Workshop"
+  reason: "rewritten: sentence-case H1 'MCP Security Summit workshop' keeping slug #mcp-security-summit-workshop (voice.md Section 6)"
+- page: /workshop/
+  sentence: "Launch MCP Security Workshop"
+  reason: "rewritten: opening paragraph links directly to 'Launch the MCP Security Workshop' without decorative icon shortcode"
+- page: /workshop/
+  sentence: "Ready to put the OWASP MCP Top 10 security guidance into practice?"
+  reason: "cut: promotional rhetorical opener removed per voice.md Section 1 and unslop rules"
+- page: /workshop/
+  sentence: "The MCP Security Workshop provides hands-on labs and exercises that walk through implementing secure MCP servers on Azure."
+  reason: "rewritten: opening paragraph of docs/workshop/index.md"
+- page: /workshop/
+  sentence: "The workshop is open source and designed for both individual learning and team training sessions."
+  reason: "rewritten: opening paragraph of docs/workshop/index.md with link to Azure-Samples/sherpa"
+- page: /workshop/
+  sentence: "Workshop Overview"
+  reason: "rewritten: sentence-case heading 'Workshop overview' keeping slug #workshop-overview"
+- page: /workshop/
+  sentence: "The workshop covers:"
+  reason: "rewritten: Workshop overview now lists the six Sherpa camps and renders the camp-map table (R42)"
+- page: /workshop/
+  sentence: "Practical Implementation: Step-by-step guidance for building secure MCP servers using Azure services"
+  reason: "rewritten: replaced generic bullet with concrete six-camp summary and camp-map in Workshop overview"
+- page: /workshop/
+  sentence: "Security Controls: Hands-on exercises implementing the security patterns described in this guide"
+  reason: "rewritten: replaced generic bullet with concrete six-camp summary and camp-map in Workshop overview"
+- page: /workshop/
+  sentence: "Real-World Scenarios: Labs based on common enterprise deployment patterns"
+  reason: "rewritten: replaced generic bullet with concrete six-camp summary and camp-map in Workshop overview"
+- page: /workshop/
+  sentence: "Azure Integration: Deep-dive on Azure services like Managed Identity, Key Vault, API Management, and more"
+  reason: "rewritten: canonical Azure product names integrated into the six-camp list under Workshop overview (voice.md Section 4)"
+- page: /workshop/
+  sentence: "What You'll Learn"
+  reason: "rewritten: sentence-case heading 'What you learn' keeping slug #what-youll-learn"
+- page: /workshop/
+  sentence: "The workshop reinforces the security concepts from this guide through practical implementation:"
+  reason: "rewritten: intro sentence under What you learn in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Setting up secure authentication with Managed Identity"
+  reason: "rewritten: canonical product naming ('managed identities and Entra ID') under What you learn (voice.md Section 4)"
+- page: /workshop/
+  sentence: "Implementing proper secret management with Key Vault"
+  reason: "rewritten: concrete bullet under What you learn in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Configuring network isolation with VNets and Private Endpoints"
+  reason: "rewritten: canonical product names ('Azure Virtual Network and Azure Private Link private endpoints') under What you learn (voice.md Section 4)"
+- page: /workshop/
+  sentence: "Adding telemetry and monitoring with Application Insights"
+  reason: "rewritten: concrete bullet under What you learn in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Implementing authorization and access controls"
+  reason: "rewritten: concrete bullet under What you learn in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Testing for MCP-specific security threats"
+  reason: "rewritten: specific threat examples (command injection, prompt injection, context oversharing) under What you learn"
+- page: /workshop/
+  sentence: "To complete the workshop exercises, you'll need:"
+  reason: "rewritten: intro sentence under Prerequisites in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "An Azure subscription"
+  reason: "rewritten: parallel punctuated bullet under Prerequisites in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Basic familiarity with Azure concepts"
+  reason: "rewritten: expanded bullet under Prerequisites with link to Sherpa prerequisites page"
+- page: /workshop/
+  sentence: "Understanding of the OWASP MCP Top 10 (covered in this guide)"
+  reason: "rewritten: bullet under Prerequisites without parentheses in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Getting Started"
+  reason: "rewritten: sentence-case heading 'Getting started' keeping slug #getting-started"
+- page: /workshop/
+  sentence: "Read the Guide: Review the OWASP MCP Top 10 sections relevant to the labs you want to complete"
+  reason: "rewritten: theory-before-lab step 1 under Getting started without bold-colon prefix"
+- page: /workshop/
+  sentence: "Access the Workshop: Visit azure-samples.github.io/sherpa"
+  reason: "rewritten: step 3 under Getting started with descriptive link text instead of bare URL"
+- page: /workshop/
+  sentence: "Follow the Labs: Complete the hands-on exercises at your own pace"
+  reason: "rewritten: merged into step 3 under Getting started in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Apply to Production: Use the patterns and code from the workshop as templates for your own MCP deployments"
+  reason: "rewritten: step 4 under Getting started pointing to the security review skill and 2026-07-28 guidance"
+- page: /workshop/
+  sentence: "Feedback and Contributions"
+  reason: "rewritten: sentence-case heading 'Feedback and contributions' keeping slug #feedback-and-contributions"
+- page: /workshop/
+  sentence: "The workshop is continuously evolving based on community feedback and emerging patterns."
+  reason: "cut: generic filler sentence replaced by MIT license and contribution facts under Feedback and contributions"
+- page: /workshop/
+  sentence: "If you have suggestions or want to contribute new labs:"
+  reason: "rewritten: intro sentence under Feedback and contributions in docs/workshop/index.md"
+- page: /workshop/
+  sentence: "Workshop Repository: Contributions welcome on GitHub"
+  reason: "rewritten: turned unlinked text into working link to https://github.com/Azure-Samples/sherpa (R42, incidents-sherpa.md Section 2.5)"
+- page: /workshop/
+  sentence: "Issues and Discussions: Share your experience and help improve the content"
+  reason: "rewritten: bullet under Feedback and contributions linking to Azure-Samples/sherpa and its contributing guide"
+- page: /workshop/
+  sentence: "Next Steps:"
+  reason: "cut: manual footer block replaced by links under Feedback and contributions and theme navigation footer"
+- page: /workshop/
+  sentence: "Start the Workshop: azure-samples.github.io/sherpa"
+  reason: "cut: duplicate bare-URL link; workshop link appears in opening paragraph and Getting started"
+- page: /workshop/
+  sentence: "Review Security Patterns: Enterprise Patterns & Lessons Learned"
+  reason: "rewritten: linked under Feedback and contributions without ampersand"
+- page: /workshop/
+  sentence: "Back to Home: OWASP MCP Top 10 Guide"
+  reason: "cut: redundant navigation link covered by site navigation and OWASP MCP Top 10 hub link"

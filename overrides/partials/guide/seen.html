@@ -1,0 +1,2 @@
+{% from "labels.html" import evidence_labels %}
+<p class="g-seen">Documented cases: {% for link in links %}<a href="{{ link.href }}">{{ link.title }}</a> ({{ evidence_labels[link.evidence] }}){% if not loop.last %}; {% endif %}{% endfor %}</p>

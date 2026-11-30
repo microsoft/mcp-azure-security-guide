@@ -1,0 +1,31 @@
+<div class="g-table-wrap" tabindex="0" role="region" aria-label="OWASP framework crosswalk">
+<table class="g-table g-table--crosswalk">
+<thead>
+<tr><th scope="col">Risk</th>{% for framework in frameworks %}<th scope="col"><a href="{{ framework.url }}">{{ framework.name }}</a></th>{% endfor %}<th scope="col">Rationale</th></tr>
+</thead>
+<tbody>
+{% for row in rows %}
+<tr>
+<th scope="row">{% with chip = row.risk %}{% include "chip.html" %}{% endwith %}</th>
+{% for cell in row.cells %}
+<td>
+{% if cell.primary %}
+<ul>
+{% for item in cell.primary %}
+<li><a href="{{ item.url }}">{{ item.label }}</a> {{ item.name }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No direct match</p>
+{% endif %}
+{% if cell.secondary %}
+<p>Secondary: {% for item in cell.secondary %}<a href="{{ item.url }}">{{ item.label }}</a> {{ item.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+</td>
+{% endfor %}
+<td>{{ row.rationale }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>

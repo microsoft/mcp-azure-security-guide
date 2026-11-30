@@ -1,0 +1,31 @@
+{#- The pager under every page, in place of shadcn's two buttons: a quiet link back to the previous page, then the
+    next page as the one card at the page's end, with its title and its summary as the reason to read on. The summary
+    is the page description that hooks/guide.py sets from the page's summary, or a risk page's summary in risks.yml.
+    Its nowrap_dates filter (hooks/guide.py) puts each ISO date in a time element that never breaks across lines.
+    The links are named "Previous: <title>" and "Next: <title>". The card takes its name from its label and title, with a
+    colon only screen readers get, and its summary as its description: the summary is hidden from the name, so the
+    name holds no text the card does not show. The arrows are shadcn's Tabler arrows, hidden from screen readers. The home page has no pager: its hero's buttons and
+    path cards already lead on, so a card at its end would only repeat them. -#}
+{%- set previous = page.previous_page %}
+{%- set following = page.next_page %}
+{%- if (previous or following) and not page.is_homepage %}
+<div id="bottom-navigation" class="g-pager mx-auto w-full px-4 md:px-0">
+    {%- if previous %}
+    <a class="g-pager__previous" href="{{ previous.url | url }}" aria-label="Previous: {{ previous.title | striptags }}">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg>
+        <span>{{ previous.title }}</span>
+    </a>
+    {%- endif %}
+    {%- if following %}
+    {%- set reason = following.meta.description %}
+    <a class="g-pager__next" href="{{ following.url | url }}"{% if reason %} aria-describedby="g-pager-reason"{% endif %}>
+        <span class="g-pager__label">Next<span class="g-pager__colon">:</span></span>
+        <span class="g-pager__title">{{ following.title }}</span>
+        {%- if reason %}
+        <span class="g-pager__reason" id="g-pager-reason" aria-hidden="true">{{ reason | e | nowrap_dates }}</span>
+        {%- endif %}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 18l6-6M13 6l6 6"/></svg>
+    </a>
+    {%- endif %}
+</div>
+{%- endif %}

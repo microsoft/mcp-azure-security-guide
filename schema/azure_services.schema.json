@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "azure_services.schema.json",
+  "title": "docs/data/azure_services.yml",
+  "description": "Azure services, the capabilities a badge describes, and the status labels. A capability's status lives here only.",
+  "type": "object",
+  "required": ["statuses", "services", "capabilities"],
+  "additionalProperties": false,
+  "properties": {
+    "statuses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"enum": ["ga", "preview", "unverified", "unavailable"]},
+          "label": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "short", "url", "category"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/slug"},
+          "name": {"$ref": "#/$defs/text"},
+          "short": {"$ref": "#/$defs/text"},
+          "url": {"$ref": "#/$defs/url"},
+          "category": {
+            "enum": ["identity", "gateway", "compute", "data", "security", "monitoring", "governance", "network", "ai"]
+          },
+          "aliases": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "service", "name", "status", "checked", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/slug"},
+          "service": {"$ref": "#/$defs/slug"},
+          "name": {"$ref": "#/$defs/text"},
+          "status": {"enum": ["ga", "preview", "unverified", "unavailable"]},
+          "checked": {"$ref": "#/$defs/date"},
+          "source": {"$ref": "#/$defs/url"},
+          "note": {"$ref": "#/$defs/text"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"}
+  }
+}

@@ -1,0 +1,13 @@
+{#- shadcn's header section links, named like Material's header tabs. aria-current marks the tab of the section the
+    page is in: "page" on the section's first page, which the tab links, and "true" on the rest of the section. -#}
+<nav class="items-center gap-0.5 hidden lg:flex" aria-label="Tabs">
+    {% for section in nav|selectattr("is_section") %}
+    {% set first_page = section|first_page %}
+    {% if first_page %}
+    <a class="ghost button" href="{{ first_page.url | url }}"
+        {%- if section.active %} aria-current="{{ 'page' if first_page.active else 'true' }}"{% endif %}>
+        {{ section.title }}
+    </a>
+    {% endif %}
+    {% endfor %}
+</nav>

@@ -1,0 +1,25 @@
+{% set incident_kinds = {
+  "protocol": "Protocol",
+  "server-bug": "Server bug",
+  "client-bug": "Client bug",
+  "supply-chain": "Supply chain attack",
+  "misconfiguration": "Misconfiguration",
+  "research": "Research",
+} %}
+{% set evidence_labels = {
+  "exploited": "exploited in the wild",
+  "disclosed": "disclosed vulnerability",
+  "demonstrated": "researcher demonstration",
+  "research": "research proof of concept",
+} %}
+{% set service_categories = {
+  "identity": "Identity and secrets",
+  "gateway": "Gateways",
+  "compute": "Compute and hosting",
+  "data": "Data and storage",
+  "security": "Security",
+  "monitoring": "Monitoring",
+  "governance": "Governance",
+  "network": "Networking",
+  "ai": "AI services",
+} %}
