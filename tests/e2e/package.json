@@ -2,7 +2,7 @@
   "private": true,
   "description": "Browser checks in tests/e2e: axe-core for the accessibility scan, and Lighthouse CI",
   "dependencies": {
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "axe-core": "4.14.1"
   }
 }
